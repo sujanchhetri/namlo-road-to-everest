@@ -14,6 +14,7 @@ Modules need a local server, so opening the file directly will not work:
 
     src/
       index.html
+      fonts/             bundled, so the game works offline
       css/style.css
       js/
         main.js          game flow and loop
@@ -41,12 +42,25 @@ Modules need a local server, so opening the file directly will not work:
 
 Every push to `main` that changes `src/` deploys to GitHub Pages through `.github/workflows/pages.yml`.
 
-## Tauri
+## Desktop and mobile apps
 
-With Rust and the Tauri 2 prerequisites installed, from this folder:
+`src-tauri/` wraps the same `src/` with Tauri 2, so the website and the apps share one codebase.
+`.github/workflows/apps.yml` builds them when `src-tauri/` changes, when started by hand from the Actions tab, or on a `v*` tag:
 
-    cargo install tauri-cli --version "^2.0.0" --locked
-    cargo tauri init --frontend-dist ../src
+| Platform | File |
+| --- | --- |
+| Windows | `.exe` installer |
+| macOS (Intel and Apple Silicon) | `.dmg` |
+| Linux | `.AppImage`, `.deb` |
+| Android | `.apk` |
 
-Leave the dev URL and the build commands blank, then run `cargo tauri dev`.
-Fonts load from Google Fonts. Bundle them in `src/` for offline use.
+Each run keeps its files under Artifacts. A `v*` tag also puts them in a draft release. Set the version in `src-tauri/tauri.conf.json`.
+
+Nothing is signed with a paid certificate, so Windows and macOS warn on first open. The APK is signed with a throwaway key unless the secrets `ANDROID_KEYSTORE` (base64 of a keystore with alias `namlo`) and `ANDROID_KEYSTORE_PASSWORD` are set. Without them, uninstall the old APK before installing a newer one.
+
+To run the desktop app locally you need Rust, Node and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/):
+
+    npm install
+    npm run dev
+
+Icons come from `src-tauri/app-icon.png`: `npx tauri icon src-tauri/app-icon.png`.
