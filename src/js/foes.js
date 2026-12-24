@@ -1,11 +1,11 @@
-// Monkeys, buffalo, boar, crocodiles, thrown fruit and rolling rocks.
+// Monkeys, buffalo, boar, crocodiles, pigeons, tempos, thrown fruit and rolling rocks.
 import { T, MOVE, clamp, hit } from './config.js';
 import { game } from './state.js';
 import { key } from './input.js';
 import { burst, dust } from './effects.js';
 import { sfx } from './audio.js';
 import { hurt } from './player.js';
-const { abs, sign } = Math;
+const { abs, sign, sin } = Math;
 
 const brains = {
   monkey(f, p, dt) {
@@ -32,7 +32,20 @@ const brains = {
       if (f.y > f.home) { f.y = f.home; f.s = 'graze'; f.t = 1.3; burst(f.x + 17, game.level.water, '#cfeef2', 8, 150); }
     }
   },
+  pigeon(f, p, dt) {                              // flutters back and forth in waves
+    f.home ??= f.y;
+    f.x += f.d * 78 * dt; f.gait += 78 * dt; f.y = f.home + sin(f.gait / 42) * 26;
+    if (f.x < f.a || f.x + f.w > f.b) { f.x = clamp(f.x, f.a, f.b - f.w); f.d *= -1; }
+  },
+  tempo(f, p, dt) {                               // three-wheeler: drives its stretch of road, and honks at you
+    if (f.s === 'dizzy') { if (f.t < 0) { f.s = 'graze'; f.rest = .4; } return; }
+    if ((f.rest -= dt) > 0) return;
+    f.x += f.d * 135 * dt; f.gait += 135 * dt;
+    if (f.t < 0 && abs(p.x - f.x) < 260 && abs(p.y - f.y) < 60) { f.t = 2.6; sfx('honk'); }
+    if (f.x < f.a || f.x + f.w > f.b) { f.x = clamp(f.x, f.a, f.b - f.w); f.d *= -1; f.rest = .8; }
+  },
 };
+const TOUGH = ['buffalo', 'tempo'];               // stunned by a stomp, never knocked out
 function charger(f, p, dt, speed, warn) {          // grazes, warns, then charges along its patch
   const mid = f.w / 2, near = abs(p.x - f.x - mid) < 230 && abs(p.y + p.h - f.y - f.h) < 90;
   if (f.s === 'graze' && near && f.t < 0) { f.s = 'warn'; f.t = warn; f.d = sign(p.x + 11 - f.x - mid) || 1; }
@@ -47,7 +60,7 @@ function stomp(f, p) {
   p.vy = key.j ? -MOVE.jump : -430; p.cut = 0; p.hook = null; p.a.sq = -.2;
   sfx('stomp'); burst(f.x + f.w / 2, f.y, '#fff3dc', 8);
   if (f.kind === 'croc') f.vy = Math.max(f.vy, 260);                               // knocked back under
-  else if (f.kind !== 'buffalo') { f.out = 1; f.vy = -260; f.vx = p.f * 90; f.spin = 0; } else { f.s = 'dizzy'; f.t = 2.4; }
+  else if (!TOUGH.includes(f.kind)) { f.out = 1; f.vy = -260; f.vx = p.f * 90; f.spin = 0; } else { f.s = 'dizzy'; f.t = 2.4; }
 }
 function updateRocks(p, dt) {
   const r0 = game.level.data.rockfall;

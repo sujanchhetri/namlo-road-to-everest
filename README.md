@@ -1,8 +1,39 @@
-# Namlo: Road to Everest
+<div align="center">
 
-A 2D platformer set across Nepal, named after the head strap porters use to carry a doko basket. World 1 is Pokhara, World 2 is Chitwan. Each world opens when the one before it is finished. Plain JavaScript modules on a canvas, no build step and no game library.
+<a href="https://sujanchhetri.github.io/namlo-road-to-everest/"><img src="docs/banner.jpg" alt="Namlo: Road to Everest. A porter faces the Lakhey in Durbar Square at dusk." width="100%"></a>
 
-**Play it:** https://sujanchhetri.github.io/namlo-road-to-everest/
+<h3>A 2D platformer set across Nepal</h3>
+
+[![Play in the browser](https://img.shields.io/badge/Play_in_the_browser-c8283c?style=for-the-badge)](https://sujanchhetri.github.io/namlo-road-to-everest/)
+
+![JavaScript](https://img.shields.io/badge/JavaScript-no_build_step-ffb21e?style=flat-square&labelColor=3a1030)
+![Canvas](https://img.shields.io/badge/Canvas-no_game_library-ffb21e?style=flat-square&labelColor=3a1030)
+![Tauri 2](https://img.shields.io/badge/Tauri_2-Windows_%7C_macOS_%7C_Linux_%7C_Android-ffb21e?style=flat-square&labelColor=3a1030)
+
+[Worlds](#worlds) · [Controls](#controls) · [Run it](#run-it) · [Layout](#layout) · [Common changes](#common-changes) · [Apps](#desktop-and-mobile-apps)
+
+</div>
+
+Named after the head strap porters use to carry a doko basket. Run, climb, swing and stomp your way from Phewa Lake towards Everest.
+
+## Worlds
+
+Each world opens when the one before it is finished.
+
+| 1. Pokhara | 2. Chitwan | 3. Kathmandu |
+| :---: | :---: | :---: |
+| <img src="docs/pokhara.jpg" alt="Pokhara: Machhapuchhre at sunrise"> | <img src="docs/chitwan.jpg" alt="Chitwan: misty jungle and elephant grass"> | <img src="docs/kathmandu.jpg" alt="Kathmandu: Durbar Square at dusk"> |
+| Lake boats, rockfalls and a hilltop pagoda | Crocodiles, wild boar and an elephant ride | Bouncy awnings, rooftops, tempos and a chariot on Indra Jatra night |
+| **Boss:** Thulo Bandar | **Boss:** Gaida the rhino | **Boss:** the Lakhey |
+
+## Controls
+
+| Action | Keyboard | Touch |
+| --- | --- | --- |
+| Run | Arrow keys, or A and D | Left and right buttons |
+| Jump, wall jump | Space, W, Z or Up | Jump |
+| Hook onto a ring | Hold X, K or Shift | Hold Hook |
+| Pause | P or Esc | Pause button |
 
 ## Run it
 
@@ -23,7 +54,7 @@ Modules need a local server, so opening the file directly will not work:
         save.js          best times and which worlds are open
         world.js         turns level data into live objects
         player.js        movement, hook, collisions, pickups
-        foes.js          monkeys, buffalo, boar, crocodiles, fruit, rocks
+        foes.js          monkeys, buffalo, boar, crocodiles, pigeons, tempos, fruit, rocks
         boss.js          boss fights: gates, contact, stomps, shockwaves
         bosses/          each boss's own moves
         effects.js       particles and labels
@@ -31,12 +62,12 @@ Modules need a local server, so opening the file directly will not work:
         audio.js         sound effects and music
         ui.js            HUD, panels and the world map
         levels/          level data only, in tiles; index.js sets the world order
-        draw/            canvas, scene, scenery, jungle, flag, hero, foes, boss, plus backdrops/ and bosses/
+        draw/            canvas, scene, scenery, jungle, city, flag, hero, foes, boss, plus backdrops/ and bosses/
 
 ## Common changes
 
 - Game feel: `MOVE` in `js/config.js`
-- New world: copy a file in `js/levels/`, add it to `js/levels/index.js`, and set its colours in `look`. A new backdrop goes in `js/draw/backdrops/` and is registered in `js/draw/scene.js`. Boats, rings, bridge, rockfall and boss are all optional.
+- New world: copy a file in `js/levels/`, add it to `js/levels/index.js`, and set its colours in `look`. A new backdrop goes in `js/draw/backdrops/` and is registered in `js/draw/scene.js`. Boats, awnings, rings, bridge, rockfall and boss are all optional.
 - New enemy: add behaviour to `brains` in `js/foes.js`, a size in `js/world.js` and a drawing in `js/draw/foes.js`
 - Boss: place, name and hits are `boss` in the level file. Its moves go in `js/bosses/` (registered in `js/boss.js`) and its drawing in `js/draw/bosses/` (registered in `js/draw/boss.js`).
 

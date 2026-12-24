@@ -3,21 +3,22 @@ import { T } from './config.js';
 import { game } from './state.js';
 import { hud } from './ui.js';
 
-const FOE_SIZE = { monkey: { w: 28, h: 30 }, buffalo: { w: 62, h: 40 }, boar: { w: 46, h: 30 }, croc: { w: 34, h: 66 } };
-const BOSS_SIZE = { bandar: { w: 64, h: 62 }, gaida: { w: 108, h: 68 } };
+const FOE_SIZE = { monkey: { w: 28, h: 30 }, buffalo: { w: 62, h: 40 }, boar: { w: 46, h: 30 }, croc: { w: 34, h: 66 }, pigeon: { w: 28, h: 22 }, tempo: { w: 72, h: 50 } };
+const BOSS_SIZE = { bandar: { w: 64, h: 62 }, gaida: { w: 108, h: 68 }, lakhey: { w: 58, h: 70 } };
 
 // Every part of a level below solids and camps is optional.
 export function loadLevel(d) {
   const L = {
     data: d, width: d.width * T, water: d.water * T, finish: d.finish * T,
-    solids: d.solids.map(([x, w, y]) => ({ x: x * T, y: y * T, w: w * T, h: (24 - y) * T })),
+    solids: d.solids.map(([x, w, y, style]) => ({ style, x: x * T, y: y * T, w: w * T, h: (24 - y) * T })),
     ledges: (d.ledges ?? []).map(([x, y, w, legs]) => ({ x: x * T, y: y * T, w: w * T, h: 12, legs: legs * T || (y > 11 ? 80 : 96) })),
-    boats: (d.boats ?? []).map(([a, b, s, color]) => ({ boat: 1, elephant: color === 'elephant', x: a * T, y: (d.water - (color === 'elephant' ? 2.1 : .9)) * T, w: 3.3 * T, h: 14, a: a * T, b: b * T, s, dir: 1, v: 0, color })),
+    awnings: (d.awnings ?? []).map(([x, y, w]) => ({ awning: 1, x: x * T, y: y * T, w: w * T, h: 12, k: 0 })),
+    boats: (d.boats ?? []).map(([a, b, s, color, y]) => ({ boat: 1, elephant: color === 'elephant', rath: color === 'rath', x: a * T, y: (y ?? d.water - (color === 'elephant' ? 2.1 : .9)) * T, w: 3.3 * T, h: 14, a: a * T, b: b * T, s, dir: 1, v: 0, color })),
     planks: Array.from({ length: d.bridge?.planks ?? 0 }, (_, i) => ({ plank: 1, x: (d.bridge.x + i) * T, y: bridgeY(d.bridge, i + .5), w: T, h: 10, t: -1, dy: 0 })),
     rings: (d.rings ?? []).map(([x, y]) => ({ x: x * T, y: y * T })),
     camps: d.camps.map(([x, y]) => ({ x: x * T, y: y * T })),
   };
-  L.oneWay = [...L.ledges, ...L.boats, ...L.planks];
+  L.oneWay = [...L.ledges, ...L.awnings, ...L.boats, ...L.planks];
   game.level = L;
 }
 export const bridgeY = (b, i) => b.y * T + Math.sin((i / b.planks) * Math.PI) * 22;

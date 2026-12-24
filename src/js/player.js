@@ -94,6 +94,7 @@ function collide(p, mv, dt) {
   if (vy >= 0) for (const s of oneWay) {
     const y = s.y + (s.dy || 0);
     if (s.dy > 4 || p.x + p.w <= s.x + 2 || p.x >= s.x + s.w - 2 || was > y + 4 || p.y + p.h < y) continue;
+    if (s.awning) { p.y = y - p.h; p.vy = -M.bounce; p.cut = p.coy = 0; p.hook = p.last = null; p.a.sq = -.3; s.k = 1; sfx('bounce'); continue; }
     land(y);
     if (s.boat) p.ride = s;
     if (s.plank && s.t < 0) s.t = 0;

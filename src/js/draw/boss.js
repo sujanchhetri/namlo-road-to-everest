@@ -5,8 +5,9 @@ import { fighting } from '../boss.js';
 import { x, ell, line } from './canvas.js';
 import { bandar } from './bosses/bandar.js';
 import { gaida } from './bosses/gaida.js';
+import { lakhey } from './bosses/lakhey.js';
 const { sin, abs } = Math;
-const figures = { bandar, gaida };
+const figures = { bandar, gaida, lakhey };
 
 let shut = 0;
 function gate(px, ground) {                      // bamboo poles that rise from the ground
@@ -31,7 +32,7 @@ export function boss(see) {
   if (!b.on || !see(b.x, b.w)) return;
   for (const w of b.waves) wave(w);
   const cx = b.x + b.w / 2;
-  if (!b.beaten) { const k = clamp(1 - (b.ground - b.y - b.h) / 260, .4, 1); ell('#3a103033', cx, b.ground + 1, b.w * .53 * k, 4 * k); }
+  if (!b.beaten && !b.hidden) { const k = clamp(1 - (b.ground - b.y - b.h) / 260, .4, 1); ell('#3a103033', cx, b.ground + 1, b.w * .53 * k, 4 * k); }
   x.save(); x.translate(cx, b.y + b.h);
   if (b.spin) { x.translate(0, -32); x.rotate(b.spin * b.d); x.translate(0, 32); }
   if (b.s === 'hit') x.globalAlpha = sin(game.clock * 50) > 0 ? 1 : .55;

@@ -4,12 +4,14 @@ import { game } from '../state.js';
 import { bridgeY } from '../world.js';
 import { x, view, poly, rect, ell, rr, line, rnd } from './canvas.js';
 import { flagpole } from './flag.js';
+import { paving } from './city.js';
 const { sin, abs } = Math;
 
 export function ground(s){
   const {W,H}=view,{cam}=game;
   const L=game.level.data.look,[mortar,...stone]=L.ground,[dark,light,blade]=L.grass,top=s.y,b=cam.y+H+4;rect(mortar,s.x,top,s.w,b-top);
   for(let yy=top+16,r=0;yy<Math.min(b,s.y+s.h);yy+=20,r++)for(let xx=s.x-(r%2)*17;xx<s.x+s.w;xx+=34){if(xx>cam.x+W||xx<cam.x-40)continue;const l=Math.max(xx+1,s.x),q=Math.min(xx+32,s.x+s.w);if(q-l>3)rr(stone[Math.floor(rnd(xx*.13+yy)*4)],l,yy,q-l,18,4)}
+  if(L.paved)return paving(s);
   rect(dark,s.x,top,s.w,14);rect(light,s.x,top,s.w,6);
   for(let i=s.x+6;i<s.x+s.w-4;i+=13){if(i<cam.x-20||i>cam.x+W+20)continue;const h=5+rnd(i)*7,near=i-game.p.x-11,w=sin(game.clock*2+i*.03)*2+(abs(near)<26&&abs(game.p.y+38-top)<6?Math.sign(near||1)*(26-abs(near))*.22:0);line(blade,2,i,top+1,i+w,top-h);poly(dark,i-5,top+13,i+7,top+13,i+1,top+19+rnd(i)*5)}
 }
@@ -48,7 +50,7 @@ export function boat(b){
   poly(b.color,b.x-14,y-3,b.x+b.w+14,y-3,b.x+b.w-4,y+24,b.x+4,y+24);rect('#fff3dc',b.x-10,y+2,b.w+20,4);rr('#8a5a38',b.x-2,y-2,b.w+4,7,2);
   for(let i=0;i<4;i++){const q=(t*.8+i/4)%1,side=b.dir>0?-1:1;x.globalAlpha=.7*(1-q);rect('#fff0d8',(side<0?b.x-10:b.x+b.w-6)+side*q*46,game.level.water-1+i,18-q*8,2);x.globalAlpha=1}
 }
-export const bobAt=b=>sin(game.clock*1.9+b.a)*2;
+export const bobAt=b=>b.rath?0:sin(game.clock*1.9+b.a)*2;
 export function ledge(l){for(const o of[8,l.w-8])line('#6b4030',5,l.x+o,l.y+8,l.x+o,l.y+l.legs);rr('#b57a45',l.x,l.y,l.w,12,3);rect('#dca56c',l.x+3,l.y+1,l.w-6,4)}
 export function lake(){
   const {W,H}=view,{cam,clock:t}=game,y0=game.level.water;if(cam.y+H<=y0)return;

@@ -1,7 +1,7 @@
-// Monkeys, buffalo, boar, crocodiles, fruit and rocks.
+// Monkeys, buffalo, boar, crocodiles, pigeons, tempos, fruit and rocks.
 import { TAU, ease } from '../config.js';
 import { game } from '../state.js';
-import { x, poly, ell, line, limb, stride } from './canvas.js';
+import { x, poly, ell, rect, line, limb, stride } from './canvas.js';
 const { sin, cos } = Math;
 
 function monkey(f) {
@@ -91,7 +91,30 @@ function croc(f) {
   ell('#6d8a4c', -13, 30, 4.6); ell('#ffcf4a', -13.6, 29.6, 2.6); line('#1a0d14', 1.4, -13.6, 27.8, -13.6, 31.4);
   x.restore();
 }
-const draws = { monkey, buffalo, boar, croc };
+function pigeon(f) {
+  const t = game.clock, w = f.out ? 9 : sin(t * 17 + f.a) * 11;
+  x.save(); x.translate(f.x + 14, f.y + 12); if (f.out) x.rotate(f.spin * f.d); x.scale(f.d, 1);
+  poly('#6d7089', -8, -1, -19, -4, -18, 4, -7, 4); poly('#5b5e78', -3, -2, 5, -2, -7, -2 - w);
+  ell('#9da1b8', 0, 1, 11, 7); ell('#4f8f86', 8, -3, 5, 5.4); ell('#7d82a0', 11, -6, 5); poly('#f0b06a', 15, -7, 20, -4.6, 15, -4);
+  poly('#c3c6d6', -5, -1, 6, -1, -4, -3 - w); line('#5b5e78', 1.8, -4, -2 - w * .5, 3, -1 - w * .4);
+  if (f.out) line('#1a0d14', 1.3, 10, -8, 13, -5); else { ell('#ff8a3c', 12, -6.6, 1.9); ell('#1a0d14', 12.2, -6.6, 1); }
+  line('#e8735c', 1.6, -1, 7, -4, 10); line('#e8735c', 1.6, 3, 7, 0, 10); x.restore();
+}
+function tempo(f) {                              // the electric Safa tempo
+  const t = game.clock, off = f.s === 'dizzy', j = off ? 3 : f.rest > 0 ? 0 : sin(t * 34) * .7;
+  x.save(); x.translate(f.x + 36, f.y + 50); ell('#3a103033', 0, 1, 40, 3.5); x.scale(f.d, 1);
+  if (!off) poly('#ffe9a02e', 34, -18, 96, -34, 96, 0, 34, -12);
+  x.translate(0, j);
+  poly('#2f9a5c', -36, -8, -36, -44, -30, -49, 18, -49, 28, -28, 36, -22, 36, -8); poly('#fff3dc', -36, -49, 20, -49, 23, -43, -36, -43);
+  rect('#fff3dc', -36, -21, 70, 4); poly('#ffe2a0', 8, -40, 17, -40, 24, -26, 8, -26);
+  for (const q of [-31, -12]) { rect('#ffe2a0', q, -40, 16, 14); ell('#4a2a44', q + 8, -30, 5, 5.4); ell('#4a2a44', q + 8, -36, 3.8); }
+  ell('#4a2a44', 14, -32, 4); ell(off ? '#8f7f92' : '#fff6c8', 34, -15, 3.4); rect('#3a2030', -38, -10, 76, 4);
+  x.translate(0, -j);
+  for (const q of [-24, 25]) { ell('#1d1420', q, -7, 8); ell('#b9a59b', q, -7, 3.6); const a = f.gait / 8; line('#1d1420', 1.6, q - 3 * cos(a), -7 - 3 * sin(a), q + 3 * cos(a), -7 + 3 * sin(a)); }
+  if (off) for (let i = 0; i < 4; i++) { const q = (t * .9 + i / 4) % 1; x.globalAlpha = .7 * (1 - q); ell('#e9d7f0', 24 + sin(q * 6 + i) * 5, -30 - q * 34, 4 + q * 8); x.globalAlpha = 1; }
+  x.restore();
+}
+const draws = { monkey, buffalo, boar, croc, pigeon, tempo };
 export function foes(see) {
   for (const f of game.foes) if (f.on && see(f.x)) draws[f.kind](f);
   for (const f of game.fruit) { ell('#7da33a', f.x + 6, f.y + 6, 7); ell('#b5d45e', f.x + 4, f.y + 4, 3); }

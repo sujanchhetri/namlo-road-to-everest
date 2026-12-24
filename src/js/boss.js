@@ -8,9 +8,10 @@ import { hurt } from './player.js';
 import { go, face } from './bosses/common.js';
 import bandar from './bosses/bandar.js';
 import gaida from './bosses/gaida.js';
+import lakhey from './bosses/lakhey.js';
 const { sign } = Math;
 
-const kinds = { bandar, gaida };
+const kinds = { bandar, gaida, lakhey };
 const WAVE = 215;                                // shockwave speed
 export const fighting = b => !!b && b.s !== 'wait' && !b.beaten;
 
@@ -49,7 +50,7 @@ export function updateBoss(dt) {
   (kind.states[b.s] ?? shared[b.s])(b, p, dt, kind);
   if (b.beaten) return;
   if (fighting(b)) { const x = clamp(p.x, b.lo, b.hi - p.w); if (x !== p.x) { p.x = x; p.vx = 0; } }  // gates are shut
-  if (hit({ x: p.x + 3, y: p.y, w: p.w - 6, h: p.h }, { x: b.x + 8, y: b.y + 4, w: b.w - 16, h: b.h - 4 })) {
+  if (!b.hidden && hit({ x: p.x + 3, y: p.y, w: p.w - 6, h: p.h }, { x: b.x + 8, y: b.y + 4, w: b.w - 16, h: b.h - 4 })) {
     if (p.vy > 40 && p.vy > b.vy && p.y + p.h - b.y < 26) stomped(b, p, kind);
     else if (b.s !== 'dizzy' && b.s !== 'hit' && !b.retreat) hurt(0, sign(p.x + 11 - b.x - b.w / 2) || -1);
   }

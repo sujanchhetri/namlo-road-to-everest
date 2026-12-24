@@ -18,6 +18,7 @@ const $ = i => document.getElementById(i);
 
 function movePlatforms(dt) {
   for (const b of game.level.boats) { b.v = b.dir * b.s; b.x += b.v * dt; if (b.x > b.b) b.dir = -1; if (b.x < b.a) b.dir = 1; }
+  for (const a of game.level.awnings) a.k *= 1 - 7 * dt;
   for (const q of game.level.planks) if (q.t >= 0) { q.t += dt; if (q.t > .55) q.dy += (q.t - .55) * 900 * dt + 60 * dt; if (q.t > 3.2) { q.t = -1; q.dy = 0; } }
 }
 function step(dt) {
