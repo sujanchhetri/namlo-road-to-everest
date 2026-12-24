@@ -2,6 +2,8 @@
 
 A 2D platformer set across Nepal, named after the head strap porters use to carry a doko basket. World 1 is Pokhara. Plain JavaScript modules on a canvas, no build step and no game library.
 
+**Play it:** https://sujanchhetri.github.io/namlo-road-to-everest/
+
 ## Run it
 
 Modules need a local server, so opening the file directly will not work:
@@ -32,6 +34,10 @@ Modules need a local server, so opening the file directly will not work:
 - Game feel: `MOVE` in `js/config.js`
 - New world: copy `js/levels/pokhara.js`, then load it in `js/main.js`. The backdrop is still Pokhara's, so a new world also needs its own in `js/draw/backdrop.js`.
 - New enemy: add behaviour to `brains` in `js/foes.js`, a size in `js/world.js` and a drawing in `js/draw/foes.js`
+
+## Hosting
+
+Every push to `main` that changes `src/` deploys to GitHub Pages through `.github/workflows/pages.yml`.
 
 ## Tauri
 
