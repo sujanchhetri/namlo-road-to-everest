@@ -5,6 +5,7 @@ import pokhara from './levels/pokhara.js';
 import { loadLevel, reset, spawn, totalGold } from './world.js';
 import { updatePlayer } from './player.js';
 import { updateFoes } from './foes.js';
+import { updateBoss, fighting } from './boss.js';
 import { updateEffects, burst } from './effects.js';
 import { initInput, key, edge, clearKeys } from './input.js';
 import { startAudio, sfx, toggleSound } from './audio.js';
@@ -14,8 +15,8 @@ import { draw } from './draw/scene.js';
 import { animateHero } from './draw/hero.js';
 const $ = i => document.getElementById(i);
 
-const BEST = 'namlo.best', OLD_BEST = 'himalrun.best'; // old key: the game was first called Himal Run
-let best = null; try { best = JSON.parse(localStorage.getItem(BEST) ?? localStorage.getItem(OLD_BEST)); } catch {}
+const BEST = 'namlo.best.boss';                    // new key: times from before the boss was added are not comparable
+let best = null; try { best = JSON.parse(localStorage.getItem(BEST)); } catch {}
 
 function movePlatforms(dt) {
   for (const b of game.level.boats) { b.v = b.dir * b.s; b.x += b.v * dt; if (b.x > b.b) b.dir = -1; if (b.x < b.a) b.dir = 1; }
@@ -27,15 +28,17 @@ function step(dt) {
   if (game.mode === 'win') game.winT += dt;
   if (game.mode === 'play') {
     game.time += dt;
-    updatePlayer(dt); updateFoes(dt);
+    updatePlayer(dt); updateFoes(dt); updateBoss(dt);
     if (game.p.x > game.level.finish && game.p.g) win();
   }
   game.raised.forEach((v, i) => { if (i <= game.camp && v < 1) game.raised[i] = Math.min(1, v + dt * 1.6); });
   animateHero(game.p, dt);
 }
 function moveCamera(dt) {
-  const { p, cam, level } = game, { W, H } = view;
-  const tx = p.x - W * (game.mode === 'title' ? .5 : .4) + clamp(p.vx * .16, -50, 60), ty = Math.min(p.y - H * .56, 17 * T - H);
+  const { p, cam, level, boss: b } = game, { W, H } = view;
+  let tx = p.x - W * (game.mode === 'title' ? .5 : .4) + clamp(p.vx * .16, -50, 60);
+  if (fighting(b)) tx = clamp((p.x + b.x + b.w / 2 - W) / 2, p.x - W + 90, p.x - 70);   // keep both in view
+  const ty = Math.min(p.y - H * .56, 17 * T - H);
   cam.x += (clamp(tx, -4 * T, level.width - W) - cam.x) * ease(dt, 5);
   cam.y += (ty - cam.y) * ease(dt, p.g ? 5 : 3.5);
 }
@@ -64,7 +67,7 @@ function boot(saved) {
   loadLevel(pokhara); reset();
   if (saved?.camp >= 0) {
     Object.assign(game, { camp: Math.min(saved.camp, game.level.camps.length - 1), gold: saved.gold, time: saved.time, mode: 'pause' });
-    game.items.forEach((i, n) => { i.on = saved.on[n]; });
+    game.items.forEach((i, n) => { i.on = saved.on[n] ?? 1; });
     spawn(); game.cam.x = game.p.x - 100; hud(); closePanel();
     panel('Paused', 'The game was updated. Carry on from your last checkpoint.', 'Resume');
   }

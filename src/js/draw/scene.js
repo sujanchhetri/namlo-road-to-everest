@@ -6,6 +6,7 @@ import { backdrop } from './backdrop.js';
 import * as S from './scenery.js';
 import { flagpole } from './flag.js';
 import { foes } from './foes.js';
+import { boss } from './boss.js';
 import { hero } from './hero.js';
 
 const props = { house: S.house, tree: S.tree, pagoda: S.pagoda };
@@ -31,7 +32,7 @@ export function draw() {
   for (const l of L.ledges) if (see(l.x, l.w)) S.ledge(l);
   for (const b of L.boats) if (see(b.x, b.w)) S.boat(b);
   for (const i of game.items) if (i.on && see(i.x)) S.item(i);
-  foes(see);
+  boss(see); foes(see);
   x.save(); if (p.ride) x.translate(0, S.bobAt(p.ride)); hero(); x.restore();
 
   for (const b of game.bits) { x.globalAlpha = clamp(b.t * 2, 0, b.puff ? .6 : 1); if (b.petal) ell(b.c, b.x, b.y, b.r * 1.3, b.r * .7, b.a); else ell(b.c, b.x, b.y, b.r); }

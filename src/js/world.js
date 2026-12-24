@@ -32,7 +32,14 @@ const makeFoes = d => d.foes.map(f => ({
   d: -1, s: 'graze', t: 1, rest: 0, gait: 0, look: 0, on: 1,
 }));
 
+function makeBoss({ boss: b }) {
+  const w = 64, h = 62;
+  return b && { x: b.x * T - w / 2, y: b.y * T - h, w, h, ground: b.y * T, lo: b.from * T, hi: b.to * T,
+    hp: b.hp, max: b.hp, s: 'wait', t: 0, d: -1, vx: 0, vy: 0, shots: 0, leaps: 0, retreat: 0, waves: [], sq: 0, spin: 0, on: 1, beaten: 0 };
+}
+
 export function spawn() {
+  if (!game.boss?.beaten) game.boss = makeBoss(game.level.data);
   const c = game.level.camps[game.camp];
   game.p = {
     x: c.x + 30, y: c.y - 38, w: 22, h: 38, vx: 0, vy: 0, f: 1, g: 0, ride: null,
@@ -43,7 +50,7 @@ export function spawn() {
 }
 export function reset() {
   const d = game.level.data;
-  Object.assign(game, { items: makeItems(d), foes: makeFoes(d), camp: 0, raised: d.camps.map(() => 0), time: 0, gold: 0, falls: 0, hearts: 3, rocks: [], fruit: [], bits: [], pops: [], winT: 0 });
+  Object.assign(game, { boss: null, items: makeItems(d), foes: makeFoes(d), camp: 0, raised: d.camps.map(() => 0), time: 0, gold: 0, falls: 0, hearts: 3, rocks: [], fruit: [], bits: [], pops: [], winT: 0 });
   for (const q of game.level.planks) { q.t = -1; q.dy = 0; }
   spawn();
   game.cam.x = -60; game.cam.y = game.p.y - 300;

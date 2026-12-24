@@ -22,18 +22,20 @@ Modules need a local server, so opening the file directly will not work:
         world.js         turns level data into live objects
         player.js        movement, hook, collisions, pickups
         foes.js          monkeys, buffalo, fruit, rocks
+        boss.js          boss fight: states, shockwaves, arena gates
         effects.js       particles and labels
         input.js         keyboard and touch
         audio.js         sound effects and music
         ui.js            HUD and panels
         levels/pokhara.js   level data only, in tiles
-        draw/            canvas, scene, backdrop, scenery, flag, hero, foes
+        draw/            canvas, scene, backdrop, scenery, flag, hero, foes, boss
 
 ## Common changes
 
 - Game feel: `MOVE` in `js/config.js`
 - New world: copy `js/levels/pokhara.js`, then load it in `js/main.js`. The backdrop is still Pokhara's, so a new world also needs its own in `js/draw/backdrop.js`.
 - New enemy: add behaviour to `brains` in `js/foes.js`, a size in `js/world.js` and a drawing in `js/draw/foes.js`
+- Boss: place, name and hits are `boss` in the level file, attacks are `states` in `js/boss.js`, the drawing is `js/draw/boss.js`. Leave `boss` out for a world without one.
 
 ## Hosting
 
