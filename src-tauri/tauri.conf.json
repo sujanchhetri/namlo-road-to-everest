@@ -5,6 +5,7 @@
   "identifier": "com.najusdigital.namlo",
   "build": { "frontendDist": "../src" },
   "app": {
+    "withGlobalTauri": true,
     "windows": [{ "title": "Namlo: Road to Everest", "width": 1100, "height": 640, "minWidth": 360, "minHeight": 400 }],
     "security": { "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost" }
   },

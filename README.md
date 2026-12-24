@@ -67,6 +67,7 @@ Modules need a local server, so opening the file directly will not work:
       index.html
       fonts/             bundled, so the game works offline
       css/style.css
+      img/               world map pictures
       js/
         main.js          game flow and loop
         config.js        movement values and helpers
@@ -88,7 +89,7 @@ Modules need a local server, so opening the file directly will not work:
 ## Common changes
 
 - Game feel: `MOVE` in `js/config.js`
-- New world: copy a file in `js/levels/`, add it to `js/levels/index.js`, and set its colours in `look`. A new backdrop goes in `js/draw/backdrops/` and is registered in `js/draw/scene.js`. Boats, awnings, rings, bridge, rockfall, winds and boss are all optional.
+- New world: copy a file in `js/levels/`, add it to `js/levels/index.js`, put its world map picture in `img/` under the level's `id` (900 x 420 `.jpg`), and set its colours in `look`. A new backdrop goes in `js/draw/backdrops/` and is registered in `js/draw/scene.js`. Boats, awnings, rings, bridge, rockfall, winds and boss are all optional.
 - Wind: `winds` in the level file places the gusts and updrafts, and `windPush`, `windFly` and `windLift` in `js/config.js` set how strong they are.
 - New enemy: add behaviour to `brains` in `js/foes.js`, a size in `js/world.js` and a drawing in `js/draw/foes.js`
 - Boss: place, name and hits are `boss` in the level file. Its moves go in `js/bosses/` (registered in `js/boss.js`) and its drawing in `js/draw/bosses/` (registered in `js/draw/boss.js`).

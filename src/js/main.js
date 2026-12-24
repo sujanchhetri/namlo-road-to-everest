@@ -11,7 +11,7 @@ import { updateBoss, fighting } from './boss.js';
 import { updateEffects, burst } from './effects.js';
 import { initInput, key, edge, clearKeys } from './input.js';
 import { startAudio, sfx, toggleSound } from './audio.js';
-import { hud, panel, showMap, closePanel, updateUi, fmt } from './ui.js';
+import { hud, panel, showMap, mapShown, clearHud, closePanel, updateUi, fmt } from './ui.js';
 import { view, resize } from './draw/canvas.js';
 import { draw } from './draw/scene.js';
 import { animateHero } from './draw/hero.js';
@@ -50,7 +50,15 @@ function start(i) {                              // begin a world from the start
 function resume() { startAudio(); closePanel(); game.mode = 'play'; }
 function openMap() {
   startAudio(); game.mode = 'title';
-  showMap(worlds.map((w, i) => ({ name: w.name, intro: w.intro, open: isOpen(i), best: bestTime(i), before: worlds[i - 1]?.name })), start);
+  showMap(worlds.map((w, i) => ({ id: w.id, name: w.name, intro: w.intro, open: isOpen(i), best: bestTime(i), before: worlds[i - 1]?.name })), start, openTitle);
+}
+const inApp = window.__TAURI__?.core;            // the desktop and Android apps can close themselves, a web page cannot
+function openTitle() {
+  const next = worlds.findIndex((w, i) => isOpen(i) && !bestTime(i));               // -1 once every world is finished
+  game.mode = 'title'; reset(); clearKeys(); clearHud();
+  panel('Namlo', 'Carry your doko across Nepal, from Phewa Lake towards Everest.',
+    next === 0 ? ['Start', () => start(0)] : next > 0 ? [`Play ${worlds[next].name}`, () => start(next)] : undefined,
+    ['World map', openMap], inApp && ['Quit', () => inApp.invoke('quit')]);
 }
 function win() {
   const i = game.world, next = worlds[i + 1];
@@ -59,10 +67,12 @@ function win() {
   const record = finish(i, game.time), again = ['Play again', () => start(i)];
   setTimeout(() => panel(next ? `${game.level.data.name} done!` : 'You made it!',
     `Time ${fmt(game.time)}${record ? ', your best yet' : `, best ${fmt(bestTime(i))}`}. Marigolds ${game.gold} of ${totalGold()}. Rests taken: ${game.falls}.`,
-    ...(next ? [[`Go to ${next.name}`, () => start(i + 1)], again] : [again, ['World map', openMap]])), 2600);
+    ...(next ? [[`Go to ${next.name}`, () => start(i + 1)], again] : [again]), ['World map', openMap]), 2600);
 }
+const HELP = matchMedia('(pointer:coarse)').matches ? 'Hold Hook near a ring to swing.' : 'Arrow keys or A/D to run, Space to jump, X or Shift to hook.';
 function pause() {
-  if (game.mode === 'play') { game.mode = 'pause'; clearKeys(); panel('Paused', 'Arrow keys or A/D to run, Space to jump, X or Shift to hook.', ['Resume', resume], ['World map', openMap]); }
+  if (mapShown()) return openTitle();
+  if (game.mode === 'play') { game.mode = 'pause'; clearKeys(); panel('Paused', `${HELP} Leaving now restarts this world next time.`, ['Resume', resume], ['World map', openMap], ['Quit', openTitle]); }
   else if (game.mode === 'pause') resume();
 }
 
@@ -80,8 +90,8 @@ function boot(saved) {
     Object.assign(game, { camp: Math.min(saved.camp, game.level.camps.length - 1), gold: saved.gold, time: saved.time, mode: 'pause' });
     game.items.forEach((i, n) => { i.on = saved.on[n] ?? 1; });
     spawn(); game.cam.x = game.p.x - 100; hud(); closePanel();
-    panel('Paused', 'The game was updated. Carry on from your last checkpoint.', ['Resume', resume], ['World map', openMap]);
-  } else panel('Namlo', 'Carry your doko across Nepal, from Phewa Lake towards Everest.', ['Start', () => (isOpen(1) ? openMap() : start(0))]);
+    panel('Paused', 'The game was updated. Carry on from your last checkpoint.', ['Resume', resume], ['World map', openMap], ['Quit', openTitle]);
+  } else openTitle();
   requestAnimationFrame(frame);
 }
 

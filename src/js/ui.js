@@ -13,22 +13,24 @@ export function hud() {
   $('gold').textContent = game.gold + '/' + totalGold();
 }
 function button(id, [text, act] = []) { const b = $(id); b.hidden = !text; if (text) { b.textContent = text; b.onclick = act; } }
-export function panel(title, text, main, other) {  // each button is [text, action]
+export function panel(title, text, main, other, third) {  // each button is [text, action]
   const first = game.mode === 'title';
   $('tip').classList.remove('on'); tip = '';
   $('sub').hidden = !first; $('map').hidden = true;
-  $('ttl').textContent = title; $('msg').textContent = text; button('go', main); button('alt', other);
+  $('ttl').textContent = title; $('msg').textContent = text; button('go', main); button('alt', other); button('quit', third);
   $('over').classList.toggle('low', game.mode === 'win'); $('over').classList.remove('atlas'); $('over').hidden = false;
 }
-export function showMap(stops, pick) {
-  panel('World map', 'Pick a world.', []);
-  $('sub').hidden = true; $('hud').hidden = true; $('boss').hidden = true; shown = null;
+export function clearHud() { $('hud').hidden = true; $('boss').hidden = true; shown = null; }
+export const mapShown = () => !$('over').hidden && !$('map').hidden;
+export function showMap(stops, pick, back) {
+  panel('World map', '', [], ['Back', back]);
+  $('sub').hidden = true; clearHud();
   $('over').classList.add('atlas'); $('map').hidden = false;
   $('map').replaceChildren(...stops.map((s, i) => {
-    const li = document.createElement('li'), b = document.createElement('button'), n = document.createElement('b'), t = document.createElement('span'), d = document.createElement('small');
+    const li = document.createElement('li'), b = document.createElement('button'), img = new Image(), n = document.createElement('b'), t = document.createElement('span'), d = document.createElement('small');
     n.textContent = s.open ? i + 1 : ''; if (!s.open) n.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="4.5" y="11" width="15" height="10" rx="2.5" fill="currentColor"/></svg>';
     t.textContent = s.name; d.textContent = !s.open ? `Finish ${s.before} to unlock` : s.best ? `Best ${fmt(s.best)}` : s.intro;
-    b.disabled = !s.open; b.onclick = () => pick(i); b.append(n, t, d); li.append(b); li.className = s.best ? 'done' : ''; return li;
+    b.disabled = !s.open; b.onclick = () => pick(i); img.src = `img/${s.id}.jpg`; img.alt = ''; img.draggable = false; b.append(img, n, t, d); li.append(b); li.className = s.best ? 'done' : ''; return li;
   }));
 }
 export function closePanel() { $('over').hidden = true; $('hud').hidden = false; }
