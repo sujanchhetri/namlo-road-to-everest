@@ -6,6 +6,7 @@ import { burst, dust, label, shake } from './effects.js';
 import { sfx } from './audio.js';
 import { hud } from './ui.js';
 import { spawn } from './world.js';
+import { windAt } from './wind.js';
 const { abs, sign, hypot } = Math;
 
 export function hurt(fell, dir = 0) {
@@ -55,6 +56,9 @@ function run(p, mv, dt) {
     p.vx = abs(p.vx) < f ? 0 : p.vx - sign(p.vx) * f;
   }
   p.vy = Math.min(p.vy + M.gravity * dt, M.maxFall);
+  const wind = windAt(p.x + 11, p.y + 19);
+  if (wind.east && !p.g && p.vx < M.windFly) p.vx = Math.min(p.vx + M.windPush * wind.east * dt, M.windFly);
+  if (wind.up && p.vy > -M.windLift) { p.vy = Math.max(p.vy - M.gravity * 1.9 * wind.up * dt, -M.windLift); p.cut = 0; }
   if (!key.j && p.vy < -230 && p.cut) { p.vy = -230; p.cut = 0; }     // short tap, short jump
   if (p.wall && !p.g && mv === p.wall && p.vy > M.wallSlide) p.vy = M.wallSlide;
 }

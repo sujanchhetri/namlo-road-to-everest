@@ -5,12 +5,14 @@ import { bridgeY } from '../world.js';
 import { x, view, poly, rect, ell, rr, line, rnd } from './canvas.js';
 import { flagpole } from './flag.js';
 import { paving } from './city.js';
+import { strata } from './mustang.js';
 const { sin, abs } = Math;
 
 export function ground(s){
   const {W,H}=view,{cam}=game;
-  const L=game.level.data.look,[mortar,...stone]=L.ground,[dark,light,blade]=L.grass,top=s.y,b=cam.y+H+4;rect(mortar,s.x,top,s.w,b-top);
-  for(let yy=top+16,r=0;yy<Math.min(b,s.y+s.h);yy+=20,r++)for(let xx=s.x-(r%2)*17;xx<s.x+s.w;xx+=34){if(xx>cam.x+W||xx<cam.x-40)continue;const l=Math.max(xx+1,s.x),q=Math.min(xx+32,s.x+s.w);if(q-l>3)rr(stone[Math.floor(rnd(xx*.13+yy)*4)],l,yy,q-l,18,4)}
+  const L=game.level.data.look,[mortar,...stone]=L.ground,[dark,light,blade]=L.grass,top=s.y,b=cam.y+H+4;
+  if(L.strata)strata(s);else rect(mortar,s.x,top,s.w,b-top);
+  if(!L.strata)for(let yy=top+16,r=0;yy<Math.min(b,s.y+s.h);yy+=20,r++)for(let xx=s.x-(r%2)*17;xx<s.x+s.w;xx+=34){if(xx>cam.x+W||xx<cam.x-40)continue;const l=Math.max(xx+1,s.x),q=Math.min(xx+32,s.x+s.w);if(q-l>3)rr(stone[Math.floor(rnd(xx*.13+yy)*4)],l,yy,q-l,18,4)}
   if(L.paved)return paving(s);
   rect(dark,s.x,top,s.w,14);rect(light,s.x,top,s.w,6);
   for(let i=s.x+6;i<s.x+s.w-4;i+=13){if(i<cam.x-20||i>cam.x+W+20)continue;const h=5+rnd(i)*7,near=i-game.p.x-11,w=sin(game.clock*2+i*.03)*2+(abs(near)<26&&abs(game.p.y+38-top)<6?Math.sign(near||1)*(26-abs(near))*.22:0);line(blade,2,i,top+1,i+w,top-h);poly(dark,i-5,top+13,i+7,top+13,i+1,top+19+rnd(i)*5)}

@@ -2,4 +2,5 @@
 import pokhara from './pokhara.js';
 import chitwan from './chitwan.js';
 import kathmandu from './kathmandu.js';
-export const worlds = [pokhara, chitwan, kathmandu];
+import mustang from './mustang.js';
+export const worlds = [pokhara, chitwan, kathmandu, mustang];

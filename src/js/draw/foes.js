@@ -1,4 +1,4 @@
-// Monkeys, buffalo, boar, crocodiles, pigeons, tempos, fruit and rocks.
+// Monkeys, buffalo, boar, crocodiles, pigeons, tempos, blue sheep, vultures, chained dogs, fruit and rocks.
 import { TAU, ease } from '../config.js';
 import { game } from '../state.js';
 import { x, poly, ell, rect, line, limb, stride } from './canvas.js';
@@ -114,7 +114,50 @@ function tempo(f) {                              // the electric Safa tempo
   if (off) for (let i = 0; i < 4; i++) { const q = (t * .9 + i / 4) % 1; x.globalAlpha = .7 * (1 - q); ell('#e9d7f0', 24 + sin(q * 6 + i) * 5, -30 - q * 34, 4 + q * 8); x.globalAlpha = 1; }
   x.restore();
 }
-const draws = { monkey, buffalo, boar, croc, pigeon, tempo };
+function naur(f) {
+  const t = game.clock, air = f.vy !== 0 && !f.out, b = air ? 0 : sin(t * 3 + f.a) * .5;
+  x.save(); x.translate(f.x + 19, f.y + 34);
+  if (f.out) { x.translate(0, -16); x.rotate(f.spin * f.d); x.translate(0, 16); }
+  x.scale(f.d, 1); if (air) { x.translate(0, -14); x.rotate(f.vy / 1500); x.translate(0, 14); }
+  const leg = (c, q, k) => { line(c, 4, q, -14 + b, q + (air ? k * 7 : 0), -7, q + (air ? k * 13 : 0), air ? -3 : -1); };
+  leg('#5f5a68', -8, -1); leg('#5f5a68', 11, 1);
+  ell('#8f95a5', 0, -18 + b, 16, 9); ell('#f3ead9', 1, -12.5 + b, 12, 3.6); line('#33293a', 2.4, -12, -14 + b, 9, -13.4 + b); ell('#33293a', -16, -20 + b, 2.6, 4);
+  leg('#f3ead9', -11, -1); leg('#33293a', 8, 1);
+  line('#8f95a5', 8, 11, -21 + b, 17, -28 + b); ell('#8f95a5', 19, -30 + b, 7.4, 5.6, .35); ell('#33293a', 24, -27.6 + b, 3.4, 3);
+  for (const [c, k] of [['#6d5a48', 0], ['#a88f70', 2]]) { x.strokeStyle = c; x.lineWidth = 4.4 - k; x.lineCap = 'round'; x.beginPath(); x.moveTo(17, -34 + b); x.quadraticCurveTo(12, -45 + b, 2, -40 + b); x.stroke(); }
+  if (f.out) { line('#1a0d14', 1.4, 17, -33, 21, -29.6); line('#1a0d14', 1.4, 21, -33, 17, -29.6); } else { ell('#ffcf4a', 19.4, -31.4 + b, 2); ell('#1a0d14', 20, -31.4 + b, 1.1); }
+  x.restore();
+}
+function giddha(f) {
+  const t = game.clock, dive = f.s === 'swoop', warn = f.s === 'warn', flap = f.out ? 16 : dive ? 5 + sin(t * 10) * 3 : warn ? 20 + sin(t * 26) * 3 : 4 + sin(t * 2.4 + f.a) * 5;
+  x.save(); x.translate(f.x + 23, f.y + 13); if (f.out) x.rotate(f.spin * f.d); x.scale(f.d, 1); if (dive) x.rotate(cos(f.u * Math.PI) * .5);
+  poly('#5a4438', -5, -3, 9, -3, -14, -flap - 6, -34, -flap - 2, -26, -flap + 3); poly('#4a342c', -14, 0, -27, -4, -29, 2, -26, 7, -13, 4);
+  ell('#a8845c', 0, 1, 17, 8.4); ell('#c9a87c', 3, 4, 11, 4);
+  poly('#7d5c40', -8, -3, 8, -3, 2, -flap - 9, -14, -flap - 14, -10, -flap - 4); for (let i = 0; i < 4; i++) line('#3a2822', 3, -11 + i * 4, -flap - 6, -17 + i * 5, -flap - 15);
+  ell('#fbf2e0', 14, -3, 6.4, 5); line('#e8cfc0', 5.4, 16, -4, 22, -7); ell('#f0ddd0', 23, -8, 5.2, 4.6); poly('#e0a84a', 26, -10.4, 34, -7, 31, -2.6, 26, -5);
+  if (f.out) line('#1a0d14', 1.4, 21, -10, 25, -7); else { ell('#ffcf4a', 24, -9, 2); ell('#1a0d14', 24.4, -9, 1.1); if (warn || dive) line('#4a342c', 1.8, 20.6, -12.4, 26, -10.8); }
+  x.restore();
+}
+function kukur(f) {
+  const t = game.clock, run = f.s === 'lunge' || f.s === 'back', off = f.s === 'dizzy', held = f.s === 'held', g = f.gait / (f.s === 'back' ? 44 : 84), b = run ? -Math.abs(sin(g * TAU)) * 2.4 : sin(t * 3) * .5, low = f.s === 'warn' ? 3 : off ? 5 : 0, base = f.y + f.h;
+  const post = (f.a + f.b) / 2, cx = f.x + 25, slack = 1 - Math.min(1, Math.abs(cx - post) / ((f.b - f.a - f.w) / 2));
+  line('#6d4a34', 7, post, base, post, base - 24); ell('#8f8a92', post, base - 19, 4.6);
+  for (let i = 0; i <= 12; i++) { const u = i / 12; ell(i % 2 ? '#8f8a92' : '#5f5a64', post + (cx + f.d * 9 - post) * u, base - 19 + sin(u * Math.PI) * slack * 14, 2.7); }
+  x.save(); x.translate(cx, base); ell('#3a103033', 0, 1, 27, 3.4); x.scale(f.d, 1); if (held) x.rotate(-.16 + sin(t * 30) * .02);
+  const leg = (c, q, ph, bend) => { const s = run ? stride(ph, 10, 7) : [0, 0], e = limb(c, 7, q, -14 + b + low, q + s[0], s[1] - 3, 7.4, 7.4, bend); ell('#c98a4c', e[0] + 1.6, e[1] + 1, 5, 3); };
+  leg('#17121c', -13, g + .5, -1); leg('#17121c', 15, g + .1, 1);
+  x.strokeStyle = '#241c28'; x.lineWidth = 8; x.lineCap = 'round'; x.beginPath(); x.arc(-20, -28 + b + low, 7, 1.4, 5); x.stroke();
+  ell('#2c2432', -4, -19 + b + low, 21, 11); ell('#2c2432', 11, -22 + b + low, 14, 13);
+  leg('#2c2432', -16, g, -1); leg('#2c2432', 11, g + .6, 1);
+  for (let i = 0; i < 9; i++) { const a = 1.2 + i * .52; ell('#3d3345', 17 + cos(a) * 9, -25 + b + low + sin(a) * 10, 5.6); }        // ruff, with the red yak-hair collar
+  x.strokeStyle = '#d2303c'; x.lineWidth = 4.6; x.beginPath(); x.arc(13, -23 + b + low, 11, -1.1, 1.7); x.stroke();
+  x.translate(22, -28 + b + low); ell('#2c2432', 0, 0, 10, 9); poly('#17121c', -8, -7, -2, -8, -7, 5); ell('#c98a4c', 7, 3.4, 6.4, 4.8); ell('#17121c', 12, 1, 2.4, 2);
+  const o = f.s === 'warn' || f.s === 'lunge' || held ? 3.4 + sin(t * 24) : 0; if (o) { ell('#7d2430', 8, 7, 5, o); poly('#fff', 9, 5, 12, 5, 10.6, 8.4); }
+  if (off) { line('#fff3dc', 1.5, 0, -4, 4, 0); line('#fff3dc', 1.5, 4, -4, 0, 0); for (let i = 0; i < 3; i++) ell('#ffb21e', cos(t * 5 + i * 2.1) * 16, -18 + sin(t * 5 + i * 2.1) * 5, 3); }
+  else { ell('#c98a4c', 2, -6, 2.4, 1.6); ell(o ? '#ffcf4a' : '#fff', 2.4, -1.8, 2.4); ell('#1a0d14', 3, -1.8, 1.2); }
+  x.restore();
+}
+const draws = { monkey, buffalo, boar, croc, pigeon, tempo, naur, giddha, kukur };
 export function foes(see) {
   for (const f of game.foes) if (f.on && see(f.x)) draws[f.kind](f);
   for (const f of game.fruit) { ell('#7da33a', f.x + 6, f.y + 6, 7); ell('#b5d45e', f.x + 4, f.y + 4, 3); }

@@ -5,17 +5,21 @@ import { x, view, ell, line } from './canvas.js';
 import { pokhara } from './backdrops/pokhara.js';
 import { chitwan } from './backdrops/chitwan.js';
 import { kathmandu } from './backdrops/kathmandu.js';
+import { mustang } from './backdrops/mustang.js';
 import * as S from './scenery.js';
 import * as J from './jungle.js';
 import * as C from './city.js';
+import * as M from './mustang.js';
+import { winds } from './wind.js';
 import { flagpole } from './flag.js';
 import { foes } from './foes.js';
 import { boss } from './boss.js';
 import { hero } from './hero.js';
 
-const backdrops = { pokhara, chitwan, kathmandu };
+const backdrops = { pokhara, chitwan, kathmandu, mustang };
 const props = { house: S.house, tree: S.tree, pagoda: S.pagoda, hut: J.hut, simal: J.simal, sal: J.sal, reeds: J.reeds, machan: J.machan,
-  temple: C.temple, shikhara: C.shikhara, swayambhu: C.swayambhu, chaitya: C.chaitya, lamps: C.lamps, stall: C.stall, pokhari: C.pokhari };
+  temple: C.temple, shikhara: C.shikhara, swayambhu: C.swayambhu, chaitya: C.chaitya, lamps: C.lamps, stall: C.stall, pokhari: C.pokhari,
+  loHouse: M.loHouse, chorten: M.chorten, mani: M.mani, poplar: M.poplar, darchog: M.darchog, caves: M.caves, crag: M.crag, gompa: M.gompa, gate: M.gate };
 
 export function draw() {
   const { cam, level: L, p } = game, d = L.data, s = view.dpr * view.K;
@@ -37,13 +41,13 @@ export function draw() {
   if (see(d.summitFlag.x * T)) { const u = clamp(game.winT / 1.8, 0, 1); flagpole(d.summitFlag.x * T, d.summitFlag.y * T, 178, 62, u * u * (3 - 2 * u), game.clock); }
   S.rings();
   if (d.bridge && see(d.bridge.x * T, d.bridge.planks * T)) S.bridge();
-  for (const g of L.solids) if (g.style === 'newar' && see(g.x, g.w)) C.building(g);
+  for (const g of L.solids) if (g.style === 'newar' && see(g.x, g.w)) C.building(g); else if (g.style === 'lo' && see(g.x, g.w)) M.house(g);
   for (const g of L.solids) if (!g.style && see(g.x, g.w)) S.ground(g);
   for (const a of L.awnings) if (see(a.x, a.w)) C.awning(a);
   for (const l of L.ledges) if (see(l.x, l.w)) S.ledge(l);
-  for (const b of L.boats) if (see(b.x, b.w)) b.rath ? C.rath(b) : b.elephant ? J.elephant(b, S.bobAt(b)) : S.boat(b);
+  for (const b of L.boats) if (see(b.x, b.w)) b.tuin ? M.tuin(b, S.bobAt(b)) : b.rath ? C.rath(b) : b.elephant ? J.elephant(b, S.bobAt(b)) : S.boat(b);
   for (const i of game.items) if (i.on && see(i.x)) S.item(i);
-  boss(see); foes(see);
+  boss(see); foes(see); winds(see);
   x.save(); if (p.ride) x.translate(0, S.bobAt(p.ride)); hero(); x.restore();
 
   for (const b of game.bits) { x.globalAlpha = clamp(b.t * 2, 0, b.puff ? .6 : 1); if (b.petal) ell(b.c, b.x, b.y, b.r * 1.3, b.r * .7, b.a); else ell(b.c, b.x, b.y, b.r); }

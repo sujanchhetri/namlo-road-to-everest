@@ -20,11 +20,17 @@ Named after the head strap porters use to carry a doko basket. Run, climb, swing
 
 Each world opens when the one before it is finished.
 
-| 1. Pokhara | 2. Chitwan | 3. Kathmandu |
-| :---: | :---: | :---: |
-| <img src="docs/pokhara.jpg" alt="Pokhara: Machhapuchhre at sunrise"> | <img src="docs/chitwan.jpg" alt="Chitwan: misty jungle and elephant grass"> | <img src="docs/kathmandu.jpg" alt="Kathmandu: Durbar Square at dusk"> |
-| Lake boats, rockfalls and a hilltop pagoda | Crocodiles, wild boar and an elephant ride | Bouncy awnings, rooftops, tempos and a chariot on Indra Jatra night |
-| **Boss:** Thulo Bandar | **Boss:** Gaida the rhino | **Boss:** the Lakhey |
+| 1. Pokhara | 2. Chitwan |
+| :---: | :---: |
+| <img src="docs/pokhara.jpg" alt="Pokhara: Machhapuchhre at sunrise"> | <img src="docs/chitwan.jpg" alt="Chitwan: misty jungle and elephant grass"> |
+| Lake boats, rockfalls and a hilltop pagoda | Crocodiles, wild boar and an elephant ride |
+| **Boss:** Thulo Bandar | **Boss:** Gaida the rhino |
+
+| 3. Kathmandu | 4. Mustang |
+| :---: | :---: |
+| <img src="docs/kathmandu.jpg" alt="Kathmandu: Durbar Square at dusk"> | <img src="docs/mustang.jpg" alt="Mustang: a snow leopard pounces from a crag below Dhaulagiri"> |
+| Bouncy awnings, rooftops, tempos and a chariot on Indra Jatra night | Wind that carries your jumps, sky caves, a wire basket and the walled city of Lo Manthang |
+| **Boss:** the Lakhey | **Boss:** Hiun Chituwa, the snow leopard |
 
 ## Controls
 
@@ -54,7 +60,8 @@ Modules need a local server, so opening the file directly will not work:
         save.js          best times and which worlds are open
         world.js         turns level data into live objects
         player.js        movement, hook, collisions, pickups
-        foes.js          monkeys, buffalo, boar, crocodiles, pigeons, tempos, fruit, rocks
+        foes.js          monkeys, buffalo, boar, crocodiles, pigeons, tempos, blue sheep, vultures, chained dogs, fruit, rocks
+        wind.js          gusts and updrafts
         boss.js          boss fights: gates, contact, stomps, shockwaves
         bosses/          each boss's own moves
         effects.js       particles and labels
@@ -62,12 +69,13 @@ Modules need a local server, so opening the file directly will not work:
         audio.js         sound effects and music
         ui.js            HUD, panels and the world map
         levels/          level data only, in tiles; index.js sets the world order
-        draw/            canvas, scene, scenery, jungle, city, flag, hero, foes, boss, plus backdrops/ and bosses/
+        draw/            canvas, scene, scenery, jungle, city, mustang, wind, flag, hero, foes, boss, plus backdrops/ and bosses/
 
 ## Common changes
 
 - Game feel: `MOVE` in `js/config.js`
-- New world: copy a file in `js/levels/`, add it to `js/levels/index.js`, and set its colours in `look`. A new backdrop goes in `js/draw/backdrops/` and is registered in `js/draw/scene.js`. Boats, awnings, rings, bridge, rockfall and boss are all optional.
+- New world: copy a file in `js/levels/`, add it to `js/levels/index.js`, and set its colours in `look`. A new backdrop goes in `js/draw/backdrops/` and is registered in `js/draw/scene.js`. Boats, awnings, rings, bridge, rockfall, winds and boss are all optional.
+- Wind: `winds` in the level file places the gusts and updrafts, and `windPush`, `windFly` and `windLift` in `js/config.js` set how strong they are.
 - New enemy: add behaviour to `brains` in `js/foes.js`, a size in `js/world.js` and a drawing in `js/draw/foes.js`
 - Boss: place, name and hits are `boss` in the level file. Its moves go in `js/bosses/` (registered in `js/boss.js`) and its drawing in `js/draw/bosses/` (registered in `js/draw/boss.js`).
 

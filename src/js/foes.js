@@ -1,4 +1,4 @@
-// Monkeys, buffalo, boar, crocodiles, pigeons, tempos, thrown fruit and rolling rocks.
+// Monkeys, buffalo, boar, crocodiles, pigeons, tempos, blue sheep, vultures, chained dogs, thrown fruit and rolling rocks.
 import { T, MOVE, clamp, hit } from './config.js';
 import { game } from './state.js';
 import { key } from './input.js';
@@ -44,8 +44,44 @@ const brains = {
     if (f.t < 0 && abs(p.x - f.x) < 260 && abs(p.y - f.y) < 60) { f.t = 2.6; sfx('honk'); }
     if (f.x < f.a || f.x + f.w > f.b) { f.x = clamp(f.x, f.a, f.b - f.w); f.d *= -1; f.rest = .8; }
   },
+  naur(f, p, dt) {                                // blue sheep: springs along its patch in high hops
+    f.home ??= f.y;
+    if (f.y >= f.home && f.vy >= 0) {
+      if ((f.rest -= dt) > 0) return;
+      if (f.d < 0 ? f.x - f.a < 50 : f.b - f.x - f.w < 50) f.d *= -1;
+      f.vy = -520;
+    }
+    f.vy += 1500 * dt; f.y += f.vy * dt; f.x = clamp(f.x + f.d * 125 * dt, f.a, f.b - f.w);
+    if (f.y > f.home) { f.y = f.home; f.vy = 0; f.rest = .55; dust(f.x + 19, f.y + 34, -f.d); }
+  },
+  giddha(f, p, dt) {                              // vulture: glides, folds its wings, then swoops through where you were
+    f.home ??= f.y;
+    if (f.s === 'swoop') {
+      f.u = Math.min(1, f.u + dt / 1.25); f.y = f.home + sin(f.u * Math.PI) * f.deep; f.x += f.d * 200 * dt;
+      if (f.u === 1) { f.s = 'graze'; f.t = 1.5; }
+    } else if (f.s === 'warn') { if (f.t < 0) { f.s = 'swoop'; f.u = 0; f.deep = clamp(p.y - f.home, 50, 190); } return; }
+    else {
+      f.x += f.d * 75 * dt; f.y = f.home + sin(game.clock * 1.6 + f.a) * 7;
+      const dx = p.x - f.x - 12;
+      if (f.t < 0 && abs(dx) < 170 && p.y > f.y) { f.s = 'warn'; f.t = .5; f.d = sign(dx) || 1; }
+    }
+    if (f.s === 'graze' && (f.x < f.a || f.x + f.w > f.b)) f.d = f.x < f.a ? 1 : -1;
+  },
+  kukur(f, p, dt) {                               // Bhote kukur, a mastiff on a chain: lunges to the end of it, then walks back
+    const post = (f.a + f.b - f.w) / 2, dx = p.x + 11 - post - f.w / 2;
+    if (f.s === 'graze' && f.t < 0 && abs(dx) < 215 && abs(p.y + p.h - f.y - f.h) < 100) { f.s = 'warn'; f.t = .5; f.d = sign(dx) || 1; sfx('bark'); }
+    else if (f.s === 'warn' && f.t < 0) f.s = 'lunge';
+    else if (f.s === 'lunge') {
+      f.x += f.d * 360 * dt; f.gait += 360 * dt;
+      if (f.x < f.a || f.x + f.w > f.b) { f.x = clamp(f.x, f.a, f.b - f.w); f.s = 'held'; f.t = .6; }
+    } else if (f.s === 'held' && f.t < 0) f.s = 'back';
+    else if (f.s === 'back') {
+      f.d = sign(post - f.x) || f.d; f.x += f.d * 80 * dt; f.gait += 80 * dt;
+      if (abs(f.x - post) < 2) { f.x = post; f.s = 'graze'; f.t = .5; }
+    } else if (f.s === 'dizzy' && f.t < 0) f.s = 'back';
+  },
 };
-const TOUGH = ['buffalo', 'tempo'];               // stunned by a stomp, never knocked out
+const TOUGH = ['buffalo', 'tempo', 'kukur'];               // stunned by a stomp, never knocked out
 function charger(f, p, dt, speed, warn) {          // grazes, warns, then charges along its patch
   const mid = f.w / 2, near = abs(p.x - f.x - mid) < 230 && abs(p.y + p.h - f.y - f.h) < 90;
   if (f.s === 'graze' && near && f.t < 0) { f.s = 'warn'; f.t = warn; f.d = sign(p.x + 11 - f.x - mid) || 1; }

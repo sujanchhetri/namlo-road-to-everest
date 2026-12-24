@@ -7,7 +7,7 @@ export const MOVE = {
   run: 225, groundAccel: 1700, airAccel: 1200, gravity: 1900,
   jump: 660, bounce: 930, wallJump: 590, wallSlide: 95, maxFall: 820,
   coyote: 0.09, jumpBuffer: 0.13,
-  hookReach: 250, rope: 160, teaBoost: 1.35, teaTime: 7,
+  windPush: 1000, windFly: 440, windLift: 250, hookReach: 250, rope: 160, teaBoost: 1.35, teaTime: 7,
 };
 
 export const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;

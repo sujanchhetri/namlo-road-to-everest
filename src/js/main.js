@@ -5,6 +5,7 @@ import { worlds } from './levels/index.js';
 import { bestTime, isOpen, finish } from './save.js';
 import { loadLevel, reset, spawn, totalGold } from './world.js';
 import { updatePlayer } from './player.js';
+import { updateWind } from './wind.js';
 import { updateFoes } from './foes.js';
 import { updateBoss, fighting } from './boss.js';
 import { updateEffects, burst } from './effects.js';
@@ -27,7 +28,7 @@ function step(dt) {
   if (game.mode === 'win') game.winT += dt;
   if (game.mode === 'play') {
     game.time += dt;
-    updatePlayer(dt); updateFoes(dt); updateBoss(dt);
+    updateWind(); updatePlayer(dt); updateFoes(dt); updateBoss(dt);
     if (game.p.x > game.level.finish && game.p.g) win();
   }
   game.raised.forEach((v, i) => { if (i <= game.camp && v < 1) game.raised[i] = Math.min(1, v + dt * 1.6); });
