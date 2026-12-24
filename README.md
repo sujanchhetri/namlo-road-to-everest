@@ -1,6 +1,6 @@
 # Namlo: Road to Everest
 
-A 2D platformer set across Nepal, named after the head strap porters use to carry a doko basket. World 1 is Pokhara. Plain JavaScript modules on a canvas, no build step and no game library.
+A 2D platformer set across Nepal, named after the head strap porters use to carry a doko basket. World 1 is Pokhara, World 2 is Chitwan. Each world opens when the one before it is finished. Plain JavaScript modules on a canvas, no build step and no game library.
 
 **Play it:** https://sujanchhetri.github.io/namlo-road-to-everest/
 
@@ -20,23 +20,25 @@ Modules need a local server, so opening the file directly will not work:
         main.js          game flow and loop
         config.js        movement values and helpers
         state.js         the one shared game state
+        save.js          best times and which worlds are open
         world.js         turns level data into live objects
         player.js        movement, hook, collisions, pickups
-        foes.js          monkeys, buffalo, fruit, rocks
-        boss.js          boss fight: states, shockwaves, arena gates
+        foes.js          monkeys, buffalo, boar, crocodiles, fruit, rocks
+        boss.js          boss fights: gates, contact, stomps, shockwaves
+        bosses/          each boss's own moves
         effects.js       particles and labels
         input.js         keyboard and touch
         audio.js         sound effects and music
-        ui.js            HUD and panels
-        levels/pokhara.js   level data only, in tiles
-        draw/            canvas, scene, backdrop, scenery, flag, hero, foes, boss
+        ui.js            HUD, panels and the world map
+        levels/          level data only, in tiles; index.js sets the world order
+        draw/            canvas, scene, scenery, jungle, flag, hero, foes, boss, plus backdrops/ and bosses/
 
 ## Common changes
 
 - Game feel: `MOVE` in `js/config.js`
-- New world: copy `js/levels/pokhara.js`, then load it in `js/main.js`. The backdrop is still Pokhara's, so a new world also needs its own in `js/draw/backdrop.js`.
+- New world: copy a file in `js/levels/`, add it to `js/levels/index.js`, and set its colours in `look`. A new backdrop goes in `js/draw/backdrops/` and is registered in `js/draw/scene.js`. Boats, rings, bridge, rockfall and boss are all optional.
 - New enemy: add behaviour to `brains` in `js/foes.js`, a size in `js/world.js` and a drawing in `js/draw/foes.js`
-- Boss: place, name and hits are `boss` in the level file, attacks are `states` in `js/boss.js`, the drawing is `js/draw/boss.js`. Leave `boss` out for a world without one.
+- Boss: place, name and hits are `boss` in the level file. Its moves go in `js/bosses/` (registered in `js/boss.js`) and its drawing in `js/draw/bosses/` (registered in `js/draw/boss.js`).
 
 ## Hosting
 

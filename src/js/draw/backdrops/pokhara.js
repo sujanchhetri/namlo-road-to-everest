@@ -1,7 +1,7 @@
 // Sky, Machhapuchhre, hills and everything in the distance.
-import { clamp } from '../config.js';
-import { game } from '../state.js';
-import { x, view, poly, rect, ell, line, rnd } from './canvas.js';
+import { clamp } from '../../config.js';
+import { game } from '../../state.js';
+import { x, view, poly, rect, ell, line, rnd } from '../canvas.js';
 const { sin, abs } = Math;
 
 function peak(cx,base,w,h,lean=0){ // snow peak: lit east face, shaded west face, ridges
@@ -12,7 +12,7 @@ function peak(cx,base,w,h,lean=0){ // snow peak: lit east face, shaded west face
   poly('#a48db6',ax,t,cx-w*.12,base-h*.55,cx-w*.2,base-h*.3,cx-w*.02,base-h*.5);
   poly('#fff1e0',ax,t,cx+w*.15,base-h*.72,cx+w*.08,base-h*.62,cx+w*.05,base-h*.7);
 }
-export function backdrop(){
+export function pokhara(){
   const {W,H}=view,{cam}=game;
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3f5fa8');g.addColorStop(.35,'#e58f9a');g.addColorStop(.62,'#ffd08a');g.addColorStop(1,'#ffe6b4');rect(g,0,0,W,H);
   const hz=H*.66-clamp((cam.y-60)*.06,-30,16), o=cam.x;

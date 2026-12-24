@@ -127,7 +127,7 @@ export function updatePlayer(dt) {
   jump(p);
   collide(p, mv, dt);
   if (p.g) p.run += p.vx * p.f * dt;
-  const chasm = L.data.chasm;
-  if (p.y > (p.x > chasm.from * T ? chasm.depth * T : L.water + 6)) { burst(p.x, Math.min(p.y, L.water), '#cfeef2', 16, 240); sfx('splash'); return hurt(1); }
+  const chasm = L.data.chasm;                    // a dry drop instead of water
+  if (p.y > (chasm && p.x > chasm.from * T ? chasm.depth * T : L.water + 6)) { burst(p.x, Math.min(p.y, L.water), '#cfeef2', 16, 240); sfx('splash'); return hurt(1); }
   pickups(p);
 }

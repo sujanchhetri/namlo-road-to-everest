@@ -8,10 +8,10 @@ const { sin, abs } = Math;
 
 export function ground(s){
   const {W,H}=view,{cam}=game;
-  const top=s.y,b=cam.y+H+4;rect('#7a4a3a',s.x,top,s.w,b-top);
-  for(let yy=top+16,r=0;yy<Math.min(b,s.y+s.h);yy+=20,r++)for(let xx=s.x-(r%2)*17;xx<s.x+s.w;xx+=34){if(xx>cam.x+W||xx<cam.x-40)continue;const l=Math.max(xx+1,s.x),q=Math.min(xx+32,s.x+s.w);if(q-l>3)rr(['#8f5a44','#a06a4e','#865240','#94614b'][Math.floor(rnd(xx*.13+yy)*4)],l,yy,q-l,18,4)}
-  rect('#3f8a3f',s.x,top,s.w,14);rect('#7cc04a',s.x,top,s.w,6);
-  for(let i=s.x+6;i<s.x+s.w-4;i+=13){if(i<cam.x-20||i>cam.x+W+20)continue;const h=5+rnd(i)*7,near=i-game.p.x-11,w=sin(game.clock*2+i*.03)*2+(abs(near)<26&&abs(game.p.y+38-top)<6?Math.sign(near||1)*(26-abs(near))*.22:0);line('#8fd05a',2,i,top+1,i+w,top-h);poly('#3f8a3f',i-5,top+13,i+7,top+13,i+1,top+19+rnd(i)*5)}
+  const L=game.level.data.look,[mortar,...stone]=L.ground,[dark,light,blade]=L.grass,top=s.y,b=cam.y+H+4;rect(mortar,s.x,top,s.w,b-top);
+  for(let yy=top+16,r=0;yy<Math.min(b,s.y+s.h);yy+=20,r++)for(let xx=s.x-(r%2)*17;xx<s.x+s.w;xx+=34){if(xx>cam.x+W||xx<cam.x-40)continue;const l=Math.max(xx+1,s.x),q=Math.min(xx+32,s.x+s.w);if(q-l>3)rr(stone[Math.floor(rnd(xx*.13+yy)*4)],l,yy,q-l,18,4)}
+  rect(dark,s.x,top,s.w,14);rect(light,s.x,top,s.w,6);
+  for(let i=s.x+6;i<s.x+s.w-4;i+=13){if(i<cam.x-20||i>cam.x+W+20)continue;const h=5+rnd(i)*7,near=i-game.p.x-11,w=sin(game.clock*2+i*.03)*2+(abs(near)<26&&abs(game.p.y+38-top)<6?Math.sign(near||1)*(26-abs(near))*.22:0);line(blade,2,i,top+1,i+w,top-h);poly(dark,i-5,top+13,i+7,top+13,i+1,top+19+rnd(i)*5)}
 }
 export function house(a,b,s=1){x.save();x.translate(a,b);x.scale(s,s);
   for(let i=0;i<4;i++){const q=(game.clock*.25+i/4)%1;x.globalAlpha=.45*(1-q);ell('#fff4e6',74+sin(q*5+a)*6+q*16,-116-q*52,4+q*9);x.globalAlpha=1}rect('#8a4a3a',69,-120,10,16);
@@ -36,8 +36,8 @@ export function item(i){const y=i.y+sin(game.clock*3+i.x*.02)*3;
   else{ell('#fff6d855',i.x,y,21);poly('#c77a3c',i.x-8,y-7,i.x+8,y-7,i.x+6,y+11,i.x-6,y+11);rect('#e7b27a',i.x-8,y-8,16,4);x.strokeStyle='#ffffffb0';x.lineWidth=1.5;x.strokeRect(i.x-8,y-11,16,22);for(let k=-1;k<2;k+=2)line('#ffffffcc',2,i.x+k*3,y-14,i.x+k*3+sin(game.clock*4)*2,y-19,i.x+k*3,y-24)}}
 
 // Chautari: the stone rest seat under a tree that serves as a checkpoint.
-export function campsite(c,i){
-  tree(c.x+4,c.y-8,.9);rr('#9a8b88',c.x-42,c.y-13,92,13,3);rr('#c4b4a8',c.x-46,c.y-17,100,7,3);
+export function campsite(c,i,plant){
+  plant(c.x+4,c.y-8,.9);rr('#9a8b88',c.x-42,c.y-13,92,13,3);rr('#c4b4a8',c.x-46,c.y-17,100,7,3);
   const u=game.raised[i];flagpole(c.x+60,c.y,104,34,u*u*(3-2*u),game.clock+i);
 }
 export function boat(b){
@@ -49,13 +49,13 @@ export function boat(b){
   for(let i=0;i<4;i++){const q=(t*.8+i/4)%1,side=b.dir>0?-1:1;x.globalAlpha=.7*(1-q);rect('#fff0d8',(side<0?b.x-10:b.x+b.w-6)+side*q*46,game.level.water-1+i,18-q*8,2);x.globalAlpha=1}
 }
 export const bobAt=b=>sin(game.clock*1.9+b.a)*2;
-export function ledge(l){const legs=l.y>11*T?80:96;for(const o of[8,l.w-8])line('#6b4030',5,l.x+o,l.y+8,l.x+o,l.y+legs);rr('#b57a45',l.x,l.y,l.w,12,3);rect('#dca56c',l.x+3,l.y+1,l.w-6,4)}
+export function ledge(l){for(const o of[8,l.w-8])line('#6b4030',5,l.x+o,l.y+8,l.x+o,l.y+l.legs);rr('#b57a45',l.x,l.y,l.w,12,3);rect('#dca56c',l.x+3,l.y+1,l.w-6,4)}
 export function lake(){
   const {W,H}=view,{cam,clock:t}=game,y0=game.level.water;if(cam.y+H<=y0)return;
-  const g=x.createLinearGradient(0,y0,0,y0+150);g.addColorStop(0,'#f3b38e');g.addColorStop(.25,'#5d9bb0');g.addColorStop(1,'#1f4d78');
+  const g=x.createLinearGradient(0,y0,0,y0+150);const [c0,c1,c2,w1,w2,glint]=game.level.data.look.water;g.addColorStop(0,c0);g.addColorStop(.25,c1);g.addColorStop(1,c2);
   const wave=(c,dy,a,k,s)=>{x.fillStyle=c;x.beginPath();x.moveTo(cam.x,cam.y+H);for(let i=0;i<=W+10;i+=10){const w=cam.x+i;x.lineTo(w,y0+dy+sin(w/k+t*s)*a)}x.lineTo(cam.x+W+10,cam.y+H);x.fill()};
-  wave(g,0,1.6,26,1.6);wave('#4a86a83d',16,2.4,38,-1.1);wave('#1f4d7840',38,3,52,.8);
-  for(let i=0;i<26;i++){const q=cam.x+((i*97-cam.x*.4+sin(t+i)*14)%(W+80)+W+80)%(W+80)-40;x.globalAlpha=.25+.3*sin(t*2+i*1.7)**2;rect('#ffe6c4',q,y0+7+(i*13)%90,26-(i%5)*4,2);x.globalAlpha=1}
+  wave(g,0,1.6,26,1.6);wave(w1,16,2.4,38,-1.1);wave(w2,38,3,52,.8);
+  for(let i=0;i<26;i++){const q=cam.x+((i*97-cam.x*.4+sin(t+i)*14)%(W+80)+W+80)%(W+80)-40;x.globalAlpha=.25+.3*sin(t*2+i*1.7)**2;rect(glint,q,y0+7+(i*13)%90,26-(i%5)*4,2);x.globalAlpha=1}
 }
 export function rings(){const p=game.p;for(const h of game.level.rings){const near=!p.g&&Math.hypot(h.x-p.x,h.y-p.y)<MOVE.hookReach,sw=p.hook===h?p.vx*.012:sin(game.clock*1.7+h.x)*1.2;line('#5b3a35',3,h.x,h.y-20,h.x+sw,h.y-6);if(near)ell('#fff6d866',h.x+sw,h.y,17+sin(game.clock*8)*2);x.strokeStyle=near?'#fff3dc':'#ffb21e';x.lineWidth=4.5;x.beginPath();x.arc(h.x+sw,h.y,8.5,0,TAU);x.stroke()}}
 export function bridge(){

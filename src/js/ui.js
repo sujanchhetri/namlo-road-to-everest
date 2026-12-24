@@ -3,6 +3,7 @@ import { T } from './config.js';
 import { game } from './state.js';
 import { totalGold } from './world.js';
 import { fighting } from './boss.js';
+let shown = null, tip = '';                       // what the boss bar and the tip show now
 const $ = i => document.getElementById(i);
 const heart = f => `<svg viewBox="0 0 24 24"><path d="M12 21C3 14 1 10 3 6c2-4 7-3 9 0 2-3 7-4 9 0 2 4 0 8-9 15z" fill="${f ? '#e8344c' : '#3a103099'}" stroke="#fff3dc" stroke-width="1.6"/></svg>`;
 export const fmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
@@ -11,16 +12,32 @@ export function hud() {
   $('hearts').innerHTML = [0, 1, 2].map(i => heart(i < game.hearts)).join('');
   $('gold').textContent = game.gold + '/' + totalGold();
 }
-export function panel(title, text, button) { $('sub').hidden = true; $('ttl').textContent = title; $('msg').textContent = text; $('go').textContent = button; $('over').classList.toggle('low', game.mode === 'win'); $('over').hidden = false; }
+function button(id, [text, act] = []) { const b = $(id); b.hidden = !text; if (text) { b.textContent = text; b.onclick = act; } }
+export function panel(title, text, main, other) {  // each button is [text, action]
+  const first = game.mode === 'title';
+  $('tip').classList.remove('on'); tip = '';
+  $('sub').hidden = !first; $('map').hidden = true;
+  $('ttl').textContent = title; $('msg').textContent = text; button('go', main); button('alt', other);
+  $('over').classList.toggle('low', game.mode === 'win'); $('over').classList.remove('atlas'); $('over').hidden = false;
+}
+export function showMap(stops, pick) {
+  panel('World map', 'Pick a world.', []);
+  $('sub').hidden = true; $('hud').hidden = true; $('boss').hidden = true; shown = null;
+  $('over').classList.add('atlas'); $('map').hidden = false;
+  $('map').replaceChildren(...stops.map((s, i) => {
+    const li = document.createElement('li'), b = document.createElement('button'), n = document.createElement('b'), t = document.createElement('span'), d = document.createElement('small');
+    n.textContent = s.open ? i + 1 : ''; if (!s.open) n.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="4.5" y="11" width="15" height="10" rx="2.5" fill="currentColor"/></svg>';
+    t.textContent = s.name; d.textContent = !s.open ? `Finish ${s.before} to unlock` : s.best ? `Best ${fmt(s.best)}` : s.intro;
+    b.disabled = !s.open; b.onclick = () => pick(i); b.append(n, t, d); li.append(b); li.className = s.best ? 'done' : ''; return li;
+  }));
+}
 export function closePanel() { $('over').hidden = true; $('hud').hidden = false; }
-let shown = null;
 function bossBar() {
   const b = game.boss, n = fighting(b) ? b.hp : 0;
   if (n === shown) return;
   shown = n; $('boss').hidden = !n;
   if (n) { $('bossName').textContent = game.level.data.boss.name; $('bossHp').innerHTML = Array.from({ length: b.max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join(''); $('bossHp').setAttribute('aria-label', `${n} of ${b.max} hits left`); }
 }
-let tip = '';
 export function updateUi() {
   if (game.mode === 'win' && tip) { tip = ''; $('tip').classList.remove('on'); }
   if (game.mode !== 'play') return;

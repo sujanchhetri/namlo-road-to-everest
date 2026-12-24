@@ -1,4 +1,4 @@
-// Monkeys, buffalo, fruit and rocks.
+// Monkeys, buffalo, boar, crocodiles, fruit and rocks.
 import { TAU, ease } from '../config.js';
 import { game } from '../state.js';
 import { x, poly, ell, line, limb, stride } from './canvas.js';
@@ -56,8 +56,44 @@ function buffalo(f) {
   if (ch || f.s === 'warn') { const s = (t * 3) % 1; x.globalAlpha = .7 * (1 - s); ell('#fff', 16 + s * 14, 7 - s * 4, 3 + s * 5, 2 + s * 4); x.globalAlpha = 1; }
   x.restore();
 }
+function boar(f) {
+  const t = game.clock, ch = f.s === 'charge', g = f.gait / 62, b = ch ? -Math.abs(sin(g * TAU)) * 3 : sin(t * 2) * .4, low = f.s === 'graze' ? 6 + sin(t * 6) : 2;
+  x.save(); x.translate(f.x + 23, f.y + 30);
+  if (f.out) { x.translate(0, -14); x.rotate(f.spin * f.d); x.translate(0, 14); } else ell('#3a103033', 0, 1, 24, 3);
+  x.scale(f.d, 1);
+  const paw = f.s === 'warn' ? Math.max(0, sin(t * 20)) : 0;
+  const leg = (c, ax, ph, bend, p = 0) => { const s = ch ? stride(ph, 9, 6) : [-p * 6, -p * 3]; const e = limb(c, 5, ax, -11 + b, ax + s[0], s[1] - 2, 5.6, 5.6, bend); ell('#1d1512', e[0] + .6, e[1] + .6, 2.8, 2); };
+  leg('#33251f', -10, g + .55, -1); leg('#33251f', 12, g + .1, 1);
+  line('#4a372d', 2, -21, -19 + b, -26, -14 + b + sin(t * 9) * 3);
+  ell('#5a4438', -2, -17 + b, 21, 11.5); ell('#5a4438', 10, -19 + b, 13, 11.5);
+  for (let i = 0; i < 9; i++) line('#2b1e19', 2.6, -14 + i * 3.8, -26.5 + b - (i > 3 ? 2 : 0), -17 + i * 3.8, -32 + b - (i > 3 ? 3 : 0));
+  leg('#4a372d', -14, g, -1); leg('#4a372d', 7, g + .65, 1, paw);
+  x.translate(20, -17 + b + low); x.rotate(low * .03);
+  poly('#33251f', -5, -7, -8, -16, 1, -9); ell('#5a4438', 0, 0, 10, 8.4); poly('#6d5446', 2, -5, 15, -1, 15, 5, 2, 7); ell('#b98a80', 15, 2, 2.6, 4);
+  line('#fff3dc', 2.4, 8, 5, 11, 4, 12, -1.5);
+  if (f.out) { line('#fff3dc', 1.4, 1, -4, 4, -1); line('#fff3dc', 1.4, 4, -4, 1, -1); } else { ell(f.s === 'graze' ? '#fff' : '#ffcf4a', 3, -2.4, 2); ell('#1a0d14', 3.5, -2.3, 1.1); }
+  x.restore();
+}
+function croc(f) {
+  const t = game.clock, wy = game.level.water, cx = f.x + 17;
+  if (f.s === 'warn') for (let i = 0; i < 6; i++) { const q = (t * 1.9 + i / 6) % 1; x.globalAlpha = 1 - q; ell('#f4fbe8', cx - 14 + i * 5.6 + sin(t * 9 + i) * 2, wy + 4 - q * 15, 2 + q * 3.4); x.globalAlpha = 1; }
+  if (f.s === 'graze') { ell('#5a7340', cx - 7, wy + 1, 4, 3); ell('#5a7340', cx + 7, wy + 1, 4, 3); ell('#ffcf4a', cx - 7, wy, 1.6); ell('#ffcf4a', cx + 7, wy, 1.6); return; }
+  if (f.s !== 'lunge') return;
+  x.save(); x.beginPath(); x.rect(cx - 60, wy - 400, 120, 404); x.clip(); x.translate(cx, f.y);
+  if (f.vy > 0) { x.translate(0, 33); x.rotate(Math.min(f.vy / 560, 1) * .5); x.translate(0, -33); }
+  const open = f.vy < 120 ? 9 : 2.5;             // jaws point up and snap shut at the top
+  poly('#5a7340', -15, 90, -13, 34, 13, 34, 15, 90); poly('#c9cf8f', -4, 90, -3, 36, 9, 36, 11, 90);
+  for (let i = 0; i < 5; i++) poly('#435a30', -14, 40 + i * 10, -20, 45 + i * 10, -14, 49 + i * 10);
+  line('#4c6436', 6, -11, 50, -21, 60 + sin(t * 20) * 3); line('#4c6436', 6, 11, 50, 21, 60 - sin(t * 20) * 3);
+  poly('#a8433c', -10, 34, -open, 8, open, 8, 10, 34);
+  poly('#5a7340', -14, 38, -6 - open, 2, -1 - open, 0, -2, 36); poly('#6d8a4c', 14, 38, 6 + open, 2, 1 + open, 0, 2, 36);
+  for (let i = 0; i < 4; i++) { const q = 6 + i * 6, k = open * (1 - q / 36); poly('#fff8e4', -1 - k, q, 3 - k, q + 2.4, -1 - k, q + 5); poly('#fff8e4', 1 + k, q, -3 + k, q + 2.4, 1 + k, q + 5); }
+  ell('#6d8a4c', -13, 30, 4.6); ell('#ffcf4a', -13.6, 29.6, 2.6); line('#1a0d14', 1.4, -13.6, 27.8, -13.6, 31.4);
+  x.restore();
+}
+const draws = { monkey, buffalo, boar, croc };
 export function foes(see) {
-  for (const f of game.foes) if (f.on && see(f.x)) (f.kind === 'monkey' ? monkey : buffalo)(f);
+  for (const f of game.foes) if (f.on && see(f.x)) draws[f.kind](f);
   for (const f of game.fruit) { ell('#7da33a', f.x + 6, f.y + 6, 7); ell('#b5d45e', f.x + 4, f.y + 4, 3); }
   for (const r of game.rocks) { x.save(); x.translate(r.x + 15, r.y + 15); x.rotate(r.a); poly('#8d8078', -16, -4, -9, -14, 5, -16, 15, -7, 15, 6, 6, 15, -8, 14, -16, 6); poly('#b3a59a', -12, -4, -7, -12, 4, -13, 2, -4); line('#6a5e58', 2, 3, 2, 9, 8); x.restore(); }
 }

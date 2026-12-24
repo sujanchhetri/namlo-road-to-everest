@@ -3,16 +3,18 @@ import { T } from './config.js';
 import { game } from './state.js';
 import { hud } from './ui.js';
 
-const FOE_SIZE = { monkey: { w: 28, h: 30 }, buffalo: { w: 62, h: 40 } };
+const FOE_SIZE = { monkey: { w: 28, h: 30 }, buffalo: { w: 62, h: 40 }, boar: { w: 46, h: 30 }, croc: { w: 34, h: 66 } };
+const BOSS_SIZE = { bandar: { w: 64, h: 62 }, gaida: { w: 108, h: 68 } };
 
+// Every part of a level below solids and camps is optional.
 export function loadLevel(d) {
   const L = {
     data: d, width: d.width * T, water: d.water * T, finish: d.finish * T,
     solids: d.solids.map(([x, w, y]) => ({ x: x * T, y: y * T, w: w * T, h: (24 - y) * T })),
-    ledges: d.ledges.map(([x, y, w]) => ({ x: x * T, y: y * T, w: w * T, h: 12 })),
-    boats: d.boats.map(([a, b, s, color]) => ({ boat: 1, x: a * T, y: (d.water - .9) * T, w: 3.3 * T, h: 14, a: a * T, b: b * T, s, dir: 1, v: 0, color })),
-    planks: Array.from({ length: d.bridge.planks }, (_, i) => ({ plank: 1, x: (d.bridge.x + i) * T, y: bridgeY(d.bridge, i + .5), w: T, h: 10, t: -1, dy: 0 })),
-    rings: d.rings.map(([x, y]) => ({ x: x * T, y: y * T })),
+    ledges: (d.ledges ?? []).map(([x, y, w, legs]) => ({ x: x * T, y: y * T, w: w * T, h: 12, legs: legs * T || (y > 11 ? 80 : 96) })),
+    boats: (d.boats ?? []).map(([a, b, s, color]) => ({ boat: 1, elephant: color === 'elephant', x: a * T, y: (d.water - (color === 'elephant' ? 2.1 : .9)) * T, w: 3.3 * T, h: 14, a: a * T, b: b * T, s, dir: 1, v: 0, color })),
+    planks: Array.from({ length: d.bridge?.planks ?? 0 }, (_, i) => ({ plank: 1, x: (d.bridge.x + i) * T, y: bridgeY(d.bridge, i + .5), w: T, h: 10, t: -1, dy: 0 })),
+    rings: (d.rings ?? []).map(([x, y]) => ({ x: x * T, y: y * T })),
     camps: d.camps.map(([x, y]) => ({ x: x * T, y: y * T })),
   };
   L.oneWay = [...L.ledges, ...L.boats, ...L.planks];
@@ -23,19 +25,20 @@ export const bridgeY = (b, i) => b.y * T + Math.sin((i / b.planks) * Math.PI) * 
 function makeItems(d) {
   const out = [], add = (k, x, y) => out.push({ k, x: x * T, y: y * T, on: 1 });
   for (const [x, y, n, arc = 0] of d.marigolds) for (let i = 0; i < n; i++) add('gold', x + i * .9, y - Math.sin((i / (n - 1 || 1)) * Math.PI) * arc);
-  for (const [x, y, n] of d.marigoldColumns) for (let i = 0; i < n; i++) add('gold', x, y - i);
+  for (const [x, y, n] of d.marigoldColumns ?? []) for (let i = 0; i < n; i++) add('gold', x, y - i);
   for (const [k, x, y] of d.pickups) add(k, x, y);
   return out;
 }
 const makeFoes = d => d.foes.map(f => ({
-  ...f, ...FOE_SIZE[f.kind], x: f.x * T, y: f.y * T - FOE_SIZE[f.kind].h, a: f.a * T, b: f.b * T,
+  ...f, ...FOE_SIZE[f.kind], x: f.x * T, y: (f.y ?? d.water + 2.2) * T - FOE_SIZE[f.kind].h, a: (f.a ?? f.x) * T, b: (f.b ?? f.x) * T, vy: 0,
   d: -1, s: 'graze', t: 1, rest: 0, gait: 0, look: 0, on: 1,
 }));
 
 function makeBoss({ boss: b }) {
-  const w = 64, h = 62;
-  return b && { x: b.x * T - w / 2, y: b.y * T - h, w, h, ground: b.y * T, lo: b.from * T, hi: b.to * T,
-    hp: b.hp, max: b.hp, s: 'wait', t: 0, d: -1, vx: 0, vy: 0, shots: 0, leaps: 0, retreat: 0, waves: [], sq: 0, spin: 0, on: 1, beaten: 0 };
+  if (!b) return null;
+  const { w, h } = BOSS_SIZE[b.kind];
+  return { kind: b.kind, x: b.x * T - w / 2, y: b.y * T - h, w, h, ground: b.y * T, lo: b.from * T, hi: b.to * T,
+    hp: b.hp, max: b.hp, s: 'wait', t: 0, d: -1, vx: 0, vy: 0, shots: 0, leaps: 0, runs: 0, gait: 0, retreat: 0, waves: [], sq: 0, spin: 0, on: 1, beaten: 0 };
 }
 
 export function spawn() {

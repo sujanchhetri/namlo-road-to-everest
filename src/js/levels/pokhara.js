@@ -1,6 +1,12 @@
 // World 1: Pokhara. Pure data, in tiles. Copy this file to start a new world.
 export default {
-  id: 'pokhara', name: 'Pokhara',
+  id: 'pokhara', name: 'Pokhara', intro: 'Carry your doko from Phewa Lake to the hilltop pagoda above Pokhara.',
+  look: {
+    backdrop: 'pokhara', campTree: 'tree',
+    ground: ['#7a4a3a', '#8f5a44', '#a06a4e', '#865240', '#94614b'],   // mortar, then four stone shades
+    grass: ['#3f8a3f', '#7cc04a', '#8fd05a'],                          // dark, light, blades
+    water: ['#f3b38e', '#5d9bb0', '#1f4d78', '#4a86a83d', '#1f4d7840', '#ffe6c4'], // surface, middle, deep, two waves, glints
+  },
   width: 190, water: 13.2, finish: 175.5,
   chasm: { from: 95.5, depth: 10 },              // past here, falling below depth counts as a fall
 
@@ -28,7 +34,7 @@ export default {
     { kind: 'monkey', x: 145, a: 143.2, b: 146.8, y: 2 },
     { kind: 'buffalo', x: 150, a: 147.2, b: 151.6, y: 1 },
   ],
-  boss: { name: 'Thulo Bandar', from: 157, to: 171, x: 167, y: 1, hp: 3, tip: 'Dodge fruit, jump shockwaves, stomp him when dizzy.' },
+  boss: { kind: 'bandar', name: 'Thulo Bandar', won: 'The garland is yours!', from: 157, to: 171, x: 167, y: 1, hp: 3, tip: 'Dodge fruit, jump shockwaves, stomp him when dizzy.' },
   marigolds: [ // x, y, count, arc height
     [5, 11.3, 3], [7.3, 9, 3], [15, 10.3, 4], [24.3, 8.7, 4, 1], [29.8, 8, 3], [38, 11, 5], [46, 11, 5],
     [52.7, 10.7, 2], [56, 11, 4], [65, 10.3, 3], [77, 4.3, 5], [85, 3.3, 4], [98, 1.4, 5, -1],
