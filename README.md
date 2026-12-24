@@ -100,7 +100,7 @@ Every push to `main` that changes `src/` deploys to GitHub Pages through `.githu
 ## Desktop and mobile apps
 
 `src-tauri/` wraps the same `src/` with Tauri 2, so the website and the apps share one codebase.
-`.github/workflows/apps.yml` builds them when `src-tauri/` changes, when started by hand from the Actions tab, or on a `v*` tag:
+`.github/workflows/apps.yml` builds them when `src-tauri/` changes, or when started by hand from the Actions tab:
 
 | Platform | File |
 | --- | --- |
@@ -109,7 +109,11 @@ Every push to `main` that changes `src/` deploys to GitHub Pages through `.githu
 | Linux | `.AppImage`, `.deb` |
 | Android | `.apk` |
 
-Each run keeps its files under Artifacts. A `v*` tag also puts them in a draft release. Set the version in `src-tauri/tauri.conf.json`.
+Each run keeps its files under Artifacts. To make a release:
+
+1. Raise the version in `src-tauri/tauri.conf.json`.
+2. Open Actions, Build apps, Run workflow, on `main`. It puts the files in a draft release named after the version.
+3. Open Releases, edit the draft and publish it. The Download link above then points to it.
 
 Nothing is signed with a paid certificate, so Windows and macOS warn on first open. The APK is signed with a throwaway key unless the secrets `ANDROID_KEYSTORE` (base64 of a keystore with alias `namlo`) and `ANDROID_KEYSTORE_PASSWORD` are set. Without them, uninstall the old APK before installing a newer one.
 

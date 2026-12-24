@@ -4,8 +4,7 @@ on:
   push:
     branches: [main]
     paths: ['src-tauri/**', 'package-lock.json', '.github/workflows/apps.yml']
-    tags: ['v*']
-  workflow_dispatch:
+  workflow_dispatch:   # started by hand: also makes a draft release
 
 permissions:
   contents: read
@@ -89,14 +88,24 @@ jobs:
         with: { name: namlo-android, path: Namlo-android.apk, if-no-files-found: error }
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: [desktop, android]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with: { path: files }
-      - run: find files -type f -print0 | xargs -0 gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --title "Namlo $GITHUB_REF_NAME"
+      - name: Make or refresh the draft release
+        run: |
+          tag="v$(jq -r .version src-tauri/tauri.conf.json)"
+          draft=$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null || echo none)
+          if [ "$draft" = false ]; then
+            echo "::error::$tag is already published. Raise the version in src-tauri/tauri.conf.json first."
+            exit 1
+          fi
+          if [ "$draft" = none ]; then gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Namlo $tag" --notes ""; fi
+          find files -type f -print0 | xargs -0 gh release upload "$tag" --clobber
         env:
           GH_TOKEN: ${{ github.token }}
