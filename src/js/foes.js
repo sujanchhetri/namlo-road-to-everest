@@ -1,0 +1,69 @@
+// Monkeys, buffalo, thrown fruit and rolling rocks.
+import { T, MOVE, clamp, hit } from './config.js';
+import { game } from './state.js';
+import { key } from './input.js';
+import { burst, dust } from './effects.js';
+import { sfx } from './audio.js';
+import { hurt } from './player.js';
+const { abs, sign } = Math;
+
+const brains = {
+  monkey(f, p, dt) {
+    if (f.throws) {
+      f.d = sign(p.x - f.x) || 1;
+      if (f.t < 0 && abs(p.x - f.x) < 330) {
+        f.t = 2; const s = .8;
+        game.fruit.push({ x: f.x + 10, y: f.y, w: 12, h: 12, vx: clamp((p.x - f.x) / s, -260, 260), vy: clamp((p.y - f.y) / s - 450 * s, -420, 120) });
+      }
+      return;
+    }
+    if ((f.rest -= dt) > 0) return;               // sits and scratches at each end
+    f.x += f.d * 62 * dt; f.gait += 62 * dt;
+    if (f.x < f.a || f.x + f.w > f.b) { f.x = clamp(f.x, f.a, f.b - f.w); f.d *= -1; f.rest = .7; }
+  },
+  buffalo(f, p, dt) {
+    const near = abs(p.x - f.x - 20) < 230 && abs(p.y + 38 - f.y - 40) < 90;
+    if (f.s === 'graze' && near && f.t < 0) { f.s = 'warn'; f.t = .55; f.d = sign(p.x - f.x - 20) || 1; }
+    else if (f.s === 'warn' && f.t < 0) { f.s = 'charge'; f.t = 2; }
+    else if (f.s === 'charge') {
+      f.x += f.d * 265 * dt; f.gait += 265 * dt;
+      if (Math.random() < dt * 22) dust(f.x + 31 - f.d * 24, f.y + 40, -f.d);
+      if (f.t < 0 || f.x < f.a || f.x + f.w > f.b) { f.x = clamp(f.x, f.a, f.b - f.w); f.s = 'graze'; f.t = 1.1; }
+    } else if (f.s === 'dizzy' && f.t < 0) { f.s = 'graze'; f.t = .3; }
+  },
+};
+function stomp(f, p) {
+  p.vy = key.j ? -MOVE.jump : -430; p.cut = 0; p.hook = null; p.a.sq = -.2;
+  sfx('stomp'); burst(f.x + f.w / 2, f.y, '#fff3dc', 8);
+  if (f.kind === 'monkey') { f.out = 1; f.vy = -260; f.vx = p.f * 90; f.spin = 0; } else { f.s = 'dizzy'; f.t = 2.4; }
+}
+function updateRocks(p, dt) {
+  const r0 = game.level.data.rockfall;
+  game.rockT -= dt;
+  if (p.x > r0.from * T && p.x < r0.to * T && p.y < r0.below * T && game.rockT < 0) { game.rockT = r0.every; game.rocks.push({ x: r0.x * T, y: r0.y * T, w: 30, h: 30, vx: -150, vy: 0, a: 0 }); }
+  for (const r of game.rocks) {
+    r.vy += MOVE.gravity * .7 * dt; r.x += r.vx * dt; r.a += (r.vx * dt) / 15; r.y += r.vy * dt;
+    for (const s of game.level.solids) if (hit(r, s) && r.y + r.h - s.y < 24) { if (r.vy > 200) { dust(r.x, s.y, -1); dust(r.x + 30, s.y, 1); r.vy *= -.25; } else r.vy = 0; r.y = s.y - r.h; }
+    if (hit({ x: p.x + 3, y: p.y + 2, w: 16, h: 34 }, { x: r.x + 4, y: r.y + 4, w: 22, h: 24 })) hurt(0, -1);
+    if (r.x < r0.stop * T) { r.dead = 1; burst(r.x + 15, r.y + 15, '#8d8078', 12); }
+  }
+  game.rocks = game.rocks.filter(r => !r.dead);
+}
+export function updateFoes(dt) {
+  const p = game.p;
+  for (const f of game.foes) {
+    if (!f.on) continue;
+    if (f.out) { f.vy += 1100 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.spin += 9 * dt; if ((f.out += dt) > 2.2) f.on = 0; continue; }
+    f.t -= dt;
+    brains[f.kind](f, p, dt);
+    if (f.s === 'dizzy' || !hit({ x: p.x + 2, y: p.y, w: p.w - 4, h: p.h }, { x: f.x + 4, y: f.y + 4, w: f.w - 8, h: f.h - 4 })) continue;
+    if (p.vy > 40 && p.y + p.h - f.y < 22) stomp(f, p); else hurt(0, sign(p.x + 11 - f.x - f.w / 2) || -1);
+  }
+  for (const f of game.fruit) {
+    f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 900 * dt;
+    if (hit(p, f)) { f.dead = 1; hurt(0, sign(f.vx)); }
+    if (game.level.solids.some(s => hit(f, s))) { f.dead = 1; burst(f.x, f.y, '#9cc04a', 6, 90); }
+  }
+  game.fruit = game.fruit.filter(f => !f.dead && f.y < game.level.water);
+  updateRocks(p, dt);
+}

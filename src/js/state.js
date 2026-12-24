@@ -1,0 +1,9 @@
+// The one mutable game state. Systems read and write it; draw code only reads it.
+export const game = {
+  mode: 'title',                   // title | play | pause | win
+  level: null, p: null,
+  items: [], foes: [], rocks: [], fruit: [], bits: [], pops: [],
+  camp: 0, raised: [], hearts: 3, gold: 0, time: 0, falls: 0,
+  clock: 0, rockT: 0, shake: 0, winT: 0,
+  cam: { x: 0, y: 0 },
+};

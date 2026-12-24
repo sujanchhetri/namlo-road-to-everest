@@ -1,0 +1,52 @@
+// Turns level data (tiles) into live objects (pixels), and handles spawn and reset.
+import { T } from './config.js';
+import { game } from './state.js';
+import { hud } from './ui.js';
+
+const FOE_SIZE = { monkey: { w: 28, h: 30 }, buffalo: { w: 62, h: 40 } };
+
+export function loadLevel(d) {
+  const L = {
+    data: d, width: d.width * T, water: d.water * T, finish: d.finish * T,
+    solids: d.solids.map(([x, w, y]) => ({ x: x * T, y: y * T, w: w * T, h: (24 - y) * T })),
+    ledges: d.ledges.map(([x, y, w]) => ({ x: x * T, y: y * T, w: w * T, h: 12 })),
+    boats: d.boats.map(([a, b, s, color]) => ({ boat: 1, x: a * T, y: (d.water - .9) * T, w: 3.3 * T, h: 14, a: a * T, b: b * T, s, dir: 1, v: 0, color })),
+    planks: Array.from({ length: d.bridge.planks }, (_, i) => ({ plank: 1, x: (d.bridge.x + i) * T, y: bridgeY(d.bridge, i + .5), w: T, h: 10, t: -1, dy: 0 })),
+    rings: d.rings.map(([x, y]) => ({ x: x * T, y: y * T })),
+    camps: d.camps.map(([x, y]) => ({ x: x * T, y: y * T })),
+  };
+  L.oneWay = [...L.ledges, ...L.boats, ...L.planks];
+  game.level = L;
+}
+export const bridgeY = (b, i) => b.y * T + Math.sin((i / b.planks) * Math.PI) * 22;
+
+function makeItems(d) {
+  const out = [], add = (k, x, y) => out.push({ k, x: x * T, y: y * T, on: 1 });
+  for (const [x, y, n, arc = 0] of d.marigolds) for (let i = 0; i < n; i++) add('gold', x + i * .9, y - Math.sin((i / (n - 1 || 1)) * Math.PI) * arc);
+  for (const [x, y, n] of d.marigoldColumns) for (let i = 0; i < n; i++) add('gold', x, y - i);
+  for (const [k, x, y] of d.pickups) add(k, x, y);
+  return out;
+}
+const makeFoes = d => d.foes.map(f => ({
+  ...f, ...FOE_SIZE[f.kind], x: f.x * T, y: f.y * T - FOE_SIZE[f.kind].h, a: f.a * T, b: f.b * T,
+  d: -1, s: 'graze', t: 1, rest: 0, gait: 0, look: 0, on: 1,
+}));
+
+export function spawn() {
+  const c = game.level.camps[game.camp];
+  game.p = {
+    x: c.x + 30, y: c.y - 38, w: 22, h: 38, vx: 0, vy: 0, f: 1, g: 0, ride: null,
+    coy: 0, buf: 0, wall: 0, wd: 0, wt: 0, lock: 0, inv: 1, tea: 0, cut: 0, run: 0,
+    hook: null, L: 0, last: null, lt: 0,
+    a: { face: 1, lean: 0, sq: 0, sway: 0, swayV: 0, air: 0, skid: 0, hurt: 0, speed: 0, dust: 0 }, // animation only
+  };
+}
+export function reset() {
+  const d = game.level.data;
+  Object.assign(game, { items: makeItems(d), foes: makeFoes(d), camp: 0, raised: d.camps.map(() => 0), time: 0, gold: 0, falls: 0, hearts: 3, rocks: [], fruit: [], bits: [], pops: [], winT: 0 });
+  for (const q of game.level.planks) { q.t = -1; q.dy = 0; }
+  spawn();
+  game.cam.x = -60; game.cam.y = game.p.y - 300;
+  hud();
+}
+export const totalGold = () => game.items.filter(i => i.k === 'gold').length;

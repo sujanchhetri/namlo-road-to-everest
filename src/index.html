@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Namlo: Road to Everest</title>
+<meta name="claude:search" content="A playable 2D side-scrolling platformer prototype set in Pokhara, Nepal. You play a young porter who runs, jumps, climbs walls and swings on a head strap from Phewa Lake up to the hilltop pagoda, dodging monkeys, buffalo and rolling rocks. Painted sunrise mountains, touch and keyboard controls. A jump and run arcade game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@500;700&family=Yatra+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="c" aria-label="Namlo: Road to Everest game"></canvas>
+    <div id="hud" hidden>
+      <span id="hearts" aria-label="Hearts"></span>
+      <span><svg viewBox="0 0 24 24"><g fill="#ffb21e"><circle cx="12" cy="5" r="4"/><circle cx="19" cy="10" r="4"/><circle cx="16" cy="18" r="4"/><circle cx="8" cy="18" r="4"/><circle cx="5" cy="10" r="4"/></g><circle cx="12" cy="12" r="5" fill="#e8730c"/></svg> <span id="gold">0</span></span>
+      <span id="time">0:00</span><span class="sp"></span>
+      <button id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z" fill="#fff3dc"/><path d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="#fff3dc" stroke-width="2" stroke-linecap="round"/></svg></button><button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="#fff3dc"/></svg></button>
+    </div>
+    <div id="tip" role="status"></div>
+    <div id="over"><div><h1 id="ttl">Namlo</h1><div id="sub">Road to Everest</div><p id="msg">Carry your doko from Phewa Lake to the hilltop pagoda above Pokhara.</p><button id="go">Start</button></div></div>
+  </div>
+  <div id="pad">
+    <div id="dir"><button id="bL" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M17 3v18L4 12z" fill="#fff3dc"/></svg></button><button id="bR" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M7 3v18l13-9z" fill="#fff3dc"/></svg></button></div>
+    <div><button id="bH">Hook</button><button id="bJ">Jump</button></div>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

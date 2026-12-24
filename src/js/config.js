@@ -1,0 +1,17 @@
+// Shared constants. Change the movement values to alter how the game feels.
+export const T = 40;               // one tile in pixels
+export const TAU = Math.PI * 2;
+export const STEP = 1 / 120;       // simulation step in seconds
+
+export const MOVE = {
+  run: 225, groundAccel: 1700, airAccel: 1200, gravity: 1900,
+  jump: 660, wallJump: 590, wallSlide: 95, maxFall: 820,
+  coyote: 0.09, jumpBuffer: 0.13,
+  hookReach: 250, rope: 160, teaBoost: 1.35, teaTime: 7,
+};
+
+export const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const ease = (dt, rate) => 1 - Math.exp(-dt * rate);
+export const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
