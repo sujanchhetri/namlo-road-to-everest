@@ -5,16 +5,30 @@
 <h3>A 2D platformer set across Nepal</h3>
 
 [![Play in the browser](https://img.shields.io/badge/Play_in_the_browser-c8283c?style=for-the-badge)](https://sujanchhetri.github.io/namlo-road-to-everest/)
+[![Download the game](https://img.shields.io/badge/Download_the_game-3a1030?style=for-the-badge)](https://github.com/sujanchhetri/namlo-road-to-everest/releases/latest)
 
 ![JavaScript](https://img.shields.io/badge/JavaScript-no_build_step-ffb21e?style=flat-square&labelColor=3a1030)
 ![Canvas](https://img.shields.io/badge/Canvas-no_game_library-ffb21e?style=flat-square&labelColor=3a1030)
 ![Tauri 2](https://img.shields.io/badge/Tauri_2-Windows_%7C_macOS_%7C_Linux_%7C_Android-ffb21e?style=flat-square&labelColor=3a1030)
 
-[Worlds](#worlds) · [Controls](#controls) · [Run it](#run-it) · [Layout](#layout) · [Common changes](#common-changes) · [Apps](#desktop-and-mobile-apps)
+[Download](#download) · [Worlds](#worlds) · [Controls](#controls) · [Run it](#run-it) · [Layout](#layout) · [Common changes](#common-changes) · [Apps](#desktop-and-mobile-apps)
 
 </div>
 
 Named after the head strap porters use to carry a doko basket. Run, climb, swing and stomp your way from Phewa Lake towards Everest.
+
+## Download
+
+Get the newest version from the **[latest release](https://github.com/sujanchhetri/namlo-road-to-everest/releases/latest)**, or [play in the browser](https://sujanchhetri.github.io/namlo-road-to-everest/) with nothing to install.
+
+| Your device | File to pick |
+| --- | --- |
+| Windows | ends in `.exe` |
+| macOS | ends in `.dmg` |
+| Linux | ends in `.AppImage`, or `.deb` for Debian and Ubuntu |
+| Android | `Namlo-android.apk` |
+
+Windows and macOS warn the first time you open it, because the apps are not signed with a paid certificate.
 
 ## Worlds
 
