@@ -50,8 +50,8 @@ The first release on Google Play.
 ## Details
 
 - App or game: Game. Category: Adventure. Price: Free (a free app can never be made paid)
-- Website: https://sujanchhetri.github.io/namlo-road-to-everest/
-- Privacy policy: https://sujanchhetri.github.io/namlo-road-to-everest/privacy.html
+- Website: https://sujan.najusdigital.com/namlo-road-to-everest/
+- Privacy policy: https://sujan.najusdigital.com/namlo-road-to-everest/privacy.html
 - Contact email: shown to everyone on the listing, so use one you are happy to make public
 
 ## Graphics

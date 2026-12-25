@@ -47,7 +47,7 @@ Play Console, Create app. Name, language, Game and Free are in [listing.md](list
 
 | Section | Answer |
 | --- | --- |
-| Privacy policy | https://sujanchhetri.github.io/namlo-road-to-everest/privacy.html |
+| Privacy policy | https://sujan.najusdigital.com/namlo-road-to-everest/privacy.html |
 | App access | All functionality is available without special access |
 | Ads | No, my app does not contain ads |
 | Advertising ID | No |
