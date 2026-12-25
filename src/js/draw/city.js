@@ -13,7 +13,7 @@ export function paving(s) {                      // stone slabs along the top of
   for (let i = s.x + Math.max(0, Math.floor((l - s.x) / 26)) * 26 + 26; i < r; i += 26) line(joint, 1.6, i, s.y + 1, i, s.y + 7);
 }
 export function building(s) {                    // a Newar house: brick, carved windows, tiled eave, flat roof
-  const base = 11 * T, { x: a, y: b, w } = s, h = base - b + 4;
+  const base = (game.level.data.look.base ?? 11) * T, { x: a, y: b, w } = s, h = base - b + 4;
   rect(BRICK, a, b, w, h);
   for (let y = b + 22, r = 0; y < base; y += 11, r++) for (let q = a + (r % 2) * 13; q < a + w - 6; q += 26) rect(r % 3 ? BRICK2 : '#b55b45', q + 1, y, Math.min(22, a + w - q - 3), 2);
   const n = Math.max(2, Math.floor(w / 72)), gap = w / n;

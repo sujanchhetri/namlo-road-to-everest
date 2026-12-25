@@ -1,4 +1,4 @@
-// Leeches, pangolins, monkeys, buffalo, boar, crocodiles, pigeons, tempos, blue sheep, vultures, chained dogs, yaks, thrown fruit and rolling rocks.
+// Tigers, bats, leeches, pangolins, monkeys, buffalo, boar, crocodiles, pigeons, tempos, blue sheep, vultures, chained dogs, yaks, thrown fruit and rolling rocks.
 import { T, MOVE, clamp, hit } from './config.js';
 import { game } from './state.js';
 import { key } from './input.js';
@@ -84,6 +84,17 @@ const brains = {
   },
 };
 Object.assign(brains, {
+  bat: (f, p, dt) => brains.pigeon(f, p, dt),
+  bagh(f, p, dt) {                                // tiger: two eyes in the grass, then one long pounce, then a rest
+    f.home ??= f.y;
+    const dx = p.x + 11 - f.x - f.w / 2;
+    if (f.s === 'leap') {
+      f.vy += 1500 * dt; f.y += f.vy * dt; f.x = clamp(f.x + f.vx * dt, f.a, f.b - f.w);
+      if (f.y >= f.home && f.vy > 0) { f.y = f.home; f.vy = 0; f.s = 'rest'; f.t = 1.5; for (const d of [-1, 1]) dust(f.x + 32, f.y + 36, d); }
+    } else if (f.s === 'warn') { f.d = sign(dx) || f.d; if (f.t < 0) { f.s = 'leap'; f.vy = -560; f.vx = clamp(dx / .75, -330, 330); sfx('jump'); } }
+    else if (f.s === 'graze') { if (f.t < 0 && abs(dx) < 250 && abs(p.y + p.h - f.y - f.h) < 130) { f.s = 'warn'; f.t = .7; sfx('roar'); } }
+    else if (f.t < 0) { f.s = 'graze'; f.t = .3; }
+  },
   juka(f, p, dt) {                                // leech: inches along, then springs at your ankles
     f.home ??= f.y;
     if (f.s === 'leap') { f.vy += 1500 * dt; f.y += f.vy * dt; f.x = clamp(f.x + f.vx * dt, f.a, f.b - f.w); if (f.y >= f.home && f.vy > 0) { f.y = f.home; f.vy = 0; f.s = 'graze'; f.t = 1.5; } return; }
@@ -106,7 +117,7 @@ Object.assign(brains, {
     } else if (f.t < 0) { f.s = 'graze'; f.t = .8; }
   },
 });
-const TOUGH = ['buffalo', 'tempo', 'kukur', 'yak'];               // stunned by a stomp, never knocked out
+const TOUGH = ['buffalo', 'tempo', 'kukur', 'yak', 'bagh'];               // stunned by a stomp, never knocked out
 function charger(f, p, dt, speed, warn) {          // grazes, warns, then charges along its patch
   const mid = f.w / 2, near = abs(p.x - f.x - mid) < 230 && abs(p.y + p.h - f.y - f.h) < 90;
   if (f.s === 'graze' && near && f.t < 0) { f.s = 'warn'; f.t = warn; f.d = sign(p.x + 11 - f.x - mid) || 1; }

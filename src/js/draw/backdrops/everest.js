@@ -34,7 +34,7 @@ export function massif(m, b, k, t) {             // Everest behind the Nuptse an
   x.drawImage(wall, m - 390 * k, b - 180 * k, 760 * k, 180 * k);
 }
 export function everest() {
-  const { W, H } = view, { cam, clock: t } = game, o = cam.x, u = clamp((cam.x + W * .4) / (364 * T), 0, 1), { sky, rock } = tones(u);
+  const { W, H } = view, { cam, clock: t } = game, o = cam.x, { finish, look: { hours } } = game.level.data, along = clamp((cam.x + W * .4) / ((hours ? finish : 364) * T), 0, 1), u = hours ? lerp(hours[0], hours[1], along) : along, { sky, rock } = tones(u);
   const high = clamp((u - .3) / .3, 0, 1);       // 0 in the valley, 1 above the clouds
   const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, sky[0]); g.addColorStop(.45, sky[1]); g.addColorStop(.74, sky[2]); rect(g, 0, 0, W, H);
   const hz = H * lerp(.66, .74, high);

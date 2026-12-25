@@ -1,6 +1,7 @@
 // World 3: Kathmandu on the night of Indra Jatra. Pure data, in tiles.
 export default {
-  id: 'kathmandu', name: 'Kathmandu', intro: 'Down from Swayambhu and over the rooftops to Durbar Square on festival night.',
+  id: 'kathmandu', name: 'Kathmandu', intro: 'Down from Swayambhu and over the rooftops to Durbar Square on festival night.', stage: 'Festival night', about: 'Awnings, rooftops, tempos and the chariot.',
+  after: [['A cracked mask', 'The dancer lifts the mask out of your doko and her face falls. There is a crack from the brow to the chin.'], ['The mask maker', '"Only one man can mend it before the last night, and he lives right across the city." The streets are packed. But by day, the sky is full of kites.']],
   job: { pay: 12000, text: 'The dancers in Durbar Square need a mask for Indra Jatra tonight. The streets are full, so take the rooftops.' }, power: 'mask', people: [['dancer', 4.4, 3]],
   look: {
     backdrop: 'kathmandu', campTree: 'tree', paved: true,
@@ -50,6 +51,7 @@ export default {
     { kind: 'monkey', x: 228.6, a: 227, b: 230, y: 5, throws: true },
     { kind: 'tempo', x: 242, a: 234, b: 245.6, y: 11 },
     { kind: 'pigeon', x: 243, a: 237, b: 245.6, y: 5.6 },
+    { kind: 'tempo', x: 262, a: 257, b: 270, y: 11 },
   ],
   marigolds: [ // x, y, count, arc height
     [5.4, 2.3, 4], [14.4, 3.8, 4], [18.4, 5.3, 4], [34.8, 10.3, 3], [38.4, 9.4, 3, 1], [48.6, 8.5, 8, -.4],
@@ -60,8 +62,6 @@ export default {
   ],
   marigoldColumns: [[108.9, 7.6, 4], [65.7, 7.6, 4], [76, 7.8, 3], [196.5, 7.6, 4]],             // x, bottom, count
   pickups: [['chiya', 34, 10.3], ['momo', 46.7, 8.2], ['momo', 83.9, 7.4], ['momo', 133.8, 3.7], ['momo', 176.4, .2], ['momo', 176.4, 10.3], ['chiya', 205, 4.3], ['momo', 231.4, 10.3], ['momo', 254.8, 9]],
-
-  boss: { kind: 'lakhey', name: 'Lakhey', won: 'He bows and dances on!', from: 257, to: 273, x: 269, y: 11, hp: 3, tip: 'Jump his stamps and his whirl. He spins himself dizzy: stomp him then.' },
 
   tips: [ // from, to, text
     [161, 166, 'Hajurba: "I bought the khada from a stall on this street."'],
@@ -75,7 +75,7 @@ export default {
     [144, 148, 'A tempo! Jump it, or stomp it to stall the engine.'],
     [200, 206, 'Swing over Rani Pokhari on the festival lights.'],
     [231, 237, 'Hop on the chariot to get over the next house.'],
-    [251, 256.5, 'Drums... the Lakhey is dancing in the square.'],
+    [251, 256.5, 'Drums! Durbar Square is just ahead.'],
   ],
   scenery: [ // kind, x, ground, scale
     ['swayambhu', 6.6, 3, 1], ['tree', -2.6, 3, 1], ['chaitya', 12.4, 3, .8], ['lamps', 14.6, 4.5, 1], ['lamps', 18.6, 6, 1], ['tree', 28.4, 9, .8], ['chaitya', 36.6, 11, 1],

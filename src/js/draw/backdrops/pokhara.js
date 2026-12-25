@@ -10,14 +10,14 @@ export function pokhara(){
   const {W,H}=view,{cam}=game;
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3f5fa8');g.addColorStop(.35,'#e58f9a');g.addColorStop(.62,'#ffd08a');g.addColorStop(1,'#ffe6b4');rect(g,0,0,W,H);
   const hz=H*.66-clamp((cam.y-60)*.06,-30,16), o=cam.x;
-  sun(x,W*.82,hz-120,31,'#fff6d8','#ffe2a0');
+  if(!game.level.data.look.rain)sun(x,W*.82,hz-120,31,'#fff6d8','#ffe2a0');
   tile(x,range('annapurna',{peaks:[[90,150,210],[270,118,150],[420,168,190],[610,132,170],[790,176,200],[960,128,160],[1130,160,200]],snow:.3,seed:4},DAWN),o*.022,hz+34,W);
   const m=range('fishtail',{w:560,h:310,res:1.5,peaks:[[262,292,230],[292,276,120],[110,110,150],[450,120,150]],snow:.26,seed:11,rough:7,haze:.8},DAWN);   // Machhapuchhre, the fishtail
   x.drawImage(m,Math.min(W*.42,330)-262-o*.034,hz+40-310,560,310);
   clouds(x,game.clock,o,hz-20,W,'#fff0dc','#d58fa0');
   tile(x,woods('pok1',{seed:2,size:5,swell:38,haze:.72},['#3f4a6e','#6a6d92','#b48fa0','#c79aa8']),o*.1,hz+116,W);tile(x,woods('pok2',{seed:5,size:7,swell:32,haze:.5},['#2c4a55','#4c7468','#a59a78','#9a8c98']),o*.18,hz+146,W);
   tile(x,woods('pok3',{seed:9,size:10,swell:26,h:190,haze:.22},['#1f4a3c','#3f7a4a','#a4b45c','#7f8f86']),o*.32,hz+196,W);village(o*.32,hz+70);
-  flyers(o,hz);
+  if(!game.level.data.look.rain)flyers(o,hz);
 }
 export function village(o,y){                      // brick and whitewashed farmhouses among the trees
   const {W}=view;

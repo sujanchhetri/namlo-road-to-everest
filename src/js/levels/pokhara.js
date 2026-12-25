@@ -1,7 +1,8 @@
 // World 1: Pokhara. Pure data, in tiles. Copy this file to start a new world.
 export default {
-  id: 'pokhara', name: 'Pokhara', intro: 'Carry your doko from Phewa Lake to the hilltop pagoda above Pokhara.',
-  job: { pay: 8000, text: 'The hilltop pagoda needs its festival garland, but Thulo Bandar has run off with it. Get it back.' }, power: 'leap', people: [['priest', 4.4, 12]],
+  id: 'pokhara', name: 'Pokhara', intro: 'Carry your doko from Phewa Lake to the hilltop pagoda above Pokhara.', stage: 'The lake road', about: 'Boats, terraces and the climb to the pagoda.',
+  after: [['Gone!', 'You put the doko down for one minute. A very big monkey is already halfway down the hill, wearing the garland.'], ['The first rain', 'Then the sky opens. His muddy prints lead back to the lake, and the lake is rising.']],
+  job: { pay: 8000, text: 'The hilltop pagoda is waiting for its festival garland. Carry it up there from Phewa Lake.' }, power: 'leap', people: [['priest', 4.4, 12]],
   look: {
     backdrop: 'pokhara', campTree: 'tree',
     ground: ['#7a4a3a', '#8f5a44', '#a06a4e', '#865240', '#94614b'],   // mortar, then four stone shades
@@ -46,8 +47,8 @@ export default {
     { kind: 'monkey', x: 211, a: 209, b: 215, y: 3 },
     { kind: 'monkey', x: 233, a: 231.2, b: 234.8, y: 2 },
     { kind: 'buffalo', x: 238, a: 235.2, b: 239.6, y: 1 },
+    { kind: 'monkey', x: 249, a: 246, b: 253, y: 1 }, { kind: 'buffalo', x: 255, a: 252, b: 259.6, y: 1 },
   ],
-  boss: { kind: 'bandar', name: 'Thulo Bandar', won: 'The garland is yours!', from: 245, to: 259, x: 255, y: 1, hp: 3, tip: 'Dodge fruit, jump shockwaves, stomp him when dizzy.' },
   marigolds: [ // x, y, count, arc height
     [5, 11.3, 3], [7.3, 9, 3], [15, 10.3, 4], [24.3, 8.7, 4, 1], [29.8, 8, 3], [38, 11, 5], [46, 11, 5],
     [52.7, 10.7, 2], [56, 11, 4], [65, 10.3, 3], [69, 10.3, 4], [80.6, 8.1, 3], [84.6, 6.9, 4], [93.6, 6.7, 2], [97.4, 5.5, 2], [101.2, 6.7, 2],
@@ -70,7 +71,7 @@ export default {
     [164, 170, 'Rocks! Jump over them.'],
     [180, 184, 'Jump, then hold Hook near a ring to swing. Let go to fly.'],
     [212, 216, 'Old bridge. Keep moving.'],
-    [241, 245, 'Thulo Bandar stole the pagoda\'s garland. Get it back!'],
+    [241, 247, 'The World Peace Pagoda. Nearly there.'],
   ],
   scenery: [ // kind, x, ground, scale
     ['house', -2.25, 12, 1.1], ['house', 9.6, 12, 1], ['tree', 15.3, 11, .8], ['house', 32.6, 11, .9],

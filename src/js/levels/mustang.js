@@ -1,7 +1,8 @@
 // World 4: Mustang, up the windy Kali Gandaki to the walled city of Lo Manthang. Pure data, in tiles.
 export default {
-  id: 'mustang', name: 'Mustang', intro: 'Ride the Kali Gandaki wind past the sky caves to the walled city of Lo Manthang.',
-  job: { pay: 14000, text: 'Winter is coming to the walled city of Lo Manthang. Carry rice up the windy Kali Gandaki to feed it.' }, power: 'coat', people: [['trader', 4.4, 11], ['pasang', 328.2, 5]],
+  id: 'mustang', name: 'Mustang', intro: 'Ride the Kali Gandaki wind past the sky caves to the walled city of Lo Manthang.', stage: 'The windy valley', about: 'Wind that carries your jumps, all the way to the wall.',
+  after: [['One more sack', '"The city can eat," says the gatekeeper. "But two old hermits still live in the sky caves, and the path fell down years ago."'], ['Someone who knows the way', '"Pasang used to climb there. Turn the prayer wheels, he always said. The mountain opens for people who greet it."']],
+  job: { pay: 14000, text: 'Winter is coming to the walled city of Lo Manthang. Carry rice up the windy Kali Gandaki to feed it.' }, power: 'coat', people: [['trader', 4.4, 11]],
   look: {
     backdrop: 'mustang', campTree: 'poplar', strata: true, street: 5,
     ground: ['#a8603c', '#c98a50', '#b5583a', '#dba667', '#94705c'],   // cliff face, then four rock layers
@@ -54,6 +55,7 @@ export default {
     { kind: 'giddha', x: 247, a: 242.6, b: 250, y: -2.6 },
     { kind: 'kukur', x: 280.4, a: 278.6, b: 282.8, y: 5 },
     { kind: 'kukur', x: 295, a: 292.6, b: 297.4, y: 1.2 },
+    { kind: 'naur', x: 312, a: 309, b: 318.6, y: 5 },
   ],
   marigolds: [ // x, y, count, arc height
     [5, 10.3, 3], [14.2, 9.6, 3, 1], [25, 8.9, 5, 1], [34.3, 7.9, 3], [42, 8.8, 7], [55.4, 9, 3], [66.8, 4.3, 3],
@@ -63,8 +65,6 @@ export default {
   ],
   marigoldColumns: [[62.9, 9.6, 6], [75.4, 5, 4], [82.8, 4.6, 4], [90.6, 3.4, 4], [146.2, 4, 5], [209.6, 0, 6], [209.6, -9, 8]], // x, bottom, count
   pickups: [['momo', 38, 10.3], ['chiya', 54.8, 7.8], ['momo', 72.4, 4.3], ['momo', 106, 1.3], ['chiya', 129, 1.3], ['momo', 166.4, -1.7], ['momo', 176.6, .3], ['momo', 204.6, -4.7], ['chiya', 236, 1.3], ['momo', 242, -7.2], ['momo', 254.6, 1.3], ['momo', 297, .5], ['momo', 301, 4.3]],
-
-  boss: { kind: 'chituwa', name: 'Hiun Chituwa', won: 'She slips back to the snow!', from: 306, to: 322, x: 316, y: 5, hp: 3, tip: 'She pounces from the crags. Keep moving, jump her skid, and stomp her when she hits the gate.' },
 
   tips: [ // from, to, text
     [128, 133, 'Hajurba never came this far. Someone else left these stones.'],
@@ -80,14 +80,14 @@ export default {
     [192, 195, 'Step in on the gust and jump to the plateau.'],
     [203, 211.4, 'How high does this wind go? The old hermits lived in caves up there...'],
     [251, 256.6, 'Wait for the gust, then jump.'],
-    [300, 306, 'Paw prints by the city wall...'],
+    [300, 306, 'The wall of Lo Manthang.'],
   ],
   scenery: [ // kind, x, ground, scale
     ['loHouse', -3.4, 11, 1], ['chorten', 5.6, 11, 1], ['poplar', 9.4, 11, 1], ['loHouse', 10.4, 11, .85], ['darchog', 20.6, 11, 1], ['darchog', 24.2, 11, 1.1],
     ['darchog', 31, 11, 1], ['poplar', 36.8, 11, .9], ['poplar', 38, 11, .75], ['mani', 55.4, 11, 1], ['darchog', 60.8, 11, 1], ['chorten', 69.6, 5, .8],
     ['darchog', 87.8, 3, .8], ['caves', 100.6, 2, 1], ['nook', 167.6, 1, 1], ['hermit', 234.6, 6, 1], ['darchog', 141, 2.4, .8], ['chorten', 152, -2.4, .7], ['darchog', 158.6, -1, 1], ['poplar', 166.6, -1, .7], ['darchog', 181.6, 0, .8], ['mani', 198, -4, 1], ['darchog', 206.8, -4, 1.1], ['darchog', 219.8, .2, .7], ['chorten', 239.2, 2, .8], ['darchog', 254.2, 2, 1], ['darchog', 256.2, 2, 1.1], ['darchog', 264.8, 2.6, .8],
     ['mani', 278.4, 5, .9], ['chorten', 290.4, 5, .9], ['chorten', 300.8, 5, .8],
-    ['crag', 307.75, 5, 1], ['crag', 320.25, 5, 1], ['gompa', 314, 5, .9], ['gate', 331.4, 5, 1], ['darchog', 324, 5, 1],
+    ['gompa', 314, 5, .9], ['gate', 331.4, 5, 1], ['darchog', 324, 5, 1],
   ],
   prayerFlags: [[107, -3.6, 126.2, -3.6, 20], [-1, 7.4, 5.6, 8, 26], [5.6, 8, 11.6, 8.8, 26], [69.6, 2.4, 73, 4.6, 14]], // x1, y1, x2, y2, sag
   summitFlag: { x: 326, y: 5 },

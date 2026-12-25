@@ -7,9 +7,9 @@ import { growIcicles, setSlide } from './hazards.js';
 const many = v => (v === undefined ? [] : [].concat(v));          // one, several or none
 
 const FOE_SIZE = { monkey: { w: 28, h: 30 }, buffalo: { w: 62, h: 40 }, boar: { w: 46, h: 30 }, croc: { w: 34, h: 66 }, pigeon: { w: 28, h: 22 }, tempo: { w: 72, h: 50 },
-  naur: { w: 38, h: 34 }, giddha: { w: 46, h: 24 }, kukur: { w: 50, h: 34 }, yak: { w: 68, h: 46 }, juka: { w: 30, h: 14 }, salak: { w: 46, h: 28 } };
+  naur: { w: 38, h: 34 }, giddha: { w: 46, h: 24 }, kukur: { w: 50, h: 34 }, yak: { w: 68, h: 46 }, juka: { w: 30, h: 14 }, salak: { w: 46, h: 28 }, bagh: { w: 64, h: 36 }, bat: { w: 26, h: 18 } };
 const SMASH = ['boulder', 'crate', 'serac'];              // blocks the rhino charge breaks
-const SLICK = ['garden', 'cave', 'ice', 'serac', 'roof', 'moss'];                // too smooth to climb
+const SLICK = ['garden', 'cave', 'ice', 'serac', 'roof', 'moss', 'door'];                // too smooth to climb
 const BOSS_SIZE = { bandar: { w: 64, h: 62 }, gaida: { w: 108, h: 68 }, lakhey: { w: 58, h: 70 }, chituwa: { w: 88, h: 46 }, habre: { w: 60, h: 46 } };
 
 // Every part of a level below solids and camps is optional.
@@ -17,15 +17,16 @@ export function loadLevel(d) {
   const L = {
     data: d, width: d.width * T, water: d.water * T, finish: d.finish * T,
     solids: d.solids.map(([x, w, y, style]) => ({ style, slick: SLICK.includes(style), x: x * T, y: y * T, w: w * T, h: (24 - y) * T })),
-    blocks: (d.blocks ?? []).map(([x, y, w, h, style]) => ({ block: 1, style, smash: SMASH.includes(style), slick: SLICK.includes(style), x: x * T, y: y * T, w: w * T, h: h * T })),
+    blocks: (d.blocks ?? []).map(([x, y, w, h, style, id]) => ({ block: 1, style, id, k: 0, y0: y * T, smash: SMASH.includes(style), slick: SLICK.includes(style), x: x * T, y: y * T, w: w * T, h: h * T })),
     bees: (d.bees ?? []).map(([x, y, w, h]) => ({ x: x * T, y: y * T, w: w * T, h: h * T })),
     ledges: (d.ledges ?? []).map(([x, y, w, legs, style]) => ({ style, x: x * T, y: y * T, w: w * T, h: 12, legs: legs * T || (y > 11 ? 80 : 96) })),
     awnings: (d.awnings ?? []).map(([x, y, w]) => ({ awning: 1, x: x * T, y: y * T, w: w * T, h: 12, k: 0 })),
     boats: (d.boats ?? []).map(([a, b, s, color, y]) => ({ boat: 1, elephant: color === 'elephant', rath: color === 'rath', tuin: color === 'tuin', x: a * T, y: (y ?? d.water - (color === 'elephant' ? 2.1 : .9)) * T, w: 3.3 * T, h: 14, a: a * T, b: b * T, s, dir: 1, v: 0, color })),
-    belts: (d.belts ?? []).map(([x, y, w, v]) => ({ belt: 1, x: x * T, y: y * T, w: w * T, h: 12, v })),
+    belts: (d.belts ?? []).map(([x, y, w, v, style]) => ({ belt: 1, style, x: x * T, y: y * T, w: w * T, h: 12, v })),
     bridges: many(d.bridge),
     planks: many(d.bridge).flatMap(q => Array.from({ length: q.planks }, (_, i) => ({ plank: 1, x: (q.x + i) * T, y: bridgeY(q, i + .5), w: T, h: 10, t: -1, dy: 0 }))),
-    rings: (d.rings ?? []).map(([x, y]) => ({ x: x * T, y: y * T })),
+    rings: (d.rings ?? []).map(([x, y, dx = 0, dy = 0, time = 4, lag = 0]) => ({ x: x * T, y: y * T, x0: x * T, y0: y * T, dx: dx * T, dy: dy * T, time, lag, kite: !!(dx || dy) })),   // one that moves hangs from a kite
+    wheels: (d.wheels ?? []).map(([x, y, id, time]) => ({ x: x * T, y: y * T, id, time, t: 0, a: 0 })),
     winds: (d.winds ?? []).map(([x, y, w, h, way, gust, lull]) => ({ x: x * T, y: y * T, w: w * T, h: h * T, up: way === 'up', west: way === 'west', gust, lull })),
     camps: d.camps.map(([x, y]) => ({ x: x * T, y: y * T })),
   };
@@ -34,7 +35,7 @@ export function loadLevel(d) {
   L.oneWay = [...L.ledges, ...L.awnings, ...L.boats, ...L.belts, ...L.planks];
   game.level = L;
 }
-export const bridgeY = (b, i) => b.y * T + Math.sin((i / b.planks) * Math.PI) * 22;
+export const bridgeY = (b, i) => b.y * T + Math.sin((i / b.planks) * Math.PI) * (b.flat ? 0 : 22);
 
 function makeItems(d) {
   const out = [], add = (k, x, y) => out.push({ k, x: x * T, y: y * T, on: 1 });
@@ -60,6 +61,7 @@ export function spawn() {
   if (!game.boss?.beaten) game.boss = makeBoss(game.level.data);
   const c = game.level.camps[game.camp];
   game.p = {
+    load: +(c.x > game.level.data.carry?.x * T),    // someone in the doko
     x: c.x + 30, y: c.y - 38, w: 22, h: 38, vx: 0, vy: 0, f: 1, g: 0, ride: null,
     coy: 0, buf: 0, wall: 0, wd: 0, wt: 0, lock: 0, inv: 1, tea: 0, cut: 0, run: 0,
     hook: null, L: 0, last: null, lt: 0, leap: 1, dash: 0, rest: 0, glide: 0,
@@ -70,7 +72,8 @@ export function reset(run) {                     // run: a saved run to carry on
   const d = game.level.data; start(run);
   Object.assign(game, { boss: null, items: makeItems(d), foes: makeFoes(d), camp: 0, raised: d.camps.map(() => 0), time: 0, gold: 0, falls: 0, hearts: rules().hearts, shield: 1, rocks: [], fruit: [], bits: [], pops: [], winT: 0 });
   const L = game.level;
-  L.ice = growIcicles(d); L.solids = [...L.ground, ...L.blocks]; for (const b of L.blocks) b.gone = 0;
+  L.ice = growIcicles(d); L.solids = [...L.ground, ...L.blocks]; for (const b of L.blocks) { b.gone = b.k = 0; b.y = b.y0; } for (const w of L.wheels) w.t = 0;
+  L.water = d.water * T; game.sky = 0;
   if (L.secret) L.secret.seen = 0;
   for (const q of L.planks) { q.t = -1; q.dy = 0; }
   if (run) {

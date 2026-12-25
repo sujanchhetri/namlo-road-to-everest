@@ -1,4 +1,5 @@
 // The gallery: real places in Nepal, each with a picture and a few facts. They open as the story reaches them.
+import { game } from './state.js';
 import { worlds } from './levels/index.js';
 import { isDone, once, wasSeen } from './save.js';
 import { PAGES } from './story.js';
@@ -44,7 +45,7 @@ export const PLACES = {
 const open = (i, p) => isDone(i) || wasSeen('view:' + p.id);
 export function discover(i, camp) {              // opens the pictures that belong to a checkpoint, and names the newest
   let name = '';
-  for (const p of PLACES[worlds[i]?.id] ?? []) if (p.camp <= camp && once('view:' + p.id) && !isDone(i)) name = p.name;
+  for (const p of (game.stage === 0 && PLACES[worlds[i]?.id]) || []) if (p.camp <= camp && once('view:' + p.id) && !isDone(i)) name = p.name;
   return name;
 }
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };

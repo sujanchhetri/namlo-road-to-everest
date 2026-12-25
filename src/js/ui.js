@@ -23,7 +23,7 @@ const ACTS = ['go', 'alt', 'third', 'fourth'];
 export function panel(title, text, ...acts) {     // up to four buttons, each [text, action]
   const first = game.mode === 'title';
   $('tip').classList.remove('on'); tip = '';
-  $('sub').hidden = $('privacy').hidden = !first; $('map').hidden = true;
+  $('sub').hidden = $('privacy').hidden = !first; $('map').hidden = $('sheet').hidden = true;
   $('ttl').textContent = title; $('msg').textContent = text; ACTS.forEach((id, i) => button(id, acts[i])); for (const k of ['mix', 'art', 'fund', 'diff', 'rank']) $(k).hidden = true;
   $('over').classList.toggle('low', game.mode === 'win' || game.mode === 'story'); $('over').classList.remove('atlas'); $('over').hidden = false;
 }

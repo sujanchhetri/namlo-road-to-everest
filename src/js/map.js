@@ -1,17 +1,20 @@
 // The world map: round stops on a trail that climbs to Everest. A newly opened world lights up when the trail reaches it.
 import { calm } from './config.js';
 import { goldIn } from './world.js';
+import { sheet } from './stages.js';
 import { sfx } from './audio.js';
 import { picture } from './draw/icons.js';
 const $ = i => document.getElementById(i), NS = 'http://www.w3.org/2000/svg';
 const WIDE = [[9, 72], [24, 36], [40, 70], [56, 38], [72, 66], [88, 26]], TALL = [[25, 88], [72, 75], [27, 61], [72, 46], [28, 31], [62, 13]];   // centres, in percent
 const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="4.5" y="11" width="15" height="10" rx="2.5" fill="currentColor"/></svg>';
 const MARIGOLD = document.querySelector('#hud .gold svg').outerHTML;
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
-const fmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+export const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+export const fmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+export const marigolds = (n, of) => { const g = el('i'); g.innerHTML = MARIGOLD; g.append(` ${n}/${of}`); g.title = 'Most marigolds in one run'; return g; };
 let watch = null, run = 0;                       // run: raised to stop an animation when the map is drawn again
 
 function stop(s, i, pick) {
+  const gold = s.stages.reduce((n, q) => n + (q.gold ?? 0), 0), all = s.stages.reduce((n, q) => n + goldIn(q.data), 0);
   const li = el('li'), b = el('button', 'stop'), face = el('span', 'face'), img = new Image(), badge = el('b', 'badge'), text = el('span', 'text');
   img.src = `img/${s.id}.jpg`; img.alt = ''; img.draggable = false; face.append(img);
   if (s.open) badge.textContent = i + 1; else badge.innerHTML = LOCK;
@@ -19,14 +22,12 @@ function stop(s, i, pick) {
   const small = el('small');
   if (!s.open) small.append(s.locked);
   else {
-    if (s.best) small.append(el('i', '', `Best ${fmt(s.best)}`));
-    if (s.done) { const g = el('i'); g.innerHTML = MARIGOLD; g.append(` ${s.gold ?? 0}/${goldIn(s.data)}`); g.title = 'Most marigolds in one run'; small.append(g); }
-    if (s.camp) small.append(el('i', '', `Checkpoint ${s.camp} of ${s.data.camps.length - 1}`));
-    if (!small.childNodes.length) small.append(s.next ? 'Tap to play' : 'Open');
+    const dots = el('i', 'dots3'); for (const q of s.stages) dots.append(el('b', q.done ? 'on' : q.next ? 'now' : '')); dots.title = `${s.stages.filter(q => q.done).length} of ${s.stages.length} stages finished`;
+    small.append(dots); if (gold) small.append(marigolds(gold, all)); else if (s.next) small.append('Tap to play');
   }
   text.append(small); b.append(face, badge, text);
-  b.disabled = !s.open; b.title = s.intro; b.onclick = () => pick(i);
-  b.style.setProperty('--full', s.done ? Math.min(1, (s.gold ?? 0) / goldIn(s.data)) : 0);   // the gold ring shows the marigolds found
+  b.disabled = !s.open; b.title = s.intro; b.onclick = () => sheet(s, k => pick(i, k), b);
+  b.style.setProperty('--full', Math.min(1, gold / all));   // the gold ring shows the marigolds found
   li.className = [s.done && 'done', s.next && 'next', !s.open && 'locked'].filter(Boolean).join(' ');
   li.append(b);
   return li;

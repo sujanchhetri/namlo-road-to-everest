@@ -1,6 +1,7 @@
 // World 2: Chitwan. Pure data, in tiles.
 export default {
-  id: 'chitwan', name: 'Chitwan', intro: 'Cross the Rapti and the jungle to the watchtower at the edge of the park.',
+  id: 'chitwan', name: 'Chitwan', intro: 'Cross the Rapti and the jungle to the watchtower at the edge of the park.', stage: 'The river way', about: 'Crocodiles, canoes and an elephant ride.',
+  after: [['One parcel left', 'The rangers keep the medicine, all but one box. "That one is for the village past the sal forest. A child has a fever there. It cannot wait for morning."'], ['A lamp for the road', 'They hang a small lamp on your doko. "The tigers will see you anyway. This is so that you see them."']],
   job: { pay: 10000, text: 'The rangers at the far watchtower are short of medicine. Carry a load through the jungle to them.' }, power: 'charge', people: [['ranger', 4.2, 11]],
   look: {
     backdrop: 'chitwan', campTree: 'simal',
@@ -49,6 +50,7 @@ export default {
     { kind: 'monkey', x: 228, a: 227, b: 230, y: 6.6, throws: true },
     { kind: 'boar', x: 231, a: 227.4, b: 233.8, y: 9 },
     { kind: 'boar', x: 238.4, a: 237.2, b: 240, y: 11 },
+    { kind: 'boar', x: 250, a: 246, b: 254.6, y: 11 }, { kind: 'monkey', x: 260, a: 257, b: 262.6, y: 11 },
   ],
   marigolds: [ // x, y, count, arc height
     [5, 10.3, 3], [7.7, 8, 3], [16.3, 9, 3, 1], [20, 10.3, 4], [26.9, 8.6, 3, 1], [36, 11, 4], [44.4, 9.6, 5],
@@ -59,8 +61,6 @@ export default {
     [212.4, 8.2, 2], [214.6, 8.5, 8, -.4], [227.4, 5.8, 3], [234.6, 9.3, 3],
   ],
   pickups: [['momo', 33, 9.3], ['chiya', 64.4, 10.3], ['momo', 79.6, 5.6], ['momo', 131.8, 4.5], ['momo', 172.4, 10.3], ['chiya', 194, 9], ['momo', 225, 8.3], ['momo', 239.4, 10.3]],
-
-  boss: { kind: 'gaida', name: 'Gaida', won: 'He trots off home!', from: 244, to: 260, x: 256.5, y: 11, hp: 3, tip: 'Jump over his charge. When he hits the gate he gets dizzy: stomp him.' },
 
   tips: [ // from, to, text
     [62, 66, 'Hajurba: "Walk quietly here. Unless you are with Pasang. Then sing."'],
@@ -74,7 +74,7 @@ export default {
     [130.8, 134, 'Wild honey, and angry bees. The honey hunters wear masks...'],
     [146, 149, 'Elephant first, then the canoe.'],
     [211, 214, 'Old canopy walk. Keep moving.'],
-    [239.4, 244, 'Something big is grazing ahead...'],
+    [239.4, 244, 'The watchtower. The rangers have seen you coming.'],
   ],
   scenery: [ // kind, x, ground, scale
     ['hut', -2.6, 11, 1], ['simal', 5.4, 11, .8], ['hut', 10.6, 11, .9], ['reeds', 14.4, 11, .8], ['reeds', 19.2, 11, 1], ['sal', 24.6, 11, .8],

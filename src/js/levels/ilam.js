@@ -1,8 +1,9 @@
 // World 5: Ilam, from the tea gardens of Kanyam up to sunrise on the Sandakpur ridge. Pure data, in tiles.
 export default {
-  id: 'ilam', name: 'Ilam', intro: 'Tea gardens, ropeways and misty bamboo, up to the sunrise ridge at Sandakpur.',
+  id: 'ilam', name: 'Ilam', intro: 'Tea gardens, ropeways and misty bamboo, up to the sunrise ridge at Sandakpur.', stage: 'The tea road', about: 'Tea terraces, ropeways, the factory and the ridge.',
+  after: [['Nobody here yet', 'A note is pinned to the viewpoint. "Hail is coming, and forty baskets of first tea are still out on the hill. Help the pickers. I will wait."']],
   job: { pay: 16000, text: 'The first tea of the season must reach the factory before the mist does. Then take a parcel up to the viewpoint, where someone is expecting you.' }, power: 'cling',
-  people: [['picker', 4.4, 11], ['picker', 27.4, 8.2], ['picker', 46.6, 8], ['sani', 395.4, -17]],
+  people: [['picker', 4.4, 11], ['picker', 27.4, 8.2], ['picker', 46.6, 8]],
   look: {
     backdrop: 'ilam', campTree: 'rhodo', spring: true,
     ground: ['#3f2a20', '#7a4c34', '#8f5c3e', '#6a4634', '#a87650'],
@@ -55,6 +56,7 @@ export default {
     { kind: 'pigeon', x: 243, a: 238, b: 249, y: -16.4 },
     { kind: 'kukur', x: 281.4, a: 278.8, b: 284.4, y: -12 }, { kind: 'giddha', x: 292, a: 287, b: 299, y: -20 },
     { kind: 'yak', x: 313, a: 308.6, b: 317.8, y: -22 }, { kind: 'giddha', x: 348, a: 344, b: 355, y: -23.6 }, { kind: 'juka', x: 353, a: 351.6, b: 355.2, y: -17 },
+    { kind: 'salak', x: 376, a: 371, b: 384, y: -17 },
   ],
   marigolds: [ // x, y, count, arc height
     [6.4, 10.3, 4], [19, 8.9, 3], [25, 7.5, 3], [34, 6.1, 4], [39.2, 5, 4, 1], [45.4, 4.9, 3], [55.4, 6.7, 3], [59, 9.3, 4], [66, 7, 7], [78.2, 6.7, 2], [82.4, 4.2, 8],
@@ -64,8 +66,6 @@ export default {
   ],
   marigoldColumns: [[134.5, 2.6, 4], [138.2, -1, 4], [161.3, -5.2, 4], [170.4, -7.6, 4], [233.7, -11, 5], [301.9, -14, 9]], // x, bottom, count
   pickups: [['chiya', 24.6, 7.5], ['momo', 48.8, 7.3], ['momo', 99, 3.9], ['chiya', 129.6, 3.9], ['momo', 150.6, -4.1], ['momo', 185.4, -9.7], ['momo', 204.6, -21.2], ['chiya', 206, -10.3], ['momo', 234.6, -9.3], ['momo', 270, -13.7], ['momo', 284, -12.7], ['chiya', 298, -15.9], ['momo', 316.6, -22.7], ['momo', 341, -22.7], ['momo', 367, -17.7]],
-
-  boss: { kind: 'habre', name: 'Habre', won: 'He waves you on!', from: 370, to: 386, x: 382, y: -17, hp: 3, tip: 'Dodge the shoots, move when he drops, and jump his roll. Stomp him when he is dizzy.' },
 
   tips: [ // from, to, text
     [0, 6, 'Kanyam, where the hills are striped with tea. The factory is waiting for your leaves.'],
@@ -84,14 +84,14 @@ export default {
     [306, 311, 'Hajurba: "From here it is only a small white tooth. That was close enough for me."'],
     [317, 320, 'Ride the wind, hold Jump and glide through the mist.'],
     [355, 357, 'Old planks. Keep moving.'],
-    [365, 370, 'Something is rustling in the bamboo...'],
+    [365, 370, 'The viewpoint. Someone should be waiting here.'],
   ],
   scenery: [ // kind, x, ground, scale
     ['antu', -4.4, 11, .9], ['tea', 7.4, 11, 1], ['tea', 9, 11, 1.05], ['tea', 10.6, 11, .95], ['tea', 13.4, 11, 1], ['tea', 15, 11, 1.1], ['tea', 20, 9.6, 1], ['tea', 21.6, 9.6, 1.05], ['tea', 25.4, 8.2, 1], ['tea', 29, 8.2, .9], ['tea', 34.6, 6.8, 1.05], ['tea', 36.2, 6.8, 1], ['tea', 37.8, 6.8, .95],
     ['tea', 44, 8, 1], ['tea', 48.6, 8, 1], ['rhodo', 60.6, 10, .9], ['tea', 53.6, 10, .9], ['pylon', 62.8, 10, 3.6], ['pylon', 79.2, 7.4, 3.6], ['pylon', 96.4, 4.6, 5.2],
     ['bamboo', 124, 4.6, 1], ['bamboo', 131, 4.6, .8], ['rhodo', 127.6, 4.6, 1], ['bamboo', 146.4, -3.4, 1.05], ['bamboo', 150, -3.4, .85], ['rhodo', 156.6, -4.8, .7], ['bamboo', 165.6, -7, .7], ['bamboo', 176.2, -9, 1], ['rhodo', 184, -9, .9], ['bamboo', 191, -8, .8],
     ['tea', 279.8, -12, .9], ['rhodo', 276.6, -12, .8], ['darchog', 283.8, -12, 1], ['darchog', 295.4, -15.2, 1], ['rhodo', 311.6, -22, 1.05], ['chorten', 315.4, -22, .8], ['darchog', 307.4, -22, 1], ['darchog', 341, -22, 1], ['rhodo', 346.8, -19.6, .7],
-    ['bamboo', 367.4, -17, .9], ['stalk', 372.88, -17, 1], ['stalk', 378, -17, 1], ['stalk', 383.12, -17, 1], ['bamboo', 388.4, -17, 1], ['antu', 397, -17, 1.05], ['tea', 402.6, -17, 1], ['tea', 404.4, -17, 1.05], ['rhodo', 407, -17, 1],
+    ['bamboo', 367.4, -17, .9], ['bamboo', 388.4, -17, 1], ['antu', 397, -17, 1.05], ['tea', 402.6, -17, 1], ['tea', 404.4, -17, 1.05], ['rhodo', 407, -17, 1],
   ],
   prayerFlags: [[99.4, -1, 118.6, -1, 14], [307.4, -25, 315.4, -24.4, 26], [392.4, -21, 398, -19.6, 18]], // x1, y1, x2, y2, sag
   summitFlag: { x: 392.4, y: -17 },

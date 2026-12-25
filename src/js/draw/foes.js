@@ -196,7 +196,27 @@ function salak(f) {                               // a Chinese pangolin in its o
   if (off || f.out) { line('#1a0d14', 1.4, 19, -15, 22, -12); line('#1a0d14', 1.4, 22, -15, 19, -12); if (off) for (let i = 0; i < 3; i++) ell('#ffb21e', 14 + cos(t * 5 + i * 2.1) * 14, -30 + sin(t * 5 + i * 2.1) * 4, 2.8); } else { ell('#1a0d14', 21, -13.6 + b, 1.7); ell('#fff', 21.6, -14.2 + b, .6); }
   x.restore();
 }
-const draws = { yak, monkey, buffalo, boar, croc, pigeon, tempo, naur, giddha, kukur, juka, salak };
+function bagh(f) {                                // a Bengal tiger
+  const t = game.clock, air = f.s === 'leap', low = f.s === 'warn' ? 6 + sin(t * 26) : f.s === 'graze' ? 9 : 0, k = air ? 11 : 0;
+  x.save(); x.translate(f.x + 32, f.y + 36); if (!air) ell('#1d0a2838', 0, 1, 34, 3.6); x.scale(f.d, 1);
+  const leg = (c, a, b) => { line(c, 7.4, a, -15 + low * .6, a + b * .5, -7, a + b, air ? -3 : -2); ell('#fff0dc', a + b + 2, air ? -2 : -1.4, 4.6, 2.6); };
+  leg('#b85a14', -17, air ? -k : 2); leg('#b85a14', 15, air ? k : 2);
+  const w = sin(t * 3 + f.a) * 6; x.strokeStyle = '#e8842a'; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.moveTo(-25, -22 + low); x.quadraticCurveTo(-42, -18 + low, -40, -34 + w + low); x.stroke(); ell('#2c1620', -40, -35 + w + low, 3);
+  ell('#e8842a', 0, -21 + low, 28, 11.6, air ? -.16 : 0); ell('#ffb45c', -3, -26 + low, 20, 4.6); ell('#fff0dc', 3, -13 + low, 18, 4.6);
+  for (let i = 0; i < 7; i++) { const a = -20 + i * 6.4; line('#2c1620', 2.6, a, -31 + low + Math.abs(i - 3) * .7, a + 2.4, -24 + low, a + .6, -18 + low); }
+  leg('#e8842a', -21, air ? -k - 3 : 0); leg('#e8842a', 19, air ? k + 4 : 0);
+  x.translate(27, -26 + low * .8); ell('#e8842a', -7, -9, 4); ell('#e8842a', 5, -10, 4); ell('#fff0dc', -7, -9, 2); ell('#fff0dc', 5, -10, 2);
+  ell('#e8842a', 0, 0, 12.4, 11); ell('#fff0dc', 5, 4.6, 7.6, 5.6); ell('#fff0dc', -3, 6, 5, 4); for (const q of [-5, 0, 5]) line('#2c1620', 2, q, -10, q * .7, -5.4); line('#2c1620', 2, -11, 0, -6, 1); line('#2c1620', 2, -10, 5, -6, 4.4);
+  ell('#d8606a', 8.4, 2, 2.6, 1.8); if (f.s === 'warn' || air) { ell('#5a1420', 6, 8, 4.4, 3); poly('#fff', 3.4, 6, 5.4, 6, 4.4, 9.4); poly('#fff', 7.4, 6, 9.4, 6, 8.4, 9.4); } else line('#2c1620', 1.3, 8, 4, 7, 6.6, 3, 7);
+  if (f.s === 'dizzy') { for (const e of [-1, 6]) { line('#2c1620', 1.4, e - 1.6, -3.6, e + 1.6, -.6); line('#2c1620', 1.4, e + 1.6, -3.6, e - 1.6, -.6); } for (let i = 0; i < 3; i++) ell('#ffb21e', cos(t * 5 + i * 2.1) * 16, -20 + sin(t * 5 + i * 2.1) * 4, 3); } else for (const e of [-1, 6]) { ell('#ffe066', e, -2, 2.5); ell('#1a0d14', e + .5, -2, 1.1, 1.9); }
+  x.restore();
+}
+function bat(f) {
+  const t = game.clock, w = f.out ? 7 : sin(t * 22 + f.a) * 10; x.save(); x.translate(f.x + 13, f.y + 9); if (f.out) x.rotate(f.spin * f.d); x.scale(f.d, 1);
+  for (const [d, c] of [[-1, '#3a2434'], [1, '#54364a']]) { x.fillStyle = c; x.beginPath(); x.moveTo(0, -2); x.quadraticCurveTo(d * 9, -8 - w, d * 20, -3 - w); x.quadraticCurveTo(d * 16, 1 - w * .4, d * 13, 3 - w * .5); x.quadraticCurveTo(d * 9, 0, d * 6, 5); x.quadraticCurveTo(d * 3, 2, 0, 5); x.fill(); }
+  ell('#6b4458', 0, 1, 5, 6.4); ell('#7d5468', 2, -5, 4.6); poly('#7d5468', -1, -8, 0, -14, 2.4, -8.6); poly('#7d5468', 3, -8.6, 6, -13, 6, -7); ell('#ffb06a', 3, -5.4, 1.2); ell('#ffb06a', 5.6, -5.4, 1.1); x.restore();
+}
+const draws = { bagh, bat, yak, monkey, buffalo, boar, croc, pigeon, tempo, naur, giddha, kukur, juka, salak };
 export function foes(see) {
   for (const f of game.foes) if (f.on && see(f.x)) { if (f.kind === 'croc' || f.kind === 'kukur') draws[f.kind](f); else lit(f.x - 44, f.y - 46, f.w + 88, f.h + 62, () => draws[f.kind](f)); }
   for (const f of game.fruit) { ell('#7da33a', f.x + 6, f.y + 6, 7); ell('#b5d45e', f.x + 4, f.y + 4, 3); }

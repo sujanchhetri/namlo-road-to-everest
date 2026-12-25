@@ -12,6 +12,7 @@ import { has } from './journey.js';
 import { discover } from './gallery.js';
 import { rules } from './difficulty.js';
 const { abs, sign, hypot } = Math;
+const can = k => has(k) && !(game.p.load && (k === 'leap' || k === 'coat'));   // no tricks with someone in the doko
 
 export function hurt(fell, dir = 0) {
   const p = game.p;
@@ -65,7 +66,7 @@ function run(p, mv, dt) {
   const slide = has('cling') ? 0 : M.wallSlide;
   p.glide = 0;
   if (p.dash > 0) { p.vx = p.f * M.dash; p.vy = Math.min(p.vy + M.gravity * dt, M.maxFall); if (Math.random() < dt * 40) dust(p.x + 11 - p.f * 12, p.y + 36, -p.f); return; }
-  const wind = windAt(p.x + 11, p.y + 19), max = M.run * (p.tea > 0 ? M.teaBoost : 1) - wind.west * mv * M.headwind;
+  const wind = windAt(p.x + 11, p.y + 19), max = M.run * (p.tea > 0 ? M.teaBoost : p.load ? .93 : 1) - wind.west * mv * M.headwind;
   if (mv) {
     if (sign(p.vx) === mv && abs(p.vx) > max) p.vx -= sign(p.vx) * (p.g || wind.west ? 900 : 120) * dt; // keep swing speed in the air
     else p.vx = clamp(p.vx + mv * (p.g ? M.groundAccel : M.airAccel) * dt, -max, max);
@@ -78,7 +79,7 @@ function run(p, mv, dt) {
   if (wind.east && !p.g && p.vx < M.windFly) p.vx = Math.min(p.vx + M.windPush * wind.east * dt, M.windFly);
   if (wind.up && p.vy > -M.windLift) { p.vy = Math.max(p.vy - M.gravity * 1.9 * wind.up * dt, -M.windLift); p.cut = 0; }
   if (!key.j && p.vy < -230 && p.cut) { p.vy = -230; p.cut = 0; }     // short tap, short jump
-  if (key.j && !p.g && !p.wall && p.vy > M.glide && has('coat')) { p.vy = M.glide; p.glide = 1; }
+  if (key.j && !p.g && !p.wall && p.vy > M.glide && can('coat')) { p.vy = M.glide; p.glide = 1; }
   if (p.wall && !p.g && mv === p.wall && p.vy > slide) p.vy = slide;
 }
 function jump(p) {
@@ -90,7 +91,7 @@ function jump(p) {
     p.vy = -M.wallJump; p.vx = -p.wd * 190; p.lock = .09; p.buf = p.wt = 0; p.cut = 1; p.a.sq = -.2;
     for (let i = 0; i < 3; i++) dust(p.x + (p.wd > 0 ? 22 : 0), p.y + 30 + i * 3, -p.wd);
     sfx('jump');
-  } else if (p.leap && has('leap')) {
+  } else if (p.leap && can('leap')) {
     p.vy = -M.leap; p.leap = p.buf = p.dash = 0; p.cut = 1; p.a.sq = -.24;
     burst(p.x + 11, p.y + 38, '#ffb21e', 8, 130, 1); sfx('leap');
   }
@@ -140,6 +141,8 @@ function zones(p) {                               // wild bees, and the hidden p
     if (p.inv <= 0) label(b.x + b.w / 2, p.y - 20, 'Bees! They sting your face');
     hurt(0, d);
   }
+  const c = game.level.data.carry;
+  if (c && !p.load && abs(p.x + 11 - c.x * T) < 26 && abs(p.y + 38 - c.y * T) < 50) { p.load = 1; sfx('win'); label(c.x * T, p.y - 26, c.text, 3); }
   const s = game.level.secret;
   if (s && !s.seen && s.areas.some(a => hit(p, a))) { s.seen = 1; sfx('win'); label(p.x + 11, p.y - 30, 'You found the hidden path!', 2.4); }
 }
@@ -171,7 +174,7 @@ export function updatePlayer(dt) {
   jump(p);
   collide(p, mv, dt);
   if (p.g) p.run += p.vx * p.f * dt;
-  const chasm = [].concat(L.data.chasm ?? []).findLast(c => p.x > c.from * T);   // a dry drop instead of water
+  const chasm = [].concat(L.data.chasm ?? []).findLast(c => p.x > c.from * T && !(p.x > c.to * T));   // a dry drop instead of water
   if (p.y > (chasm ? chasm.depth * T : L.water + 6)) { burst(p.x, Math.min(p.y, L.water), '#cfeef2', 16, 240); sfx('splash'); return hurt(1); }
   zones(p); if (game.p === p) pickups(p);         // a sting can end the run
 }

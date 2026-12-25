@@ -36,4 +36,20 @@ function avalanche(p, dt) {
   if (p.x > a.to * T || s.x > a.to * T) { s.s = 'done'; if (p.x > a.to * T) label(p.x + 11, p.y - 60, 'Safe on the ridge', 1.8); return; }
   if (s.x > p.x + 6) hurt(1);
 }
-export function updateHazards(dt) { icicles(game.p, dt); avalanche(game.p, dt); }
+
+// Hail and whiteouts come and go. game.sky says how hard it blows right now.
+export function storm(q, clock) {                // a cycle: calm, warning, then the storm
+  const t = clock % (q.calm + q.warn + q.last);
+  return t < q.calm ? { s: 'calm', k: 0 } : t < q.calm + q.warn ? { s: 'warn', k: (t - q.calm) / q.warn * .45 } : { s: 'on', k: Math.min(1, .45 + (t - q.calm - q.warn) * 3, (q.calm + q.warn + q.last - t) * 2.5) };
+}
+export const roofed = p => { const a = p.x + p.w / 2, over = s => !s.gone && a > s.x && a < s.x + s.w && s.y < p.y && p.y - s.y < 9 * T; return game.level.solids.some(s => s.block && over(s)) || game.level.ledges.some(over); };
+function weather(p, dt) {
+  const d = game.level.data, q = d.hail ?? d.whiteout;
+  if (!q) return;
+  const here = p.x > q.from * T && p.x < q.to * T, { s, k } = storm(q, game.clock), was = q.was;
+  game.sky += ((here ? k : 0) - game.sky) * Math.min(1, dt * 6); q.was = s;
+  if (!here) return;
+  if (s === 'warn' && was === 'calm') { sfx('rumble'); label(p.x + 11, p.y - 54, d.hail ? 'Hail! Find a roof' : 'Whiteout! Stay low', 1.5); }
+  if (d.hail && s === 'on' && k > .9 && !roofed(p)) hurt(0, 0);
+}
+export function updateHazards(dt) { icicles(game.p, dt); avalanche(game.p, dt); weather(game.p, dt); }

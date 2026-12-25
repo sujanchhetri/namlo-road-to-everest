@@ -1,9 +1,9 @@
 // The way to Everest: the climbing fund, and the powers earned along the way. Both are worked out from finished worlds, so nothing extra is saved.
 import { worlds } from './levels/index.js';
-import { isDone, bestGold, wasSeen } from './save.js';
+import { isDone, worldGold, wasSeen } from './save.js';
 export const GOAL = 65000, PER_MARIGOLD = 30;    // rupees
 export const rupees = n => 'Rs ' + n.toLocaleString('en');
-export const earned = i => (isDone(i) && worlds[i].job ? worlds[i].job.pay + (bestGold(i) ?? 0) * PER_MARIGOLD : 0);
+export const earned = i => (isDone(i) && worlds[i].job ? worlds[i].job.pay + worldGold(i) * PER_MARIGOLD : 0);
 export const fund = () => worlds.reduce((n, w, i) => n + earned(i), 0);
 export const has = power => worlds.some((w, i) => w.power === power && isDone(i));
 export const short = () => Math.max(0, GOAL - fund());       // still to save

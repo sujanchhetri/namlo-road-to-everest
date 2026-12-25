@@ -1,12 +1,13 @@
 // The one mutable game state. Systems read and write it; draw code only reads it.
 export const game = {
   mode: 'title',                   // title | story | play | pause | win
-  world: 0, level: null, p: null,
+  world: 0, stage: 0, level: null, p: null,
   items: [], foes: [], rocks: [], fruit: [], bits: [], pops: [],
   boss: null,                      // rebuilt on every respawn until beaten
   camp: 0, raised: [], hearts: 3, shield: 1, gold: 0, time: 0, falls: 0,
   rank: 1,                         // the difficulty this run counts for, see difficulty.js
   slide: null,                     // the avalanche
+  sky: 0,                          // 0 to 1: how hard it hails, or how thick the whiteout is
   clock: 0, rockT: 0, shake: 0, winT: 0,
   cam: { x: 0, y: 0 },
 };
