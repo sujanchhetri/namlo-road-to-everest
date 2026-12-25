@@ -14,6 +14,8 @@ import * as C from './city.js';
 import * as M from './mustang.js';
 import * as B from './blocks.js';
 import * as E from './everest.js';
+import * as I from './ilam.js';
+import { ilam } from './backdrops/ilam.js';
 import { winds } from './wind.js';
 import { flagpole } from './flag.js';
 import { foes } from './foes.js';
@@ -21,12 +23,13 @@ import { boss } from './boss.js';
 import { people } from './people.js';
 import { hero } from './hero.js';
 
-const backdrops = { pokhara, chitwan, kathmandu, mustang, solu, everest };
+const backdrops = { pokhara, chitwan, kathmandu, mustang, ilam, solu, everest };
 const props = { house: S.house, tree: S.tree, pagoda: S.pagoda, hut: J.hut, simal: J.simal, sal: J.sal, reeds: J.reeds, machan: J.machan,
   temple: C.temple, shikhara: C.shikhara, swayambhu: C.swayambhu, chaitya: C.chaitya, lamps: C.lamps, stall: C.stall, pokhari: C.pokhari,
   loHouse: M.loHouse, chorten: M.chorten, mani: M.mani, poplar: M.poplar, darchog: M.darchog, caves: M.caves, crag: M.crag, gompa: M.gompa, gate: M.gate,
   paddy: B.paddy, falls: B.falls, dharahara: B.dharahara, hermit: B.hermit, nook: B.nook,
-  tent: E.tent, icecave: E.icecave, cairn: E.cairn, cairnTall: E.cairnTall };
+  tent: E.tent, icecave: E.icecave, cairn: E.cairn, cairnTall: E.cairnTall,
+  tea: I.tea, rhodo: I.rhodo, bamboo: I.bamboo, stalk: I.stalk, pylon: I.pylon, antu: I.antu };
 const planks = { bough: B.bough, balcony: B.balcony, ladder: E.ladder, span: E.span };
 const terrain = { snow: E.snow, ice: E.ice, rock: E.rock };   // ledges with a look of their own
 
@@ -56,17 +59,18 @@ export function draw() {
   S.rings();
   for (const b of L.bridges) if (see(b.x * T, b.planks * T)) S.bridge(b);
   B.hollow();
-  for (const g of L.solids) if (g.style === 'newar' && see(g.x, g.w)) C.building(g); else if (g.style === 'lo' && see(g.x, g.w)) M.house(g);
+  for (const g of L.solids) if (g.style === 'newar' && see(g.x, g.w)) C.building(g); else if (g.style === 'lo' && see(g.x, g.w)) M.house(g); else if (g.style === 'mill' && see(g.x, g.w)) I.mill(g);
   for (const g of L.solids) if ((!g.style || terrain[g.style]) && !g.block && see(g.x, g.w)) (terrain[g.style] ?? S.ground)(g);
   B.blocks(see, false);
-  for (const a of L.awnings) if (see(a.x, a.w)) C.awning(a);
+  for (const a of L.awnings) if (see(a.x, a.w)) (d.look.spring ? I.spring : C.awning)(a);
+  for (const b of L.belts) if (see(b.x, b.w)) I.belt(b);
   for (const l of L.ledges) if (see(l.x, l.w)) (planks[l.style] ?? S.ledge)(l);
   for (const b of L.boats) if (see(b.x, b.w)) b.tuin ? M.tuin(b, S.bobAt(b)) : b.rath ? C.rath(b) : b.elephant ? J.elephant(b, S.bobAt(b)) : S.boat(b);
   for (const i of game.items) if (i.on && see(i.x)) S.item(i);
   B.cover(); B.blocks(see, true); B.bees(see);
   people(see); boss(see); foes(see); E.icicles(see); winds(see);
-  x.save(); if (p.ride) x.translate(0, S.bobAt(p.ride)); hero(); x.restore();
-  E.avalanche(); if (d.look.backdrop === 'everest') E.flakes();
+  x.save(); if (p.ride?.boat) x.translate(0, S.bobAt(p.ride)); hero(); x.restore();
+  E.avalanche(); I.mists(see); if (d.look.backdrop === 'everest') E.flakes();
 
   for (const b of game.bits) { x.globalAlpha = clamp(b.t * 2, 0, b.puff ? .6 : 1); if (b.petal) ell(b.c, b.x, b.y, b.r * 1.3, b.r * .7, b.a); else ell(b.c, b.x, b.y, b.r); }
   x.textAlign = 'center'; x.font = '700 17px Mukta,sans-serif';

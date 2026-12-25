@@ -63,6 +63,8 @@ export default {
   boss: { kind: 'gaida', name: 'Gaida', won: 'He trots off home!', from: 244, to: 260, x: 256.5, y: 11, hp: 3, tip: 'Jump over his charge. When he hits the gate he gets dizzy: stomp him.' },
 
   tips: [ // from, to, text
+    [62, 66, 'Hajurba: "Walk quietly here. Unless you are with Pasang. Then sing."'],
+    [223, 227, 'Hajurba: "The mist opens just past those trees. Look north."'],
     [0, 5, 'Welcome to Chitwan. Follow the river to the watchtower.'],
     [11.5, 16, 'Bubbles mean a crocodile is about to jump. Wait, then go.'],
     [20, 24, 'Wild boar are fast, but one stomp is enough.'],

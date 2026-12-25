@@ -9,6 +9,7 @@ import { saveRun } from './save.js';
 import { spawn } from './world.js';
 import { windAt } from './wind.js';
 import { has } from './journey.js';
+import { discover } from './gallery.js';
 import { rules } from './difficulty.js';
 const { abs, sign, hypot } = Math;
 
@@ -59,7 +60,9 @@ function dash(p) {                                // rhino charge
   if (!has('charge') || p.rest > 0 || p.hook || p.lock > 0) return;
   p.dash = M.dashTime; p.rest = M.dashTime + M.dashRest; sfx('dash');
 }
+const smooth = s => s.slick && !(s.style === 'moss' && has('cling'));   // the red panda's grip holds on moss, but not on ice
 function run(p, mv, dt) {
+  const slide = has('cling') ? 0 : M.wallSlide;
   p.glide = 0;
   if (p.dash > 0) { p.vx = p.f * M.dash; p.vy = Math.min(p.vy + M.gravity * dt, M.maxFall); if (Math.random() < dt * 40) dust(p.x + 11 - p.f * 12, p.y + 36, -p.f); return; }
   const wind = windAt(p.x + 11, p.y + 19), max = M.run * (p.tea > 0 ? M.teaBoost : 1) - wind.west * mv * M.headwind;
@@ -76,7 +79,7 @@ function run(p, mv, dt) {
   if (wind.up && p.vy > -M.windLift) { p.vy = Math.max(p.vy - M.gravity * 1.9 * wind.up * dt, -M.windLift); p.cut = 0; }
   if (!key.j && p.vy < -230 && p.cut) { p.vy = -230; p.cut = 0; }     // short tap, short jump
   if (key.j && !p.g && !p.wall && p.vy > M.glide && has('coat')) { p.vy = M.glide; p.glide = 1; }
-  if (p.wall && !p.g && mv === p.wall && p.vy > M.wallSlide) p.vy = M.wallSlide;
+  if (p.wall && !p.g && mv === p.wall && p.vy > slide) p.vy = slide;
 }
 function jump(p) {
   if (p.buf <= 0) return;
@@ -106,9 +109,9 @@ function collide(p, mv, dt) {
     if (s.smash && p.dash > 0) { smash(s); continue; }
     const right = p.x + 11 < s.x + s.w / 2;
     p.x = right ? s.x - p.w : s.x + s.w;
-    if (p.hook) p.vx *= -.4; else { p.vx = 0; if (s.slick) p.dash = 0; else touch(right ? 1 : -1); }
+    if (p.hook) p.vx *= -.4; else { p.vx = 0; if (smooth(s)) p.dash = 0; else touch(right ? 1 : -1); }
   }
-  if (!p.wall && !p.g) for (const s of solids) if (!s.slick && !s.gone && p.y + 30 > s.y && p.y < s.y + s.h) {
+  if (!p.wall && !p.g) for (const s of solids) if (!smooth(s) && !s.gone && p.y + 30 > s.y && p.y < s.y + s.h) {
     if (abs(p.x + p.w - s.x) < 1.5 && mv > 0) touch(1);
     if (abs(s.x + s.w - p.x) < 1.5 && mv < 0) touch(-1);
   }
@@ -125,7 +128,7 @@ function collide(p, mv, dt) {
     if (s.dy > 4 || p.x + p.w <= s.x + 2 || p.x >= s.x + s.w - 2 || was > y + 4 || p.y + p.h < y) continue;
     if (s.awning) { p.y = y - p.h; p.vy = -M.bounce; p.leap = 1; p.cut = p.coy = 0; p.hook = p.last = null; p.a.sq = -.3; s.k = 1; sfx('bounce'); continue; }
     land(y);
-    if (s.boat) p.ride = s;
+    if (s.boat || s.belt) p.ride = s;
     if (s.plank && s.t < 0) s.t = 0;
   }
   p.x = clamp(p.x, -4 * T, game.level.width - p.w);
@@ -142,7 +145,7 @@ function zones(p) {                               // wild bees, and the hidden p
 }
 function pickups(p) {
   game.level.camps.forEach((c, i) => {
-    if (i > game.camp && abs(p.x - c.x) < 40 && abs(p.y + 38 - c.y) < 60) { game.camp = i; game.shield = 1; game.hearts = Math.min(rules().hearts, game.hearts + 1); hud(); sfx('camp'); label(c.x, c.y - 110, 'Checkpoint'); saveRun(); }
+    if (i > game.camp && abs(p.x - c.x) < 40 && abs(p.y + 38 - c.y) < 60) { game.camp = i; game.shield = 1; game.hearts = Math.min(rules().hearts, game.hearts + 1); hud(); sfx('camp'); label(c.x, c.y - 110, 'Checkpoint'); const seen = discover(game.world, i); if (seen) label(c.x, c.y - 136, `New picture: ${seen}`, 2.2); saveRun(); }
   });
   for (const i of game.items) {
     if (!i.on || abs(i.x - p.x - 11) > 24 || abs(i.y - p.y - 19) > 30) continue;

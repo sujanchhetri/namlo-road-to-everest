@@ -11,9 +11,10 @@ import bandar from './bosses/bandar.js';
 import gaida from './bosses/gaida.js';
 import lakhey from './bosses/lakhey.js';
 import chituwa from './bosses/chituwa.js';
+import habre from './bosses/habre.js';
 const { sign } = Math;
 
-const kinds = { bandar, gaida, lakhey, chituwa };
+const kinds = { bandar, gaida, lakhey, chituwa, habre };
 const WAVE = 215;                                // shockwave speed
 export const fighting = b => !!b && b.s !== 'wait' && !b.beaten;
 

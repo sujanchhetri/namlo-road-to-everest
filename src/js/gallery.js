@@ -1,0 +1,81 @@
+// The gallery: real places in Nepal, each with a picture and a few facts. They open as the story reaches them.
+import { worlds } from './levels/index.js';
+import { isDone, once, wasSeen } from './save.js';
+import { PAGES } from './story.js';
+import { picture } from './draw/icons.js';
+const $ = i => document.getElementById(i);
+// id: the picture in img/gallery/. camp: the checkpoint that opens it, or none for the end of the world.
+export const PLACES = {
+  pokhara: [
+    { id: 'phewa', camp: 1, name: 'Phewa Lake', text: 'Pokhara grew up along this lake. On a still morning it holds the whole Annapurna range upside down, and wooden boats cross to a small island temple.' },
+    { id: 'machhapuchhre', camp: 3, name: 'Machhapuchhre', text: 'The Fishtail, 6,993 metres. The mountain is sacred, and nobody is allowed to climb to its summit.' },
+    { id: 'devis-falls', camp: 4, name: 'Devi\'s Falls', text: 'Known locally as Patale Chhango, the underworld waterfall: the water drops into a hole in the rock and runs on underground.' },
+    { id: 'peace-pagoda', name: 'World Peace Pagoda', text: 'A white stupa on the ridge south of the lake, with four golden Buddhas, each looking a different way.' },
+  ],
+  chitwan: [
+    { id: 'rapti', camp: 2, name: 'The Rapti river', text: 'Its floodplain is the edge of Chitwan, Nepal\'s first national park, founded in 1973. People still cross in dugout canoes.' },
+    { id: 'simal', camp: 6, name: 'The sal forest', text: 'Tall sal trees cover most of the park. Among them stand the silk cotton trees, or simal, which flower red before their leaves come.' },
+    { id: 'rhino', name: 'The one-horned rhinoceros', text: 'Once nearly lost from Nepal, it came back through years of protection. Most of the country\'s rhinos live in Chitwan.' },
+  ],
+  kathmandu: [
+    { id: 'swayambhu', camp: 1, name: 'Swayambhu', text: 'The stupa on the hill west of the city. The story says that it rose by itself from a lotus, when the whole valley was a lake.' },
+    { id: 'dharahara', camp: 6, name: 'Dharahara', text: 'The white watchtower first went up in the 1820s. It fell in the 2015 earthquake, and it has been built again beside the old stump.' },
+    { id: 'rani-pokhari', camp: 9, name: 'Rani Pokhari', text: 'The Queen\'s Pond, made in 1670 by King Pratap Malla to comfort his queen after they lost their son.' },
+    { id: 'durbar', name: 'Durbar Square and Indra Jatra', text: 'Every autumn the old palace square fills for Indra Jatra. Masked Lakhey dancers run through the streets, and the living goddess Kumari rides in her chariot.' },
+  ],
+  mustang: [
+    { id: 'kali-gandaki', camp: 2, name: 'The Kali Gandaki', text: 'The river runs between Dhaulagiri and Annapurna, through one of the deepest valleys on Earth. Each day by late morning a hard wind blows up it.' },
+    { id: 'sky-caves', camp: 6, name: 'The sky caves', text: 'Thousands of caves are cut into the cliffs of Upper Mustang, many far out of reach. People were using some of them more than two thousand years ago.' },
+    { id: 'lo-manthang', name: 'Lo Manthang', text: 'The walled capital of the old kingdom of Lo, with whitewashed houses, red monasteries and firewood stacked along every roof.' },
+  ],
+  ilam: [
+    { id: 'kanyam', camp: 2, name: 'The tea gardens of Kanyam', text: 'Tea has grown in Ilam since the 1860s. The bushes are clipped flat and picked by hand, two leaves and a bud at a time.' },
+    { id: 'bamboo', camp: 6, name: 'The cloud forest', text: 'Bamboo, moss and rhododendron, or laliguras, the national flower. Red pandas sleep through the day in the treetops.' },
+    { id: 'red-panda', camp: 13, name: 'The red panda', text: 'Called habre in Nepali. It lives mostly on bamboo, and stands up on two legs with its arms in the air when it is frightened.' },
+    { id: 'sandakpur', name: 'Sunrise from Sandakpur', text: 'From this ridge at 3,636 metres you can see Kanchenjunga, Everest, Lhotse and Makalu: four of the five highest mountains in the world.' },
+  ],
+  everest: [
+    { id: 'base-camp', camp: 3, name: 'Everest Base Camp', text: 'A village of tents on the Khumbu Glacier, about 5,364 metres up. It is put up every spring and taken away again.' },
+    { id: 'icefall', camp: 4, name: 'The Khumbu Icefall', text: 'A frozen river that never stops moving. Sherpa teams known as the Icefall Doctors fix the ladders and ropes through it each season.' },
+    { id: 'south-col', camp: 8, name: 'The South Col', text: 'The last camp, at about 7,900 metres. Climbers leave from here in the dark to reach the summit after sunrise.' },
+    { id: 'sagarmatha', name: 'Sagarmatha', text: 'The highest place on Earth, 8,848.86 metres. Nepal and China measured it together and announced the figure in 2020. In Tibetan it is Chomolungma.' },
+  ],
+};
+const open = (i, p) => isDone(i) || wasSeen('view:' + p.id);
+export function discover(i, camp) {              // opens the pictures that belong to a checkpoint, and names the newest
+  let name = '';
+  for (const p of PLACES[worlds[i]?.id] ?? []) if (p.camp <= camp && once('view:' + p.id) && !isDone(i)) name = p.name;
+  return name;
+}
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const src = p => `img/gallery/${p.id}.jpg`;
+let back = null;
+
+function view(i, list, k) {                      // one picture, large
+  const p = list[k], box = $('photo'), img = new Image(), text = el('div', 'about'), bar = el('div', 'turn');
+  img.src = src(p); img.alt = p.name; text.append(el('h2', '', p.name), el('p', '', p.text));
+  const step = (label, d) => { const b = el('button', '', label); b.onclick = () => view(i, list, (k + d + list.length) % list.length); return b; };
+  const close = el('button', 'main', 'Close'); close.onclick = shut;
+  bar.append(...(list.length > 1 ? [step('Previous', -1), close, step('Next', 1)] : [close])); text.append(bar);
+  box.replaceChildren(img, text); box.hidden = false; close.focus();
+}
+function shut() { $('photo').hidden = true; back?.focus(); }
+export const galleryShown = () => !$('gallery').hidden;
+export function closeGallery() { if (!$('photo').hidden) shut(); else { $('gallery').hidden = true; $('third').focus(); } }
+export function openGallery(read) {              // read(panels): shows a chapter of the notebook again
+  const all = worlds.flatMap((w, i) => PLACES[w.id].map(p => [i, p])), found = all.filter(a => open(...a)).map(a => a[1]), body = el('div', 'chapters');
+  worlds.forEach((w, i) => {
+    const part = el('section'), head = el('div', 'head'), grid = el('div', 'grid');
+    head.append(el('h2', '', w.name));
+    if (PAGES[w.id] && isDone(i)) { const b = el('button', 'page'); b.append(picture('notebook'), 'Read the page'); b.onclick = () => { $('gallery').hidden = true; read(PAGES[w.id]); }; head.append(b); }
+    for (const p of PLACES[w.id]) {
+      const b = el('button', 'shot'), yes = open(i, p);
+      if (yes) { const img = new Image(); img.src = src(p); img.alt = ''; img.loading = 'lazy'; b.append(img, el('span', '', p.name)); b.onclick = () => { back = b; view(i, found, found.indexOf(p)); }; }
+      else { b.disabled = true; b.append(el('i', '', '?'), el('span', '', p.camp ? `Checkpoint ${p.camp} in ${w.name}` : `Finish ${w.name}`)); }
+      grid.append(b);
+    }
+    part.append(head, grid); body.append(part);
+  });
+  const top = el('header'), b = el('button', '', 'Back'); b.onclick = closeGallery; top.append(b, el('h1', '', 'Beautiful Nepal'), el('span', 'count', `${found.length} of ${all.length}`));
+  $('gallery').querySelector('div')?.remove(); $('gallery').querySelector('header')?.remove(); $('gallery').prepend(top, body); $('photo').hidden = true; $('gallery').hidden = false; $('gallery').scrollTop = 0; b.focus();
+}

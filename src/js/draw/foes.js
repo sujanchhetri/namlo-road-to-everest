@@ -1,7 +1,7 @@
 // Monkeys, buffalo, boar, crocodiles, pigeons, tempos, blue sheep, vultures, chained dogs, yaks, fruit and rocks.
 import { TAU, ease } from '../config.js';
 import { game } from '../state.js';
-import { x, poly, ell, rect, line, limb, stride } from './canvas.js';
+import { x, poly, ell, rect, line, limb, stride, lit } from './canvas.js';
 const { sin, cos } = Math;
 
 function monkey(f) {
@@ -172,9 +172,33 @@ function yak(f) {                                 // a shaggy load carrier with 
   else { ell(f.s === 'graze' ? '#fff' : '#ffcf4a', 4, -2, 2.5); ell('#1a0d14', 4.6, -2, 1.2); }
   ell('#f8c94a', -4, 13, 3.6, 4); x.restore();
 }
-const draws = { yak, monkey, buffalo, boar, croc, pigeon, tempo, naur, giddha, kukur };
+function juka(f) {                               // a tiger leech, stretching and looping
+  const t = game.clock, up = f.s === 'warn', air = f.s === 'leap', k = up || air ? 0 : (sin(f.gait * .5) + 1) / 2;
+  x.save(); x.translate(f.x + 15, f.y + 14); if (f.out) x.rotate(f.spin); x.scale(f.d, 1);
+  const pts = up ? [[-9, -2], [-7, -9], [-2, -17], [4 + sin(t * 30), -25]] : air ? [[-16, 1], [-6, -4], [5, -7], [16, -8]] : [[-15 + k * 6, -2], [-6, -4 - k * 11], [4, -4 - k * 11], [15 - k * 2, -2]];
+  for (const [c, w] of [['#2f1a14', 10], ['#6b3a22', 7.4]]) { x.strokeStyle = c; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); x.moveTo(...pts[0]); x.bezierCurveTo(...pts[1], ...pts[2], ...pts[3]); x.stroke(); }
+  x.strokeStyle = '#e0a03c'; x.lineWidth = 1.7; x.beginPath(); x.moveTo(pts[0][0], pts[0][1] - 2); x.bezierCurveTo(pts[1][0], pts[1][1] - 2, pts[2][0], pts[2][1] - 2, pts[3][0], pts[3][1] - 2); x.stroke();
+  ell('#2f1a14', ...pts[3], 5.4); if (up || air) ell('#d8606a', pts[3][0] + 2, pts[3][1] - (up ? 2 : 0), 3.4); ell('#2f1a14', ...pts[0], 5.6, 3.4); x.restore();
+}
+function salak(f) {                               // a Chinese pangolin in its overlapping scales
+  const t = game.clock, ball = f.s === 'roll' || f.s === 'warn', scale = (a, b, r, u) => { ell('#4a3020', a, b, r, r * .8, u); ell('#9a6c42', a - .6, b - 1.2, r * .82, r * .6, u); ell('#c89a66', a - 1, b - 2.4, r * .4, r * .26, u); };
+  x.save(); x.translate(f.x + 23, f.y + 28); if (f.out) { x.translate(0, -12); x.rotate(f.spin); x.translate(0, 12); } else ell('#1d0a2838', 0, 1, 24, 3); x.scale(f.d, 1);
+  if (ball) {
+    x.translate(0, -17); x.rotate(f.s === 'roll' ? f.gait / 17 : sin(t * 30) * .06); ell('#4a3020', 0, 0, 18);
+    for (let r = 0; r < 3; r++) for (let i = 0; i < 11 - r * 3; i++) { const a = i / (11 - r * 3) * TAU + r * .3; scale(cos(a) * (14 - r * 5), sin(a) * (14 - r * 5), 6.2, a + 1.4); }
+    return x.restore();
+  }
+  const b = sin(f.gait / 5) * .8, off = f.s === 'open';
+  for (const [q, p] of [[-10, 0], [11, 2]]) { const s = sin(f.gait / 6 + p) * 4; line('#6d4c34', 6, q, -9, q + s, -2); ell('#d8c0a0', q + s + 2, -1.4, 4, 2); }
+  for (let i = 9; i >= 0; i--) scale(-14 - i * 2.8, -11 + i * .95 + b, 7.4 - i * .5, .3);                                // tail
+  ell('#5a3c28', 0, -14 + b, 19, 11.4); for (let r = 0; r < 3; r++) for (let i = 0; i < 8; i++) { const a = -15 + i * 4.4 + (r % 2) * 2; scale(a, -8 - r * 5.4 - Math.sqrt(Math.max(0, 1 - (a / 21) ** 2)) * 5 + b, 5, .35); }
+  ell('#8a6040', 19, -13 + b + (off ? 3 : 0), 8.4, 5.6, .35); ell('#d8b894', 25, -10 + b + (off ? 3 : 0), 5.4, 3, .4); ell('#d8a08c', 14, -13 + b, 2.6, 3.4); scale(16, -18 + b + (off ? 3 : 0), 4, .2);
+  if (off || f.out) { line('#1a0d14', 1.4, 19, -15, 22, -12); line('#1a0d14', 1.4, 22, -15, 19, -12); if (off) for (let i = 0; i < 3; i++) ell('#ffb21e', 14 + cos(t * 5 + i * 2.1) * 14, -30 + sin(t * 5 + i * 2.1) * 4, 2.8); } else { ell('#1a0d14', 21, -13.6 + b, 1.7); ell('#fff', 21.6, -14.2 + b, .6); }
+  x.restore();
+}
+const draws = { yak, monkey, buffalo, boar, croc, pigeon, tempo, naur, giddha, kukur, juka, salak };
 export function foes(see) {
-  for (const f of game.foes) if (f.on && see(f.x)) draws[f.kind](f);
+  for (const f of game.foes) if (f.on && see(f.x)) { if (f.kind === 'croc' || f.kind === 'kukur') draws[f.kind](f); else lit(f.x - 44, f.y - 46, f.w + 88, f.h + 62, () => draws[f.kind](f)); }
   for (const f of game.fruit) { ell('#7da33a', f.x + 6, f.y + 6, 7); ell('#b5d45e', f.x + 4, f.y + 4, 3); }
   for (const r of game.rocks) { x.save(); x.translate(r.x + 15, r.y + 15); x.rotate(r.a); poly('#8d8078', -16, -4, -9, -14, 5, -16, 15, -7, 15, 6, 6, 15, -8, 14, -16, 6); poly('#b3a59a', -12, -4, -7, -12, 4, -13, 2, -4); line('#6a5e58', 2, 3, 2, 9, 8); x.restore(); }
 }

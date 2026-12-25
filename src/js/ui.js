@@ -50,8 +50,8 @@ export function showDiff(changed) {
 }
 export const showMix = () => { $('mix').hidden = false; };
 export const mapShown = () => !$('over').hidden && !$('map').hidden;
-export function showMap(stops, pick, back, redraw, light) {
-  panel('World map', '', [], ['Back', back]);
+export function showMap(stops, pick, back, redraw, gallery, light) {
+  panel('World map', '', [], ['Back', back], ['Gallery', gallery]);
   $('sub').hidden = $('privacy').hidden = true; clearHud();
   showFund(); $('over').classList.add('atlas'); $('map').hidden = false;
   showDiff(redraw); drawMap(stops, pick, light);

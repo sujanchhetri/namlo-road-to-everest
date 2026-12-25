@@ -7,10 +7,10 @@ import { growIcicles, setSlide } from './hazards.js';
 const many = v => (v === undefined ? [] : [].concat(v));          // one, several or none
 
 const FOE_SIZE = { monkey: { w: 28, h: 30 }, buffalo: { w: 62, h: 40 }, boar: { w: 46, h: 30 }, croc: { w: 34, h: 66 }, pigeon: { w: 28, h: 22 }, tempo: { w: 72, h: 50 },
-  naur: { w: 38, h: 34 }, giddha: { w: 46, h: 24 }, kukur: { w: 50, h: 34 }, yak: { w: 68, h: 46 } };
+  naur: { w: 38, h: 34 }, giddha: { w: 46, h: 24 }, kukur: { w: 50, h: 34 }, yak: { w: 68, h: 46 }, juka: { w: 30, h: 14 }, salak: { w: 46, h: 28 } };
 const SMASH = ['boulder', 'crate', 'serac'];              // blocks the rhino charge breaks
-const SLICK = ['garden', 'cave', 'ice', 'serac', 'roof'];                        // too smooth to climb
-const BOSS_SIZE = { bandar: { w: 64, h: 62 }, gaida: { w: 108, h: 68 }, lakhey: { w: 58, h: 70 }, chituwa: { w: 88, h: 46 } };
+const SLICK = ['garden', 'cave', 'ice', 'serac', 'roof', 'moss'];                // too smooth to climb
+const BOSS_SIZE = { bandar: { w: 64, h: 62 }, gaida: { w: 108, h: 68 }, lakhey: { w: 58, h: 70 }, chituwa: { w: 88, h: 46 }, habre: { w: 60, h: 46 } };
 
 // Every part of a level below solids and camps is optional.
 export function loadLevel(d) {
@@ -22,6 +22,7 @@ export function loadLevel(d) {
     ledges: (d.ledges ?? []).map(([x, y, w, legs, style]) => ({ style, x: x * T, y: y * T, w: w * T, h: 12, legs: legs * T || (y > 11 ? 80 : 96) })),
     awnings: (d.awnings ?? []).map(([x, y, w]) => ({ awning: 1, x: x * T, y: y * T, w: w * T, h: 12, k: 0 })),
     boats: (d.boats ?? []).map(([a, b, s, color, y]) => ({ boat: 1, elephant: color === 'elephant', rath: color === 'rath', tuin: color === 'tuin', x: a * T, y: (y ?? d.water - (color === 'elephant' ? 2.1 : .9)) * T, w: 3.3 * T, h: 14, a: a * T, b: b * T, s, dir: 1, v: 0, color })),
+    belts: (d.belts ?? []).map(([x, y, w, v]) => ({ belt: 1, x: x * T, y: y * T, w: w * T, h: 12, v })),
     bridges: many(d.bridge),
     planks: many(d.bridge).flatMap(q => Array.from({ length: q.planks }, (_, i) => ({ plank: 1, x: (q.x + i) * T, y: bridgeY(q, i + .5), w: T, h: 10, t: -1, dy: 0 }))),
     rings: (d.rings ?? []).map(([x, y]) => ({ x: x * T, y: y * T })),
@@ -30,7 +31,7 @@ export function loadLevel(d) {
   };
   L.ground = L.solids;                           // blocks join the solids on reset, and leave them when smashed
   L.secret = d.secret && { cave: d.secret.cave, seen: 0, areas: d.secret.areas.map(([x, y, w, h]) => ({ x: x * T, y: y * T, w: w * T, h: h * T })) };
-  L.oneWay = [...L.ledges, ...L.awnings, ...L.boats, ...L.planks];
+  L.oneWay = [...L.ledges, ...L.awnings, ...L.boats, ...L.belts, ...L.planks];
   game.level = L;
 }
 export const bridgeY = (b, i) => b.y * T + Math.sin((i / b.planks) * Math.PI) * 22;

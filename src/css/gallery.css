@@ -1,0 +1,23 @@
+/* The gallery: see js/gallery.js */
+#gallery{position:absolute;inset:0;z-index:5;overflow:auto;touch-action:pan-y;background:linear-gradient(#2a0b23,#4a1a3c)}
+#gallery header{position:sticky;top:0;z-index:1;display:flex;gap:16px;align-items:center;padding:max(10px,var(--st)) calc(16px + var(--sr)) 10px calc(16px + var(--sl));background:#2a0b23f2}
+#gallery h1{flex:1;margin:0;font:400 clamp(24px,5vw,38px)/1.15 "Yatra One",Mukta,serif;text-shadow:0 3px 0 #8c1a34}
+#gallery .count{font-weight:700;color:var(--marigold);white-space:nowrap}
+#gallery header button,.turn button,.page{min-height:44px;padding:0 20px;border-radius:14px;background:#5c1c4c;font-weight:700;touch-action:manipulation}
+#gallery button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.chapters{max-width:1180px;margin:auto;padding:4px calc(16px + var(--sr)) calc(28px + var(--sb)) calc(16px + var(--sl))}
+.chapters .head{display:flex;gap:14px;align-items:center;justify-content:space-between;margin:18px 0 10px}
+.chapters h2{margin:0;font:400 26px/1.2 "Yatra One",Mukta,serif;color:var(--marigold)}
+.page{display:flex;gap:8px;align-items:center;font-size:15px}.page svg{width:26px;height:26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,44%),1fr));gap:12px}
+.shot{position:relative;aspect-ratio:16/9;padding:0;border-radius:14px;overflow:hidden;background:#3a1030;touch-action:manipulation;box-shadow:0 5px 0 #1d0618}
+.shot img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .3s}.shot:hover:enabled img{transform:scale(1.05)}
+.shot span{position:absolute;inset:auto 0 0;padding:20px 12px 8px;text-align:left;font-weight:700;line-height:1.2;background:linear-gradient(#0000,#1d0618e0)}
+.shot:disabled{cursor:default;color:#c9b2c2;border:2px dashed #7a4a6a;box-shadow:none}.shot:disabled span{background:none;font-weight:500;font-size:15px}.shot i{position:absolute;inset:0 0 24px;display:grid;place-items:center;font:400 40px "Yatra One",Mukta,serif;opacity:.55}
+#photo{position:fixed;inset:0;z-index:2;display:grid;grid-template-rows:minmax(0,1fr) auto;background:#1d0618}
+#photo img{width:100%;height:100%;object-fit:contain}
+#photo .about{padding:12px calc(20px + var(--sr)) calc(16px + var(--sb)) calc(20px + var(--sl));text-align:center}
+#photo h2{margin:0;font:400 clamp(24px,5vw,34px)/1.2 "Yatra One",Mukta,serif;color:var(--marigold)}#photo p{max-width:40em;margin:4px auto 14px}
+.turn{display:flex;gap:10px;justify-content:center}.turn .main{background:var(--red)}
+@media(max-height:480px) and (orientation:landscape){#photo{grid-template:minmax(0,1fr)/minmax(0,1.5fr) minmax(0,1fr);align-items:center}#photo .about{text-align:left}.turn{justify-content:flex-start;flex-wrap:wrap}}
+#app:has(#gallery:not([hidden])) #pad{display:none}

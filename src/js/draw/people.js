@@ -1,40 +1,58 @@
-// The people who give out jobs, and Hajurba. Each stands at the start of a level and faces left, towards the player.
+// The people who give out jobs, and the family. Each is drawn facing right and then turned to face left, towards the player.
 import { T } from '../config.js';
 import { game } from '../state.js';
-import { x, poly, ell, rr, line } from './canvas.js';
+import { x, poly, ell, rr, line, taper, joint, grad } from './canvas.js';
+import { shoe, face, topi } from './figure.js';
 const { sin } = Math;
+const SKIN = ['#9a5c38', '#c98a60', '#e3ad84'], BROWN = ['#80492c', '#ad7048', '#cb9268'];
 
-function head(y, skin, blink) {
-  ell(skin, 0, y, 8.6); ell('#0000001c', 5.6, y + 1, 2.4, 2.9);
-  if (blink) line('#2c1620', 1.5, -6, y - .2, -3, y); else { ell('#fff', -4.6, y - .4, 2.2, 2.6); ell('#2c1620', -5.2, y - .2, 1.3, 1.8); }
-  line('#8a3d34', 1.4, -6.6, y + 4, -4.6, y + 4.6, -2.8, y + 4);
+function arm(sx, sy, hx, hy, sleeve, skin) {
+  const [ex, ey, wx, wy] = joint(sx, sy, hx, hy, 10, 10, -1);
+  taper(skin[1], ex, ey, wx, wy, 2.7, 1.9); taper(sleeve[1], sx, sy, ex, ey, 4, 3.2); taper(sleeve[1], ex, ey, ex + (wx - ex) * .6, ey + (wy - ey) * .6, 3.2, 2.8); ell(skin[1], wx, wy, 2.5, 2.2);
 }
-const topi = (y, c, band) => { poly(c, 8, y, 7, y - 8, -2, y - 11, -9, y - 6.5, -9, y); line(band, 2, 8.6, y, -9, y); };
-function standing(t, coat, sash, legs, skin, hat) {
-  const b = sin(t * 2) * .6;
-  for (const o of [-4, 4]) { line(legs, 6, o, -14, o, -3); rr('#3a201c', o - 6, -4.4, 11, 4.8, 2.2); }
-  poly(coat, -9, -32 + b, 9, -32 + b, 12, -10, -12, -10); rr(sash, -10, -21 + b, 20, 4, 1.5);
-  line(coat, 5, 7, -30 + b, 10, -18 + b); line(coat, 5, -7, -29 + b, -15, -25 + b * 2); ell(skin, -17, -25 + b * 2, 2.8); ell(skin, 10, -16 + b, 2.6);
-  head(-40 + b, skin, t % 3.9 < .12); hat(-44 + b);
+// coat, legs: [shade, tone, light]. skirt: how far down the coat reaches. extra: hats, sashes and what they carry.
+function standing(t, { coat, legs, sash, skin = SKIN, skirt = -19, wide = 0, hands = [[12, -34], [6, -24]], hair, old, under, front, hat }) {
+  const b = sin(t * 2) * .5;
+  for (const [o, far] of [[3, 1], [-3, 0]]) { taper(far ? legs[0] : grad(o - 5, 0, o + 5, 0, ...legs), o, -27, o + (far ? 1 : -1), -4, 5, 3); shoe(o + (far ? 1 : -1), -2, 0, far); }
+  arm(3, -45 + b, hands[0][0], hands[0][1] + b, [coat[0], coat[0]], skin);
+  under?.(b);
+  x.fillStyle = grad(-9, 0, 9, 0, ...coat); x.beginPath(); x.moveTo(-5.4, -48.6 + b); x.quadraticCurveTo(-9, -42, -7.4, -30 + b); x.quadraticCurveTo(-9 - wide, -24, -9.6 - wide, skirt); x.quadraticCurveTo(0, skirt + 2.4, 9.4 + wide, skirt - .4); x.quadraticCurveTo(8.4 + wide, -25, 6.6, -30 + b); x.quadraticCurveTo(8.6, -42, 5, -48.6 + b); x.closePath(); x.fill();
+  line('#00000026', 1, 2, -47 + b, 3.6, -31 + b, 3, skirt + 1); line('#00000018', 1, -4, -29 + b, -6 - wide * .6, skirt);
+  if (sash) { rr(sash, -7.8, -33 + b, 15, 4.6, 1.8); line('#0000002e', .8, -7, -30.6 + b, 7, -31 + b); }
+  front?.(b);
+  x.save(); x.translate(1.2, -49.4 + b); taper(skin[0], -.4, 2, .4, -3, 2.8, 2.6); face(0, -8, { skin, blink: t % 3.9 < .12, hair: hair ?? '#1d1416', brow: old ? '#d8d2cc' : undefined, old }); hat?.(b); x.restore();
+  arm(-1.6, -45 + b, hands[1][0], hands[1][1] + b, coat, skin);
 }
+const bun = c => { ell(c, -7.4, -10.4, 3.6); ell(c, -2, -13.4, 6, 3.4); };
+const shawl = (c, d) => { x.fillStyle = grad(-9, 0, 5, 0, d, c); x.beginPath(); x.moveTo(3, -17); x.quadraticCurveTo(-9, -18, -9.6, -7); x.quadraticCurveTo(-9.6, 1, -5, 4); x.lineTo(-1.4, 1); x.quadraticCurveTo(-5, -5, -2.4, -11.4); x.quadraticCurveTo(0, -14, 5, -13); x.closePath(); x.fill(); };
 const looks = {
   hajurba(t) {                                    // sits on a stone, both hands on his walking stick
-    const b = sin(t * 1.7) * .5;
-    rr('#8d838b', -13, -12, 28, 13, 4); rr('#a9a0a6', -14, -14, 30, 5, 2.5);
-    line('#6f4318', 2.8, -16, 0, -15, -31);
-    line('#e2d3b4', 7, 4, -14, -8, -15, -9, -3); rr('#3a201c', -15, -4.4, 11, 4.8, 2.2);
-    poly('#efe3cb', -6, -34 + b, 9, -34 + b, 12, -13, -8, -13); poly('#6b5a4c', 1, -34 + b, 10, -34 + b, 12.5, -14, 3, -14);
-    line('#efe3cb', 5, 0, -30 + b, -8, -23, -14, -27); ell('#c08a62', -14.6, -28, 2.9);
-    x.save(); x.translate(-1, -41 + b); head(0, '#c08a62', t % 3.1 < .5);
-    ell('#f4f1ec', 6, -1, 3, 4); poly('#f4f1ec', -9, 2.6, -5, 1.4, -1, 2.6, -1.4, 4.6, -5, 3.6, -8.6, 4.8); poly('#f4f1ec', -7.6, 5.6, 1, 5.6, -2.6, 11);
-    topi(-4, '#5c4a86', '#ffb21e'); x.restore();
+    const b = sin(t * 1.7) * .5, legs = ['#b3a58a', '#e2d3b4', '#fbf0d8'];
+    ell('#5f5860', -2, -6, 17, 8); ell('#8d838b', -2, -10, 16, 6.4); ell('#aaa1a6', -1, -12.4, 13, 3.4);
+    line('#5a3414', 2.6, 17, 0, 15.4, -34); line('#a8743a', 1, 16.6, -2, 15, -33);
+    taper(legs[0], -2, -17, 9, -16, 5, 4); taper(legs[0], 9, -16, 8, -4, 4, 2.8); shoe(8, -2, 0, true);
+    taper(legs[1], -3, -16, 11, -15, 5.6, 4.4); taper(legs[1], 11, -15, 11, -4, 4.2, 2.8); shoe(11, -2, 0, false);
+    x.fillStyle = grad(-10, 0, 7, 0, '#b8a888', '#efe3cb', '#fff8e6'); x.beginPath(); x.moveTo(-6, -40 + b); x.quadraticCurveTo(-12, -28, -10, -14); x.lineTo(5, -14); x.quadraticCurveTo(6, -28, 3, -40 + b); x.closePath(); x.fill();
+    x.fillStyle = grad(-10, 0, 4, 0, '#3f332c', '#6f5c4c'); x.beginPath(); x.moveTo(-6, -40 + b); x.quadraticCurveTo(-12, -28, -10, -16); x.lineTo(-1, -16); x.quadraticCurveTo(1, -28, -1, -40 + b); x.closePath(); x.fill();
+    x.save(); x.translate(-1, -41 + b); taper(BROWN[0], -.4, 2, .6, -3, 2.8, 2.5); face(0, -8, { skin: ['#935a3a', '#c08a62', '#ddb08a'], blink: t % 3.1 < .4, hair: '#e6e1dc', brow: '#f4f1ec', old: true });
+    x.fillStyle = '#efeae4'; x.beginPath(); x.moveTo(6.4, -5.4); x.quadraticCurveTo(2, -4.8, 1.6, -3.4); x.quadraticCurveTo(4, -3.6, 6.6, -3.8); x.fill(); x.beginPath(); x.moveTo(6, -2.2); x.quadraticCurveTo(-1, -2, -2.6, -6); x.quadraticCurveTo(-1.6, 2, 4, 4.4); x.quadraticCurveTo(6.6, 1.4, 6, -2.2); x.fill();
+    topi(0, -8, ['#3d2f66', '#5c4a86', '#8a78b8'], true); x.restore();
+    arm(-2, -36 + b, 14.6, -31, ['#b8a888', '#efe3cb', '#fff8e6'], SKIN); ell('#c98a60', 15, -33.4, 2.8, 2.2);
   },
-  priest: t => standing(t, '#a8323a', '#ffb21e', '#7d1f2c', '#c98659', () => {}),
-  ranger: t => standing(t, '#4f6b3a', '#3a2a1e', '#5d5a3a', '#b97a50', y => { rr('#6e5a34', -14, y - 2, 27, 4, 2); rr('#7d683e', -8, y - 10, 16, 9, 3); }),
-  dancer: t => standing(t, '#25232f', '#c8283c', '#25232f', '#d99a6c', y => { ell('#1d1318', 2, y - 1, 9, 6); ell('#1d1318', 9, y, 4.6); ell('#ffb21e', 10, y - 4, 2.6); line('#c8283c', 3, -11, y + 32, 11, y + 32); }),
-  sherpa: t => standing(t, '#d2303c', '#2f6fc4', '#2c3548', '#b97a50', y => { rr('#2f6fc4', -10, y - 9, 20, 10, 5); rr('#ffb21e', -10.5, y - 2, 21, 4, 2); ell('#ffb21e', 0, y - 10, 3.4); }),
-  trader: t => standing(t, '#5a2f3e', '#e8a21a', '#4a3a35', '#b97a50', y => { rr('#7a4a2a', -11, y - 3, 21, 6, 3); rr('#c8283c', -8, y - 9, 15, 7, 4); }),
+  priest: t => standing(t, { coat: ['#6e1a26', '#a8323a', '#cf5a55'], legs: ['#5a1420', '#8a2632', '#a8404a'], skirt: -9, wide: 1, hair: '#7a4a30', front: b => { x.fillStyle = '#e8a21a'; x.beginPath(); x.moveTo(-5, -48 + b); x.quadraticCurveTo(-1, -38, 8, -27); x.lineTo(7, -22); x.quadraticCurveTo(-5, -32, -8, -44 + b); x.fill(); } }),
+  ranger: t => standing(t, { coat: ['#33472a', '#56733e', '#7f9a5c'], legs: ['#3f3d28', '#5d5a3a', '#7a7650'], sash: '#2c1f16', skin: BROWN, skirt: -24, front: b => { rr('#48622f', -1, -43 + b, 5.6, 5, 1); line('#d9b25a', 1, 0, -40.6 + b, 3.6, -40.6 + b); }, hat() { x.fillStyle = '#6e5a34'; x.beginPath(); x.ellipse(0, -12.8, 12.4, 2.7, .04, 0, 7); x.fill(); x.fillStyle = grad(-6, 0, 6, 0, '#574626', '#93794a'); x.beginPath(); x.moveTo(-6.6, -13); x.quadraticCurveTo(-6, -20.6, 0, -20.4); x.quadraticCurveTo(6, -20.6, 6.4, -13); x.fill(); } }),
+  dancer: t => standing(t, { coat: ['#15131c', '#2b2936', '#4c4a5c'], legs: ['#15131c', '#25232f', '#3a3846'], sash: '#d8cfc4', skirt: -5, wide: 3, front: () => line('#c8283c', 3, -12, -7, 0, -4.6, 12, -7), hat() { bun('#1d1318'); ell('#ffb21e', -8, -13.6, 2.2); ell('#e8730c', -5, -15.4, 1.8); ell('#ffd76a', -2.6, .4, 1.1); } }),
+  sherpa: t => standing(t, { coat: ['#8a1626', '#d2303c', '#f0686a'], legs: ['#1a2230', '#2c3548', '#48536a'], skin: BROWN, skirt: -24, wide: 1, front: b => { for (const y of [-43, -38, -33, -28]) line('#7a122066', 1.2, -8, y + b, 8, y + b); line('#1d2a4a', 1.4, 2, -48 + b, 3, -25); }, hat() { x.fillStyle = grad(-8, 0, 7, 0, '#1c477e', '#2f6fc4', '#6aa2e4'); x.beginPath(); x.moveTo(-8.4, -6); x.quadraticCurveTo(-9, -17, 0, -17); x.quadraticCurveTo(7.4, -17, 6.8, -11.6); x.lineTo(-3, -11); x.lineTo(-4.6, -5); x.closePath(); x.fill(); line('#ffb21e', 2, -6.4, -11.6, 6.6, -12.4); ell('#ffb21e', 0, -18.4, 2.8); } }),
+  trader: t => standing(t, { coat: ['#331a24', '#5a2f3e', '#80495a'], legs: ['#2e2420', '#4a3a35', '#655049'], sash: '#e8a21a', skin: BROWN, skirt: -10, wide: 2, hat() { ell('#4a2c18', -1, -12, 9.4, 3.8); ell('#7a4a2a', 0, -13, 8.6, 3); x.fillStyle = '#b02a38'; x.beginPath(); x.moveTo(-6, -14); x.quadraticCurveTo(0, -23, 6, -14); x.fill(); } }),
+  picker: t => standing(t, { coat: ['#8a2450', '#c8447a', '#ea7fa6'], legs: ['#4a2a5c', '#6d4a86', '#8a68a2'], sash: '#f0c040', skirt: -8, wide: 2.4, hands: [[16, -30 + sin(t * 3) * 2], [15, -27 - sin(t * 3) * 2]], under(b) { poly(grad(-24, 0, -6, 0, '#6b4318', '#c8934a'), -23, -45 + b, -5, -44 + b, -8, -22 + b, -18, -22 + b); for (let i = 0; i < 5; i++) line('#e2b56a99', 1, -22 + i, -41 + i * 4 + b, -6 - i * .4, -40 + i * 4 + b); for (let i = 0; i < 9; i++) ell(i % 2 ? '#4c8a3a' : '#8fc04e', -22 + i * 2, -46 + b - (i % 3), 2.8, 1.7, i); }, hat() { shawl('#e9f1f4', '#7fa3bd'); line('#ead6a6', 1.6, -8, -3, -6, -14, 5, -13); } }),
+  friend: t => standing(t, { coat: ['#5c3418', '#a8622e', '#d08c4c'], legs: ['#6d5c48', '#a89478', '#cdbb9c'], sash: '#26406e', skirt: -20, wide: .6, hands: [[13, -40], [8, -25]], hat() { x.fillStyle = grad(-8, 0, 7, 0, '#4a4a52', '#8a8a92', '#b9b9c0'); x.beginPath(); x.moveTo(-8, -7); x.quadraticCurveTo(-8.4, -16.6, 0, -16.6); x.quadraticCurveTo(7, -16.6, 6.6, -11.8); x.lineTo(-3, -11); x.closePath(); x.fill(); } }),   // Pasang when he was young
+  carried(t) { x.beginPath(); x.rect(-30, -90, 60, 62); x.clip(); looks.friend(t); },                       // for the picture of the Icefall: only what shows above the basket
+  sani: t => standing(t, { coat: ['#6a1c2c', '#a23044', '#cc5c68'], legs: ['#26406e', '#345488', '#5274aa'], sash: '#efe3cb', skirt: -6, wide: 2.6, hair: '#cfc8c4', old: true, skin: ['#8f5636', '#bd8058', '#dba67e'], hands: [[13, -32], [14, -30]], front: b => { x.fillStyle = '#7a4a28'; x.fillRect(11, -36 + b, 10, 8); x.fillStyle = '#fff3dc'; x.fillRect(12, -36 + b, 8.4, 7); line('#8a7a6a', .7, 13.4, -34 + b, 19, -34 + b); line('#8a7a6a', .7, 13.4, -32 + b, 18, -32 + b); }, hat() { bun('#cfc8c4'); ell('#ffd76a', -2.6, .4, 1.2); } }),
+  pasang(t) {                                     // Hajurba's old friend, one leg stiff, leaning on a crutch
+    line('#5a3414', 2.8, 13, 0, 9, -38); line('#5a3414', 3.2, 5, -38.6, 13, -37.4);
+    standing(t, { coat: ['#23364c', '#3b5876', '#6485a6'], legs: ['#3a302a', '#5c4c40', '#7a6858'], sash: '#c8283c', skirt: -14, wide: 1.4, skin: BROWN, old: true, hair: '#ded8d2', hands: [[11, -32], [10, -30]], hat() { x.fillStyle = '#e8e3dc'; x.beginPath(); x.moveTo(5.6, -3); x.quadraticCurveTo(1, -2, .6, .6); x.quadraticCurveTo(4, 1.6, 6, -1); x.fill(); x.fillStyle = grad(-8, 0, 7, 0, '#6d3a1c', '#a8622e', '#d08c4c'); x.beginPath(); x.moveTo(-8.6, -5); x.quadraticCurveTo(-9, -17, 0, -17.4); x.quadraticCurveTo(7.4, -17, 6.8, -11.6); x.lineTo(-3, -11); x.lineTo(-4.6, -4); x.closePath(); x.fill(); for (let i = 0; i < 5; i++) ell('#f3ead9', -6 + i * 3.2, -11.8, 2.2, 1.7); } });
+  },
 };
 export function people(see) {
-  for (const [kind, a, g] of game.level.data.people ?? []) if (see(a * T)) { x.save(); x.translate(a * T, g * T); ell('#3a103033', 0, 1, 15, 3); looks[kind](game.clock + a); x.restore(); }
+  for (const [kind, a, g] of game.level.data.people ?? []) if (see(a * T)) { x.save(); x.translate(a * T, g * T); if (kind !== 'carried') ell('#1d0a2838', 0, 1, 19, 3.2); x.scale(-1, 1); looks[kind](game.clock + a); x.restore(); }
 }

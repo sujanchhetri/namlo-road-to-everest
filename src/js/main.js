@@ -3,8 +3,9 @@ import { T, STEP, clamp, coarse, ease } from './config.js';
 import { game } from './state.js';
 import { worlds } from './levels/index.js';
 import practice from './levels/practice.js';
-import { INTRO, POWERS, SUMMIT } from './story.js';
+import { INTRO, PAGES, POWERS, SUMMIT } from './story.js';
 import { GOAL, fund, short, has, isOpen, level, rupees } from './journey.js';
+import { openGallery, closeGallery, galleryShown } from './gallery.js';
 import { isDone, bestTime, bestGold, finish, saveRun, clearRun, runOf, lastRun, once, snapshot } from './save.js';
 import { loadLevel, reset, spawn, totalGold } from './world.js';
 import { updatePlayer } from './player.js';
@@ -16,7 +17,7 @@ import { updateEffects, burst } from './effects.js';
 import { initInput, key, edge, clearKeys } from './input.js';
 import { startAudio, sfx, sound, toggleSound, setVolume } from './audio.js';
 import { panel, art, showMix, showDiff, showMap, mapShown, clearHud, closePanel, updateUi, fmt } from './ui.js';
-import { view, resize } from './draw/canvas.js';
+import { view, resize, keepUp } from './draw/canvas.js';
 import { draw } from './draw/scene.js';
 import { animateHero } from './draw/hero.js';
 const $ = i => document.getElementById(i);
@@ -69,11 +70,12 @@ function story(panels, then) {
   skip = done; show(0);
 }
 const powerPanel = i => { const p = POWERS[worlds[i].power]; return [p.name, `${p.from} ${p.how}`, [worlds[i].power]]; };
+const pages = w => (PAGES[w.id] && once('page:' + w.id) ? PAGES[w.id] : []);
 function start(i) {                              // tells any part of the story not seen yet, then plays world i
   startAudio();
   if (once('intro')) return intro(i);
   load(i);
-  const { id, name, job, brief } = worlds[i], panels = worlds.flatMap((w, k) => (w.power && isDone(k) && once('power:' + w.id) ? [powerPanel(k)] : []));
+  const { id, name, job, brief } = worlds[i], panels = worlds.flatMap((w, k) => (isDone(k) ? [...(w.power && once('power:' + w.id) ? [powerPanel(k)] : []), ...pages(w)] : []));
   if (!runOf(i) && !isDone(i) && once('job:' + id)) panels.push(brief ?? [`Job ${i + 1}: ${name}`, `${job.text} Pay: ${rupees(job.pay)}.`]);
   if (panels.length) story(panels, () => play(i)); else play(i);
 }
@@ -91,7 +93,7 @@ function openMap() {
   startAudio(); game.mode = 'title';
   const next = worlds.findIndex((w, i) => isOpen(i) && !isDone(i)), light = worlds.reduce((n, w, i) => (i && isOpen(i) && once('lit:' + w.id) ? i : n), -1);
   showMap(worlds.map((w, i) => ({ id: w.id, name: w.name, intro: w.intro, data: w, open: isOpen(i), done: isDone(i), next: i === next, best: bestTime(i), gold: bestGold(i), camp: runOf(i)?.camp,
-    locked: i && isDone(i - 1) ? `${rupees(short())} more to save` : `Finish ${worlds[i - 1]?.name}` })), start, openTitle, openMap, light >= 0 && isDone(light) ? -1 : light);
+    locked: i && isDone(i - 1) ? `${rupees(short())} more to save` : `Finish ${worlds[i - 1]?.name}` })), start, openTitle, openMap, () => openGallery(again => story(again, () => { openMap(); openGallery(p => story(p, openMap)); })), light >= 0 && isDone(light) ? -1 : light);
 }
 function upNext() {                              // the run to carry on with, or the first unfinished world. -1 once every world is finished
   const on = lastRun();
@@ -115,14 +117,14 @@ function win() {
   }, 1800);
   const first = !isDone(i), record = finish(i, game.time, game.gold), again = ['Play again', () => play(i)], w = worlds[i], map = ['World map', openMap];
   const panels = w.power && once('power:' + w.id) ? [powerPanel(i), [`Level ${level()} porter!`, `This job and its marigolds earned you ${rupees(fund() - before)}. Your Everest fund is now ${rupees(fund())}.`, ['purse']]] : [];
-  if (!next) panels.push(...SUMMIT);
-  const saved = !next ? 'Thank you for walking with Hajurba.' : next.needsFund && short() ? `Save ${rupees(short())} more for Everest: every new best in marigolds pays into the fund, and hidden paths hold plenty.` : `Everest fund: ${rupees(fund())} of ${GOAL.toLocaleString('en')}.`;
+  panels.push(...pages(w)); if (!next) panels.push(...SUMMIT);
+  const saved = !next ? 'Thank you for walking with Hajurba and Pasang.' : next.needsFund && short() ? `Save ${rupees(short())} more for Everest: every new best in marigolds pays into the fund, and hidden paths hold plenty.` : `Everest fund: ${rupees(fund())} of ${GOAL.toLocaleString('en')}.`;
   const onward = next && isOpen(i + 1) ? [[`Go to ${next.name}`, first ? openMap : () => start(i + 1)], again] : [again];   // the first time, the map lights the next stop up
   setTimeout(() => story(panels, () => panel(next ? `${w.name} done!` : 'You climbed Everest!',
     `Time ${fmt(game.time)}${record.time ? ', your best yet' : `, best ${fmt(bestTime(i, game.rank))}`}. Marigolds ${game.gold} of ${totalGold()}${record.gold ? '' : `, best ${bestGold(i)}`}. ${saved}`, ...onward, map)), next ? 2600 : 5200);
 }
 function help() {
-  const more = [has('leap') && 'Jump again in the air.', has('charge') && `${coarse ? 'Charge' : 'C or L'} to dash.`, has('coat') && 'Hold Jump to glide.'];
+  const more = [has('leap') && 'Jump again in the air.', has('charge') && `${coarse ? 'Charge' : 'C or L'} to dash.`, has('coat') && 'Hold Jump to glide.', has('cling') && 'Hold towards a wall to cling.'];
   return [coarse ? 'Hold Hook near a ring to swing.' : 'Arrow keys or A/D to run, Space to jump, X or Shift to hook.', ...more].filter(Boolean).join(' ');
 }
 function pausePanel(text = `${help()} ${game.world < 0 ? '' : game.camp ? 'Your checkpoint is saved, so you can leave and carry on later.' : 'Reach a checkpoint to save your place.'}`) {
@@ -133,6 +135,7 @@ function askRestart() {
   panel(`Restart ${game.level.data.name}?`, 'You will go back to the start and lose this run\'s checkpoint, time and marigolds. Your bests stay.', ['Restart', restart], ['Back', () => pausePanel()]);
 }
 function pause() {
+  if (galleryShown()) return closeGallery();
   if (mapShown()) return openTitle();
   if (game.mode === 'play') { game.mode = 'pause'; clearKeys(); saveRun(); pausePanel(); }
   else if (game.mode === 'pause') resume();
@@ -141,7 +144,8 @@ function pause() {
 
 let last = 0, acc = 0;
 function frame(t) {
-  const dt = Math.min((t - last) / 1000 || 0, .05); last = t;
+  const took = (t - last) / 1000 || 0, dt = Math.min(took, .05); last = t;
+  if (game.mode === 'play') keepUp(took);
   if (game.mode !== 'pause') { acc += dt; while (acc >= STEP) { step(STEP); acc -= STEP; } moveCamera(dt); }
   draw(); updateUi();
   requestAnimationFrame(frame);

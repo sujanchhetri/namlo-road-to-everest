@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>Namlo: Road to Everest</title>
-<meta name="claude:search" content="A playable 2D side-scrolling platformer prototype set across Nepal, from Pokhara through the Chitwan jungle and Kathmandu on festival night and the windy cliffs of Mustang to the summit of Everest. You play a young porter who runs, jumps, climbs walls and swings on a head strap from Phewa Lake up to the hilltop pagoda, dodging monkeys, buffalo and rolling rocks. Painted sunrise mountains, touch and keyboard controls. A jump and run arcade game.">
+<meta name="claude:search" content="A playable 2D side-scrolling platformer prototype set across Nepal, from Pokhara through the Chitwan jungle and Kathmandu on festival night the windy cliffs of Mustang and the tea hills of Ilam to the summit of Everest. You play a young porter who runs, jumps, climbs walls and swings on a head strap from Phewa Lake up to the hilltop pagoda, dodging monkeys, buffalo and rolling rocks. Painted sunrise mountains, touch and keyboard controls. A jump and run arcade game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/map.css">
+<link rel="stylesheet" href="css/gallery.css">
 </head>
 <body>
 <div id="app">
@@ -24,6 +25,7 @@
     <div id="boss" hidden><span id="bossName"></span><span id="bossHp" role="img"></span></div>
     <div id="tip" role="status"></div>
     <div id="over"><div><div id="art" hidden></div><h1 id="ttl">Namlo</h1><div id="sub">Road to Everest</div><p id="msg">Carry your doko from Phewa Lake to the hilltop pagoda above Pokhara.</p><div id="bars"><div id="diff" role="radiogroup" aria-label="Difficulty" hidden></div><div id="fund" hidden><b>Everest fund</b><span class="track"><i id="bar"></i></span><span id="saved"></span><b id="level"></b><span id="powers"></span></div></div><p id="rank" hidden></p><div id="map" hidden></div><div id="mix" hidden><label>Music <input type="range" id="music" min="0" max="100" step="5"></label><label>Effects <input type="range" id="effects" min="0" max="100" step="5"></label></div><div id="acts"><button id="go">Start</button><button id="alt" hidden></button><button id="third" hidden></button><button id="fourth" hidden></button></div><a id="privacy" href="privacy.html" hidden>Privacy policy</a></div></div>
+    <div id="gallery" role="dialog" aria-label="Gallery" hidden><section id="photo" hidden></section></div>
   </div>
   <div id="pad">
     <div id="dir"><button id="bL" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M17 3v18L4 12z" fill="#fff3dc"/></svg></button><button id="bR" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M7 3v18l13-9z" fill="#fff3dc"/></svg></button></div>

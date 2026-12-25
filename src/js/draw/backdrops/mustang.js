@@ -2,14 +2,10 @@
 import { clamp } from '../../config.js';
 import { game } from '../../state.js';
 import { x, view, poly, rect, ell, rr, line, rnd } from '../canvas.js';
+import { range, tile, sun, clouds } from '../nature.js';
 const { sin, cos, floor } = Math;
+const NOON = ['#ffffff', '#a9c0de', '#a89a92', '#55617f', '#c9d6da'];
 
-function peak(c, b, w, h, k) {                   // k leans the summit
-  const t = b - h, a = c + k;
-  poly('#8fa9cc', c - w, b, c - w * .5, b - h * .44, c - w * .34, b - h * .5, a, t, c + w * .3, b - h * .58, c + w * .46, b - h * .5, c + w, b);
-  poly('#fffdf6', a, t, c + w * .3, b - h * .58, c + w * .46, b - h * .5, c + w, b, c + w * .3, b, c + w * .2, b - h * .3, c + w * .04, b - h * .5);
-  poly('#dfeaf5', c - w * .34, b - h * .5, a, t, c - w * .06, b - h * .5, c - w * .22, b - h * .24, c - w * .5, b - h * .3);
-}
 // One row of eroded cliffs, the same at the same place every time.
 function cliffs(o, y, gap, size, [base, band, shade, lip], caves) {
   const { W, H } = view;
@@ -37,10 +33,10 @@ export function mustang() {
   const { W, H } = view, { cam, clock: t } = game, o = cam.x;
   const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1c5aa6'); g.addColorStop(.36, '#5aa3d8'); g.addColorStop(.62, '#cfe4e4'); g.addColorStop(1, '#f2dcb4'); rect(g, 0, 0, W, H);
   const hz = H * .66 - clamp((cam.y + 40) * .06, -30, 16);
-  for (const [r, c] of [[110, '#ffffff18'], [66, '#ffffff2e'], [27, '#fffbe6']]) ell(c, W * .2, hz - 212, r);
-  for (let i = -1; i < 9; i++) peak(i * 205 - o * .02, hz + 8, 172, 104 + rnd(i + 2) * 62, rnd(i + 7) * 30 - 15);
-  peak(W * .66 - o * .03 + 90, hz + 12, 235, 226, -14);                                                      // Dhaulagiri
-  for (let i = 0; i < 6; i++) { const q = ((i * 300 - o * .05 + t * 9) % 1900 + 1900) % 1900 - 160, y = hz - 92 - rnd(i) * 80; x.globalAlpha = .8; ell('#fff', q, y, 62, 6); ell('#fff', q + 22, y - 5, 34, 6); x.globalAlpha = 1; }
+  sun(x, W * .2, hz - 212, 25, '#fffbe6', '#e8f4ff', 6);
+  tile(x, range('nilgiri', { h: 220, peaks: [[90, 150, 190], [280, 118, 150], [450, 172, 200], [640, 130, 160], [800, 158, 190], [980, 124, 160], [1160, 166, 200]], snow: .22, seed: 6 }, NOON), o * .02, hz + 26, W);
+  x.drawImage(range('dhaulagiri', { w: 640, h: 280, res: 1.5, peaks: [[330, 262, 260], [150, 120, 160], [510, 140, 160]], snow: .18, seed: 13, rough: 8 }, NOON), W * .66 - 240 - o * .03, hz + 34 - 280, 640, 280);
+  clouds(x, t, o, hz - 60, W, '#ffffff', '#a9c4de');
   cliffs(o * .08, hz + 14, 210, 74, ['#c9a99a', '#dcc0a8', '#b5928c33', '#e6d0b8']);
   cliffs(o * .17, hz + 52, 260, 128, ['#cf8f70', '#e2b48c', '#a0584a2a', '#ecc9a0'], 1);
   fields(o * .32, hz + 66);

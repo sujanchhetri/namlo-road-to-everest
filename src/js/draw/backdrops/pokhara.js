@@ -2,36 +2,27 @@
 import { clamp } from '../../config.js';
 import { game } from '../../state.js';
 import { x, view, poly, rect, ell, line, rnd } from '../canvas.js';
-const { sin, abs } = Math;
+import { range, woods, tile, sun, clouds } from '../nature.js';
+const { sin, abs, floor } = Math;
+const DAWN=['#ffe9d6','#9d86b4','#e09a86','#5c4f7c','#e8a79c'];
 
-export function peak(cx,base,w,h,lean=0){ // snow peak: lit east face, shaded west face, ridges
-  const t=base-h,ax=cx+lean;
-  poly('#7d6a9c',cx-w,base,cx-w*.45,base-h*.42,cx-w*.3,base-h*.5,ax,t,cx+w*.1,base);
-  poly('#ffd9bd',ax,t,cx+w*.24,base-h*.6,cx+w*.4,base-h*.46,cx+w,base,cx+w*.1,base,cx+w*.02,base-h*.45);
-  poly('#f2a58f',cx+w*.02,base-h*.45,cx+w*.2,base-h*.4,cx+w*.3,base-h*.2,cx+w*.5,base,cx+w*.1,base);
-  poly('#a48db6',ax,t,cx-w*.12,base-h*.55,cx-w*.2,base-h*.3,cx-w*.02,base-h*.5);
-  poly('#fff1e0',ax,t,cx+w*.15,base-h*.72,cx+w*.08,base-h*.62,cx+w*.05,base-h*.7);
-}
 export function pokhara(){
   const {W,H}=view,{cam}=game;
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3f5fa8');g.addColorStop(.35,'#e58f9a');g.addColorStop(.62,'#ffd08a');g.addColorStop(1,'#ffe6b4');rect(g,0,0,W,H);
   const hz=H*.66-clamp((cam.y-60)*.06,-30,16), o=cam.x;
-  ell('#fff0c033',W*.82,hz-120,95);ell('#fff0c055',W*.82,hz-120,62);ell('#fff6d8',W*.82,hz-120,34);
-  let a=-o*.03;
-  for(let i=0;i<9;i++)peak(a+i*210-120,hz+20,190,105+rnd(i)*70,rnd(i+9)*30-15);
-  // Machhapuchhre, the fishtail
-  const m=a*1.15+Math.min(W*.42,330);peak(m,hz+24,185,262,-6);poly('#ffe9d2',m-6,hz-238,m+5,hz-222,m+13,hz-234,m+30,hz-190,m+4,hz-196);
-  for(let i=0;i<7;i++){const cx=((i*260-o*.06+game.clock*3)%1900+1900)%1900-160,cy=hz-60-rnd(i)*90;x.globalAlpha=.55;ell('#fff4e6',cx,cy,70,9);ell('#fff4e6',cx+30,cy-7,40,9);x.globalAlpha=1}
-  hill('#8a6f9f',o*.12,hz+4,34,150);hill('#5c6f8d',o*.2,hz+34,30,105);
-  hill('#3f7a6a',o*.32,hz+68,26,130,1);
+  sun(x,W*.82,hz-120,31,'#fff6d8','#ffe2a0');
+  tile(x,range('annapurna',{peaks:[[90,150,210],[270,118,150],[420,168,190],[610,132,170],[790,176,200],[960,128,160],[1130,160,200]],snow:.3,seed:4},DAWN),o*.022,hz+34,W);
+  const m=range('fishtail',{w:560,h:310,res:1.5,peaks:[[262,292,230],[292,276,120],[110,110,150],[450,120,150]],snow:.26,seed:11,rough:7,haze:.8},DAWN);   // Machhapuchhre, the fishtail
+  x.drawImage(m,Math.min(W*.42,330)-262-o*.034,hz+40-310,560,310);
+  clouds(x,game.clock,o,hz-20,W,'#fff0dc','#d58fa0');
+  tile(x,woods('pok1',{seed:2,size:5,swell:38,haze:.72},['#3f4a6e','#6a6d92','#b48fa0','#c79aa8']),o*.1,hz+116,W);tile(x,woods('pok2',{seed:5,size:7,swell:32,haze:.5},['#2c4a55','#4c7468','#a59a78','#9a8c98']),o*.18,hz+146,W);
+  tile(x,woods('pok3',{seed:9,size:10,swell:26,h:190,haze:.22},['#1f4a3c','#3f7a4a','#a4b45c','#7f8f86']),o*.32,hz+196,W);village(o*.32,hz+70);
   flyers(o,hz);
 }
-export function hill(c,o,y,a,l,vill){
-  const {W,H}=view;
-  const f=v=>y-sin(v/l)*a-sin(v/l*2.3+1)*a*.4;x.fillStyle=c;x.beginPath();x.moveTo(0,H);for(let i=0;i<=W+12;i+=12)x.lineTo(i,f(i+o));x.lineTo(W+12,H);x.fill();
-  if(!vill)return;
-  for(let k=1;k<4;k++){x.strokeStyle='#6fa06b88';x.lineWidth=3;x.beginPath();for(let i=0;i<=W+12;i+=14)x.lineTo(i,f(i+o)+k*16+sin((i+o)/40)*2);x.stroke()}
-  for(let i=Math.floor(o/170);i<(o+W)/170+1;i++){const q=i*170+rnd(i)*80,h=f(q)+4,s=q-o;rect('#b5533a',s,h-6,22,9);rect('#f6e7cd',s,h-15,22,9);poly('#4a3a52',s-4,h-15,s+11,h-25,s+26,h-15)}
+export function village(o,y){                      // brick and whitewashed farmhouses among the trees
+  const {W}=view;
+  for(let i=floor(o/210);i<(o+W)/210+1;i++){const s=i*210+rnd(i)*90-o,h=y+rnd(i+4)*22,k=.8+rnd(i+2)*.4;x.save();x.translate(s,h);x.scale(k,k);
+    rect('#7d3a2a',0,-8,26,10);rect('#b5583c',9,-8,17,10);rect('#cbb89a',0,-19,26,11);rect('#f3e2c4',9,-19,17,11);poly('#3a2e40',-5,-18,7,-29,22,-29,32,-18);poly('#5d4c60',9,-18,17,-29,22,-29,32,-18);for(const q of[4,13,20])rect('#4a2a22',q,-16,3,5);x.restore()}
 }
 // Paragliders over Sarangkot, and birds.
 export function flyers(o,hz,gliders=1){

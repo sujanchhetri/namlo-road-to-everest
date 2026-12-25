@@ -64,6 +64,8 @@ export default {
   boss: { kind: 'lakhey', name: 'Lakhey', won: 'He bows and dances on!', from: 257, to: 273, x: 269, y: 11, hp: 3, tip: 'Jump his stamps and his whirl. He spins himself dizzy: stomp him then.' },
 
   tips: [ // from, to, text
+    [161, 166, 'Hajurba: "I bought the khada from a stall on this street."'],
+    [184, 189, 'Hajurba: "The whole city was dancing, and I thought it was for us."'],
     [0, 5, 'Swayambhu at dusk. It is Indra Jatra, so head for Durbar Square.'],
     [31, 36, 'Cross the Vishnumati. Pigeons can be bounced on.'],
     [62, 66.5, 'Awnings are bouncy. Land on one to reach the roofs.'],

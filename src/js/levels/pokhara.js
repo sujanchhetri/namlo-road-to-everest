@@ -58,6 +58,8 @@ export default {
   pickups: [['momo', 21.5, 9.2], ['chiya', 33.5, 10.3], ['chiya', 90, 6.9], ['momo', 109, 6.8], ['momo', 129.4, 9.2], ['momo', 160.5, 10.3], ['chiya', 205.6, 2.3], ['momo', 212, 2.3], ['momo', 240.6, .3]],
 
   tips: [ // from, to, text
+    [59, 62, 'Hajurba: "Pasang and I raced these boats. He cheated."'],
+    [118, 124, 'Hajurba: "We slept in that house once, nine porters and one blanket."'],
     [0, 6, 'Run right. Jump over gaps and onto monkeys.'],
     [30, 35, 'Ride the boats across Phewa Lake.'],
     [73, 79, 'Rice terraces. Climb them like steps.'],

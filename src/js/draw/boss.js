@@ -2,13 +2,14 @@
 import { clamp } from '../config.js';
 import { game } from '../state.js';
 import { fighting } from '../boss.js';
-import { x, ell, line } from './canvas.js';
+import { x, ell, line, lit } from './canvas.js';
 import { bandar } from './bosses/bandar.js';
 import { gaida } from './bosses/gaida.js';
 import { lakhey } from './bosses/lakhey.js';
 import { chituwa, mark } from './bosses/chituwa.js';
+import { habre } from './bosses/habre.js';
 const { sin, abs } = Math;
-const figures = { bandar, gaida, lakhey, chituwa };
+const figures = { bandar, gaida, lakhey, chituwa, habre };
 
 let shut = 0;
 function gate(px, ground) {                      // bamboo poles that rise from the ground
@@ -35,9 +36,11 @@ export function boss(see) {
   if (b.kind === 'chituwa') mark(b);
   const cx = b.x + b.w / 2;
   if (!b.beaten && !b.hidden) { const k = clamp(1 - (b.ground - b.y - b.h) / 260, .4, 1); ell('#3a103033', cx, b.ground + 1, b.w * .53 * k, 4 * k); }
+  lit(cx - 150, b.y + b.h - 150, 300, 176, () => {
   x.save(); x.translate(cx, b.y + b.h);
   if (b.spin) { x.translate(0, -32); x.rotate(b.spin * b.d); x.translate(0, 32); }
   if (b.s === 'hit') x.globalAlpha = sin(game.clock * 50) > 0 ? 1 : .55;
   x.scale(b.d * (1 + b.sq * .6), 1 - b.sq * .6);
   figures[b.kind](b); x.restore();
+  });
 }

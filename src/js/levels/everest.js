@@ -1,8 +1,8 @@
-// World 5: Everest, from Lukla to the summit in one long day and night. No boss: the mountain is enough. Pure data, in tiles.
+// World 6: Everest, from Lukla to the summit in one long day and night. No boss: the mountain is enough. Pure data, in tiles.
 export default {
   id: 'everest', name: 'Everest', needsFund: true, intro: 'Base Camp, the Khumbu Icefall, the South Col, and Hajurba\'s summit.',
-  brief: ['Job 5: Everest', 'The fund is full and nobody is paying you this time. Take Hajurba\'s khada and the flag of Nepal to the top.', ['khada', 'flag']],
-  people: [['sherpa', 4.4, 11]],
+  brief: ['Job 6: Everest', 'The fund is full and nobody is paying you this time. Take the khada and the flag of Nepal to the top, for Hajurba and for Pasang.', ['khada', 'flag']],
+  people: [['sherpa', 4.4, 11], ['pasang', 80.6, 3]],
   look: {
     backdrop: 'everest', campTree: 'cairn',
     ground: ['#565264', '#77717f', '#868090', '#6a6474', '#948d9b'],
@@ -58,8 +58,9 @@ export default {
   tips: [ // from, to, text
     [0, 6, 'Lukla, where every climb begins. Everest is waiting behind the ridge.'],
     [12, 17, 'Yaks have the right of way. Jump them.'],
-    [75, 80, 'Base Camp. Hajurba carried his loads this far.'],
+    [75, 82, 'Pasang is waiting at Base Camp: "I will watch your light from here. All the way up."'],
     [86, 91, 'The Khumbu Icefall. Blue ice is too smooth to climb.'],
+    [91.6, 96, 'Two stones, one on the other. This is where Hajurba turned back.'],
     [99.6, 103.4, 'A wall of ice. Charge!'],
     [106, 109, 'A snow bridge. It will not hold for long.'],
     [124, 129, 'Icicles shake before they fall.'],
@@ -68,12 +69,12 @@ export default {
     [264, 274, 'The South Col. Move when the wind drops.'],
     [293, 299, 'Ride the wind up, then hold Jump to glide across.'],
     [320, 327, 'The Hillary Step. Jump from the wall to climb.'],
-    [349, 356, 'Nearly there, Hajurba.'],
+    [349, 356, 'Nearly there, Hajurba. Nearly there, Pasang.'],
   ],
   scenery: [ // kind, x, ground, scale
     ['house', -3.6, 11, 1.05], ['house', 9.6, 11, .9], ['chorten', 14, 11, .7], ['mani', 30.8, 11, .9], ['house', 43.6, 7.8, .85], ['gompa', 57.6, 7, .8], ['darchog', 62.8, 7, .8],
     ['tent', 79.2, 3, 1], ['tent', 81.8, 3, .8], ['tent', 84.4, 3, 1], ['darchog', 78, 3, 1],
-    ['icecave', 128, 0, 1], ['tent', 120, 1.4, .8], ['tent', 164.4, -8, 1], ['tent', 167.2, -8, .85], ['tent', 267, -16.8, 1], ['tent', 269.4, -16.8, .8], ['tent', 293.6, -21, .8], ['cairnTall', 323, -30, 1], ['cairnTall', 296.4, -21, .8],
+    ['cairnTall', 93.6, 3, .55], ['icecave', 128, 0, 1], ['tent', 120, 1.4, .8], ['tent', 164.4, -8, 1], ['tent', 167.2, -8, .85], ['tent', 267, -16.8, 1], ['tent', 269.4, -16.8, .8], ['tent', 293.6, -21, .8], ['cairnTall', 323, -30, 1], ['cairnTall', 296.4, -21, .8],
   ],
   poles: [[183, -13, 6.6], [200.8, -13, 6.6]],
   prayerFlags: [[16.4, 8.6, 27.6, 8.6, 34], [78, -.2, 86.4, 1.6, 30], [183, -19.6, 200.8, -19.6, 22], [360.8, -46.4, 364.8, -48, 8], [364.8, -48, 368.6, -44.4, 12]], // x1, y1, x2, y2, sag

@@ -1,7 +1,7 @@
 // World 4: Mustang, up the windy Kali Gandaki to the walled city of Lo Manthang. Pure data, in tiles.
 export default {
   id: 'mustang', name: 'Mustang', intro: 'Ride the Kali Gandaki wind past the sky caves to the walled city of Lo Manthang.',
-  job: { pay: 14000, text: 'Winter is coming to the walled city of Lo Manthang. Carry rice up the windy Kali Gandaki to feed it.' }, power: 'coat', people: [['trader', 4.4, 11]],
+  job: { pay: 14000, text: 'Winter is coming to the walled city of Lo Manthang. Carry rice up the windy Kali Gandaki to feed it.' }, power: 'coat', people: [['trader', 4.4, 11], ['pasang', 328.2, 5]],
   look: {
     backdrop: 'mustang', campTree: 'poplar', strata: true, street: 5,
     ground: ['#a8603c', '#c98a50', '#b5583a', '#dba667', '#94705c'],   // cliff face, then four rock layers
@@ -67,6 +67,8 @@ export default {
   boss: { kind: 'chituwa', name: 'Hiun Chituwa', won: 'She slips back to the snow!', from: 306, to: 322, x: 316, y: 5, hp: 3, tip: 'She pounces from the crags. Keep moving, jump her skid, and stomp her when she hits the gate.' },
 
   tips: [ // from, to, text
+    [128, 133, 'Hajurba never came this far. Someone else left these stones.'],
+    [198, 202, 'Two names are carved in the mani wall: Pasang, and Hajurba\'s.'],
     [0, 5, 'Kagbeni, gateway to Upper Mustang. Follow the Kali Gandaki north.'],
     [18, 24.6, 'The wind blows up the valley. Jump with it to fly further.'],
     [36, 40, 'Ride the wire basket. Watch for the vulture\'s dive.'],

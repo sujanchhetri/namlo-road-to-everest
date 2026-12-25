@@ -2,6 +2,8 @@
 import { T } from '../config.js';
 import { game } from '../state.js';
 import { x, poly, rect, ell, rr, line, rnd } from './canvas.js';
+import { crown, leaves } from './nature.js';
+import { trunk } from './scenery.js';
 const { sin, cos, PI } = Math;
 const at = (a, b, s, f) => { x.save(); x.translate(a, b); x.scale(s, s); f(); x.restore(); };
 
@@ -22,13 +24,12 @@ export const simal = (a, b, s = 1) => at(a, b, s, () => { // silk cotton tree, b
   const tips = [];
   for (const [y, l] of [[-54, 44], [-80, 40], [-104, 28]]) for (const d of [-1, 1]) { const ex = d * l + w, ey = y - 15; line('#8f8272', 5, 0, y, d * l * .55, y - 4, ex, ey); line('#8f8272', 3, d * l * .55, y - 4, d * l * .7 + w, y - 20); tips.push([ex, ey], [d * l * .7 + w, y - 20], [d * l * .4, y - 6]); }
   tips.push([w, -124], [-9 + w, -118], [10 + w, -117]);
-  tips.forEach(([q, r], i) => { ell('#c22a2a', q, r, 6.4, 5); ell('#ee5a3c', q - 1, r - 1.6, 4, 2.8); if (i % 3 === 0) ell('#ffd25a', q, r, 1.6); });
+  tips.forEach(([q, r], i) => { for (let k = 0; k < 5; k++) ell(k % 2 ? '#a81f24' : '#d8402f', q + cos(k * 1.26 + i) * 4.6, r + sin(k * 1.26 + i) * 3.4, 3.4, 2.5, k); ell('#ff8a5c', q + 1, r - 1.6, 2.4, 1.6); if (i % 3 === 0) ell('#ffd25a', q, r, 1.3); });
   for (let i = 0; i < 2; i++) { const q = (game.clock * .14 + i / 2 + a * .013) % 1; x.globalAlpha = 1 - q; ell('#ee5a3c', -20 + i * 44 + sin(q * 8 + i) * 8, -66 + q * 64, 3, 2, q * 6); x.globalAlpha = 1; }
 });
 export const sal = (a, b, s = 1) => at(a, b, s, () => {
-  const w = sin(game.clock * .8 + a) * 2;
-  poly('#54402f', -9, 0, -5, -92, 5, -92, 9, 0); line('#54402f', 5, 0, -70, -20, -100); line('#54402f', 5, 1, -78, 22, -106);
-  for (const [q, r, u, v, c] of [[-24, -100, 26, 17, '#2f5f3a'], [26, -106, 28, 18, '#2f5f3a'], [0, -128, 36, 25, '#3f7a42'], [-12, -138, 18, 10, '#6b9e4a'], [20, -116, 13, 7, '#6b9e4a']]) ell(c, q + w, r, u, v);
+  trunk(104, 6); line('#4f372c', 5, 0, -70, -20, -100); line('#6b4c3c', 5, 1, -78, 22, -106);
+  leaves(x, crown('sal', [[-26, -100, 28, 18], [28, -106, 30, 19], [0, -128, 37, 26], [-14, -142, 22, 14], [20, -120, 20, 14]], ['#12352a', '#33693f', '#9dbb50']), sin(game.clock * .8 + a) * .016);
 });
 export const reeds = (a, b, s = 1) => at(a, b, s, () => { // elephant grass
   for (let i = 0; i < 13; i++) {

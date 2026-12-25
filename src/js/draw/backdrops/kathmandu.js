@@ -2,14 +2,9 @@
 import { clamp } from '../../config.js';
 import { game } from '../../state.js';
 import { x, view, poly, rect, ell, line, rnd } from '../canvas.js';
+import { range, woods, tile, sun } from '../nature.js';
 const { sin, abs, floor } = Math;
 
-function hills(c, o, y, a, l) {
-  const { W, H } = view;
-  x.fillStyle = c; x.beginPath(); x.moveTo(0, H);
-  for (let i = 0; i <= W + 12; i += 12) x.lineTo(i, y - sin((i + o) / l) * a - sin((i + o) / l * 2.3 + 1) * a * .4);
-  x.lineTo(W + 12, H); x.fill();
-}
 // One row of town houses, the same house at the same place every time. Every seventh is a pagoda temple.
 function town(o, y, gap, size, wall, roof, lit) {
   const { W, H } = view;
@@ -34,13 +29,10 @@ export function kathmandu() {
   const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1d1b4b'); g.addColorStop(.3, '#5b3b84'); g.addColorStop(.52, '#c7637c'); g.addColorStop(.68, '#f7a466'); g.addColorStop(1, '#f7a466'); rect(g, 0, 0, W, H);
   const hz = H * .66 - clamp((cam.y + 40) * .06, -30, 16);
   for (let i = 0; i < 34; i++) { x.globalAlpha = .35 + .5 * sin(t * 1.4 + i * 2.1) ** 2; ell('#fff3dc', rnd(i) * W, rnd(i + 50) * hz * .5, .8 + rnd(i + 80)); } x.globalAlpha = 1;
-  for (const [r, c] of [[92, '#fff0d01c'], [58, '#fff0d030'], [31, '#fff4dc']]) ell(c, W * .76, hz - 196, r);
+  sun(x, W * .76, hz - 196, 30, '#fff4dc', '#e9c6d8', 4.5);
   ell('#f0dcc4', W * .76 - 8, hz - 202, 6, 5); ell('#f0dcc4', W * .76 + 9, hz - 188, 8, 6);
-  for (let i = -1; i < 9; i++) {                 // Ganesh Himal and Langtang, still catching the sun
-    const px = i * 170 - o * .02, h = 62 + rnd(i + 5) * 58, b = hz - 20;
-    poly('#7a4f8a', px - 130, b, px, b - h, px + 130, b); poly('#ffb59a', px, b - h, px + 130, b, px + 40, b, px + 14, b - h * .5); poly('#ffe0c8', px, b - h, px + 34, b - h * .72, px + 16, b - h * .7, px + 8, b - h * .56, px - 4, b - h * .74, px - 20, b - h * .76);
-  }
-  hills('#6d4480', o * .07, hz + 4, 20, 140); hills('#54376f', o * .12, hz + 22, 15, 90);
+  tile(x, range('langtang', { h: 190, peaks: [[100, 128, 170], [280, 96, 140], [450, 140, 180], [640, 104, 150], [810, 132, 170], [990, 150, 190], [1180, 110, 160]], snow: .28, seed: 5, haze: .8 }, ['#ffd9bf', '#8a5f96', '#d98276', '#4d3168', '#9a5078']), o * .02, hz + 14, W);   // Ganesh Himal and Langtang, still catching the sun
+  tile(x, woods('kat1', { seed: 4, size: 5, swell: 24, haze: .5 }, ['#3a2450', '#5f3c70', '#a86478', '#8a4a78']), o * .07, hz + 122, W); tile(x, woods('kat2', { seed: 7, size: 7, swell: 16, haze: .25 }, ['#26183c', '#442c58', '#7a4a68', '#5c3868']), o * .12, hz + 138, W);
   dharahara(W * .62 - o * .05 + 170, hz + 40);
   town(o * .18, hz + 52, 58, 34, '#45305f', '#35244f', '#ffc56b');
   town(o * .32, hz + 104, 92, 54, '#33224a', '#261838', '#ffcf6b');

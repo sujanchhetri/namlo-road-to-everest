@@ -1,8 +1,8 @@
-// Monkeys, buffalo, boar, crocodiles, pigeons, tempos, blue sheep, vultures, chained dogs, yaks, thrown fruit and rolling rocks.
+// Leeches, pangolins, monkeys, buffalo, boar, crocodiles, pigeons, tempos, blue sheep, vultures, chained dogs, yaks, thrown fruit and rolling rocks.
 import { T, MOVE, clamp, hit } from './config.js';
 import { game } from './state.js';
 import { key } from './input.js';
-import { burst, dust } from './effects.js';
+import { burst, dust, label } from './effects.js';
 import { sfx } from './audio.js';
 import { hurt } from './player.js';
 import { rules } from './difficulty.js';
@@ -83,6 +83,29 @@ const brains = {
     } else if (f.s === 'dizzy' && f.t < 0) f.s = 'back';
   },
 };
+Object.assign(brains, {
+  juka(f, p, dt) {                                // leech: inches along, then springs at your ankles
+    f.home ??= f.y;
+    if (f.s === 'leap') { f.vy += 1500 * dt; f.y += f.vy * dt; f.x = clamp(f.x + f.vx * dt, f.a, f.b - f.w); if (f.y >= f.home && f.vy > 0) { f.y = f.home; f.vy = 0; f.s = 'graze'; f.t = 1.5; } return; }
+    const dx = p.x + 11 - f.x - f.w / 2;
+    if (f.s === 'warn') { if (f.t < 0) { f.s = 'leap'; f.vy = -430; f.vx = clamp(dx / .57, -230, 230); sfx('jump'); } return; }
+    if (f.t < 0 && abs(dx) < 150 && abs(p.y + p.h - f.y - f.h) < 70) { f.s = 'warn'; f.t = .45; f.d = sign(dx) || 1; return; }
+    f.x += f.d * 26 * dt; f.gait += 26 * dt;
+    if (f.x < f.a || f.x + f.w > f.b) { f.x = clamp(f.x, f.a, f.b - f.w); f.d *= -1; }
+  },
+  salak(f, p, dt) {                               // pangolin: curls into a ball and rolls, then opens again, dazed
+    const dx = p.x + 11 - f.x - f.w / 2, near = abs(dx) < 240 && abs(p.y + p.h - f.y - f.h) < 90;
+    if (f.s === 'graze') {
+      f.x += f.d * 34 * dt; f.gait += 34 * dt; if (f.x < f.a || f.x + f.w > f.b) { f.x = clamp(f.x, f.a, f.b - f.w); f.d *= -1; }
+      if (near && f.t < 0) { f.s = 'warn'; f.t = .55; f.d = sign(dx) || 1; }
+    } else if (f.s === 'warn') { if (f.t < 0) { f.s = 'roll'; f.t = 1.9; } }
+    else if (f.s === 'roll') {
+      f.x += f.d * 270 * dt; f.gait += 270 * dt; if (Math.random() < dt * 20) dust(f.x + 23 - f.d * 20, f.y + f.h, -f.d);
+      if (f.x < f.a || f.x + f.w > f.b) { f.x = clamp(f.x, f.a, f.b - f.w); f.d *= -1; }
+      if (f.t < 0) { f.s = 'open'; f.t = 1.5; }
+    } else if (f.t < 0) { f.s = 'graze'; f.t = .8; }
+  },
+});
 const TOUGH = ['buffalo', 'tempo', 'kukur', 'yak'];               // stunned by a stomp, never knocked out
 function charger(f, p, dt, speed, warn) {          // grazes, warns, then charges along its patch
   const mid = f.w / 2, near = abs(p.x - f.x - mid) < 230 && abs(p.y + p.h - f.y - f.h) < 90;
@@ -101,7 +124,7 @@ function ram(f, p) {                              // knocked aside by the rhino 
 function stomp(f, p) {
   p.leap = 1; p.vy = key.j ? -MOVE.jump : -430; p.cut = 0; p.hook = null; p.a.sq = -.2;
   sfx('stomp'); burst(f.x + f.w / 2, f.y, '#fff3dc', 8);
-  knock(f, p.f * 90);
+  if (f.s !== 'roll') knock(f, p.f * 90); else label(f.x + 23, f.y - 12, 'Wait until it opens', .9);
 }
 function knock(f, vx) {
   if (f.kind === 'croc') f.vy = Math.max(f.vy, 260);                               // knocked back under

@@ -4,7 +4,7 @@ import { goldIn } from './world.js';
 import { sfx } from './audio.js';
 import { picture } from './draw/icons.js';
 const $ = i => document.getElementById(i), NS = 'http://www.w3.org/2000/svg';
-const WIDE = [[10, 72], [29, 38], [48, 70], [67, 40], [87, 27]], TALL = [[25, 87], [72, 72], [27, 54], [72, 37], [46, 13]];   // centres, in percent
+const WIDE = [[9, 72], [24, 36], [40, 70], [56, 38], [72, 66], [88, 26]], TALL = [[25, 88], [72, 75], [27, 61], [72, 46], [28, 31], [62, 13]];   // centres, in percent
 const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="4.5" y="11" width="15" height="10" rx="2.5" fill="currentColor"/></svg>';
 const MARIGOLD = document.querySelector('#hud .gold svg').outerHTML;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
@@ -46,7 +46,7 @@ export function drawMap(stops, pick, light = -1) {
   let points = [], gold = [], moving = light > 0 && !calm;
   const put = ([a, b]) => { token.style.transform = `translate(${a}px,${b}px)`; };
   const layout = () => {
-    const w = map.clientWidth, h = map.clientHeight, tall = w < 720 && h > w * .9, r = tall ? Math.min(w * .15, h * .068) : Math.min(w * .078, h * .185);
+    const w = map.clientWidth, h = map.clientHeight, tall = w < 720 && h > w * .9, r = tall ? Math.min(w * .14, h * .06) : Math.min(w * .068, h * .18);
     map.style.setProperty('--r', `${Math.round(Math.max(30, r))}px`); map.classList.toggle('tall', tall);
     points = (tall ? TALL : WIDE).map(([a, b]) => [a * w / 100, Math.min(b * h / 100, h - r - 68)]);   // keeps the lowest label on screen
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);

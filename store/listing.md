@@ -12,19 +12,26 @@ Run, climb and swing across Nepal to carry your grandfather's dream to Everest.
 
 ## Full description (4,000)
 
-Your grandfather carried loads to Everest Base Camp all his life, but he never stood on the summit. Now he has given you his namlo, the head strap porters use to carry a basket, along with a khada and the flag of Nepal. Leave them at the top for him.
+Your grandfather carried loads to Everest Base Camp all his life, but he never stood on the summit. Ask him why, and he hands you an old notebook with most of its pages gone. "I left them along the way," he says.
 
-Getting there takes money, gear and strength. So you carry loads across Nepal, one job at a time, and grow stronger with each one.
+He gives you his namlo, the head strap porters use to carry a basket, along with a khada and the flag of Nepal. Take them to the top for him, and find out what happened up there.
 
-FIVE WORLDS
+SIX WORLDS
 • Pokhara: lake boats, rockfalls and a hilltop pagoda
 • Chitwan: misty jungle, crocodiles and an elephant ride
 • Kathmandu: rooftops and awnings on Indra Jatra night
 • Mustang: high winds, sky caves and the walled city of Lo Manthang
+• Ilam: tea gardens, ropeways and bamboo that throws you into the air
 • Everest: the Khumbu Icefall, an avalanche, the South Col and the summit
 
-FOUR BOSSES, FOUR POWERS
-Beat each boss and learn something from it: a second jump in the air, a rhino charge, a mask that takes a hit for you, and a snow leopard coat for gliding. You need all four for Everest.
+FIVE BOSSES, FIVE POWERS
+Learn something from each boss: a second jump in the air, a rhino charge, a mask that takes a hit for you, a snow leopard coat for gliding, and a red panda's grip.
+
+A STORY TO PIECE TOGETHER
+Every job brings back a page of the notebook, and a little more of the truth about two young porters and one clear day on the mountain.
+
+BEAUTIFUL NEPAL
+Unlock a gallery of 22 real places, from Phewa Lake to the Khumbu Icefall, each with a few facts.
 
 MADE TO BE EXPLORED
 • Run, wall jump, and swing from ring to ring
@@ -42,10 +49,11 @@ Made by Sujan Chhetri.
 ## Release notes (500)
 
 The first release on Google Play.
-• Five worlds, from Pokhara to the summit of Everest
-• Four bosses, and a power to learn from each
-• Easy, Normal and Hard
-• Hidden paths, best times and saved checkpoints
+• Six worlds, from Pokhara to the summit of Everest
+• Five bosses, and a power to learn from each
+• Hajurba's notebook, a story told page by page
+• A gallery of 22 real places in Nepal
+• Easy, Normal and Hard, hidden paths and saved checkpoints
 
 ## Details
 

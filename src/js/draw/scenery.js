@@ -4,31 +4,42 @@ import { game } from '../state.js';
 import { bridgeY } from '../world.js';
 import { x, view, poly, rect, ell, rr, line, rnd } from './canvas.js';
 import { flagpole } from './flag.js';
+import { earth, crown, leaves } from './nature.js';
 import { paving } from './city.js';
 import { strata } from './mustang.js';
 const { sin, abs } = Math;
 
-export function rock(s,top=0){                    // stonework, or rock layers, without the grass
+const shadeDown=(s,b)=>{const g=x.createLinearGradient(0,s.y,0,s.y+340);g.addColorStop(0,'#140a1a00');g.addColorStop(1,'#140a1aa8');x.fillStyle=g;x.fillRect(s.x,s.y,s.w,b-s.y);x.fillStyle='#fff0d026';x.fillRect(s.x,s.y,2.5,b-s.y);x.fillStyle='#140a1a40';x.fillRect(s.x+s.w-6,s.y,6,b-s.y)};
+export function rock(s,top=0){                    // earth and stone, or rock layers, without the grass
   const {W,H}=view,{cam}=game,L=game.level.data.look,[mortar,...stone]=L.ground,b=Math.min(cam.y+H+4,s.y+s.h);
-  if(L.strata)return strata(s);
+  if(b<=s.y)return;
+  if(L.strata){strata(s);return shadeDown(s,b)}
+  if(!L.paved){x.fillStyle=earth(x,L.ground);x.fillRect(s.x,s.y,s.w,b-s.y);return shadeDown(s,b)}
   rect(mortar,s.x,s.y,s.w,b-s.y);
   for(let yy=s.y+top,r=0;yy<b;yy+=20,r++)for(let xx=s.x-(r%2)*17;xx<s.x+s.w;xx+=34){if(xx>cam.x+W||xx<cam.x-40)continue;const l=Math.max(xx+1,s.x),q=Math.min(xx+32,s.x+s.w);if(q-l>3)rr(stone[Math.floor(rnd(xx*.13+yy)*4)],l,yy,q-l,Math.min(18,b-yy),4)}
+  shadeDown(s,b);
 }
 export function ground(s){
-  const {W}=view,{cam}=game,L=game.level.data.look,[dark,light,blade]=L.grass,top=s.y;
+  const {W}=view,{cam}=game,L=game.level.data.look,[dark,light,blade]=L.grass,top=s.y,l=Math.max(s.x,cam.x-20),r=Math.min(s.x+s.w,cam.x+W+20);
   rock(s,16);
   if(L.paved)return paving(s);
-  rect(dark,s.x,top,s.w,14);rect(light,s.x,top,s.w,6);
-  for(let i=s.x+6;i<s.x+s.w-4;i+=13){if(i<cam.x-20||i>cam.x+W+20)continue;const h=5+rnd(i)*7,near=i-game.p.x-11,w=sin(game.clock*2+i*.03)*2+(abs(near)<26&&abs(game.p.y+38-top)<6?Math.sign(near||1)*(26-abs(near))*.22:0);line(blade,2,i,top+1,i+w,top-h);poly(dark,i-5,top+13,i+7,top+13,i+1,top+19+rnd(i)*5)}
+  if(r<=l)return;
+  const g=x.createLinearGradient(0,top-1,0,top+22);g.addColorStop(0,light);g.addColorStop(.35,dark);g.addColorStop(1,dark+'00');
+  x.fillStyle='#140a1a55';x.beginPath();x.moveTo(l,top);for(let i=l-l%7;i<=r+7;i+=7)x.lineTo(Math.min(r,Math.max(l,i)),top+17+rnd(i)*9);x.lineTo(r,top);x.fill();                 // turf hanging over its own shadow
+  x.fillStyle=dark;x.beginPath();x.moveTo(l,top);for(let i=l-l%7;i<=r+7;i+=7)x.lineTo(Math.min(r,Math.max(l,i)),top+11+rnd(i)*9);x.lineTo(r,top);x.fill();x.fillStyle=g;x.fillRect(l,top,r-l,12);
+  x.lineCap='round';const p=game.p,push=abs(p.y+38-top)<6;                                                                                                    // three depths of blades, each one path
+  [[dark,2.2,5,9],[light,1.7,4,7],[blade,1.3,9,11]].forEach(([c,w,gap,tall],n)=>{x.strokeStyle=c;x.lineWidth=w;x.beginPath();
+    for(let i=l-l%gap;i<r;i+=gap){const a=i+rnd(i+n*50)*gap;if(a<s.x+1||a>s.x+s.w-2)continue;const h=2+rnd(i*1.3+n)*tall,near=a-p.x-11,v=sin(game.clock*1.8+a*.03)*1.8+(rnd(i+n)-.5)*5+(push&&abs(near)<22?Math.sign(near||1)*(22-abs(near))*.3:0);x.moveTo(a,top+3);x.quadraticCurveTo(a,top-h*.5,a+v,top-h)}x.stroke()});
 }
 export function house(a,b,s=1){x.save();x.translate(a,b);x.scale(s,s);
   for(let i=0;i<4;i++){const q=(game.clock*.25+i/4)%1;x.globalAlpha=.45*(1-q);ell('#fff4e6',74+sin(q*5+a)*6+q*16,-116-q*52,4+q*9);x.globalAlpha=1}rect('#8a4a3a',69,-120,10,16);
   rect('#b9492f',0,-38,96,38);rect('#fbeed6',0,-78,96,40);poly('#46324f',-12,-76,14,-112,82,-112,108,-76);poly('#5d4566',-12,-76,14,-112,20,-112,0,-76);
   rect('#5a2c22',38,-30,20,30);for(const i of[12,66]){rect('#5a2c22',i,-64,18,18);rect('#ffcf6b',i+3,-61,12,12);line('#5a2c22',2,i+9,-62,i+9,-48);rect('#5a2c22',i,-28,16,14)}
   rect('#7a4530',-4,-41,104,5);for(let i=0;i<7;i++)ell(i%2?'#ffb21e':'#e8730c',8+i*13,-33,4);x.restore()}
-export function tree(a,b,s=1){x.save();x.translate(a,b);x.scale(s,s);poly('#5b3a35',-9,0,-5,-60,6,-60,10,0);line('#5b3a35',7,0,-46,-24,-76);line('#5b3a35',6,2,-50,26,-80);
-  const w=sin(game.clock+a)*2;for(let i=0;i<3;i++){const q=(game.clock*.16+i/3+a*.01)%1;x.globalAlpha=1-q;ell('#8fd05a',-24+i*24+sin(q*9+i)*9,-70+q*68,2.6,1.5,q*8);x.globalAlpha=1}
-  ell('#2c6650',-26+w,-84,32,26);ell('#2c6650',28+w,-86,32,26);ell('#397d56',0+w,-104,40,30);ell('#58a35c',-10+w,-114,22,14);ell('#58a35c',26+w,-98,16,9);x.restore()}
+export function trunk(h,w,c=['#33211f','#6b4a3c','#94705a']){const g=x.createLinearGradient(-w,0,w,0);c.forEach((v,i)=>g.addColorStop(i/2,v));x.fillStyle=g;x.beginPath();x.moveTo(-w*1.7,0);x.quadraticCurveTo(-w*.8,-h*.12,-w*.6,-h);x.lineTo(w*.6,-h);x.quadraticCurveTo(w*.8,-h*.12,w*1.8,0);x.fill();for(let i=0;i<5;i++)line('#2a191a55',1,(i-2)*w*.34,-4-i*3,(i-2)*w*.24+1,-h*.8)}
+export function tree(a,b,s=1){x.save();x.translate(a,b);x.scale(s,s);trunk(76,7);line('#5a3d34',6,0,-46,-22,-78);line('#7a5746',5,2,-50,24,-82);
+  leaves(x,crown('pipal',[[-28,-86,30,24],[28,-88,31,24],[0,-108,38,28],[-14,-120,24,16],[20,-112,22,18],[0,-84,30,18]],['#173a30','#3a7248','#a5c45a']),sin(game.clock+a)*.014);
+  for(let i=0;i<3;i++){const q=(game.clock*.16+i/3+a*.01)%1;x.globalAlpha=1-q;ell('#a5c45a',-24+i*24+sin(q*9+i)*9,-70+q*68,2.4,1.3,q*8);x.globalAlpha=1}x.restore()}
 const FL=['#2f6fc4','#fdf6e8','#d2303c','#3c9a50','#f6c433'];
 export function prayerFlags(a,b,c,d,sag=26){const n=Math.max(5,Math.round((c-a)/17)),f=t=>[a+(c-a)*t,b+(d-b)*t+sin(t*Math.PI)*sag];x.strokeStyle='#5a3a4a';x.lineWidth=1.5;x.beginPath();for(let i=0;i<=n;i++)x.lineTo(...f(i/n));x.stroke();
   for(let i=0;i<n;i++){const[q,w]=f((i+.5)/n),v=calm?0:sin(game.clock*4+i*.8)*3;poly(FL[i%5],q-6,w,q+6,w,q+6+v,w+13,q-6+v,w+13)}}

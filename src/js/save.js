@@ -36,6 +36,7 @@ export function saveRun() {
   last = worlds[game.world].id; runs[last] = snapshot(); store();
 }
 export function clearRun(i) { delete runs[worlds[i].id]; store(); }
+export const wasSeen = id => seen.includes(id);
 export function once(id) {                        // true the first time only
   if (seen.includes(id)) return false;
   seen.push(id); store(); return true;

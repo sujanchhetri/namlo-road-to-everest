@@ -1,8 +1,10 @@
 // The whole climb: a clear morning below, the Lhotse Face at dusk, stars over the South Col and sunrise on the summit.
 import { clamp, lerp, T } from '../../config.js';
 import { game } from '../../state.js';
-import { x, view, poly, rect, ell, rnd } from '../canvas.js';
+import { x, view, rect, ell, rnd } from '../canvas.js';
+import { range, woods, tile, sun } from '../nature.js';
 const { sin, floor } = Math;
+const DAY = ['#ffffff', '#9fb4d8', '#8e94a8', '#424c70', '#c4d6ea'];
 
 // Along the climb, 0 to 1: sky from top to horizon, then the lit side, shaded side and haze of the mountains.
 const SKY = [
@@ -19,11 +21,17 @@ function tones(u) {
   const i = Math.max(1, SKY.findIndex(s => s[0] >= u)), [a, A, B] = SKY[i - 1], [b, C, D] = SKY[i], k = clamp((u - a) / (b - a), 0, 1);
   return { sky: A.map((c, n) => mix(c, C[n], k)), rock: B.map((c, n) => mix(c, D[n], k)) };
 }
-function mountain(c, b, w, h, k, [lit, shade, haze]) {
-  const t = b - h, a = c + k;
-  poly(shade, c - w, b, c - w * .55, b - h * .4, c - w * .36, b - h * .48, a, t, c + w * .3, b - h * .56, c + w * .48, b - h * .5, c + w, b);
-  poly(lit, a, t, c + w * .3, b - h * .56, c + w * .48, b - h * .5, c + w, b, c + w * .34, b, c + w * .18, b - h * .3, c + w * .04, b - h * .52);
-  poly(haze, c - w * .36, b - h * .48, a, t, c - w * .06, b - h * .54, c - w * .2, b - h * .26, c - w * .5, b - h * .3);
+// The same range by day, dusk, night and dawn, blended along the climb.
+const HOURS = [[0, DAY], [.42, DAY], [.58, ['#ffdcbc', '#85709e', '#c98a80', '#4c4370', '#d99a9c']], [.7, ['#9aa8d8', '#4a5590', '#5a6496', '#232b58', '#3f4a84']], [.84, ['#b9b4de', '#565a94', '#7a70a0', '#2c3266', '#9a7fa8']], [1, ['#fff3d8', '#b08aa4', '#d8a088', '#6a5880', '#f3bd9c']]];
+function blend(u, paint) {
+  const i = Math.max(1, HOURS.findIndex(h => h[0] >= u)), [a, A] = HOURS[i - 1], [b, B] = HOURS[i], k = clamp((u - a) / (b - a), 0, 1), was = x.globalAlpha;
+  paint(A); if (B !== A && k > .02) { x.globalAlpha = was * k; paint(B); x.globalAlpha = was; }
+}
+export function massif(m, b, k, t) {             // Everest behind the Nuptse and Lhotse ridge, with snow blowing off the top
+  const top = range('sagarmatha', { w: 560, h: 290, res: 1.5, peaks: [[280, 268, 235], [130, 120, 130]], snow: .5, seed: 21, rough: 7, haze: .35 }, DAY), wall = range('nuptse', { w: 760, h: 180, res: 1.5, peaks: [[190, 128, 200], [300, 118, 130], [390, 150, 170], [500, 132, 150], [600, 112, 190]], snow: .18, seed: 17, rough: 8, haze: .7 }, DAY);
+  x.drawImage(top, m - 280 * k, b - 290 * k, 560 * k, 290 * k); const was = x.globalAlpha;
+  for (let i = 0; i < 9; i++) { x.globalAlpha = was * (.34 - i * .034); ell('#ffffff', m + (14 + i * 16) * k, b - (270 + i * 2.4) * k + sin(t * .8 + i) * 2, (15 + i * 5) * k, (3.4 + i * 1.3) * k); } x.globalAlpha = was;
+  x.drawImage(wall, m - 390 * k, b - 180 * k, 760 * k, 180 * k);
 }
 export function everest() {
   const { W, H } = view, { cam, clock: t } = game, o = cam.x, u = clamp((cam.x + W * .4) / (364 * T), 0, 1), { sky, rock } = tones(u);
@@ -36,29 +44,26 @@ export function everest() {
     x.globalAlpha = night; ell('#fff6d822', W * .2, hz * .3, 46); ell('#fff6d8', W * .2, hz * .3, 19); x.globalAlpha = 1;
   }
   const dawn = clamp((u - .84) / .16, 0, 1), day = clamp(1 - u / .5, 0, 1);
-  if (day > 0) { x.globalAlpha = day; for (const [r, c] of [[100, '#ffffff1c'], [60, '#ffffff33'], [26, '#fffbe6']]) ell(c, W * .16, hz - 230, r); x.globalAlpha = 1; }
-  if (dawn > 0) for (const [r, c] of [[230, '#fff0c022'], [140, '#fff0c03a'], [78, '#fff0c066'], [36, '#fffbe6']]) ell(c, W * .8, hz + 20 - dawn * 46, r);
-  for (let i = -1; i < 10; i++) mountain(i * 200 - o * .02, hz + 14, 176, lerp(96, 62, high) + rnd(i + 3) * 56, rnd(i + 7) * 30 - 15, rock);
+  if (day > 0) { x.globalAlpha = day; sun(x, W * .16, hz - 230, 24, '#fffbe6', '#e8f4ff', 6); x.globalAlpha = 1; }
+  if (dawn > 0) sun(x, W * .8, hz + 20 - dawn * 46, 34, '#fffbe6', '#ffe6a8', 7);
+  blend(u, pal => tile(x, range('khumbu', { h: 200, peaks: [[100, 140, 180], [290, 104, 150], [470, 156, 190], [660, 118, 150], [830, 144, 180], [1010, 110, 150], [1170, 150, 180]], snow: .2, seed: 9 }, pal), o * .02, hz + 24, W, lerp(1, .72, high)));
   // Everest itself, growing as you come closer, until you are on it
   const near = clamp(1 - (u - .3) / .12, 0, 1);
   if (near > 0) {
     x.globalAlpha = near;
-    const m = W * .62 - o * .012, b = hz + 18, k = 1 + u * 1.5, P = (...a) => a.map((v, i) => (i % 2 ? b - v * k : m + v * k));
-    poly('#5b6a8e', ...P(-190, 0, -76, 176, -22, 240, 0, 262, 26, 230, 92, 152, 200, 0)); poly('#8494b4', ...P(0, 262, 26, 230, 92, 152, 200, 0, 40, 0, 14, 122));
-    poly('#f4f8ff', ...P(0, 262, 26, 230, 46, 206, 22, 198, 30, 170, 8, 202)); poly('#f4f8ff', ...P(0, 262, -22, 240, -46, 208, -16, 216, -6, 192)); poly('#dfe8f6', ...P(-96, 142, -72, 174, -62, 130, -86, 94)); poly('#eef4fd', ...P(68, 160, 76, 170, 108, 120, 88, 110));
-    poly('#a9b9d8', ...P(-300, 0, -196, 116, -130, 92, -56, 122, 26, 98, 116, 138, 178, 98, 310, 0)); poly('#f7faff', ...P(-196, 116, -130, 92, -56, 122, 26, 98, 116, 138, 178, 98, 120, 86, 96, 104, 40, 68, -10, 82, -56, 94, -120, 62, -170, 84));
-    for (let i = 0; i < 6; i++) { x.globalAlpha = near * (.5 - i * .075); ell('#ffffff', m + (18 + i * 19) * k, b - (264 + i * 3) * k + sin(t * .8 + i) * 2, (15 + i * 4) * k, (4 + i * 1.2) * k); }
+    massif(W * .62 - o * .012, hz + 26, 1 + u * 1.5, t);
     x.globalAlpha = 1;
   }
   if (high < 1) {                                // valley ridges, dark with pine and then bare
-    const ridge = (c, s, y, a, l) => { const f = v => y - sin(v / l) * a - sin(v / l * 2.3 + 1) * a * .4; x.fillStyle = c; x.beginPath(); x.moveTo(0, H); for (let i = 0; i <= W + 12; i += 12) x.lineTo(i, f(i + o * s)); x.lineTo(W + 12, H); x.fill(); };
-    x.globalAlpha = 1 - high; ridge('#7f96b8', .1, hz + 14, 30, 140); ridge('#5d7f86', .18, hz + 44, 26, 104); ridge('#4a7560', .3, hz + 80, 22, 128); x.globalAlpha = 1;
+    x.globalAlpha = 1 - high;
+    tile(x, woods('kh1', { seed: 2, size: 4.5, swell: 32, haze: .7 }, ['#48607e', '#7a90a8', '#bccad2', '#a4bcd6']), o * .1, hz + 122, W); tile(x, woods('kh2', { seed: 5, size: 6, swell: 26, haze: .4 }, ['#2c4e50', '#567a70', '#a4b08c', '#8aa6ac']), o * .18, hz + 152, W);
+    tile(x, woods('kh3', { seed: 8, size: 9, swell: 22, h: 190, haze: .16 }, ['#1e4436', '#456f4c', '#96a45c', '#7d9a8a']), o * .3, hz + 204, W); x.globalAlpha = 1;
   }
   if (high > 0) {                                // a sea of cloud below, with a few summits standing out of it
     const c = [rock[2], mix2(rock[2], rock[0], .5), rock[0]];
     for (let r = 0; r < 3; r++) {
       const y = hz + 24 + r * 40 + (1 - high) * (H - hz + 30), s = .05 + r * .06, gap = 120;
-      if (r === 1) for (let i = floor(o * s / 640) - 1; i < (o * s + W) / 640 + 1; i++) mountain(i * 640 + 300 - o * s, y + 30, 120, 104 * high + 1, 10, rock);
+      if (r === 1) blend(u, pal => tile(x, range('islands', { w: 1280, h: 150, res: 1.5, peaks: [[300, 128, 120], [880, 96, 110]], snow: .1, seed: 31 }, pal), o * s, y + 48 + (1 - high) * 60, W));
       rect(c[r], 0, y + 14, W, H - y);
       for (let i = floor((o * s - t * 5) / gap) - 1; i < (o * s - t * 5 + W) / gap + 1; i++) { const q = i * gap - o * s + t * 5; ell(c[r], q, y + 18, 86 + rnd(i + r * 9) * 34, 22 + rnd(i + r) * 14); ell(c[r], q + 46, y + 8, 46, 20); }
     }

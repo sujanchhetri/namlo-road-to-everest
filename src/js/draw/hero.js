@@ -1,9 +1,10 @@
-// The porter: a jointed figure posed from the player's movement.
+// The porter: a jointed figure posed from the player's movement. He stands taller than the box that he collides with.
 import { MOVE, clamp, ease, lerp } from '../config.js';
 import { game } from '../state.js';
 import { dust } from '../effects.js';
 import { has } from '../journey.js';
-import { x, poly, rect, ell, rr, line, limb, stride } from './canvas.js';
+import { x, poly, ell, line, stride, taper, joint, grad } from './canvas.js';
+import { shoe, face, topi } from './figure.js';
 const { sin, cos, abs, PI } = Math;
 const STRIDE = 58; // pixels run per full leg cycle
 
@@ -40,71 +41,87 @@ function pose(p) { // foot and hand targets, relative to feet at 0,0, facing rig
   const b = sin(t * 2.4); // idle: breathing, one hand on the strap
   return { bob: b * .7 + .4, feet: [[-4, 0, 0], [5, 0, 0]], hands: [[-3, -14 + b * .5], [9, -35 + b * .7]] };
 }
-function shoe(q, c) { x.save(); x.translate(q[0], q[1] - 2.6); x.rotate(q[2] || 0); rr(c, -3.4, -2.2, 11, 4.9, 2.2); x.restore(); }
+
+const HIP = -26, SHO = -44, FOOT = 1.42, REACH = 1.4;          // hip and shoulder height, and how far the poses above are stretched
+
+function doko(p, a, b) {                         // a woven basket hung from the namlo, with its load
+  x.save(); x.translate(-7, -46 + b); x.rotate(a.sway - .05);
+  const lift = clamp(-a.sway * 15, 0, 5);
+  taper('#7d2430', -15, -4 - lift, 0, -5 - lift, 4.6, 4.6); for (const q of [-12, -7, -2]) line('#e9c06a', 1, q, -8.6 - lift, q, -.6 - lift);   // a rolled blanket
+  for (const [q, r, c] of [[-13, 0, '#c4600c'], [-8.5, -1.4, '#f0960f'], [-4, -.4, '#d9780c'], [.6, -1, '#f5a81c']]) { ell(c, q, r - lift * .5, 3.4, 3); ell('#ffd76a88', q + .8, r - 1 - lift * .5, 1.5, 1.1); }
+  poly(grad(-20, 0, 5, 0, '#5e3a14', '#a8742f', '#c8934a'), -19.5, 0, 3.4, 1, .6, 28, -11.4, 28);
+  for (let i = 0; i < 9; i++) { const u = i / 9, l = -19.2 + u * 8, r = 3.2 - u * 2.8, y = 1.6 + u * 26; line(i % 2 ? '#e2b56acc' : '#6b431899', 1, l, y, (l + r) / 2, y + 1.3, r, y + .3); }
+  for (let i = 0; i < 6; i++) line('#4f2f1088', .8, -17 + i * 3.8, 1, -10.2 + i * 2, 27.6);
+  line('#e8bf78', 2.2, -20, 0, -8, 1.4, 3.8, 1);
+  if (has('cling')) for (let i = 0; i < 6; i++) ell(i % 2 ? '#e0a36a' : '#a8451c', -18.5 - Math.sin(i * .5) * 2, 6 + i * 3.2, 2.9 - i * .16, 2.2);   // a keepsake from the red panda
+  if (has('mask')) {
+    ell('#a81f30', -8, 14, 6.6, 7.6); ell('#d23a48', -7.4, 12.6, 5.2, 5.6);
+    for (const e of [-10.4, -5]) { ell('#fff6e6', e, 12.6, 2.1, 1.8); ell('#1d0f14', e + .5, 12.8, .9); } line('#1d0f14', 1.7, -11, 17.4, -8, 18.4, -4.8, 17.4); line('#ffb21e', 1.3, -12.6, 9, -8, 7.6, -3.2, 9);
+    if (!game.shield) { x.globalAlpha = .55; ell('#3a1030', -8, 14, 6.8, 7.8); x.globalAlpha = 1; }
+  }
+  x.restore();
+}
+function leg(hx, foot, far) {
+  const fx = foot[0] * 1.3, fy = foot[1] * FOOT - 3.4, [kx, ky, ex, ey] = joint(hx, HIP + 1, fx, fy, 12, 12.2, 1);
+  const c = far ? grad(kx - 5, ky, kx + 5, ky, '#8f7d62', '#b5a282') : grad(kx - 6, ky, kx + 6, ky, '#c3ae8a', '#f3e6cc', '#fff6e0');
+  taper(c, kx, ky, ex, ey, 3.9, 2.5); taper(c, hx, HIP + 1, kx, ky, 5.4, 4);
+  if (!far) line('#b9a37e88', .9, hx - 2, HIP + 6, kx - 2, ky - 1);
+  shoe(ex, ey + 1.4, foot[2] || 0, far);
+}
+function arm(sx, sy, hand, lean, far) {
+  const hx = sx + (hand[0] - 2) * REACH, hy = sy + (hand[1] + 25) * REACH, [ex, ey, wx, wy] = joint(sx, sy, hx, hy, 9.6, 9.8, -1);
+  const skin = far ? '#a36a48' : grad(ex, ey - 3, ex, ey + 4, '#dda479', '#bd7f56'), sleeve = far ? '#a89a80' : grad(sx - 4, sy, sx + 4, sy, '#d9c8a8', '#fbf0d8');
+  taper(skin, ex, ey, wx, wy, 2.6, 1.8); taper(sleeve, sx, sy, ex, ey, 3.9, 3.1); ell(sleeve, ex, ey, 3.2); ell(far ? '#a36a48' : '#d99a6c', wx, wy, 2.5, 2.2);
+}
 
 export function hero() {
   const p = game.p, a = p.a, t = game.clock;
   if (p.inv > 0 && !a.hurt && game.mode === 'play' && Math.floor(t * 14) % 2) return;
-  const cx = p.x + 11, by = p.y + 38, q = pose(p), hip = -15.5 + q.bob, win = game.mode === 'win';
+  const cx = p.x + 11, by = p.y + 38, q = pose(p), win = game.mode === 'win', b = q.bob * 1.2;
   if (win) { const j = abs(sin(t * 6)); q.hands = [[-9, -46 - j * 3], [11, -47 - j * 3]]; }
-  if (p.hook) line('#e8d3a0', 3, p.hook.x, p.hook.y + 6, cx + p.f * 4, p.y - 8);
-  if (p.tea > 0 || p.dash > 0) for (let i = 1; i < 4; i++) { x.globalAlpha = .15; ell('#ffb21e', cx - p.f * i * 11, by - 20, 11, 17); x.globalAlpha = 1; }
-  if (p.g) ell('#3a103033', cx, by + 1, 14, 3);
+  if (p.hook) line('#e8d3a0', 2.6, p.hook.x, p.hook.y + 6, cx + p.f * 4, p.y - 20);
+  if (p.tea > 0 || p.dash > 0) for (let i = 1; i < 4; i++) { x.globalAlpha = .15; ell('#ffb21e', cx - p.f * i * 11, by - 28, 10, 24); x.globalAlpha = 1; }
+  if (p.g) { ell('#1d0a2830', cx - 2, by + 1, 19, 3.4); ell('#1d0a2840', cx, by + .6, 11, 2.2); }
 
   x.save(); x.translate(cx, by);
-  const face = abs(a.face) < .3 ? .3 * (Math.sign(a.face) || 1) : a.face;
-  x.scale(face * (1 + a.sq * .6), 1 - a.sq * .6);
-  if (p.hook) { x.translate(0, -34); x.rotate(clamp(p.vx / 800, -.55, .55) * p.f); x.translate(0, 34); }
+  const turn = abs(a.face) < .3 ? .3 * (Math.sign(a.face) || 1) : a.face;
+  x.scale(turn * (1 + a.sq * .5), 1 - a.sq * .5);
+  if (p.hook) { x.translate(0, -44); x.rotate(clamp(p.vx / 800, -.55, .55) * p.f); x.translate(0, 44); }
   if (a.hurt) x.rotate(-.35 * (a.hurt / .45));
+  const lean = a.lean * .85, top = sin(lean) * 18, sx = 1.6 + top, sy = SHO + 2.6 + b;
 
-  const lean = a.lean, sx = sin(lean) * 14, shoulder = [2 + sx, hip - 9.5];
-  // far arm and far leg
-  limb('#1b2f54', 4.6, shoulder[0] + 1, shoulder[1], q.hands[0][0] + sx, q.hands[0][1] + q.bob, 7, 8, -1, '#bd8058');
-  let f = limb('#c9b795', 6.4, 1, hip, q.feet[0][0], q.feet[0][1] - 4, 8.2, 8.2, 1); shoe([f[0], q.feet[0][1] > -1 ? 0 : f[1] + 4, q.feet[0][2]], '#3a201c');
-
-  x.save(); x.translate(0, hip); x.rotate(lean); x.translate(0, -hip);
-  // doko, swinging from the namlo strap
-  x.save(); x.translate(-8, -37 + q.bob); x.rotate(a.sway - .04);
-  poly('#8f5c22', -17, 0, 2, 1, 0, 25, -10, 25);
-  for (let i = 0; i < 4; i++) line('#d9a04c', 1.6, -15.6 + i * 1.7, 4 + i * 6, 1 - i * .3, 5 + i * 6);
-  line('#6f4318', 1.4, -12, 1, -7.4, 24); line('#6f4318', 1.4, -5, 1, -3.4, 24); line('#e6b566', 2.6, -17.4, 0, 2.4, 1);
-  const lift = clamp(-a.sway * 14, 0, 5);
-  if (has('mask')) { rr('#c8283c', -14, 6, 12, 14, 5); for (const e of [-11, -5]) { ell('#fff', e, 11.5, 2.2, 2); ell('#2c1620', e + .5, 11.7, 1); } line('#2c1620', 2, -11, 16.4, -5, 16.4); line('#ffb21e', 1.6, -13, 8, -3, 8); if (!game.shield) { x.globalAlpha = .55; rr('#3a1030', -14, 6, 12, 14, 5); x.globalAlpha = 1; } }
-  ell('#d2303c', -12, -2 - lift, 5.2, 4.4); ell('#ffb21e', -4, -2 - lift * .7, 4.8, 4); ell('#e8730c', -8, -4 - lift, 4, 3.4);
-  x.restore();
-  x.restore();
-
-  // near leg
-  f = limb('#efe0c4', 6.8, -1, hip, q.feet[1][0], q.feet[1][1] - 4, 8.2, 8.2, 1); shoe([f[0], q.feet[1][1] > -1 ? 0 : f[1] + 4, q.feet[1][2]], '#4b2a24');
-
-  x.save(); x.translate(0, hip); x.rotate(lean); x.translate(0, -hip);
-  // daura, waistcoat and patuka
-  const b = q.bob;
-  poly('#f5e9d2', -8, -14 + b, 8, -14 + b, 9.5, -10 + b, -9.5 - clamp(p.vx * p.f * .012, 0, 3), -9.5 + b);
-  rr('#f5e9d2', -8, -28 + b, 16, 16, 5); rr('#26406e', -8.4, -28 + b, 14, 13.5, 4); line('#f5e9d2', 2, 3, -27 + b, 5, -16 + b); rr('#c8283c', -8.6, -16.5 + b, 17.2, 4, 1.5);
-  const tail = clamp(p.vx * p.f * .02, -2, 5) + sin(t * 9) * (abs(p.vx) > 40 ? 1.6 : .3); line('#c8283c', 2.6, -7, -14 + b, -9 - tail, -9 + b + sin(t * 9) * .6);
-  if (has('leap')) for (let i = 0; i < 5; i++) ell(i % 2 ? '#e8730c' : '#ffb21e', -5 + i * 2.8, -26.5 + b + sin(i / 4 * PI) * 6, 2.1);      // Pokhara's garland
-  if (has('charge')) poly('#d9d2cc', 4, -13 + b, 8.4, -13 + b, 10, -4.5 + b);                                                                    // a horn from Chitwan
-  if (has('coat')) { rr('#e9e6ee', -9.6, -30.5 + b, 18, 6.4, 3.2); for (const i of [-6, -1, 4]) ell('#6f6985', i, -27.2 + b, 1.2, 1); }        // fur collar
-  // head, slightly counter-rotated so the eyes stay level
-  x.translate(1, -30 + b * 1.15); x.rotate(-lean * .7 + (p.g ? 0 : clamp(p.vy / 2600, -.16, .2)));
-  ell('#d99a6c', 1, -5.5, 8.6); ell('#c98659', -5.6, -4.6, 2.4, 2.9);
-  const blink = (t % 3.4) < .11 || a.hurt;
-  if (blink) line('#2c1620', 1.5, 4, -5.6, 7, -5.4); else { ell('#fff', 5.4, -5.8, 2.3, 2.7); ell('#2c1620', 6, -5.6, 1.4, 1.9); }
-  line('#5a2c22', 1.4, 3.4, -9.3, 7.4, -9.2);
-  if (win || p.hook) { x.fillStyle = '#8a2d34'; x.beginPath(); x.arc(5.5, -2, 2.6, 0, PI); x.fill(); } else if (!p.g && p.vy > 200) ell('#8a2d34', 6, -1, 1.6, 2); else line('#8a3d34', 1.4, 4, -1.2, 6, -.8, 7.6, -1.6);
-  // namlo strap and Dhaka topi
-  line('#e8d3a0', 2.6, -10, -4, -5, -11, 5, -11);
-  poly('#c8283c', -8, -10.5, -7, -18.5, 2, -21.5, 9, -17, 9, -10.5); poly('#fff3dc', -5, -14, -3, -17, -1, -14, -3, -11.6); poly('#ffb21e', 1, -14.6, 3, -17.6, 5, -14.6, 3, -12); line('#26406e', 2, -7, -10.5, 8.6, -10.5);
-  x.restore();
+  arm(sx + 1.6, sy, q.hands[0], lean, true);
+  leg(1.4, q.feet[0], true);
+  const torso = f => { x.save(); x.translate(0, HIP); x.rotate(lean); x.translate(0, -HIP); f(); x.restore(); };
+  torso(() => doko(p, a, b));
+  leg(-1, q.feet[1], false);
+  torso(() => {
+    const flare = clamp(p.vx * p.f * .014, -1, 3.6), flap = sin(t * 9) * (abs(p.vx) > 40 ? .9 : .2);
+    x.fillStyle = grad(-8, 0, 9, 0, '#bfae8c', '#efe1c4', '#fff7e2'); x.beginPath();                                 // daura: a long cotton tunic
+    x.moveTo(-5.6, HIP - 5 + b); x.lineTo(6, HIP - 5 + b); x.quadraticCurveTo(8, HIP + 2, 8.4, HIP + 7.4 + b); x.quadraticCurveTo(1, HIP + 9.6 + b, -8 - flare, HIP + 7.6 + b + flap); x.quadraticCurveTo(-7, HIP, -5.6, HIP - 5 + b); x.fill();
+    line('#a8946e88', .9, 1.4, HIP - 2 + b, 2.6, HIP + 7.6 + b); line('#a8946e66', .9, -4, HIP - 1 + b, -5.6 - flare * .5, HIP + 7 + b);
+    x.fillStyle = grad(-8, 0, 8, 0, '#101d38', '#223a63', '#33538a'); x.beginPath();                                   // waistcoat
+    x.moveTo(-5.2, SHO + b); x.quadraticCurveTo(-8.4, SHO + 5 + b, -6.6, HIP - 3 + b); x.lineTo(5.8, HIP - 3 + b); x.quadraticCurveTo(8.2, SHO + 8 + b, 5, SHO + b); x.closePath(); x.fill();
+    poly('#f6ead0', 1.8, SHO - .4 + b, 5.2, SHO + .4 + b, 6.4, SHO + 7 + b, 4.4, HIP - 4 + b, 3.4, SHO + 8 + b); line('#0c162c', .8, 1.8, SHO + b, 3.4, SHO + 8 + b, 4.2, HIP - 4 + b);
+    x.fillStyle = grad(-7, 0, 7, 0, '#7d1626', '#c0283a', '#dc4a55'); x.beginPath(); x.roundRect(-6.9, HIP - 5 + b, 13.4, 4.6, 1.8); x.fill(); line('#7d162699', .7, -6, HIP - 2.8 + b, 6, HIP - 3.4 + b);    // patuka
+    const tail = clamp(p.vx * p.f * .024, -2, 6) + flap; line('#a81f30', 2.4, -5.6, HIP - 2 + b, -7.6 - tail, HIP + 5 + b + flap); line('#c0283a', 1.8, -5, HIP - 2 + b, -9 - tail * 1.2, HIP + 2.4 + b);
+    if (has('charge')) { x.fillStyle = '#cfc6bd'; x.beginPath(); x.moveTo(3.4, HIP - 1 + b); x.quadraticCurveTo(8, HIP + 1 + b, 8.4, HIP + 8 + b); x.quadraticCurveTo(4.4, HIP + 5 + b, 3.4, HIP - 1 + b); x.fill(); }          // a horn from Chitwan
+    if (has('leap')) for (let i = 0; i < 7; i++) { const u = i / 6; ell(i % 2 ? '#d9690c' : '#ffb21e', -4.4 + u * 10, SHO + 1 + b + sin(u * PI) * 9, 1.7); }                                                    // Pokhara's garland
+    x.save(); x.translate(1.4, SHO - 1 + b * 1.05); x.rotate(-lean * .7 + (p.g ? 0 : clamp(p.vy / 2600, -.16, .2)));
+    taper('#b0724c', -.4, 1.6, .4, -3, 2.7, 2.5);
+    if (has('coat')) { ell('#cfcad8', -1, 1.4, 6.6, 3.2); ell('#efecf4', .4, .6, 5.4, 2.3); for (const i of [-4, 0, 3.4]) ell('#6f6985', i, .8, .9, .7); }        // fur collar
+    face(0, -8, { skin: ['#a8683f', '#d3936a', '#eab58c'], blink: t % 3.4 < .11 || a.hurt, mouth: win || p.hook ? 'open' : !p.g && p.vy > 200 ? 'oh' : '', hair: '#1d1416' });
+    line('#8a6a3c', 3, -6.8, -2.6, -5.6, -9.6, -.6, -13, 5, -12.4); line('#ead6a6', 2, -6.8, -2.8, -5.6, -9.6, -.6, -13, 5, -12.4);                              // namlo strap
+    topi(0, -8, ['#7d1626', '#c0283a', '#e05560'], true);
+    x.restore();
+  });
 
   if (p.glide) {                                  // the snow leopard coat, held overhead like a canopy
-    const f = sin(t * 11) * 1.5; x.fillStyle = '#e9e6ee';
-    x.beginPath(); x.moveTo(-26, -40 + f); x.quadraticCurveTo(-14, -66, 0, -66); x.quadraticCurveTo(14, -66, 26, -40 - f); x.quadraticCurveTo(13, -51, 0, -48); x.quadraticCurveTo(-13, -51, -26, -40 + f); x.fill();
-    line('#c8283c', 2, -26, -40 + f, -17, -47, -9, -49.4); line('#c8283c', 2, 26, -40 - f, 17, -47, 9, -49.4);
-    for (const [u, v] of [[-17, -52], [-9, -59], [0, -55], [1, -62], [10, -58], [18, -51]]) { ell('#6f6985', u, v, 2.3, 1.8); ell('#e9e6ee', u, v, 1.1, .8); }
+    const f = sin(t * 11) * 1.5; x.save(); x.translate(0, -17); x.fillStyle = grad(0, -68, 0, -38, '#ffffff', '#b9b3c9');
+    x.beginPath(); x.moveTo(-29, -38 + f); x.quadraticCurveTo(-16, -68, 0, -68); x.quadraticCurveTo(16, -68, 29, -38 - f); x.quadraticCurveTo(14, -51, 0, -48); x.quadraticCurveTo(-14, -51, -29, -38 + f); x.fill();
+    line('#c0283a', 1.6, -29, -38 + f, -17, -47, -9, -49.4); line('#c0283a', 1.6, 29, -38 - f, 17, -47, 9, -49.4);
+    for (const [u, v] of [[-19, -51], [-10, -59], [0, -55], [1, -63], [11, -58], [20, -50]]) { ell('#6f6985', u, v, 2.3, 1.8); ell('#e9e6ee', u, v, 1.1, .8); } x.restore();
   }
-  // near arm on top
-  const h = limb('#26406e', 5, shoulder[0] - 1, shoulder[1] + .5, q.hands[1][0] + sx, q.hands[1][1] + q.bob, 7.2, 8, -1, '#d99a6c'); ell('#d99a6c', h[0], h[1], 2.6);
+  arm(sx - .6, sy + .4, q.hands[1], lean, false);
   x.restore();
 }
