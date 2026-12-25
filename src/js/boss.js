@@ -29,7 +29,10 @@ const shared = {
 function stomped(b, p, kind) {
   p.leap = 1; p.dive = 0; p.vy = key.j ? -MOVE.jump : -430; p.cut = 0; p.a.sq = -.2;
   if (b.s !== 'dizzy') { sfx('hook'); if (b.s !== 'hit' && !b.retreat) label(p.x + 11, p.y - 16, 'Wait until he is dizzy', .9); return; }
-  b.hp--; b.sq = .4; sfx('stomp'); shake(.15);
+  b.sq = .4; sfx('stomp'); shake(.15); score(b, p, kind);
+}
+export function score(b, p, kind = kinds[b.kind]) {   // one point won, by a stomp or in the boss's own way
+  b.hp--;
   burst(b.x + b.w / 2, b.y + 10, '#ffb21e', 16, 220, 1);
   if (b.hp > 0) return go(b, 'hit', .55);
   b.beaten = 1; b.waves = []; game.fruit = [];
@@ -58,7 +61,8 @@ export function updateBoss(dt) {
   if (b.beaten) return;
   if (fighting(b)) { const x = clamp(p.x, b.lo, b.hi - p.w); if (x !== p.x) { p.x = x; p.vx = 0; } }  // gates are shut
   if (!b.hidden && hit({ x: p.x + 3, y: p.y, w: p.w - 6, h: p.h }, { x: b.x + 8, y: b.y + 4, w: b.w - 16, h: b.h - 4 })) {
-    if (p.vy > 40 && p.vy > b.vy && p.y + p.h - b.y < 26) stomped(b, p, kind);
+    if (kind.gentle) { if (b.s !== 'dizzy' && b.s !== 'hit') hurt(0, sign(p.x + 11 - b.x - b.w / 2) || -1); }   // nobody lands on the Lakhey
+    else if (p.vy > 40 && p.vy > b.vy && p.y + p.h - b.y < 26) stomped(b, p, kind);
     else if (b.s !== 'dizzy' && b.s !== 'hit' && !b.retreat) hurt(0, sign(p.x + 11 - b.x - b.w / 2) || -1);
   }
   if (game.boss === b) updateWaves(b, p, dt);    // losing the last heart replaces the boss

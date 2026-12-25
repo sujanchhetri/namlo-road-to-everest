@@ -13,7 +13,7 @@ import { fighting } from './boss.js';
 import { updateEffects, burst } from './effects.js';
 import { initInput, key, edge, clearKeys } from './input.js';
 import { startAudio, sfx, sound, toggleSound, setVolume } from './audio.js';
-import { hud, panel, art, showMix, showDiff, showMap, mapShown, clearHud, closePanel, updateUi } from './ui.js';
+import { hud, panel, art, showMix, showDiff, showMap, mapShown, showAbout, clearHud, closePanel, updateUi } from './ui.js';
 import { num, fmt } from './text.js';
 import { check } from './badges.js';
 import { badgesShown, closeBadges } from './badge-page.js';
@@ -156,7 +156,7 @@ function openTitle() {
   panel('Namlo', 'Carry your doko across Nepal, from Phewa Lake towards Everest.',
     next && [runOf(...next) ? `Continue ${titleOf(...next)}` : next[0] || next[1] ? `Play ${titleOf(...next)}` : 'Start', () => start(...next)],
     ['World map', openMap], ['How to play', () => play(PRACTICE)], inApp && ['Quit', () => inApp.invoke('quit')]);
-  showDiff();
+  showDiff(); $('about').onclick = () => showAbout(openTitle);
 }
 function win() {
   if (game.job) return endJob();

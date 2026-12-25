@@ -30,9 +30,14 @@ const ACTS = ['go', 'alt', 'third', 'fourth'];
 export function panel(title, text, ...acts) {     // up to four buttons, each [text, action]
   const first = game.mode === 'title';
   $('tip').classList.remove('on'); tip = '';
-  $('sub').hidden = $('privacy').hidden = !first; $('map').hidden = $('sheet').hidden = $('shop').hidden = true;
+  $('sub').hidden = $('privacy').hidden = $('about').hidden = !first; $('map').hidden = $('sheet').hidden = $('shop').hidden = true;
   $('ttl').textContent = title; $('msg').textContent = text; ACTS.forEach((id, i) => button(id, acts[i])); for (const k of ['mix', 'art', 'fund', 'diff', 'rank', 'more']) $(k).hidden = true;
-  $('over').classList.toggle('low', game.mode === 'win' || game.mode === 'story'); $('over').classList.remove('atlas'); $('over').hidden = false;
+  $('over').classList.toggle('low', game.mode === 'win' || game.mode === 'story'); $('over').classList.remove('atlas', 'words'); $('over').hidden = false;
+}
+export function showAbout(back) {                // from the title screen
+  panel('About Namlo', 'Namlo is a work of fiction, made with love for Nepal by a Nepali developer. The people and the story are invented, and places, animals and festivals are simplified for play. No disrespect is meant to any person, community, culture or religion. Spotted something wrong? Please tell me: ', ['Back', back]);
+  $('over').classList.add('words'); $('sub').hidden = $('about').hidden = true; const at = 'github.com/sujanchhetri/namlo-road-to-everest/issues', a = document.createElement('a'); a.href = 'https://' + at; a.textContent = at;
+  $('msg').append(window.__TAURI__ ? at : a); $('go').focus();   // the apps have no browser bar to come back with
 }
 export function art(names) {                      // pictures above the panel's title
   $('art').hidden = !names; $('art').replaceChildren(...(names ?? []).map(picture));
@@ -59,7 +64,7 @@ export const showMix = () => { $('mix').hidden = false; };
 export const mapShown = () => !$('over').hidden && !$('map').hidden;
 export function showMap(stops, pick, back, redraw, gallery, shop, light, rush) {
   panel('World map', '', [], ['Back', back], ['Gallery', gallery], ['Shop', shop]); $('fourth').append(marigolds(purse()));
-  $('sub').hidden = $('privacy').hidden = true; clearHud();
+  $('sub').hidden = $('privacy').hidden = $('about').hidden = true; clearHud();
   $('more').hidden = false; $('bBadges').textContent = `Badges ${badges.length}/${BADGES.length}`; $('bBadges').onclick = openBadges;
   $('bRush').hidden = !rush; $('bRush').textContent = 'Boss rush'; $('bRush').onclick = rush;
   showFund(); $('over').classList.add('atlas'); $('map').hidden = false;

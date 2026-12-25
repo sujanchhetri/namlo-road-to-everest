@@ -49,6 +49,8 @@ MADE TO BE EXPLORED
 NO CATCH
 No purchases and no account, and the game plays offline. No ad ever starts by itself: you can choose to watch one for a few marigolds or a second chance, and you never need to.
 
+Namlo is a work of fiction, made with love for Nepal. Places, animals and festivals are simplified for play, and no disrespect is meant to anyone.
+
 Made by Sujan Chhetri.
 
 ## Release notes (500)

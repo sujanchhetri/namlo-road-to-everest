@@ -1,15 +1,19 @@
 // Lakhey, Kathmandu: the masked dancer of Indra Jatra. Stamps to the drums, whirls from gate to gate
-// until he is dizzy, and once hit vanishes in smoke to the far side.
+// until he is dizzy and his mask flies off. Nobody jumps on him: the player catches the mask and gives it back,
+// and he vanishes in smoke to the far side. Three times, and the dance is done.
+import { T, clamp, hit } from '../config.js';
 import { game } from '../state.js';
-import { burst, dust } from '../effects.js';
+import { burst, dust, label } from '../effects.js';
 import { sfx } from '../audio.js';
+import { score } from '../boss.js';
 import { go, lost, face, tire, slam } from './common.js';
 
 const smoke = b => { for (const c of ['#e9d7f0', '#c9a9d8', '#ffb21e']) burst(b.x + b.w / 2, b.y + b.h / 2, c, 9, 190); sfx('splash'); };
-const dance = b => { b.shots = 2 + lost(b); go(b, 'dance', .7); };
+const dance = b => { b.mask = null; b.shots = 2 + lost(b); go(b, 'dance', .7); };
 const floor = b => { b.y = b.ground - b.h; };
 
 export default {
+  gentle: true,
   begin: dance,
   states: {
     dance(b, p) {                                // one stamp per beat, each sending a shockwave at the player
@@ -32,6 +36,12 @@ export default {
       if (b.d < 0 ? b.x > b.lo : b.x + b.w < b.hi) return;
       b.x = b.d < 0 ? b.lo : b.hi - b.w; floor(b);
       if (--b.runs > 0) go(b, 'wind', .5); else tire(b, 3.2);
+    },
+    dizzy(b, p, dt) {                            // the mask flutters down towards the middle of the square
+      const m = b.mask ?? { x: b.x + b.w / 2, y: b.y + 8, vx: -b.d * 105, vy: -330 }, y = Math.min(b.ground - 15, m.y + m.vy * dt), down = y >= b.ground - 15;
+      b.mask = { x: clamp(m.x + (down ? 0 : m.vx * dt), b.lo + T, b.hi - T), y, vx: m.vx, vy: Math.min(m.vy + 620 * dt, 120) };   // a new one each step, so that it can be saved
+      if (hit(p, { x: b.mask.x - 18, y: b.mask.y - 18, w: 36, h: 36 })) { b.mask = null; sfx('camp'); if (b.hp > 1) label(p.x + 11, p.y - 22, 'You give him back his mask', 1.5); score(b, p); }
+      else if (b.t < 0) dance(b);                // he picks it up himself
     },
     hit(b) { if (b.t < 0) { smoke(b); b.hidden = 1; go(b, 'vanish', .8); } },
     vanish(b, p) {

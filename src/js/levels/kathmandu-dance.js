@@ -15,7 +15,7 @@ export default {
     { kind: 'tempo', x: 12, a: 6, b: 17.4, y: 11 }, { kind: 'monkey', x: 21.6, a: 20.6, b: 23.4, y: 11 }, { kind: 'monkey', x: 32.4, a: 31, b: 34.8, y: 9.6, throws: true }, { kind: 'pigeon', x: 45, a: 43, b: 48.6, y: 3.4 }, { kind: 'monkey', x: 50, a: 47.8, b: 52, y: 5 },
     { kind: 'pigeon', x: 54, a: 51.4, b: 57, y: 1.6 }, { kind: 'monkey', x: 82, a: 81.4, b: 83.8, y: 3.4 }, { kind: 'tempo', x: 102, a: 98.6, b: 109, y: 11 },
   ],
-  boss: { kind: 'lakhey', name: 'Lakhey', won: 'He bows and dances on!', from: 114, to: 130, x: 126, y: 11, hp: 3, tip: 'Jump his stamps and his whirl. He spins himself dizzy: stomp him then.' },
+  boss: { kind: 'lakhey', name: 'Lakhey', won: 'He bows and dances on!', from: 114, to: 130, x: 126, y: 11, hp: 3, tip: 'Jump his stamps and his whirl. When he spins himself dizzy, catch his mask and give it back.' },
   marigolds: [[5, 10.3, 4], [12, 8, 5, 1], [24, 10.5, 6, -.4], [31, 8.9, 4], [40, 6.3, 4], [44.4, 4, 4, .8], [48.2, 4.3, 4], [52.8, 2.4, 4, .8], [56.6, 2.7, 4], [62.8, 1.8, 5, -1], [68.4, 1.8, 5, -1], [74, 1.8, 5, -1], [86.4, 5.8, 7], [100, 10.3, 4]],
   pickups: [['momo', 22.6, 10.3], ['chiya', 43, 6.3], ['momo', 59.6, 2.7], ['momo', 108, 10.3], ['momo', 112.4, 10.3]],
   tips: [[0, 5, 'Hurry! Jump the tempos.'], [15, 18.4, 'Charge!'], [80, 86, 'Drop onto the chariot.'], [109, 114, 'The Lakhey is dancing in the square.']],

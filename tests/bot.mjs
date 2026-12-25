@@ -39,7 +39,7 @@ const R = Math.round, full = game.hearts;
 function cell() {
   const p = game.p, b = game.boss, hot = b && b.s !== 'wait' && !b.beaten;
   const base = [R(p.x / 20), R(p.y / 20), R(p.vx / 140), R(p.vy / 200), p.g, p.hook ? 1 : 0, p.leap, p.dash > 0 ? 1 : 0, Math.ceil(p.rest * 4), p.load, game.hearts];
-  if (hot) base.push(b.s, b.hp, R(b.x / 50), b.shots, b.runs, b.leaps, R(b.t * 4), b.retreat); else base.push(R(game.clock / DUST) % 40);
+  if (hot) base.push(b.s, b.hp, R(b.x / 50), b.shots, b.runs, b.leaps, R(b.t * 4), b.retreat, b.mask ? [R(b.mask.x / 30), R(b.mask.y / 30)] : 0); else base.push(R(game.clock / DUST) % 40);
   return base.join();
 }
 const DUST = .5;
@@ -74,7 +74,7 @@ function duel(width = 220, depth = 260) {
       load(node.s); if (run(m, node.held && m[2])) continue;
       n++;
       if (b.hp < hp) return { ok: 1, n, time: game.time - t0, lost: h0 - game.hearts };
-      const k = cell(), near = Math.abs(b.x + b.w / 2 - game.p.x - 11), score = (h0 - game.hearts) * 9 + (game.shield ? 0 : 4) + (b.s === 'dizzy' ? near / 60 : Math.abs(near - 170) / 300) + Math.random();
+      const k = cell(), near = Math.abs(b.x + b.w / 2 - game.p.x - 11), score = (h0 - game.hearts) * 9 + (game.shield ? 0 : 4) + (b.mask ? (Math.abs(b.mask.x - game.p.x - 11) + Math.abs(b.mask.y - game.p.y - 19)) / 60 : b.s === 'dizzy' ? near / 60 : Math.abs(near - 170) / 300) + Math.random();
       if (!(next.get(k)?.score <= score)) next.set(k, { s: save(), held: m[2], score });
     }
     row = [...next.values()].sort((q, r) => q.score - r.score).slice(0, width);
