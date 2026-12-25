@@ -45,7 +45,7 @@ function moveCamera(dt) {
   const { p, cam, level, boss: b } = game, { W, H } = view;
   let tx = p.x - W * (game.mode === 'title' ? .5 : .4) + clamp(p.vx * .16, -50, 60);
   if (fighting(b)) tx = clamp((p.x + b.x + b.w / 2 - W) / 2, p.x - W + 90, p.x - 70);   // keep both in view
-  const ty = level.data.mirror ? Math.min(p.y - 70, 17 * T - H) : Math.min(p.y - H * .56, 17 * T - H);   // the mirror lake stays in view
+  const ty = level.data.mirror ? Math.min(p.y - 70, 17 * T - H) : Math.min(p.y - H * (level.data.practice ? .7 : .56), 17 * T - H);   // the mirror lake stays in view, and so do the rings in practice
   cam.x += (clamp(tx, -4 * T, level.width - W) - cam.x) * ease(dt, 5);
   cam.y += (ty - cam.y) * ease(dt, p.g ? 5 : 3.5);
 }
