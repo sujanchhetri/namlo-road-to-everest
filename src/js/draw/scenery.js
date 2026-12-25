@@ -8,11 +8,15 @@ import { paving } from './city.js';
 import { strata } from './mustang.js';
 const { sin, abs } = Math;
 
+export function rock(s,top=0){                    // stonework, or rock layers, without the grass
+  const {W,H}=view,{cam}=game,L=game.level.data.look,[mortar,...stone]=L.ground,b=Math.min(cam.y+H+4,s.y+s.h);
+  if(L.strata)return strata(s);
+  rect(mortar,s.x,s.y,s.w,b-s.y);
+  for(let yy=s.y+top,r=0;yy<b;yy+=20,r++)for(let xx=s.x-(r%2)*17;xx<s.x+s.w;xx+=34){if(xx>cam.x+W||xx<cam.x-40)continue;const l=Math.max(xx+1,s.x),q=Math.min(xx+32,s.x+s.w);if(q-l>3)rr(stone[Math.floor(rnd(xx*.13+yy)*4)],l,yy,q-l,Math.min(18,b-yy),4)}
+}
 export function ground(s){
-  const {W,H}=view,{cam}=game;
-  const L=game.level.data.look,[mortar,...stone]=L.ground,[dark,light,blade]=L.grass,top=s.y,b=cam.y+H+4;
-  if(L.strata)strata(s);else rect(mortar,s.x,top,s.w,b-top);
-  if(!L.strata)for(let yy=top+16,r=0;yy<Math.min(b,s.y+s.h);yy+=20,r++)for(let xx=s.x-(r%2)*17;xx<s.x+s.w;xx+=34){if(xx>cam.x+W||xx<cam.x-40)continue;const l=Math.max(xx+1,s.x),q=Math.min(xx+32,s.x+s.w);if(q-l>3)rr(stone[Math.floor(rnd(xx*.13+yy)*4)],l,yy,q-l,18,4)}
+  const {W}=view,{cam}=game,L=game.level.data.look,[dark,light,blade]=L.grass,top=s.y;
+  rock(s,16);
   if(L.paved)return paving(s);
   rect(dark,s.x,top,s.w,14);rect(light,s.x,top,s.w,6);
   for(let i=s.x+6;i<s.x+s.w-4;i+=13){if(i<cam.x-20||i>cam.x+W+20)continue;const h=5+rnd(i)*7,near=i-game.p.x-11,w=sin(game.clock*2+i*.03)*2+(abs(near)<26&&abs(game.p.y+38-top)<6?Math.sign(near||1)*(26-abs(near))*.22:0);line(blade,2,i,top+1,i+w,top-h);poly(dark,i-5,top+13,i+7,top+13,i+1,top+19+rnd(i)*5)}
@@ -62,9 +66,9 @@ export function lake(){
   for(let i=0;i<26;i++){const q=cam.x+((i*97-cam.x*.4+sin(t+i)*14)%(W+80)+W+80)%(W+80)-40;x.globalAlpha=.25+.3*sin(t*2+i*1.7)**2;rect(glint,q,y0+7+(i*13)%90,26-(i%5)*4,2);x.globalAlpha=1}
 }
 export function rings(){const p=game.p;for(const h of game.level.rings){const near=!p.g&&Math.hypot(h.x-p.x,h.y-p.y)<MOVE.hookReach,sw=p.hook===h?p.vx*.012:sin(game.clock*1.7+h.x)*1.2;line('#5b3a35',3,h.x,h.y-20,h.x+sw,h.y-6);if(near)ell('#fff6d866',h.x+sw,h.y,17+sin(game.clock*8)*2);x.strokeStyle=near?'#fff3dc':'#ffb21e';x.lineWidth=4.5;x.beginPath();x.arc(h.x+sw,h.y,8.5,0,TAU);x.stroke()}}
-export function bridge(){
-  const b=game.level.data.bridge,y=i=>bridgeY(b,i),n=b.planks;
+export function bridge(b){
+  const y=i=>bridgeY(b,i),n=b.planks;
   for(const o of[-34,0]){x.strokeStyle='#5b3a35';x.lineWidth=3;x.beginPath();for(let i=0;i<=n*2;i++)x.lineTo((b.x+i/2)*T,y(i/2)+o);x.stroke()}
   for(let i=0;i<=n;i++)line('#5b3a35',2,(b.x+i)*T,y(i)-34,(b.x+i)*T,y(i));
-  for(const q of game.level.planks){const w=q.t>=0&&q.t<.55?sin(game.clock*60)*1.5:0;x.save();x.translate(q.x+20+w,q.y+q.dy+4);x.rotate(q.dy*.006);rr('#b57a45',-18,-4,36,9,2);rect('#d9a066',-16,-4,32,3);x.restore()}
+  for(const q of game.level.planks){if(q.x<b.x*T||q.x>=(b.x+n)*T)continue;const w=q.t>=0&&q.t<.55?sin(game.clock*60)*1.5:0;x.save();x.translate(q.x+20+w,q.y+q.dy+4);x.rotate(q.dy*.006);rr('#b57a45',-18,-4,36,9,2);rect('#d9a066',-16,-4,32,3);x.restore()}
 }

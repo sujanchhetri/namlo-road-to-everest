@@ -91,17 +91,23 @@ function jump(p) {
     burst(p.x + 11, p.y + 38, '#ffb21e', 8, 130, 1); sfx('leap');
   }
 }
+function smash(s) {                               // a block broken by the rhino charge
+  s.gone = 1; game.level.solids = game.level.solids.filter(q => q !== s);
+  sfx('slam'); shake(.15);
+  for (let i = 0; i < 4; i++) burst(s.x + s.w / 2, s.y + s.h * (i + .5) / 4, { crate: '#b57a45' }[s.style] ?? '#8d8078', 9, 260);
+}
 function collide(p, mv, dt) {
   const { solids, oneWay } = game.level;
   if (p.g && p.ride) p.x += p.ride.v * dt;
   p.x += p.vx * dt; p.wall = 0;
   const touch = d => { p.wall = p.wd = d; p.wt = .1; p.leap = 1; p.dash = 0; };
   for (const s of solids) if (hit(p, s)) {
+    if (s.smash && p.dash > 0) { smash(s); continue; }
     const right = p.x + 11 < s.x + s.w / 2;
     p.x = right ? s.x - p.w : s.x + s.w;
-    if (p.hook) p.vx *= -.4; else { p.vx = 0; touch(right ? 1 : -1); }
+    if (p.hook) p.vx *= -.4; else { p.vx = 0; if (s.slick) p.dash = 0; else touch(right ? 1 : -1); }
   }
-  if (!p.wall && !p.g) for (const s of solids) if (p.y + 30 > s.y && p.y < s.y + s.h) {
+  if (!p.wall && !p.g) for (const s of solids) if (!s.slick && !s.gone && p.y + 30 > s.y && p.y < s.y + s.h) {
     if (abs(p.x + p.w - s.x) < 1.5 && mv > 0) touch(1);
     if (abs(s.x + s.w - p.x) < 1.5 && mv < 0) touch(-1);
   }
@@ -112,7 +118,7 @@ function collide(p, mv, dt) {
     if (!wasG && vy > 250) { p.a.sq = clamp(vy / 2400, .12, .3); for (const d of [-1, 1, -1, 1]) dust(p.x + 11 + d * 6, y, d); }
     p.vy = 0; p.g = p.leap = 1; p.coy = M.coyote; p.hook = p.last = null;
   };
-  for (const s of solids) if (hit(p, s)) { if (vy >= 0) land(s.y); else { p.y = s.y + s.h; p.vy = 0; } }
+  for (const s of solids) if (!s.gone && hit(p, s)) { if (vy >= 0) land(s.y); else { p.y = s.y + s.h; p.vy = 0; } }
   if (vy >= 0) for (const s of oneWay) {
     const y = s.y + (s.dy || 0);
     if (s.dy > 4 || p.x + p.w <= s.x + 2 || p.x >= s.x + s.w - 2 || was > y + 4 || p.y + p.h < y) continue;
@@ -122,6 +128,16 @@ function collide(p, mv, dt) {
     if (s.plank && s.t < 0) s.t = 0;
   }
   p.x = clamp(p.x, -4 * T, game.level.width - p.w);
+}
+function zones(p) {                               // wild bees, and the hidden path
+  for (const b of game.level.bees) if (hit(p, b) && !has('mask')) {
+    const d = p.x + 11 < b.x + b.w / 2 ? -1 : 1;
+    p.x = d < 0 ? b.x - p.w : b.x + b.w; p.vx = d * 240; p.lock = .2; p.dash = 0;
+    if (p.inv <= 0) label(b.x + b.w / 2, p.y - 20, 'Bees! They sting your face');
+    hurt(0, d);
+  }
+  const s = game.level.secret;
+  if (s && !s.seen && s.areas.some(a => hit(p, a))) { s.seen = 1; sfx('win'); label(p.x + 11, p.y - 30, 'You found the hidden path!', 2.4); }
 }
 function pickups(p) {
   game.level.camps.forEach((c, i) => {
@@ -153,5 +169,5 @@ export function updatePlayer(dt) {
   if (p.g) p.run += p.vx * p.f * dt;
   const chasm = L.data.chasm;                    // a dry drop instead of water
   if (p.y > (chasm && p.x > chasm.from * T ? chasm.depth * T : L.water + 6)) { burst(p.x, Math.min(p.y, L.water), '#cfeef2', 16, 240); sfx('splash'); return hurt(1); }
-  pickups(p);
+  zones(p); if (game.p === p) pickups(p);         // a sting can end the run
 }

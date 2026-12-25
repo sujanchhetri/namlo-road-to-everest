@@ -5,7 +5,7 @@ import { worlds } from './levels/index.js';
 import practice from './levels/practice.js';
 import { INTRO, POWERS, READY } from './story.js';
 import { GOAL, fund, has, level, rupees } from './journey.js';
-import { bestTime, bestGold, isOpen, finish, saveRun, clearRun, runOf, lastRun, once, snapshot } from './save.js';
+import { isDone, bestTime, bestGold, isOpen, finish, saveRun, clearRun, runOf, lastRun, once, snapshot } from './save.js';
 import { loadLevel, reset, spawn, totalGold } from './world.js';
 import { updatePlayer } from './player.js';
 import { updateWind } from './wind.js';
@@ -72,8 +72,8 @@ function start(i) {                              // tells any part of the story 
   startAudio();
   if (once('intro')) return intro(i);
   load(i);
-  const { id, name, job } = worlds[i], panels = worlds.flatMap((w, k) => (bestTime(k) && once('power:' + w.id) ? [powerPanel(k)] : []));
-  if (!runOf(i) && !bestTime(i) && once('job:' + id)) panels.push([`Job ${i + 1}: ${name}`, `${job.text} Pay: ${rupees(job.pay)}.`]);
+  const { id, name, job } = worlds[i], panels = worlds.flatMap((w, k) => (isDone(k) && once('power:' + w.id) ? [powerPanel(k)] : []));
+  if (!runOf(i) && !isDone(i) && once('job:' + id)) panels.push([`Job ${i + 1}: ${name}`, `${job.text} Pay: ${rupees(job.pay)}.`]);
   if (panels.length) story(panels, () => play(i)); else play(i);
 }
 function intro(i) {
@@ -87,11 +87,11 @@ function restart() { clearRun(game.world); play(game.world); }
 function resume() { startAudio(); closePanel(); game.mode = 'play'; }
 function openMap() {
   startAudio(); game.mode = 'title';
-  showMap(worlds.map((w, i) => ({ id: w.id, name: w.name, intro: w.intro, data: w, open: isOpen(i), best: bestTime(i), gold: bestGold(i), camp: runOf(i)?.camp, before: worlds[i - 1]?.name })), start, openTitle);
+  showMap(worlds.map((w, i) => ({ id: w.id, name: w.name, intro: w.intro, data: w, open: isOpen(i), done: isDone(i), best: bestTime(i), gold: bestGold(i), camp: runOf(i)?.camp, before: worlds[i - 1]?.name })), start, openTitle);
 }
 function upNext() {                              // the run to carry on with, or the first unfinished world. -1 once every world is finished
   const on = lastRun();
-  return on >= 0 ? on : worlds.findIndex((w, i) => isOpen(i) && !bestTime(i));
+  return on >= 0 ? on : worlds.findIndex((w, i) => isOpen(i) && !isDone(i));
 }
 const inApp = window.__TAURI__?.core;            // the desktop and Android apps can close themselves, a web page cannot
 function openTitle() {

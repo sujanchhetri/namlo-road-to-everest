@@ -45,10 +45,10 @@ export function showMap(stops, pick, back) {
   $('map').replaceChildren(...stops.map((s, i) => {
     const li = document.createElement('li'), b = document.createElement('button'), img = new Image(), n = document.createElement('b'), t = document.createElement('span'), d = document.createElement('small');
     n.textContent = s.open ? i + 1 : ''; if (!s.open) n.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="4.5" y="11" width="15" height="10" rx="2.5" fill="currentColor"/></svg>';
-    t.textContent = s.name; d.textContent = !s.open ? `Finish ${s.before} to unlock` : s.best ? `Best ${fmt(s.best)}` : s.camp ? '' : s.intro;
-    if (s.best) { const g = document.createElement('i'); g.innerHTML = MARIGOLD; g.append(` ${s.gold ?? '–'}/${goldIn(s.data)}`); g.title = 'Most marigolds in one run'; d.append(g); }
+    t.textContent = s.name; d.textContent = !s.open ? `Finish ${s.before} to unlock` : s.best ? `Best ${fmt(s.best)}` : s.done ? 'Longer now: set a new best time' : s.camp ? '' : s.intro;
+    if (s.done) { const g = document.createElement('i'); g.innerHTML = MARIGOLD; g.append(` ${s.gold ?? '–'}/${goldIn(s.data)}`); g.title = 'Most marigolds in one run'; d.append(g); }
     if (s.camp) { const c = document.createElement('i'); c.textContent = `Checkpoint ${s.camp} of ${s.data.camps.length - 1}`; d.append(c); }
-    b.disabled = !s.open; b.onclick = () => pick(i); img.src = `img/${s.id}.jpg`; img.alt = ''; img.draggable = false; b.append(img, n, t, d); li.append(b); li.className = s.best ? 'done' : ''; return li;
+    b.disabled = !s.open; b.onclick = () => pick(i); img.src = `img/${s.id}.jpg`; img.alt = ''; img.draggable = false; b.append(img, n, t, d); li.append(b); li.className = s.done ? 'done' : ''; return li;
   }));
 }
 export function closePanel() {

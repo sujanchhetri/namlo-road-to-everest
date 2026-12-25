@@ -45,6 +45,8 @@ Windows and macOS warn the first time you open it, because the apps are not sign
 
 Each world opens when the one before it is finished. Your last checkpoint in each world is saved, so you can leave and carry on later. To start a world again, pause and pick Restart world. The world map keeps your best time and most marigolds.
 
+Every world also hides a path that you cannot take on your first visit. Come back with a power from later on: a boulder that sounds hollow, bees that hate bare faces, a view that is worth a jump, and a wind that goes higher than it needs to.
+
 | 1. Pokhara | 2. Chitwan |
 | :---: | :---: |
 | <img src="docs/pokhara.jpg" alt="Pokhara: Machhapuchhre at sunrise"> | <img src="docs/chitwan.jpg" alt="Chitwan: misty jungle and elephant grass"> |
@@ -99,13 +101,15 @@ Modules need a local server, so opening the file directly will not work:
         audio.js         sound effects, music and their remembered volumes
         ui.js            HUD, panels and the world map
         levels/          level data only, in tiles; index.js sets the world order
-        draw/            canvas, scene, scenery, jungle, city, mustang, wind, flag, hero, people, icons, foes, boss, plus backdrops/ and bosses/
+        draw/            canvas, scene, scenery, jungle, city, mustang, blocks, wind, flag, hero, people, icons, foes, boss, plus backdrops/ and bosses/
 
 ## Common changes
 
 - Game feel: `MOVE` in `js/config.js`
-- New world: copy a file in `js/levels/`, add it to `js/levels/index.js`, put its world map picture in `img/` under the level's `id` (900 x 420 `.jpg`), and set its colours in `look`. A new backdrop goes in `js/draw/backdrops/` and is registered in `js/draw/scene.js`. Boats, awnings, rings, bridge, rockfall, winds and boss are all optional.
+- New world: copy a file in `js/levels/`, add it to `js/levels/index.js`, put its world map picture in `img/` under the level's `id` (900 x 420 `.jpg`), and set its colours in `look`. A new backdrop goes in `js/draw/backdrops/` and is registered in `js/draw/scene.js`. Boats, awnings, rings, bridge, blocks, bees, secret, rockfall, winds and boss are all optional.
 - Wind: `winds` in the level file places the gusts and updrafts, and `windPush`, `windFly` and `windLift` in `js/config.js` set how strong they are.
+- Hidden paths: `secret` in the level file marks the area, and `cave: true` covers it with rock until the player gets in. `blocks` are free-standing rock, crates and boulders; `SMASH` and `SLICK` in `js/world.js` list the ones that the charge breaks and the ones too smooth to climb. Only the mask gets through `bees`.
+- Longer or changed worlds: raise `LAYOUT` in `js/save.js` to clear best times and checkpoints. Finished worlds, powers and marigolds are kept.
 - Jobs and powers: `job` (pay and text), `power` and `people` in the level file, power names and panels in `js/story.js`, and the fund goal in `js/journey.js`. `js/levels/practice.js` is the practice village.
 - New enemy: add behaviour to `brains` in `js/foes.js`, a size in `js/world.js` and a drawing in `js/draw/foes.js`
 - Boss: place, name and hits are `boss` in the level file. Its moves go in `js/bosses/` (registered in `js/boss.js`) and its drawing in `js/draw/bosses/` (registered in `js/draw/boss.js`).
@@ -139,7 +143,7 @@ To run the desktop app locally you need Rust, Node and the [Tauri prerequisites]
     npm install
     npm run dev
 
-Icons come from `src-tauri/app-icon.png`: `npx tauri icon src-tauri/app-icon.png`.
+Icons come from `src-tauri/app-icon.png`: `npx tauri icon src-tauri/app-icon.png`. They must stay RGBA or the build fails, so `.imgbotconfig` keeps image optimisers away from them.
 
 ## Credits
 

@@ -5,19 +5,23 @@ const KEY = 'namlo.save';
 export const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 export const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
-const saved = read(KEY);
-const best = saved?.best ?? {}, gold = saved?.gold ?? {}, runs = saved?.runs ?? {};   // each is keyed by world id
+const saved = read(KEY), LAYOUT = 7;             // raise LAYOUT when the worlds change so much that old times and checkpoints no longer fit
+const same = saved?.layout === LAYOUT;
+const best = (same && saved.best) || {}, gold = saved?.gold ?? {}, runs = (same && saved.runs) || {};   // each is keyed by world id
+const done = saved?.done ?? Object.keys(saved?.best ?? {});   // ids of finished worlds, kept when times are reset
 const seen = saved?.seen ?? [];                  // story panels already shown
 let last = saved?.last;                          // id of the world played most recently
 const old = read('namlo.best.boss');             // Pokhara's time from before there was a world map
-if (!best.pokhara && old) best.pokhara = old;
-const store = () => write(KEY, { best, gold, runs, seen, last });
+if (!saved && old) done.push('pokhara');
+const store = () => write(KEY, { layout: LAYOUT, done, best, gold, runs, seen, last });
 
-export const bestTime = i => best[worlds[i].id];
+export const isDone = i => done.includes(worlds[i].id);
+export const bestTime = i => best[worlds[i].id];  // undefined until the world is finished on its present layout
 export const bestGold = i => gold[worlds[i].id];  // undefined for worlds finished before marigolds were counted
-export const isOpen = i => i === 0 || !!bestTime(i - 1);
+export const isOpen = i => i === 0 || isDone(i - 1);
 export function finish(i, time, picked) {        // says which of the two are new bests
   const id = worlds[i].id, record = { time: !best[id] || time < best[id], gold: picked > (gold[id] ?? -1) };
+  if (!isDone(i)) done.push(id);
   if (record.time) best[id] = time;
   if (record.gold) gold[id] = picked;
   clearRun(i);
