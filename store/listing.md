@@ -41,13 +41,14 @@ MADE TO BE EXPLORED
 • Hidden paths that open only when you come back with a new power
 • Timed deliveries and rescues in every finished world
 • A village shop for topis, dokos and small upgrades, paid for with the marigolds you pick
+• A small gift every day
 • 24 badges to earn and best times to beat
 • Easy, Normal and Hard
 • A practice village for learning the controls
 • Checkpoints that save, so you can stop and carry on later
 
 NO CATCH
-No purchases and no account, and the game plays offline. No ad ever starts by itself: you can choose to watch one for a few marigolds or a second chance, and you never need to.
+No purchases and no account, and the game plays offline. No ad ever starts by itself: you can choose to watch one for some marigolds, an extra heart or a second chance, and you never need to.
 
 Namlo is a work of fiction, made with love for Nepal. Places, animals and festivals are simplified for play, and no disrespect is meant to anyone.
 

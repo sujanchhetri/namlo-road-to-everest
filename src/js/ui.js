@@ -6,11 +6,12 @@ import { drawMap, marigolds } from './map.js';
 import { fighting } from './boss.js';
 import { GOAL, fund, has, level, powers, rupees } from './journey.js';
 import { POWERS } from './story.js';
-import { limit } from './jobs.js';
+import { left as timeLeft } from './jobs.js';
 import { num, fmt } from './text.js';
 import { BADGES } from './badges.js';
 import { badges } from './save.js';
 import { openBadges } from './badge-page.js';
+import { adsOn } from './ads.js';
 import { hearts, purse } from './wares.js';
 import { picture } from './draw/icons.js';
 import { LEVELS, rules, choice, choose } from './difficulty.js';
@@ -19,7 +20,7 @@ const $ = i => document.getElementById(i);
 const heart = f => `<svg viewBox="0 0 24 24"><path d="M12 21C3 14 1 10 3 6c2-4 7-3 9 0 2-3 7-4 9 0 2 4 0 8-9 15z" fill="${f ? '#e8344c' : '#3a103099'}" stroke="#fff3dc" stroke-width="1.6"/></svg>`;
 
 export function hud() {
-  $('hearts').innerHTML = Array.from({ length: hearts() }, (_, i) => heart(i < game.hearts)).join('');
+  $('hearts').innerHTML = Array.from({ length: Math.max(hearts(), game.hearts) }, (_, i) => heart(i < game.hearts)).join('');
   if (has('mask')) { const m = picture('mask'); m.classList.toggle('used', !game.shield); $('hearts').append(m); }
   const d = game.level.data, j = game.job;
   $('gold').textContent = j?.kind === 'rush' ? `Boss ${j.k + 1} of ${j.all}` : d.lost ? `Found ${game.saved} of ${d.lost.length}` : `${num(game.gold)}/${num(totalGold())}`;
@@ -62,11 +63,11 @@ export function showDiff(changed) {
 }
 export const showMix = () => { $('mix').hidden = false; };
 export const mapShown = () => !$('over').hidden && !$('map').hidden;
-export function showMap(stops, pick, back, redraw, gallery, shop, light, rush) {
+export function showMap(stops, pick, back, redraw, gallery, shop, light, rush, gift) {
   panel('World map', '', [], ['Back', back], ['Gallery', gallery], ['Shop', shop]); $('fourth').append(marigolds(purse()));
   $('sub').hidden = $('privacy').hidden = $('about').hidden = true; clearHud();
   $('more').hidden = false; $('bBadges').textContent = `Badges ${badges.length}/${BADGES.length}`; $('bBadges').onclick = openBadges;
-  $('bRush').hidden = !rush; $('bRush').textContent = 'Boss rush'; $('bRush').onclick = rush;
+  $('bRush').hidden = !rush; $('bRush').textContent = 'Boss rush'; $('bRush').onclick = rush; $('bGift').hidden = !gift; $('bGift').onclick = gift;
   showFund(); $('over').classList.add('atlas'); $('map').hidden = false;
   showDiff(redraw); drawMap(stops, pick, light);
 }
@@ -82,10 +83,11 @@ function bossBar() {
   if (n) { $('bossName').textContent = game.level.data.boss.name; $('bossHp').innerHTML = Array.from({ length: b.max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join(''); $('bossHp').setAttribute('aria-label', `${n} of ${b.max} hits left`); }
 }
 export function updateUi() {
+  $('boost').hidden = !(game.mode === 'play' && game.lostTo && !game.job && game.boss?.s === 'wait' && adsOn());
   if (game.mode === 'win' && tip) { tip = ''; $('tip').classList.remove('on'); }
   if (game.mode !== 'play') return;
   bossBar();
-  const j = game.job, left = j?.kind === 'delivery' ? Math.max(0, limit(j, game.rank) - game.time) : 0;
+  const j = game.job, left = j?.kind === 'delivery' ? Math.max(0, timeLeft(j)) : 0;
   $('time').textContent = fmt(left ? Math.ceil(left) : game.time); $('time').classList.toggle('late', left > 0 && left < 10);
   const a = game.p.x / T, q = game.level.data.tips.find(v => a >= v[0] && a < v[1]), b = game.boss, n = fighting(b) ? (b.hp === b.max ? game.level.data.boss.tip : '') : q ? (coarse && q[3]) || q[2] : '';
   if (n === tip) return;

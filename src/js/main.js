@@ -10,7 +10,7 @@ import { LAST, isDone, stageDone, stageOpen, nextStage, bestTime, bestGold, rush
 import { loadLevel, reset, spawn, totalGold } from './world.js';
 import { move, act } from './sim.js';
 import { fighting } from './boss.js';
-import { updateEffects, burst } from './effects.js';
+import { updateEffects, burst, label } from './effects.js';
 import { initInput, key, edge, clearKeys } from './input.js';
 import { startAudio, sfx, sound, toggleSound, setVolume } from './audio.js';
 import { hud, panel, art, showMix, showDiff, showMap, mapShown, showAbout, clearHud, closePanel, updateUi } from './ui.js';
@@ -19,8 +19,9 @@ import { check } from './badges.js';
 import { badgesShown, closeBadges } from './badge-page.js';
 import { rushOpen, rushJob, arena, settleRush, RIVALS } from './rush.js';
 import { hearts } from './wares.js';
-import { adsOn, watchAd } from './ads.js';
-import { mapOf, settle, limit, quick, most, jobsOf, paid, jobOpen, EACH } from './jobs.js';
+import { adsOn, watchAd, watching, thank, NONE } from './ads.js';
+import { giftReady, openGift } from './gift.js';
+import { mapOf, settle, left, limit, quick, most, jobsOf, paid, jobOpen, EACH } from './jobs.js';
 import { openShop, closeShop, shopShown } from './shop.js';
 import { sheetShown, closeSheet } from './stages.js';
 import { view, resize, keepUp } from './draw/canvas.js';
@@ -33,7 +34,7 @@ function step(dt) {
   if (game.mode === 'win') game.winT += dt;
   if (game.mode === 'story') game.p.g = 1;
   if (game.mode === 'play') {
-    if (game.job?.kind === 'delivery' && game.time > limit(game.job, game.rank)) return endJob(true);
+    if (game.job?.kind === 'delivery' && left(game.job) < 0) return endJob(true);
     act(dt);
     if (game.job?.kind === 'rush') rushStep(dt); else if (game.p.x > game.level.finish && game.p.g) win();
   }
@@ -56,6 +57,14 @@ function load(i, s = 0) {
   game.mode = 'story'; clearKeys(); reset(i < 0 ? undefined : runOf(i, s));
 }
 function play(i, s = 0) { startAudio(); load(i, s); closePanel(); game.mode = 'play'; }   // from its saved checkpoint if there is one
+
+// An offer to watch an ad, as a button for a panel. Nothing where there are no ads. give: runs when it was watched, and says what to write.
+const offer = (text, give) => (adsOn() ? [[text, async e => {
+  const b = e.currentTarget, mode = game.mode, yes = await watchAd(); if (game.mode !== mode) return;
+  if (yes) b.hidden = true;
+  const words = yes ? give() : NONE; if (words) $('msg').textContent = words;
+}]] : []);
+const doubled = () => { const n = game.gold; return n < 5 ? [] : offer(`Watch an ad: +${n} marigolds`, () => { thank(n); sfx('win'); return `Thank you! ${n} more marigolds for the shop.`; }); };
 
 // Story panels play over the level's opening scene, or over the finish after a win.
 let skip = null;                                 // ends the panels being shown
@@ -95,13 +104,14 @@ function startJob(j) {
   startAudio(); game.job = j; game.world = j.world; game.stage = j.stage; loadLevel(mapOf(j)); game.mode = 'story'; clearKeys(); reset(); clearHud();
   panel(j.name, `${j.about} ${j.kind === 'delivery' ? `You have ${limit(j)} seconds. Under ${quick(j)} pays a bonus.` : `Each one that you bring home pays ${EACH} marigolds.`}`, ['Go', () => playJob(j)], ['World map', openMap]);
 }
+function moreTime() { game.more = Math.max(0, game.time - limit(game.job, game.rank)) + 15; clearKeys(); game.winT = 0; game.p.inv = 1.5; resume(); }   // from where the clock ran out
 function endJob(late) {
   const j = game.job, again = ['Try again', () => playJob(j)], map = ['World map', openMap];
   clearKeys(); game.p.vx = 0; game.mode = 'win'; game.winT = late ? -99 : 0;
-  if (late) { sfx('hurt'); return panel('Too late!', 'So close. The next one will be faster.', again, map); }
+  if (late) { sfx('hurt'); return panel('Too late!', 'So close. The next one will be faster.', again, ...(game.more ? [] : offer('Watch an ad: 15 more seconds', moreTime)), map); }
   sfx('win'); ['#ffb21e', '#e8730c', '#d2303c'].forEach((c, k) => burst(game.p.x + k * 40 - 40, game.p.y - 60, c, 16, 280, 1));
-  const { pay, more } = settle(j), all = most(j), none = !pay, left = Math.max(0, Math.ceil(limit(j, game.rank) - game.time)); check();
-  const what = j.kind === 'delivery' ? `Delivered with ${left} seconds left.` : none ? 'You came back alone. They are still out there.' : `${game.saved} of ${j.lost.length} home and safe.`;
+  const { pay, more } = settle(j), all = most(j), none = !pay, spare = Math.max(0, Math.ceil(left(j))); check();
+  const what = j.kind === 'delivery' ? `Delivered with ${spare} seconds left.` : none ? 'You came back alone. They are still out there.' : `${game.saved} of ${j.lost.length} home and safe.`;
   const money = more ? `+${more} marigolds for the shop.` : none ? '' : 'You have already been paid for this.', hint = pay === all || none ? '' : j.kind === 'delivery' ? `Under ${quick(j)} seconds pays a bonus.` : 'Somebody is still waiting.';
   setTimeout(() => { if (game.job === j && game.mode === 'win') panel(none ? 'Nobody found' : j.kind === 'delivery' ? 'Delivered!' : 'Rescued!', [what, money, hint].filter(Boolean).join(' '), ...(pay === all ? [map, again] : [again, map])); }, 1500);
 }
@@ -141,7 +151,7 @@ function openMap() {
   showMap(worlds.map((w, i) => ({ id: w.id, name: w.name, intro: w.intro, data: w, open: isOpen(i), done: isDone(i), next: i === next,
     stages: w.stages.map((d, s) => ({ data: d, name: d.stage, about: d.about, boss: d.boss?.name, open: stageOpen(i, s), done: stageDone(i, s), next: s === nextStage(i), best: bestTime(i, s), gold: bestGold(i, s), camp: runOf(i, s)?.camp })),
     jobs: jobsOf(i).map(j => ({ name: j.name, about: j.about, kind: j.kind, open: jobOpen(j), paid: paid(j), most: most(j), go: () => startJob(j) })),
-    locked: i && isDone(i - 1) ? `${rupees(short())} more to save` : `Finish ${worlds[i - 1]?.name ?? ''}` })), start, openTitle, openMap, () => openGallery(again => story(again, () => { openMap(); openGallery(p => story(p, openMap)); })), shop, light >= 0 && isDone(light) ? -1 : light, rushOpen() && openRush);
+    locked: i && isDone(i - 1) ? `${rupees(short())} more to save` : `Finish ${worlds[i - 1]?.name ?? ''}` })), start, openTitle, openMap, () => openGallery(again => story(again, () => { openMap(); openGallery(p => story(p, openMap)); })), shop, light >= 0 && isDone(light) ? -1 : light, rushOpen() && openRush, giftReady() && (() => openGift(openMap)));
 }
 function shop() { openShop(openMap); }
 function upNext() {                              // [world, stage]: the run to carry on with, or the first unfinished one. Nothing once all are finished
@@ -171,14 +181,14 @@ function win() {
   const result = `Time ${fmt(game.time)}${record.time ? ', your best yet' : `, best ${fmt(bestTime(i, s, game.rank))}`}. Marigolds ${game.gold} of ${totalGold()}${record.gold ? '' : `, best ${bestGold(i, s)}`}.`;
   if (s < LAST) {
     const d = w.stages[s], n = w.stages[s + 1];
-    return void setTimeout(() => story(d.after && once('after:' + d.id) ? d.after : [], () => panel(`${d.stage} done!`, `${result} Next: ${n.about}`, [`Go to ${n.stage}`, () => start(i, s + 1)], again, map)), 2600);
+    return void setTimeout(() => story(d.after && once('after:' + d.id) ? d.after : [], () => panel(`${d.stage} done!`, `${result} Next: ${n.about}`, [`Go to ${n.stage}`, () => start(i, s + 1)], ...doubled(), again, map)), 2600);
   }
   const panels = w.power && once('power:' + w.id) ? [powerPanel(i), [`Level ${level()} porter!`, `This job and its marigolds earned you ${rupees(fund() - before)}. Your Everest fund is now ${rupees(fund())}.`, ['purse']]] : [];
   panels.push(...pages(w)); if (!next) panels.push(...SUMMIT);
   const saved = !next ? 'Thank you for walking with Hajurba and Pasang.' : next.needsFund && short() ? `Save ${rupees(short())} more for Everest: every new best in marigolds pays into the fund, and hidden paths hold plenty.` : `Everest fund: ${rupees(fund())} of ${num(GOAL)}.`;
   const onward = next && isOpen(i + 1) ? [[`Go to ${next.name}`, first ? openMap : () => start(i + 1)], again] : [again];   // the first time, the map lights the next stop up
   setTimeout(() => story(panels, () => panel(next ? `${w.name} done!` : 'You climbed Everest!',
-    `${result} ${saved}`, ...onward, map)), next ? 2600 : 5200);
+    `${result} ${saved}`, ...onward.slice(0, 1), ...doubled(), ...onward.slice(1), map)), next ? 2600 : 5200);
 }
 function help() {
   const more = [has('leap') && 'Jump again in the air.', has('charge') && (coarse ? 'Charge to dash.' : 'C or L to dash.'), has('coat') && 'Hold Jump to glide.', has('cling') && 'Hold towards a wall to cling.', has('dive') && (coarse ? 'Dive in the air to plunge.' : 'Down or S in the air to dive.')];
@@ -192,6 +202,7 @@ function askRestart() {
   panel(`Restart ${game.level.data.stage}?`, 'You will go back to the start and lose this run\'s checkpoint, time and marigolds. Your bests stay.', ['Restart', restart], ['Back', () => pausePanel()]);
 }
 function pause() {
+  if (watching()) return;
   if (galleryShown()) return closeGallery();
   if (shopShown()) return closeShop();
   if (badgesShown()) return closeBadges();
@@ -223,6 +234,11 @@ function showSound() {
   $('snd').classList.toggle('off', !sound.on); $('snd').setAttribute('aria-pressed', sound.on);
   for (const k of ['music', 'effects']) $(k).value = sound[k] * 100;
 }
+$('boost').onclick = async () => {               // after losing to a boss: one more heart for the next try
+  game.mode = 'pause'; clearKeys(); const yes = await watchAd();
+  if (yes) { game.lostTo = 0; game.hearts++; hud(); sfx('camp'); label(game.p.x + 11, game.p.y - 40, 'One extra heart!', 1.8); } else label(game.p.x + 11, game.p.y - 40, 'No ad this time', 1.8);
+  resume();
+};
 $('ready').onclick = e => { e.currentTarget.blur(); setOff(); };
 $('snd').onclick = e => { toggleSound(); showSound(); e.currentTarget.blur(); };
 for (const k of ['music', 'effects']) $(k).oninput = e => { setVolume(k, e.target.value / 100); showSound(); };

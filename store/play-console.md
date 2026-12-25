@@ -85,7 +85,17 @@ Suggested: 9-12, 13-15, 16-17 and 18+. The cartoon look appeals to children, and
 
 ## 4. Ads
 
-Only the Play bundle has ads. The website, the desktop apps and the APK on GitHub do not, and the build stops if the APK contains the ads SDK. All ads are rewarded: the player asks for one in the village shop (25 marigolds, five a day) or after losing the boss rush (one second chance).
+Only the Play bundle has ads. The website, the desktop apps and the APK on GitHub do not, and the build stops if the APK contains the ads SDK. All ads are rewarded: the player always asks for one, and no ad starts by itself:
+
+| Where | Reward |
+| --- | --- |
+| Village shop | 25 marigolds, five a day |
+| A stage finished | the marigolds of that run again, for the shop |
+| Daily gift on the map | 30 marigolds instead of 10 |
+| Lost to a boss | one extra heart for the next try |
+| A delivery too late | 15 more seconds, once |
+| Lost in the boss rush | one second chance |
+
 
 - The AdMob IDs are at the top of `src-tauri/ads/android/build.gradle.kts`.
 - Never tap your own real ads, and ask testers not to: AdMob can close the account. For testers, tick **Test ads** when you start Build apps.

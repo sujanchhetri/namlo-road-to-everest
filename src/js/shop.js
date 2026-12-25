@@ -3,7 +3,7 @@ import { WARES, owns, purse, wearing, buy, put } from './wares.js';
 import { el, marigolds } from './map.js';
 import { num } from './text.js';
 import { check } from './badges.js';
-import { GIFT, giftsLeft, watchForGift } from './ads.js';
+import { GIFT, NONE, giftsLeft, watchForGift } from './ads.js';
 import { sfx } from './audio.js';
 import { portrait, counter, gear } from './draw/portrait.js';
 const $ = i => document.getElementById(i), KINDS = [['topi', 'Topis'], ['doko', 'Dokos'], ['gear', 'Useful things']];
@@ -38,7 +38,7 @@ async function gift(e) {                         // an ad, only when asked for, 
   const b = e.currentTarget, bar = $('shop').querySelector('.talk'); b.disabled = true;
   const paid = await watchForGift(); b.disabled = false; if ($('shop').hidden) return;
   if (paid) sfx('win'); picked = null; paint();
-  bar.replaceChildren(el('p', '', paid ? `Thank you! ${GIFT} marigolds for your purse.${giftsLeft() ? '' : ' That is all for today.'}` : 'No reward this time. The ad was closed early, or there was none to show.'));
+  bar.replaceChildren(el('p', '', paid ? `Thank you! ${GIFT} marigolds for your purse.${giftsLeft() ? '' : ' That is all for today.'}` : NONE));
 }
 export function openShop(then) {
   close = then; const top = el('header'), back = el('button', '', 'Back'), scene = el('canvas', 'scene'), bar = el('div', 'talk'), body = el('div', 'shelves');

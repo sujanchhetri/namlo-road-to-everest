@@ -38,7 +38,8 @@ The **Gallery** on the world map collects 27 real places in Nepal, each with a p
 There is more to do once a world is finished:
 
 - **Side jobs:** a timed delivery and a rescue in each world.
-- **Village shop:** spend marigolds on topis, doko designs and small upgrades. Spending never touches the Everest fund, and there is no real money in the game. In the Google Play app you can also choose to watch an ad for a few marigolds.
+- **Village shop:** spend marigolds on topis, doko designs and small upgrades. Spending never touches the Everest fund, and there is no real money in the game. In the Google Play app you can also choose to watch an ad for marigolds, an extra heart or a second chance.
+- **Daily gift:** a few marigolds, once a day.
 - **Badges:** 24 to earn.
 - **Boss rush:** all six bosses in a row on one set of hearts, once you have beaten each of them.
 
@@ -166,6 +167,7 @@ This needs only Node. It checks that old saves still load, that the shop, side j
         jobs.js          side jobs: time limits and pay
         rush.js          the boss rush
         ads.js           rewarded ads, only in the Google Play app
+        gift.js          the daily gift
         badges.js        the badges and what earns them; badge-page.js shows them
         levels/          level data only, in tiles; index.js sets the order of worlds and stages, jobs.js holds the side jobs
         draw/            canvas, scene, scenery, jungle, city, mustang, ilam, rara, extras, weather, little, medals, portrait, wares, blocks, everest, wind, flag, hero, figure, people, icons, foes, boss, plus backdrops/ and bosses/; nature.js paints the mountains, hills, earth and leaves once from noise

@@ -13,6 +13,7 @@ import { has } from './journey.js';
 import { discover } from './gallery.js';
 import { owns, hearts } from './wares.js';
 import { count, did } from './badges.js';
+import { fighting } from './boss.js';
 const { abs, sign, hypot } = Math;
 const can = k => has(k) && !(game.p.load && (k === 'leap' || k === 'coat' || k === 'dive'));   // no tricks with someone in the doko
 
@@ -24,7 +25,7 @@ export function hurt(fell, dir = 0) {
     sfx('hook'); burst(p.x + 11, p.y + 8, '#c8283c', 14, 220); label(p.x + 11, p.y - 14, 'The mask took it!'); return hud();
   }
   game.hearts--; game.hurts++; shake(.25); sfx('hurt');
-  if (game.hearts <= 0) { game.falls++; game.hearts = hearts(); game.shield = 1; fell = 1; }
+  if (game.hearts <= 0) { game.lostTo = +fighting(game.boss); game.falls++; game.hearts = hearts(); game.shield = 1; fell = 1; }
   if (fell) { spawn(); game.p.inv = 1.6; game.rocks = []; game.fruit = []; if (game.hearts === hearts()) label(game.p.x, game.p.y - 60, 'Rested at the last stop', 1.6); }
   else { p.inv = 1.4; p.vy = -320; p.vx = dir * 240; p.lock = .2; p.hook = null; p.dive = 0; p.a.hurt = .45; }
   hud();
@@ -159,9 +160,10 @@ function zones(p) {                               // wild bees, and the hidden p
   const s = game.level.secret;
   if (s && !s.seen && s.areas.some(a => hit(p, a))) { s.seen = 1; sfx('win'); if (!game.job) did('path:' + game.level.data.id); label(p.x + 11, p.y - 30, 'You found the hidden path!', 2.4); }
 }
+const more = n => Math.max(game.hearts, Math.min(hearts(), game.hearts + n));   // never takes away an extra heart
 function pickups(p) {
   game.level.camps.forEach((c, i) => {
-    if (i > game.camp && abs(p.x - c.x) < 40 && abs(p.y + 38 - c.y) < 60) { game.camp = i; game.shield = 1; game.hearts = Math.min(hearts(), game.hearts + 1); hud(); sfx('camp'); label(c.x, c.y - 110, 'Checkpoint'); const seen = discover(game.world, i); if (seen) label(c.x, c.y - 136, `New picture: ${seen}`, 2.2); saveRun(); }
+    if (i > game.camp && abs(p.x - c.x) < 40 && abs(p.y + 38 - c.y) < 60) { game.camp = i; game.shield = 1; game.hearts = more(1); hud(); sfx('camp'); label(c.x, c.y - 110, 'Checkpoint'); const seen = discover(game.world, i); if (seen) label(c.x, c.y - 136, `New picture: ${seen}`, 2.2); saveRun(); }
   });
   const net = owns('net') ? 16 : 0;
   for (const i of game.items) {
@@ -169,7 +171,7 @@ function pickups(p) {
     i.on = 0;
     if (i.k === 'gold') { game.gold++; sfx('gold'); burst(i.x, i.y, '#ffb21e', 7, 130, 1); }
     else if (i.k === 'lost') { game.saved++; sfx('win'); label(i.x, i.y - 50, game.saved === game.level.data.lost.length ? 'That is everyone!' : 'Hop in!', 1.8); }
-    else if (i.k === 'momo') { game.hearts = Math.min(hearts(), game.hearts + (owns('lunch') ? 2 : 1)); sfx('camp'); count('momo'); label(i.x, i.y - 14, owns('lunch') ? 'Momo! +2 hearts' : 'Momo! +1 heart'); }
+    else if (i.k === 'momo') { game.hearts = more(owns('lunch') ? 2 : 1); sfx('camp'); count('momo'); label(i.x, i.y - 14, owns('lunch') ? 'Momo! +2 hearts' : 'Momo! +1 heart'); }
     else { p.tea = M.teaTime + (owns('flask') ? 3 : 0); sfx('camp'); count('chiya'); label(i.x, i.y - 14, 'Chiya! Speed up'); }
     hud();
   }

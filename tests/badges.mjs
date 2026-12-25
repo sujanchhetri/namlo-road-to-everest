@@ -15,3 +15,6 @@ const { RIVALS, arena, settleRush, rushOpen } = await import('../src/js/rush.js'
 assert(rushOpen()); assert.equal(RIVALS.length, 6); const before = fund();
 RIVALS.forEach((_, k) => { loadLevel(arena(k)); reset(); assert(game.boss && game.p.x < game.boss.lo + 50 && game.level.camps.length === 1, `arena ${k}`); });
 assert.equal(settleRush(2), 20); assert.equal(settleRush(6), 80); assert.equal(settleRush(6), 0); assert.equal(fund(), before); console.log('PASS the boss rush pays');
+// The daily gift comes once a day, and an extra heart from an ad is never taken away by a momo or a checkpoint.
+const { take, giftReady } = await import('../src/js/gift.js'), { purse } = await import('../src/js/wares.js'), { adsOn, giftsLeft } = await import('../src/js/ads.js');
+let had = purse(); assert(giftReady() && take(10) && !giftReady() && !take(30)); assert.equal(purse(), had + 10); assert(!adsOn() && giftsLeft() === 0); console.log('PASS the daily gift, and no ads outside the Play app');

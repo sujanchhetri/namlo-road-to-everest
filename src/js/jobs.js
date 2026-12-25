@@ -9,6 +9,7 @@ const PACE = [1.35, 1, .9];                      // time on Easy, Normal and Har
 export const jobsOf = i => JOBS.filter(j => j.world === i);
 export const limit = (j, rank = choice()) => Math.round(j.time * PACE[rank]);
 export const quick = (j, rank = choice()) => Math.round(j.fast * PACE[rank]);
+export const left = j => limit(j, game.rank) + game.more - game.time;   // seconds, in the run being played
 export const most = j => (j.kind === 'delivery' ? PAY + BONUS : EACH * j.lost.length);
 export const paid = j => extra['job:' + j.id] ?? 0;
 export const jobOpen = j => isDone(j.world);

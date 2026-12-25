@@ -2,6 +2,8 @@ package com.najusdigital.namlo.ads;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.webkit.WebView;
 import androidx.annotation.NonNull;
 import app.tauri.annotation.Command;
@@ -23,10 +25,12 @@ import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
 /** One rewarded ad at a time, only when the player asks for it. Every player gets ads that are fit for children. */
 @TauriPlugin
 public class AdsPlugin extends Plugin {
+    private static final long PATIENCE = 8000;   // milliseconds to look for an ad before saying that there is none
     private final Activity activity;
+    private final Handler clock = new Handler(Looper.getMainLooper());
     private RewardedAd ad;
     private Invoke waiting;          // the player has asked, and no answer has been sent yet
-    private boolean loading, ready, earned;
+    private boolean loading, ready, earned, showing;
 
     public AdsPlugin(@NonNull Activity activity) {
         super(activity);
@@ -51,7 +55,9 @@ public class AdsPlugin extends Plugin {
             if (waiting != null) { answer(invoke, false); return; }
             waiting = invoke;
             earned = false;
-            if (ad != null) show(); else if (!ready) finish(); else fetch();
+            if (ad != null) { show(); return; }
+            clock.postDelayed(() -> { if (waiting == invoke && !showing) finish(); }, PATIENCE);   // one that comes later is kept for next time
+            if (ready) fetch();
         });
     }
 
@@ -80,6 +86,7 @@ public class AdsPlugin extends Plugin {
     private void show() {
         RewardedAd now = ad;
         ad = null;
+        showing = true;
         now.setFullScreenContentCallback(new FullScreenContentCallback() {
             @Override
             public void onAdDismissedFullScreenContent() {
@@ -98,6 +105,7 @@ public class AdsPlugin extends Plugin {
     }
 
     private void finish() {
+        showing = false;
         if (waiting == null) return;
         answer(waiting, earned);
         waiting = null;
