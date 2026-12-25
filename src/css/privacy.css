@@ -1,0 +1,10 @@
+@font-face{font-family:Mukta;font-weight:500;font-display:swap;src:url(../fonts/mukta-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Mukta;font-weight:700;font-display:swap;src:url(../fonts/mukta-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Yatra One";font-weight:400;font-display:swap;src:url(../fonts/yatra-one-latin-400-normal.woff2) format("woff2")}
+:root{color-scheme:dark}
+body{margin:0;background:#3a1030;color:#fff3dc;font:500 18px/1.6 Mukta,system-ui,sans-serif}
+main{max-width:38em;margin:auto;padding:calc(24px + env(safe-area-inset-top,0px)) calc(20px + env(safe-area-inset-right,0px)) calc(48px + env(safe-area-inset-bottom,0px)) calc(20px + env(safe-area-inset-left,0px))}
+h1{font:400 42px/1.1 "Yatra One",Mukta,serif;margin:16px 0}
+h2{font-size:21px;margin:28px 0 0;color:#ffb21e}
+p{margin:8px 0}
+a{color:#ffb21e;overflow-wrap:anywhere}

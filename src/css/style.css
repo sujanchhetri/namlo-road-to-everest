@@ -38,6 +38,7 @@ kbd{display:inline-block;min-width:1.9em;padding:0 .45em;margin:0 1px;border-rad
 #alt,#third,#fourth{background:#3a1030d9;border-radius:16px;padding:12px 24px;font-weight:700;font-size:18px}
 @media(max-height:480px){#over.low h1{font-size:34px}#over.low p{margin:4px auto 12px}#art{padding:8px 22px}#fund{gap:4px 12px;margin-bottom:10px;padding:5px 14px;font-size:15px}#fund .track{flex-basis:60px}#powers{gap:4px}#powers svg{width:22px;height:22px}#over:not(.low,.atlas) h1{font-size:46px}#over:not(.low,.atlas){padding-top:52px}}
 #app:has(.atlas:not([hidden])) #pad{display:none}
+#privacy{position:absolute;top:calc(4px + var(--st));right:calc(8px + var(--sr));padding:10px 12px;color:inherit;font-size:15px;text-shadow:0 1px 4px #3a1030}#privacy:focus-visible{outline:3px solid #fff}
 #go:active{transform:translateY(4px);box-shadow:0 1px 0 #7d1428}
 #pad{display:none;justify-content:space-between;align-items:center;padding:14px calc(16px + var(--sr)) calc(20px + var(--sb)) calc(16px + var(--sl));background:repeating-linear-gradient(135deg,#ffffff0c 0 10px,#0000 10px 20px),var(--red);border-top:6px solid var(--marigold)}
 #pad div{display:flex;gap:12px}

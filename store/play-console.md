@@ -1,0 +1,93 @@
+# Google Play guide
+
+Rules checked on 25 December 2026.
+
+## 1. The upload key (once)
+
+Do this on your own computer. Never share the key file or its password with anyone, including in a chat. `keytool` comes with Java: install Temurin JDK 17 from adoptium.net if the command is not found.
+
+Windows, in PowerShell:
+
+    keytool -genkeypair -keystore "$HOME\namlo-upload.jks" -alias namlo -keyalg RSA -keysize 4096 -validity 10000
+
+macOS or Linux: the same, with `~/namlo-upload.jks`.
+
+It asks for a password (make a long one in your password manager; nothing shows as you type), then your name and so on. Type `yes` at the end. The alias must stay `namlo`.
+
+**Back it up** before going on: the `.jks` file in two places that are not this computer (say, a password manager attachment and an external drive), and the password in your password manager. Never put it in the repo.
+
+**Add it to GitHub.** Copy the key as text:
+
+    [Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\namlo-upload.jks")) | Set-Clipboard
+
+(macOS: `base64 -i ~/namlo-upload.jks | pbcopy`. Linux: `base64 -w0 ~/namlo-upload.jks`.)
+
+On GitHub: the repo, Settings, Secrets and variables, Actions, New repository secret.
+
+| Name | Value |
+| --- | --- |
+| `ANDROID_KEYSTORE` | paste the copied text |
+| `ANDROID_KEYSTORE_PASSWORD` | the password |
+
+Then copy something else, and clear the clipboard history (Windows key + V) if you use it.
+
+If the upload key is ever lost, Google can reset it for Play. Nothing can restore it for the APK on GitHub: players would have to uninstall first.
+
+## 2. Build the bundle
+
+Actions, Build apps, Run workflow, on `main`. When it finishes, download the `namlo-play` artifact and unzip it to get `Namlo-play.aab`. It is missing if the secrets are not set. The bundle is never added to the GitHub release.
+
+The versionCode comes from the version: major x 1,000,000 + minor x 1,000 + patch, so 0.8.1 is 8001. Play never accepts the same number twice, even for a test, so raise the version for every upload.
+
+## 3. Create the app
+
+Play Console, Create app. Name, language, Game and Free are in [listing.md](listing.md). Then work through the Dashboard's setup list.
+
+### App content answers
+
+| Section | Answer |
+| --- | --- |
+| Privacy policy | https://sujanchhetri.github.io/namlo-road-to-everest/privacy.html |
+| App access | All functionality is available without special access |
+| Ads | No, my app does not contain ads |
+| Advertising ID | No |
+| Government, financial, health, news | None of these |
+| Data safety: collects or shares required user data types? | No |
+
+Why Data safety is No: saves stay in the app's own storage, and nothing is sent to you or anyone else. Android's own backup goes to the player's Google account, not to you.
+
+### Content rating (IARC)
+
+Category: Game. Answer what the form asks, using these facts:
+
+| Topic | In the game |
+| --- | --- |
+| Violence | Yes, mild cartoon. You jump on animals to knock them out, and bosses have hit points. Nobody dies, and bosses walk away |
+| Blood, gore, realistic weapons | None. The red flecks when you are hit are pieces of the mask |
+| Fear | Mild: a masked dancer with fangs, falls and an avalanche |
+| Sexual content, bad language, drugs, alcohol, tobacco | None |
+| Gambling, or random items for money | None |
+| Purchases with real money | None. The rupees in the game are only a score |
+| Players talking to each other, sharing location or content | None |
+
+### Target audience
+
+Suggested: 9-12, 13-15, 16-17 and 18+. The cartoon look appeals to children, and Google judges that for itself whatever you tick. Choosing under 13 means following the Families policy. With no ads, data, purchases or chat, there is little in it that affects this game. It is your declaration, so tick only what you mean.
+
+## 4. Test, then release
+
+**Internal testing** (up to 100 people, no waiting). Testing, Internal testing, Create release. Keep Google's own signing key when it offers Play App Signing. Upload the `.aab`, paste the release notes, add your own Gmail to the testers, and install from the link. Check sound, touch buttons, both orientations, the Back gesture, Privacy policy, and that a checkpoint survives closing the app. Uninstall the GitHub APK first, because it has a different signature.
+
+**Closed testing.** Finish the store listing and App content first, because this one is reviewed. Create the release, choose countries, add testers by email list or Google Group, and send them the opt-in link.
+
+A personal account made after 13 November 2023 needs **at least 12 testers opted in for 14 days in a row**. Internal testers do not count. If someone leaves and you drop below 12, the run is broken, so ask 15 to 20 people. Ask them to really play, and keep notes of what they say and what you change: Google asks about it.
+
+**Production.** Dashboard, Apply for production. Answer the questions from your notes and wait for the review. Then create the production release with the newest bundle and choose countries.
+
+Older personal accounts and organisation accounts can skip the 12 testers.
+
+## 5. After release
+
+- Play and GitHub copies are signed differently, so one cannot update the other.
+- Android is starting to require that apps installed from outside Play are registered too: Brazil, Indonesia, Singapore and Thailand since 30 September 2026, everywhere in 2027. In Play Console, check Android developer verification, and register the key used for the GitHub APK as well.
+- From 1 February 2027 updates without 16 KB page support are refused, and the target API level rises each August. The build stops if the 16 KB check fails or the target is below 36. Raise that number in `apps.yml` when Google does.

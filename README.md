@@ -90,14 +90,16 @@ Modules need a local server, so opening the file directly will not work:
 
     src/
       index.html
+      privacy.html         the privacy policy, also linked from the title screen
       fonts/             bundled, so the game works offline
-      css/               style.css, and map.css for the world map
+      css/               style.css, map.css for the world map and privacy.css
       img/               world map pictures
       js/
         main.js          game flow and loop
         config.js        movement values and helpers
         state.js         the one shared game state
         save.js          best times and marigolds, finished worlds and saved checkpoints
+        privacy.js       shows the policy's outside link as text in the apps
         store.js         reads and writes the browser's storage
         difficulty.js    the three difficulty levels
         world.js         turns level data into live objects
@@ -143,11 +145,13 @@ Every push to `main` that changes `src/` deploys to GitHub Pages through `.githu
 | Windows | `.exe` installer |
 | macOS (Intel and Apple Silicon) | `.dmg` |
 | Linux | `.AppImage`, `.deb` |
-| Android | `.apk` |
+| Android | `.apk`, and a signed `.aab` for Google Play |
 
-Each run keeps its files under Artifacts. To make a release:
+Each run keeps its files under Artifacts. The `.aab` is made only when the signing secrets below are set, and stays out of GitHub releases. Google Play steps, answers, store text and graphics are in [`store/`](store/play-console.md).
 
-1. Raise the version in `src-tauri/tauri.conf.json`.
+To make a release:
+
+1. Raise the version in `src-tauri/tauri.conf.json`. Android's versionCode is worked out from it.
 2. Open Actions, Build apps, Run workflow, on `main`. It puts the files in a draft release named after the version.
 3. Open Releases, edit the draft and publish it. The Download link above then points to it.
 

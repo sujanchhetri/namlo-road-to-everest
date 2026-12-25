@@ -23,7 +23,7 @@ const ACTS = ['go', 'alt', 'third', 'fourth'];
 export function panel(title, text, ...acts) {     // up to four buttons, each [text, action]
   const first = game.mode === 'title';
   $('tip').classList.remove('on'); tip = '';
-  $('sub').hidden = !first; $('map').hidden = true;
+  $('sub').hidden = $('privacy').hidden = !first; $('map').hidden = true;
   $('ttl').textContent = title; $('msg').textContent = text; ACTS.forEach((id, i) => button(id, acts[i])); for (const k of ['mix', 'art', 'fund', 'diff', 'rank']) $(k).hidden = true;
   $('over').classList.toggle('low', game.mode === 'win' || game.mode === 'story'); $('over').classList.remove('atlas'); $('over').hidden = false;
 }
@@ -52,7 +52,7 @@ export const showMix = () => { $('mix').hidden = false; };
 export const mapShown = () => !$('over').hidden && !$('map').hidden;
 export function showMap(stops, pick, back, redraw, light) {
   panel('World map', '', [], ['Back', back]);
-  $('sub').hidden = true; clearHud();
+  $('sub').hidden = $('privacy').hidden = true; clearHud();
   showFund(); $('over').classList.add('atlas'); $('map').hidden = false;
   showDiff(redraw); drawMap(stops, pick, light);
 }
