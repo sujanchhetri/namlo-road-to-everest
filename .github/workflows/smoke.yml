@@ -2,8 +2,6 @@ name: Android smoke test
 
 # Opens the Play build, ads and code shrinking included, on an emulator and checks that it stays open.
 on:
-  push:
-    branches: [android-crash]
   workflow_dispatch:
 
 permissions:
