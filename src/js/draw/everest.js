@@ -103,7 +103,7 @@ export function avalanche() {
   x.globalAlpha = 1;
 }
 export function flakes() {                       // falling snow, thicker the higher you are
-  const k = clamp((-game.cam.y / T - 9) / 34, 0, 1), { W, H } = view, { cam, clock: t } = game, n = Math.round(90 * k), blow = 60 + 260 * k;
+  const k = game.level.data.look.snow ? .4 : clamp((-game.cam.y / T - 9) / 34, 0, 1), { W, H } = view, { cam, clock: t } = game, n = Math.round(90 * k), blow = 60 + 260 * k;
   for (let i = 0; i < n; i++) { const q = (((rnd(i) * (W + 60) + t * blow * (.6 + rnd(i + 5) * .6) - cam.x * .9) % (W + 60)) + W + 60) % (W + 60) - 30, y = (((rnd(i + 11) * (H + 40) + t * (40 + rnd(i) * 50) - cam.y * .9) % (H + 40)) + H + 40) % (H + 40) - 20; x.globalAlpha = .75; ell('#ffffff', cam.x + q, cam.y + y, 1.4 + rnd(i + 2) * 1.8); }
   x.globalAlpha = 1;
 }

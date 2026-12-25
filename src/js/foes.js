@@ -85,6 +85,9 @@ const brains = {
 };
 Object.assign(brains, {
   bat: (f, p, dt) => brains.pigeon(f, p, dt),
+  haans: (f, p, dt) => brains.pigeon(f, p, dt),
+  kasturi: (f, p, dt) => brains.naur(f, p, dt),
+  bhalu: (f, p, dt) => charger(f, p, dt, 255, .75),
   bagh(f, p, dt) {                                // tiger: two eyes in the grass, then one long pounce, then a rest
     f.home ??= f.y;
     const dx = p.x + 11 - f.x - f.w / 2;
@@ -117,7 +120,7 @@ Object.assign(brains, {
     } else if (f.t < 0) { f.s = 'graze'; f.t = .8; }
   },
 });
-const TOUGH = ['buffalo', 'tempo', 'kukur', 'yak', 'bagh'];               // stunned by a stomp, never knocked out
+const TOUGH = ['buffalo', 'tempo', 'kukur', 'yak', 'bagh', 'bhalu'];               // stunned by a stomp, never knocked out
 function charger(f, p, dt, speed, warn) {          // grazes, warns, then charges along its patch
   const mid = f.w / 2, near = abs(p.x - f.x - mid) < 230 && abs(p.y + p.h - f.y - f.h) < 90;
   if (f.s === 'graze' && near && f.t < 0) { f.s = 'warn'; f.t = warn; f.d = sign(p.x + 11 - f.x - mid) || 1; }
@@ -132,8 +135,11 @@ function ram(f, p) {                              // knocked aside by the rhino 
   sfx('slam'); burst(f.x + f.w / 2, f.y + f.h / 2, '#fff3dc', 10, 220);
   knock(f, p.f * 260);
 }
+export function shockwave(p) {                    // a dive lands: everything close by on the ground is knocked over
+  for (const f of game.foes) if (f.on && !f.out && f.s !== 'dizzy' && abs(f.x + f.w / 2 - p.x - 11) < 85 && abs(f.y + f.h - p.y - p.h) < 40) knock(f, sign(f.x - p.x) * 200);
+}
 function stomp(f, p) {
-  p.leap = 1; p.vy = key.j ? -MOVE.jump : -430; p.cut = 0; p.hook = null; p.a.sq = -.2;
+  p.leap = 1; p.dive = 0; p.vy = key.j ? -MOVE.jump : -430; p.cut = 0; p.hook = null; p.a.sq = -.2;
   sfx('stomp'); burst(f.x + f.w / 2, f.y, '#fff3dc', 8);
   if (f.s !== 'roll') knock(f, p.f * 90); else label(f.x + 23, f.y - 12, 'Wait until it opens', .9);
 }
@@ -148,8 +154,8 @@ function updateRocks(p, dt) {
   for (const r of game.rocks) {
     r.vy += MOVE.gravity * .7 * dt; r.x += r.vx * dt; r.a += (r.vx * dt) / 15; r.y += r.vy * dt;
     for (const s of game.level.solids) if (hit(r, s) && r.y + r.h - s.y < 24) { if (r.vy > 200) { dust(r.x, s.y, -1); dust(r.x + 30, s.y, 1); r.vy *= -.25; } else r.vy = 0; r.y = s.y - r.h; }
-    if (hit({ x: p.x + 3, y: p.y + 2, w: 16, h: 34 }, { x: r.x + 4, y: r.y + 4, w: 22, h: 24 })) { if (p.dash > 0) { r.dead = 1; sfx('slam'); burst(r.x + 15, r.y + 15, '#8d8078', 16); } else hurt(0, -1); }
-    if (r.x < r0.stop * T) { r.dead = 1; burst(r.x + 15, r.y + 15, '#8d8078', 12); }
+    if (hit({ x: p.x + 3, y: p.y + 2, w: 16, h: 34 }, { x: r.x + 4, y: r.y + 4, w: 22, h: 24 })) { if (p.dash > 0) { r.dead = 1; sfx('slam'); burst(r.x + 15, r.y + 15, r0?.snow ? '#ffffff' : '#8d8078', 16); } else hurt(0, -1); }
+    if (r.x < r0.stop * T) { r.dead = 1; burst(r.x + 15, r.y + 15, r0.snow ? '#ffffff' : '#8d8078', 12); }
   }
   game.rocks = game.rocks.filter(r => !r.dead);
 }
@@ -166,7 +172,7 @@ export function updateFoes(dt) {
   for (const f of game.fruit) {
     f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 900 * dt;
     if (hit(p, f)) { f.dead = 1; hurt(0, sign(f.vx)); }
-    if (game.level.solids.some(s => hit(f, s))) { f.dead = 1; burst(f.x, f.y, '#9cc04a', 6, 90); }
+    if (game.level.solids.some(s => hit(f, s))) { f.dead = 1; burst(f.x, f.y, f.feather ? '#2fb0a0' : '#9cc04a', 6, 90); }
   }
   game.fruit = game.fruit.filter(f => !f.dead && f.y < game.level.water);
   updateRocks(p, dt);

@@ -8,8 +8,9 @@ import { gaida } from './bosses/gaida.js';
 import { lakhey } from './bosses/lakhey.js';
 import { chituwa, mark } from './bosses/chituwa.js';
 import { habre } from './bosses/habre.js';
+import { danphe, shadow } from './bosses/danphe.js';
 const { sin, abs } = Math;
-const figures = { bandar, gaida, lakhey, chituwa, habre };
+const figures = { bandar, gaida, lakhey, chituwa, habre, danphe };
 
 let shut = 0;
 function gate(px, ground) {                      // bamboo poles that rise from the ground
@@ -33,7 +34,7 @@ export function boss(see) {
   for (const g of [b.lo - 10, b.hi + 10]) if (see(g)) gate(g, b.ground);
   if (!b.on || !see(b.x, b.w)) return;
   for (const w of b.waves) wave(w);
-  if (b.kind === 'chituwa') mark(b);
+  if (b.kind === 'chituwa') mark(b); else if (b.kind === 'danphe') shadow(b);
   const cx = b.x + b.w / 2;
   if (!b.beaten && !b.hidden) { const k = clamp(1 - (b.ground - b.y - b.h) / 260, .4, 1); ell('#3a103033', cx, b.ground + 1, b.w * .53 * k, 4 * k); }
   lit(cx - 150, b.y + b.h - 150, 300, 176, () => {

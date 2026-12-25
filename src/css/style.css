@@ -46,7 +46,7 @@ kbd{display:inline-block;min-width:1.9em;padding:0 .45em;margin:0 1px;border-rad
 #pad button svg{width:30px;height:30px;display:block;margin:auto;pointer-events:none}
 #pad button.d{transform:translateY(4px);box-shadow:0 1px 0 #1d0618;background:#5c1c4c}
 #pad #bJ{border-radius:50%;width:84px;height:84px;background:var(--marigold);color:var(--deep);font-size:18px}
-#pad #bJ.d{background:#ffd27a}#pad #bH{align-self:center}#pad #hc{flex-direction:column;justify-content:center}#pad #bC:not([hidden]),#pad #bC:not([hidden])+#bH{height:60px}#pad .hint{outline:4px solid var(--cream);animation:hint 1s infinite alternate}@keyframes hint{to{outline-color:#fff3dc33}}
+#pad #bJ.d{background:#ffd27a}#pad #bH{align-self:center}#pad #hc,#pad #jc{flex-direction:column;justify-content:center;align-items:center}#pad #bD{height:52px}#pad #bC:not([hidden]),#pad #bC:not([hidden])+#bH{height:60px}#pad .hint{outline:4px solid var(--cream);animation:hint 1s infinite alternate}@keyframes hint{to{outline-color:#fff3dc33}}
 @media(pointer:coarse){#pad{display:flex}}
 @media(pointer:coarse) and (orientation:landscape){#pad{position:absolute;inset:auto 0 0;background:none;border:0;pointer-events:none;opacity:.8}#pad button{pointer-events:auto}#app:has(#over:not([hidden])) #pad{display:none}}
 @media(pointer:coarse) and (orientation:portrait){#pad{min-height:26vh}}

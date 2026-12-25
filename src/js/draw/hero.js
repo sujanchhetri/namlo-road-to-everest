@@ -29,6 +29,7 @@ function pose(p) { // foot and hand targets, relative to feet at 0,0, facing rig
   if (p.hook) { const k = clamp(p.vx / 420, -1, 1) * p.f; return { bob: 0, feet: [[-7 - k * 5, -5, .5], [-2 - k * 8, -2, .5]], hands: [[7, -48], [4, -44]] }; }
   if (p.wall && !p.g) { const c = sin(t * 9) * (p.vy < 0 ? 3 : 0); return { bob: 0, feet: [[8, -5 + c, -1], [7, -15 - c, -1]], hands: [[12, -39 - c], [12, -31 + c]] }; }
   if (p.dash > 0) return { bob: 3, feet: [[-13, -2, .8], [9, -3, -.2]], hands: [[-10, -26], [13, -26]] };
+  if (p.dive) return { bob: 0, feet: [[-4, -12, .9], [3, -9, .7]], hands: [[-14, -45], [15, -45]] };
   if (p.glide) { const c = sin(t * 7) * 1.5; return { bob: 0, feet: [[-7, -4, .7], [1, -2, .5]], hands: [[-13, -41 + c], [15, -41 - c]] }; }
   if (!p.g) {
     const k = clamp(p.vy / 420, -1, 1), u = (k + 1) / 2, fl = sin(t * 24) * 2.5 * Math.max(0, k);
@@ -82,6 +83,7 @@ export function hero() {
   const cx = p.x + 11, by = p.y + 38, q = pose(p), win = game.mode === 'win', b = q.bob * 1.2;
   if (win) { const j = abs(sin(t * 6)); q.hands = [[-9, -46 - j * 3], [11, -47 - j * 3]]; }
   if (p.hook) line('#e8d3a0', 2.6, p.hook.x, p.hook.y + 6, cx + p.f * 4, p.y - 20);
+  if (p.dive) for (let i = 1; i < 5; i++) { x.globalAlpha = .34 - i * .06; ell(i % 2 ? '#2fb0a0' : '#5a78e0', cx, by - 34 - i * 17, 11 - i, 17); x.globalAlpha = 1; }
   if (p.tea > 0 || p.dash > 0) for (let i = 1; i < 4; i++) { x.globalAlpha = .15; ell('#ffb21e', cx - p.f * i * 11, by - 28, 10, 24); x.globalAlpha = 1; }
   if (p.g) { ell('#1d0a2830', cx - 2, by + 1, 19, 3.4); ell('#1d0a2840', cx, by + .6, 11, 2.2); }
 
@@ -115,6 +117,7 @@ export function hero() {
     face(0, -8, { skin: ['#a8683f', '#d3936a', '#eab58c'], blink: t % 3.4 < .11 || a.hurt, mouth: win || p.hook ? 'open' : !p.g && p.vy > 200 ? 'oh' : '', hair: '#1d1416' });
     line('#8a6a3c', 3, -6.8, -2.6, -5.6, -9.6, -.6, -13, 5, -12.4); line('#ead6a6', 2, -6.8, -2.8, -5.6, -9.6, -.6, -13, 5, -12.4);                              // namlo strap
     topi(0, -8, ['#7d1626', '#c0283a', '#e05560'], true);
+    if (has('dive')) { ell('#1f5fa8', -5, -21, 2.6, 7, -.5); ell('#2fb0a0', -5.2, -21, 1.3, 5, -.5); ell('#ffb21e', -7.6, -26, 1.8); }                              // a feather from Rara
     x.restore();
   });
 

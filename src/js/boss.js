@@ -12,9 +12,10 @@ import gaida from './bosses/gaida.js';
 import lakhey from './bosses/lakhey.js';
 import chituwa from './bosses/chituwa.js';
 import habre from './bosses/habre.js';
+import danphe from './bosses/danphe.js';
 const { sign } = Math;
 
-const kinds = { bandar, gaida, lakhey, chituwa, habre };
+const kinds = { bandar, gaida, lakhey, chituwa, habre, danphe };
 const WAVE = 215;                                // shockwave speed
 export const fighting = b => !!b && b.s !== 'wait' && !b.beaten;
 
@@ -25,7 +26,7 @@ const shared = {
 };
 
 function stomped(b, p, kind) {
-  p.leap = 1; p.vy = key.j ? -MOVE.jump : -430; p.cut = 0; p.a.sq = -.2;
+  p.leap = 1; p.dive = 0; p.vy = key.j ? -MOVE.jump : -430; p.cut = 0; p.a.sq = -.2;
   if (b.s !== 'dizzy') { sfx('hook'); if (b.s !== 'hit' && !b.retreat) label(p.x + 11, p.y - 16, 'Wait until he is dizzy', .9); return; }
   b.hp--; b.sq = .4; sfx('stomp'); shake(.15);
   burst(b.x + b.w / 2, b.y + 10, '#ffb21e', 16, 220, 1);

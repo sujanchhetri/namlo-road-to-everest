@@ -5,7 +5,7 @@ import { sheet } from './stages.js';
 import { sfx } from './audio.js';
 import { picture } from './draw/icons.js';
 const $ = i => document.getElementById(i), NS = 'http://www.w3.org/2000/svg';
-const WIDE = [[9, 72], [24, 36], [40, 70], [56, 38], [72, 66], [88, 26]], TALL = [[25, 88], [72, 75], [27, 61], [72, 46], [28, 31], [62, 13]];   // centres, in percent
+const WIDE = [[7.5, 72], [20.5, 36], [34.5, 72], [48.5, 38], [62.5, 72], [76, 42], [91, 25]], TALL = [[25, 90], [72, 78.5], [27, 66.5], [72, 54.5], [28, 42.5], [70, 30], [34, 12]];   // centres, in percent
 const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="4.5" y="11" width="15" height="10" rx="2.5" fill="currentColor"/></svg>';
 const MARIGOLD = document.querySelector('#hud .gold svg').outerHTML;
 export const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };

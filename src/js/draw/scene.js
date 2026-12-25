@@ -16,6 +16,8 @@ import * as B from './blocks.js';
 import * as E from './everest.js';
 import * as I from './ilam.js';
 import { ilam } from './backdrops/ilam.js';
+import * as R from './rara.js';
+import { rara } from './backdrops/rara.js';
 import * as X from './extras.js';
 import { behind, weather } from './weather.js';
 import { winds } from './wind.js';
@@ -25,16 +27,17 @@ import { boss } from './boss.js';
 import { people } from './people.js';
 import { hero } from './hero.js';
 
-const backdrops = { pokhara, chitwan, kathmandu, mustang, ilam, solu, everest };
+const backdrops = { pokhara, chitwan, kathmandu, mustang, ilam, rara, solu, everest };
 const props = { house: S.house, tree: S.tree, pagoda: S.pagoda, hut: J.hut, simal: J.simal, sal: J.sal, reeds: J.reeds, machan: J.machan,
   temple: C.temple, shikhara: C.shikhara, swayambhu: C.swayambhu, chaitya: C.chaitya, lamps: C.lamps, stall: C.stall, pokhari: C.pokhari,
   loHouse: M.loHouse, chorten: M.chorten, mani: M.mani, poplar: M.poplar, darchog: M.darchog, caves: M.caves, crag: M.crag, gompa: M.gompa, gate: M.gate,
   paddy: B.paddy, falls: B.falls, dharahara: B.dharahara, hermit: B.hermit, nook: B.nook,
   tent: E.tent, icecave: E.icecave, cairn: E.cairn, cairnTall: E.cairnTall,
   tea: I.tea, rhodo: I.rhodo, bamboo: I.bamboo, stalk: I.stalk, pylon: I.pylon, antu: I.antu,
-  torch: X.torch, fireflies: X.fireflies, butter: X.butter };
-const planks = { bough: B.bough, balcony: B.balcony, ladder: E.ladder, span: E.span, shed: X.shed };
-const terrain = { snow: E.snow, ice: E.ice, rock: E.rock };   // ledges with a look of their own
+  torch: X.torch, fireflies: X.fireflies, butter: X.butter,
+  pine: R.pine, pineTall: R.pineTall, cabin: R.cabin, temple2: R.temple2, nest: R.nest };
+const planks = { bough: B.bough, balcony: B.balcony, ladder: E.ladder, span: E.span, shed: X.shed, pine: R.bough, mirror: R.mirrored };
+const terrain = { snow: E.snow, ice: E.ice, rock: E.rock, frozen: R.frozen };   // ledges with a look of their own
 
 function summit(f, up) {                         // the flag at the end of every world; on Everest the khada goes up with it
   const a = f.x * T, b = f.y * T, t = game.clock;
@@ -49,7 +52,7 @@ export function draw() {
   x.translate(-Math.round((cam.x + jolt) * s) / s, -Math.round(cam.y * s) / s);
   const see = (a, w = 0) => a + w > cam.x - 180 && a < cam.x + view.W + 180;
 
-  S.lake(); X.halls(see);
+  S.lake(); R.mirror(see); X.halls(see);
   for (const [kind, a, g, k] of d.scenery) if (see(a * T)) props[kind](a * T, g * T, k);
   for (const [a, g, h] of d.poles ?? []) line('#5b3a35', 4, a * T, g * T, a * T, (g - h) * T);
   const c = d.cable;
@@ -68,12 +71,13 @@ export function draw() {
   for (const a of L.awnings) if (see(a.x, a.w)) (d.look.spring ? I.spring : C.awning)(a);
   for (const b of L.belts) if (see(b.x, b.w)) (b.style === 'mud' ? X.mud : I.belt)(b);
   for (const l of L.ledges) if (see(l.x, l.w)) (planks[l.style] ?? S.ledge)(l);
+  R.phantoms(see);
   for (const b of L.boats) if (see(b.x, b.w)) b.tuin ? M.tuin(b, S.bobAt(b)) : b.rath ? C.rath(b) : b.elephant ? J.elephant(b, S.bobAt(b)) : S.boat(b);
   for (const i of game.items) if (i.on && see(i.x)) S.item(i);
   B.cover(); B.blocks(see, true); B.bees(see);
   people(see); X.lost(see); boss(see); foes(see); if (d.look.cave) X.drips(); else E.icicles(see); winds(see);
   x.save(); if (p.ride?.boat) x.translate(0, S.bobAt(p.ride)); hero(); x.restore();
-  E.avalanche(); I.mists(see); if (d.look.backdrop === 'everest') E.flakes();
+  E.avalanche(); I.mists(see); if (d.look.backdrop === 'everest' || d.look.snow && !d.look.still) E.flakes();
   weather();
 
   for (const b of game.bits) { x.globalAlpha = clamp(b.t * 2, 0, b.puff ? .6 : 1); if (b.petal) ell(b.c, b.x, b.y, b.r * 1.3, b.r * .7, b.a); else ell(b.c, b.x, b.y, b.r); }

@@ -7,17 +7,19 @@ import { growIcicles, setSlide } from './hazards.js';
 const many = v => (v === undefined ? [] : [].concat(v));          // one, several or none
 
 const FOE_SIZE = { monkey: { w: 28, h: 30 }, buffalo: { w: 62, h: 40 }, boar: { w: 46, h: 30 }, croc: { w: 34, h: 66 }, pigeon: { w: 28, h: 22 }, tempo: { w: 72, h: 50 },
-  naur: { w: 38, h: 34 }, giddha: { w: 46, h: 24 }, kukur: { w: 50, h: 34 }, yak: { w: 68, h: 46 }, juka: { w: 30, h: 14 }, salak: { w: 46, h: 28 }, bagh: { w: 64, h: 36 }, bat: { w: 26, h: 18 } };
-const SMASH = ['boulder', 'crate', 'serac'];              // blocks the rhino charge breaks
+  naur: { w: 38, h: 34 }, giddha: { w: 46, h: 24 }, kukur: { w: 50, h: 34 }, yak: { w: 68, h: 46 }, juka: { w: 30, h: 14 }, salak: { w: 46, h: 28 }, bagh: { w: 64, h: 36 }, bat: { w: 26, h: 18 },
+  kasturi: { w: 34, h: 32 }, bhalu: { w: 58, h: 38 }, haans: { w: 34, h: 24 } };
+const SMASH = ['boulder', 'crate', 'serac'];
+const CRUST = ['crust'];                          // and the ones that a dive breaks              // blocks the rhino charge breaks
 const SLICK = ['garden', 'cave', 'ice', 'serac', 'roof', 'moss', 'door'];                // too smooth to climb
-const BOSS_SIZE = { bandar: { w: 64, h: 62 }, gaida: { w: 108, h: 68 }, lakhey: { w: 58, h: 70 }, chituwa: { w: 88, h: 46 }, habre: { w: 60, h: 46 } };
+const BOSS_SIZE = { bandar: { w: 64, h: 62 }, gaida: { w: 108, h: 68 }, lakhey: { w: 58, h: 70 }, chituwa: { w: 88, h: 46 }, habre: { w: 60, h: 46 }, danphe: { w: 88, h: 62 } };
 
 // Every part of a level below solids and camps is optional.
 export function loadLevel(d) {
   const L = {
     data: d, width: d.width * T, water: d.water * T, finish: d.finish * T,
     solids: d.solids.map(([x, w, y, style]) => ({ style, slick: SLICK.includes(style), x: x * T, y: y * T, w: w * T, h: (24 - y) * T })),
-    blocks: (d.blocks ?? []).map(([x, y, w, h, style, id]) => ({ block: 1, style, id, k: 0, y0: y * T, smash: SMASH.includes(style), slick: SLICK.includes(style), x: x * T, y: y * T, w: w * T, h: h * T })),
+    blocks: (d.blocks ?? []).map(([x, y, w, h, style, id]) => ({ block: 1, style, id, k: 0, y0: y * T, smash: SMASH.includes(style), crust: CRUST.includes(style), slick: SLICK.includes(style), x: x * T, y: y * T, w: w * T, h: h * T })),
     bees: (d.bees ?? []).map(([x, y, w, h]) => ({ x: x * T, y: y * T, w: w * T, h: h * T })),
     ledges: (d.ledges ?? []).map(([x, y, w, legs, style]) => ({ style, x: x * T, y: y * T, w: w * T, h: 12, legs: legs * T || (y > 11 ? 80 : 96) })),
     awnings: (d.awnings ?? []).map(([x, y, w]) => ({ awning: 1, x: x * T, y: y * T, w: w * T, h: 12, k: 0 })),
@@ -31,7 +33,7 @@ export function loadLevel(d) {
     camps: d.camps.map(([x, y]) => ({ x: x * T, y: y * T })),
   };
   L.ground = L.solids;                           // blocks join the solids on reset, and leave them when smashed
-  L.secret = d.secret && { cave: d.secret.cave, seen: 0, areas: d.secret.areas.map(([x, y, w, h]) => ({ x: x * T, y: y * T, w: w * T, h: h * T })) };
+  L.secret = d.secret && { cave: d.secret.cave, style: d.secret.style, seen: 0, areas: d.secret.areas.map(([x, y, w, h]) => ({ x: x * T, y: y * T, w: w * T, h: h * T })) };
   L.oneWay = [...L.ledges, ...L.awnings, ...L.boats, ...L.belts, ...L.planks];
   game.level = L;
 }
@@ -64,7 +66,7 @@ export function spawn() {
     load: +(c.x > game.level.data.carry?.x * T),    // someone in the doko
     x: c.x + 30, y: c.y - 38, w: 22, h: 38, vx: 0, vy: 0, f: 1, g: 0, ride: null,
     coy: 0, buf: 0, wall: 0, wd: 0, wt: 0, lock: 0, inv: 1, tea: 0, cut: 0, run: 0,
-    hook: null, L: 0, last: null, lt: 0, leap: 1, dash: 0, rest: 0, glide: 0,
+    hook: null, L: 0, last: null, lt: 0, leap: 1, dash: 0, rest: 0, glide: 0, dive: 0, icy: 0,
     a: { face: 1, lean: 0, sq: 0, sway: 0, swayV: 0, air: 0, skid: 0, hurt: 0, speed: 0, dust: 0 }, // animation only
   };
 }

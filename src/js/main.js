@@ -35,7 +35,7 @@ function moveCamera(dt) {
   const { p, cam, level, boss: b } = game, { W, H } = view;
   let tx = p.x - W * (game.mode === 'title' ? .5 : .4) + clamp(p.vx * .16, -50, 60);
   if (fighting(b)) tx = clamp((p.x + b.x + b.w / 2 - W) / 2, p.x - W + 90, p.x - 70);   // keep both in view
-  const ty = Math.min(p.y - H * .56, 17 * T - H);
+  const ty = level.data.mirror ? Math.min(p.y - 70, 17 * T - H) : Math.min(p.y - H * .56, 17 * T - H);   // the mirror lake stays in view
   cam.x += (clamp(tx, -4 * T, level.width - W) - cam.x) * ease(dt, 5);
   cam.y += (ty - cam.y) * ease(dt, p.g ? 5 : 3.5);
 }
@@ -122,7 +122,7 @@ function win() {
     `${result} ${saved}`, ...onward, map)), next ? 2600 : 5200);
 }
 function help() {
-  const more = [has('leap') && 'Jump again in the air.', has('charge') && `${coarse ? 'Charge' : 'C or L'} to dash.`, has('coat') && 'Hold Jump to glide.', has('cling') && 'Hold towards a wall to cling.'];
+  const more = [has('leap') && 'Jump again in the air.', has('charge') && `${coarse ? 'Charge' : 'C or L'} to dash.`, has('coat') && 'Hold Jump to glide.', has('cling') && 'Hold towards a wall to cling.', has('dive') && `${coarse ? 'Dive' : 'Down or S'} in the air to dive.`];
   return [coarse ? 'Hold Hook near a ring to swing.' : 'Arrow keys or A/D to run, Space to jump, X or Shift to hook.', ...more].filter(Boolean).join(' ');
 }
 function pausePanel(text = `${help()} ${game.world < 0 ? '' : game.camp ? 'Your checkpoint is saved, so you can leave and carry on later.' : 'Reach a checkpoint to save your place.'}`) {

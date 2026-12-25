@@ -35,6 +35,13 @@ export const PLACES = {
     { id: 'red-panda', camp: 13, name: 'The red panda', text: 'Called habre in Nepali. It lives mostly on bamboo, and stands up on two legs with its arms in the air when it is frightened.' },
     { id: 'sandakpur', name: 'Sunrise from Sandakpur', text: 'From this ridge at 3,636 metres you can see Kanchenjunga, Everest, Lhotse and Makalu: four of the five highest mountains in the world.' },
   ],
+  rara: [
+    { id: 'rara', camp: 3, name: 'Rara Lake', text: 'The biggest lake in Nepal, 2,990 metres up and 167 metres deep. It lies in Rara National Park, the smallest national park in the country.' },
+    { id: 'blue-pine', camp: 7, name: 'The blue pine forest', text: 'Blue pine covers most of the hills around the lake, mixed with spruce, juniper and rhododendron.' },
+    { id: 'sinja', camp: 9, name: 'The Sinja valley', text: 'South of Rara, in Jumla. It held the capital of the Khasa kingdom between the 12th and 14th centuries, and the Nepali language is said to come from here.' },
+    { id: 'danphe', name: 'The danphe', text: 'The Himalayan monal, national bird of Nepal. Only the male shines in all these colours. With its strong curved beak it digs for roots, even through snow.' },
+    { id: 'murma', name: 'Murma Top', text: 'A viewpoint about 3,630 metres up. From here the whole lake lies below you, blue in the middle of its forest.' },
+  ],
   everest: [
     { id: 'base-camp', camp: 3, name: 'Everest Base Camp', text: 'A village of tents on the Khumbu Glacier, about 5,364 metres up. It is put up every spring and taken away again.' },
     { id: 'icefall', camp: 4, name: 'The Khumbu Icefall', text: 'A frozen river that never stops moving. Sherpa teams known as the Icefall Doctors fix the ladders and ropes through it each season.' },

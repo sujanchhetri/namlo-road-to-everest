@@ -14,6 +14,9 @@ import chituwa from './mustang-ridge.js';
 import ilam from './ilam.js';
 import hail from './ilam-hail.js';
 import habre from './ilam-grove.js';
+import rara from './rara.js';
+import mirror from './rara-mirror.js';
+import danphe from './rara-ridge.js';
 import everest from './everest.js';
 import whiteout from './everest-whiteout.js';
 import summit from './everest-summit.js';
@@ -21,5 +24,6 @@ import summit from './everest-summit.js';
 const world = (first, ...rest) => Object.assign(first, { stages: [first, ...rest.map((s, i) => ({ ...s, id: `${first.id}-${i + 2}`, look: { ...first.look, ...s.look }, music: s.music ?? first.music }))] });
 export const worlds = [
   world(pokhara, monsoon, bandar), world(chitwan, night, gaida), world(kathmandu, kites, lakhey),
-  world(mustang, caves, chituwa), world(ilam, hail, habre), world(everest, whiteout, summit),
+  world(mustang, caves, chituwa), world(ilam, hail, habre),
+  world(rara, mirror, danphe), world(everest, whiteout, summit),
 ];

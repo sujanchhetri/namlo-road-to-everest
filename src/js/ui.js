@@ -58,7 +58,7 @@ export function showMap(stops, pick, back, redraw, gallery, light) {
 }
 export function closePanel() {
   $('over').hidden = true; $('hud').hidden = false;
-  $('hud').classList.toggle('practice', !!game.level.data.practice); $('ready').hidden = !game.level.data.practice; $('bC').hidden = !has('charge');
+  $('hud').classList.toggle('practice', !!game.level.data.practice); $('ready').hidden = !game.level.data.practice; $('bC').hidden = !has('charge'); $('bD').hidden = !has('dive');
 }
 const rich = s => s.replace(/\{(.+?)\}/g, '<kbd>$1</kbd>');   // {X} in a tip is a key
 function bossBar() {

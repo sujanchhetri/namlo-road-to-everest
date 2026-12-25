@@ -1,6 +1,7 @@
 // Monkeys, buffalo, boar, crocodiles, pigeons, tempos, blue sheep, vultures, chained dogs, yaks, fruit and rocks.
 import { TAU, ease } from '../config.js';
 import { game } from '../state.js';
+import { feather, snowball } from './rara.js';
 import { x, poly, ell, rect, line, limb, stride, lit } from './canvas.js';
 const { sin, cos } = Math;
 
@@ -216,9 +217,37 @@ function bat(f) {
   for (const [d, c] of [[-1, '#3a2434'], [1, '#54364a']]) { x.fillStyle = c; x.beginPath(); x.moveTo(0, -2); x.quadraticCurveTo(d * 9, -8 - w, d * 20, -3 - w); x.quadraticCurveTo(d * 16, 1 - w * .4, d * 13, 3 - w * .5); x.quadraticCurveTo(d * 9, 0, d * 6, 5); x.quadraticCurveTo(d * 3, 2, 0, 5); x.fill(); }
   ell('#6b4458', 0, 1, 5, 6.4); ell('#7d5468', 2, -5, 4.6); poly('#7d5468', -1, -8, 0, -14, 2.4, -8.6); poly('#7d5468', 3, -8.6, 6, -13, 6, -7); ell('#ffb06a', 3, -5.4, 1.2); ell('#ffb06a', 5.6, -5.4, 1.1); x.restore();
 }
-const draws = { bagh, bat, yak, monkey, buffalo, boar, croc, pigeon, tempo, naur, giddha, kukur, juka, salak };
+function bhalu(f) {                               // a Himalayan black bear, with a pale crescent on its chest
+  const t = game.clock, ch = f.s === 'charge', up = f.s === 'warn' ? 1 : 0, g = f.gait / 80, b = ch ? -Math.abs(sin(g * TAU)) * 3 : sin(t * 2) * .5, K = '#1c1a22', D = '#34313c';
+  x.save(); x.translate(f.x + 29, f.y + 38); ell('#1d0a2838', 0, 1, 31, 3.6); x.scale(f.d, 1);
+  if (up) {                                      // stands and roars
+    line(K, 12, -7, -20, -9, -4); line(K, 12, 7, -20, 9, -4); ell(K, 0, -36, 18, 24); ell(D, -5, -42, 9, 15); const w = sin(t * 22) * 2; line(K, 10, -11, -48, -23, -56 + w); line(K, 10, 11, -48, 24, -58 - w); for (const q of [-25, 25]) for (let i = -1; i < 2; i++) line('#e8dcc8', 1.6, q + i * 3, -60, q + i * 3.6, -66);
+    x.strokeStyle = '#f0dcb0'; x.lineWidth = 5; x.beginPath(); x.moveTo(-10, -52); x.quadraticCurveTo(1, -40, 12, -52); x.stroke(); x.translate(3, -64);
+  } else {
+    const leg = (c, a, ph) => { const s = ch ? stride(ph, 12, 8) : [0, 0], e = limb(c, 9, a, -18 + b, a + s[0], s[1] - 3, 8.6, 8.6, 1); ell(c, e[0] + 2, e[1] + 1, 6, 3.4); };
+    leg('#111018', -13, g + .55); leg('#111018', 16, g + .1); ell(K, -2, -22 + b, 27, 15); ell(K, 12, -26 + b, 15, 13); ell(D, -5, -30 + b, 17, 5.4); leg(K, -19, g); leg(K, 10, g + .65);
+    x.translate(27, -25 + b + (f.s === 'graze' ? 5 + sin(t * 3) * 1.4 : 0)); line('#f0dcb0', 3.4, -9, 10, -3, 13);
+  }
+  ell(K, -7, -9, 4.4); ell(K, 5, -10, 4.4); ell('#6d5a5c', -7, -9, 2); ell(K, 0, 0, 12, 10.6); ell(D, -3, -4, 6, 3.6); ell('#b08a5c', 9, 3, 6.6, 5); ell('#120c10', 13.4, .6, 2.6, 2);
+  if (up || ch) { ell('#7a1f2c', 9, 6, 4, 2.6); poly('#fff', 6.6, 4.6, 8.4, 4.6, 7.6, 7.6); poly('#fff', 10, 4.6, 11.8, 4.6, 11, 7.6); }
+  if (f.s === 'dizzy') { line('#fff3dc', 1.6, 1, -5, 5, -1); line('#fff3dc', 1.6, 5, -5, 1, -1); for (let i = 0; i < 3; i++) ell('#ffb21e', cos(t * 5 + i * 2.1) * 16, -18 + sin(t * 5 + i * 2.1) * 4, 3); } else { ell(f.s === 'graze' ? '#fff' : '#ffcf4a', 3, -3, 2.3); ell('#120c10', 3.7, -2.9, 1.2); }
+  x.restore();
+}
+function kasturi(f) {                             // a musk deer: no antlers, big ears and two small tusks
+  const t = game.clock, air = !f.out && f.y < (f.home ?? f.y) - 1, k = air ? 1 : 0, br = air ? 0 : sin(t * 3) * .5; x.save(); x.translate(f.x + 17, f.y + 32); if (f.out) { x.translate(0, -14); x.rotate(f.spin * f.d); x.translate(0, 14); } else if (!air) ell('#1d0a2838', 0, 1, 17, 2.6); x.scale(f.d, 1);
+  const leg = (c, a, d) => { line(c, 3.2, a, -14, a + d * .4, -7, a + d, -1); ell('#1c1410', a + d + .6, -.8, 2, 1.4); };
+  leg('#4a3426', -8, -9 * k); leg('#4a3426', 8, 9 * k); ell('#7d5c40', 0, -18 + br, 14, 7.4, -.1 - k * .12); ell('#94704e', -3, -21 + br, 10, 3.6); for (let i = 0; i < 5; i++) ell('#c9a880', -8 + i * 4, -20 + (i % 2) * 3 + br, 1.3); ell('#e8dcc8', -13.4, -18 + br, 3, 3.6); leg('#6d4e36', -10, -11 * k); leg('#6d4e36', 10, 11 * k);
+  line('#7d5c40', 6.4, 9, -20 + br, 14, -28 + br); ell('#94704e', 16, -30 + br, 7, 5, .3); ell('#4a3426', 21.6, -28.4 + br, 2, 1.7); for (const [q, r] of [[10, -.5], [14.6, -.1]]) { x.save(); x.translate(q, -34 + br); x.rotate(r + sin(t * 4 + f.a) * .1); ell('#6d4e36', 0, -5, 2.8, 7); ell('#d8a898', .4, -4.6, 1.4, 4.6); x.restore(); }
+  line('#fffaf0', 1.7, 18.6, -26 + br, 18, -21.4 + br); if (f.out) line('#1c1410', 1.4, 14, -32, 18, -30); else { ell('#1c1410', 16.6, -31 + br, 1.7); ell('#fff', 17.1, -31.6 + br, .6); } x.restore();
+}
+function haans(f) {                               // a bar-headed goose, which crosses the Himalaya twice a year
+  const t = game.clock, w = f.out ? 9 : sin(t * 10 + f.a) * 13; x.save(); x.translate(f.x + 17, f.y + 13); if (f.out) x.rotate(f.spin * f.d); x.scale(f.d, 1);
+  poly('#8d95a4', -4, -2, 8, -2, -9, -3 - w); poly('#d8dce4', -13, 0, -24, -3, -22, 4, -12, 5); ell('#c4cad4', 0, 1, 15, 7.4); ell('#eef0f4', -5, 4, 9, 4); line('#5a6270', 6, 11, -1, 18, -7, 21, -11); line('#f4f6f8', 2.4, 12, -4, 18, -10); ell('#f4f6f8', 22, -12, 5.4, 4.8); line('#1a1c24', 1.8, 18, -14.6, 22, -17); line('#1a1c24', 1.8, 17.4, -11, 20.6, -14); poly('#f0a02c', 26, -13.4, 33, -10.4, 26, -9.6);
+  poly('#a8b0be', -7, 0, 8, 0, -6, -4 - w); poly('#2c303c', -4.4, -2.4 - w * .7, 0, -2 - w * .5, -6, -4 - w); if (f.out) line('#1a1c24', 1.3, 22, -14, 25, -11); else ell('#1a1c24', 23.4, -12.6, 1.2); x.restore();
+}
+const draws = { bhalu, kasturi, haans, bagh, bat, yak, monkey, buffalo, boar, croc, pigeon, tempo, naur, giddha, kukur, juka, salak };
 export function foes(see) {
   for (const f of game.foes) if (f.on && see(f.x)) { if (f.kind === 'croc' || f.kind === 'kukur') draws[f.kind](f); else lit(f.x - 44, f.y - 46, f.w + 88, f.h + 62, () => draws[f.kind](f)); }
-  for (const f of game.fruit) { ell('#7da33a', f.x + 6, f.y + 6, 7); ell('#b5d45e', f.x + 4, f.y + 4, 3); }
-  for (const r of game.rocks) { x.save(); x.translate(r.x + 15, r.y + 15); x.rotate(r.a); poly('#8d8078', -16, -4, -9, -14, 5, -16, 15, -7, 15, 6, 6, 15, -8, 14, -16, 6); poly('#b3a59a', -12, -4, -7, -12, 4, -13, 2, -4); line('#6a5e58', 2, 3, 2, 9, 8); x.restore(); }
+  for (const f of game.fruit) { if (f.feather) { feather(f); continue; } ell('#7da33a', f.x + 6, f.y + 6, 7); ell('#b5d45e', f.x + 4, f.y + 4, 3); }
+  for (const r of game.rocks) { if (game.level.data.rockfall.snow) { snowball(r); continue; } x.save(); x.translate(r.x + 15, r.y + 15); x.rotate(r.a); poly('#8d8078', -16, -4, -9, -14, 5, -16, 15, -7, 15, 6, 6, 15, -8, 14, -16, 6); poly('#b3a59a', -12, -4, -7, -12, 4, -13, 2, -4); line('#6a5e58', 2, 3, 2, 9, 8); x.restore(); }
 }

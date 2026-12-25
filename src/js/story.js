@@ -4,7 +4,7 @@ export const INTRO = [
   ['Hajurba\'s dream', 'Your grandfather carried loads to Everest Base Camp all his life, but he never stood on the summit.', ['sketch-basecamp']],
   ['The notebook', '"Why did you never go up?" you ask. He hands you an old notebook. Most of its pages are gone. "I left them along the way," he says.', ['notebook']],
   ['A promise', 'He gives you his namlo, a khada and the flag of Nepal. "Leave these two at the top for me."', ['doko', 'khada', 'flag']],
-  ['The long way up', 'Everest takes money, gear and strength. So you will carry loads across Nepal, save Rs 65,000 and look for the missing pages.', ['purse']],
+  ['The long way up', 'Everest takes money, gear and strength. So you will carry loads across Nepal, save Rs 80,000 and look for the missing pages.', ['purse']],
 ];
 // Hajurba's notebook: one chapter for each world, found when its job is done.
 export const PAGES = {
@@ -28,7 +28,12 @@ export const PAGES = {
   ilam: [
     ['A page in your grandmother\'s hand', 'Her sister has kept it safe. "He came here to pick tea, as far from the mountain as he could get. He was the only man I ever met who carried his own silence in a basket."', ['sketch-tea']],
     ['The promise', '"I asked him for one thing: whatever you carry, always come home. So he never went back up. He kept that promise for fifty years."', ['sketch-letter']],
-    ['Your turn', '"But the promise was his, not yours," her sister says. "Go up. Only, come home too."', ['khada', 'flag']],
+    ['Your turn', '"But the promise was his, not yours," her sister says. "Go up. Only, come home too. And go by Rara first. He left something out of his notebook, and Pasang never could keep a secret."', ['khada', 'flag']],
+  ],
+  rara: [
+    ['A page in Pasang\'s hand', '"The winter after the Icefall we carried letters around this lake. I was slow on my new crutch. He never once told me to hurry."', ['sketch-rara']],
+    ['The mountain in the water', '"One morning the lake was so still that a whole white mountain stood in it, upside down. He walked into the shallows until his boots were on the summit. There, he said. Now we have been to the top."'],
+    ['What he did not say', '"He laughed, and I pretended to believe him. He looked at that mountain in the water for a long time. So take him the real one. Your friend, Pasang."', ['khada', 'flag']],
   ],
 };
 export const POWERS = {
@@ -37,6 +42,7 @@ export const POWERS = {
   mask: { name: 'Lakhey\'s mask', from: 'The Lakhey gives you a mask of your own.', how: 'It takes one hit for you, and comes back at every checkpoint.' },
   coat: { name: 'Snow leopard coat', from: 'Hiun Chituwa leaves you a warm winter coat.', how: 'Hold Jump while falling to glide. It will keep out the cold on Everest too.' },
   cling: { name: 'Red panda grip', from: 'Habre shows you how he sleeps in the treetops.', how: 'Hold towards a wall to cling to it without slipping. You can even hold on to wet moss.' },
+  dive: { name: 'Danphe dive', from: 'Danphe Raja drops one shining feather for you.', how: `Press ${coarse ? 'Dive' : 'Down or S'} in the air to plunge. It breaks crusted snow and knocks over animals close by.` },
 };
 export const SUMMIT = [
   ['The top of the world', 'You raise the flag of Nepal, 8,848.86 metres above the sea. Then you tie the khada with two knots: one for Hajurba, and one for Pasang.', ['khada', 'flag']],

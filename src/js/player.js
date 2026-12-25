@@ -7,12 +7,13 @@ import { sfx } from './audio.js';
 import { hud } from './ui.js';
 import { saveRun } from './save.js';
 import { spawn } from './world.js';
+import { shockwave } from './foes.js';
 import { windAt } from './wind.js';
 import { has } from './journey.js';
 import { discover } from './gallery.js';
 import { rules } from './difficulty.js';
 const { abs, sign, hypot } = Math;
-const can = k => has(k) && !(game.p.load && (k === 'leap' || k === 'coat'));   // no tricks with someone in the doko
+const can = k => has(k) && !(game.p.load && (k === 'leap' || k === 'coat' || k === 'dive'));   // no tricks with someone in the doko
 
 export function hurt(fell, dir = 0) {
   const p = game.p;
@@ -24,7 +25,7 @@ export function hurt(fell, dir = 0) {
   game.hearts--; shake(.25); sfx('hurt');
   if (game.hearts <= 0) { game.falls++; game.hearts = rules().hearts; game.shield = 1; fell = 1; }
   if (fell) { spawn(); game.p.inv = 1.6; game.rocks = []; game.fruit = []; if (game.hearts === rules().hearts) label(game.p.x, game.p.y - 60, 'Rested at the last stop', 1.6); }
-  else { p.inv = 1.4; p.vy = -320; p.vx = dir * 240; p.lock = .2; p.hook = null; p.a.hurt = .45; }
+  else { p.inv = 1.4; p.vy = -320; p.vx = dir * 240; p.lock = .2; p.hook = null; p.dive = 0; p.a.hurt = .45; }
   hud();
 }
 
@@ -40,7 +41,7 @@ function tryHook(p) {
     const s = d - dx * p.f * .6;
     if (s < score) { score = s; best = h; }
   }
-  if (best) { p.hook = best; p.leap = 1; p.dash = 0; p.L = hypot(best.x - p.x - 11, best.y - p.y); sfx('hook'); }
+  if (best) { p.hook = best; p.leap = 1; p.dash = p.dive = 0; p.L = hypot(best.x - p.x - 11, best.y - p.y); sfx('hook'); }
 }
 function swing(p, mv, dt) {
   p.vy += M.gravity * .75 * dt; p.vx += mv * 620 * dt;
@@ -61,17 +62,25 @@ function dash(p) {                                // rhino charge
   if (!has('charge') || p.rest > 0 || p.hook || p.lock > 0) return;
   p.dash = M.dashTime; p.rest = M.dashTime + M.dashRest; sfx('dash');
 }
+function dive(p) {                                // the danphe's dive: straight down, hard enough to break crusted snow
+  if (!edge.d) return;
+  edge.d = 0;
+  if (!can('dive') || p.g || p.hook || p.dive || p.lock > 0) return;
+  p.dive = 1; p.dash = 0; p.vx *= .3; p.vy = M.dive; p.cut = 0; sfx('dash');
+}
+function crash(s) { s.gone = 1; game.level.solids = game.level.solids.filter(q => q !== s); sfx('slam'); shake(.2); for (let i = 0; i < 3; i++) burst(s.x + s.w * (i + .5) / 3, s.y + 10, '#ffffff', 10, 240); }
 const smooth = s => s.slick && !(s.style === 'moss' && has('cling'));   // the red panda's grip holds on moss, but not on ice
 function run(p, mv, dt) {
   const slide = has('cling') ? 0 : M.wallSlide;
   p.glide = 0;
+  if (p.dive) { p.vy = M.dive; p.vx += clamp(mv * 90 - p.vx, -500 * dt, 500 * dt); return; }
   if (p.dash > 0) { p.vx = p.f * M.dash; p.vy = Math.min(p.vy + M.gravity * dt, M.maxFall); if (Math.random() < dt * 40) dust(p.x + 11 - p.f * 12, p.y + 36, -p.f); return; }
   const wind = windAt(p.x + 11, p.y + 19), max = M.run * (p.tea > 0 ? M.teaBoost : p.load ? .93 : 1) - wind.west * mv * M.headwind;
   if (mv) {
-    if (sign(p.vx) === mv && abs(p.vx) > max) p.vx -= sign(p.vx) * (p.g || wind.west ? 900 : 120) * dt; // keep swing speed in the air
-    else p.vx = clamp(p.vx + mv * (p.g ? M.groundAccel : M.airAccel) * dt, -max, max);
+    if (sign(p.vx) === mv && abs(p.vx) > max) p.vx -= sign(p.vx) * (p.icy ? 260 : p.g || wind.west ? 900 : 120) * dt; // keep swing speed in the air
+    else p.vx = clamp(p.vx + mv * (p.icy ? M.iceAccel : p.g ? M.groundAccel : M.airAccel) * dt, -max, max);
   } else if (p.lock <= 0) {
-    const f = (p.g ? M.groundAccel : 350) * dt;
+    const f = (p.icy ? M.iceStop : p.g ? M.groundAccel : 350) * dt;
     p.vx = abs(p.vx) < f ? 0 : p.vx - sign(p.vx) * f;
     if (wind.west && p.vx > -90) p.vx -= (p.g ? 1900 : 900) * wind.west * dt;
   }
@@ -92,7 +101,7 @@ function jump(p) {
     for (let i = 0; i < 3; i++) dust(p.x + (p.wd > 0 ? 22 : 0), p.y + 30 + i * 3, -p.wd);
     sfx('jump');
   } else if (p.leap && can('leap')) {
-    p.vy = -M.leap; p.leap = p.buf = p.dash = 0; p.cut = 1; p.a.sq = -.24;
+    p.vy = -M.leap; p.leap = p.buf = p.dash = p.dive = 0; p.cut = 1; p.a.sq = -.24;
     burst(p.x + 11, p.y + 38, '#ffb21e', 8, 130, 1); sfx('leap');
   }
 }
@@ -105,7 +114,7 @@ function collide(p, mv, dt) {
   const { solids, oneWay } = game.level;
   if (p.g && p.ride) p.x += p.ride.v * dt;
   p.x += p.vx * dt; p.wall = 0;
-  const touch = d => { p.wall = p.wd = d; p.wt = .1; p.leap = 1; p.dash = 0; };
+  const touch = d => { p.dive = 0; p.wall = p.wd = d; p.wt = .1; p.leap = 1; p.dash = 0; };
   for (const s of solids) if (hit(p, s)) {
     if (s.smash && p.dash > 0) { smash(s); continue; }
     const right = p.x + 11 < s.x + s.w / 2;
@@ -117,17 +126,18 @@ function collide(p, mv, dt) {
     if (abs(s.x + s.w - p.x) < 1.5 && mv < 0) touch(-1);
   }
   const was = p.y + p.h, vy = p.vy, wasG = p.g;
-  p.y += p.vy * dt; p.g = 0; p.ride = null;
+  p.y += p.vy * dt; p.g = 0; p.icy = 0; p.ride = null;
   const land = y => {
     p.y = y - p.h;
     if (!wasG && vy > 250) { p.a.sq = clamp(vy / 2400, .12, .3); for (const d of [-1, 1, -1, 1]) dust(p.x + 11 + d * 6, y, d); }
+    if (p.dive) { p.dive = 0; p.a.sq = .34; sfx('slam'); shake(.16); shockwave(p); for (const d of [-1, 1, -1, 1]) dust(p.x + 11 + d * 16, y, d); }
     p.vy = 0; p.g = p.leap = 1; p.coy = M.coyote; p.hook = p.last = null;
   };
-  for (const s of solids) if (!s.gone && hit(p, s)) { if (vy >= 0) land(s.y); else { p.y = s.y + s.h; p.vy = 0; } }
+  for (const s of solids) if (!s.gone && hit(p, s)) { if (vy >= 0 && s.crust && p.dive) { crash(s); continue; } if (vy >= 0) { land(s.y); p.icy = +(s.style === 'frozen'); } else { p.y = s.y + s.h; p.vy = 0; } }
   if (vy >= 0) for (const s of oneWay) {
     const y = s.y + (s.dy || 0);
     if (s.dy > 4 || p.x + p.w <= s.x + 2 || p.x >= s.x + s.w - 2 || was > y + 4 || p.y + p.h < y) continue;
-    if (s.awning) { p.y = y - p.h; p.vy = -M.bounce; p.leap = 1; p.cut = p.coy = 0; p.hook = p.last = null; p.a.sq = -.3; s.k = 1; sfx('bounce'); continue; }
+    if (s.awning) { p.y = y - p.h; p.vy = -M.bounce; p.leap = 1; p.dive = 0; p.cut = p.coy = 0; p.hook = p.last = null; p.a.sq = -.3; s.k = 1; sfx('bounce'); continue; }
     land(y);
     if (s.boat || s.belt) p.ride = s;
     if (s.plank && s.t < 0) s.t = 0;
@@ -169,7 +179,7 @@ export function updatePlayer(dt) {
   p.mv = mv;
   if (!key.h && p.hook) release(p);
   if (key.h && !p.hook && !p.g) tryHook(p);
-  dash(p);
+  dash(p); dive(p);
   if (p.hook) swing(p, mv, dt); else run(p, mv, dt);
   jump(p);
   collide(p, mv, dt);
