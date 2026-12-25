@@ -5,6 +5,8 @@ export const game = {
   items: [], foes: [], rocks: [], fruit: [], bits: [], pops: [],
   boss: null,                      // rebuilt on every respawn until beaten
   camp: 0, raised: [], hearts: 3, shield: 1, gold: 0, time: 0, falls: 0,
+  rank: 1,                         // the difficulty this run counts for, see difficulty.js
+  slide: null,                     // the avalanche
   clock: 0, rockT: 0, shake: 0, winT: 0,
   cam: { x: 0, y: 0 },
 };

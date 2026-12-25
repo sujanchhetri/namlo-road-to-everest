@@ -1,10 +1,11 @@
-// Monkeys, buffalo, boar, crocodiles, pigeons, tempos, blue sheep, vultures, chained dogs, thrown fruit and rolling rocks.
+// Monkeys, buffalo, boar, crocodiles, pigeons, tempos, blue sheep, vultures, chained dogs, yaks, thrown fruit and rolling rocks.
 import { T, MOVE, clamp, hit } from './config.js';
 import { game } from './state.js';
 import { key } from './input.js';
 import { burst, dust } from './effects.js';
 import { sfx } from './audio.js';
 import { hurt } from './player.js';
+import { rules } from './difficulty.js';
 const { abs, sign, sin } = Math;
 
 const brains = {
@@ -22,6 +23,7 @@ const brains = {
     if (f.x < f.a || f.x + f.w > f.b) { f.x = clamp(f.x, f.a, f.b - f.w); f.d *= -1; f.rest = .7; }
   },
   buffalo: (f, p, dt) => charger(f, p, dt, 265, .55),
+  yak: (f, p, dt) => charger(f, p, dt, 250, .6),
   boar: (f, p, dt) => charger(f, p, dt, 300, .42),
   croc(f, p, dt) {                                // waits under water, bubbles, then lunges straight up
     f.home ??= f.y;
@@ -81,7 +83,7 @@ const brains = {
     } else if (f.s === 'dizzy' && f.t < 0) f.s = 'back';
   },
 };
-const TOUGH = ['buffalo', 'tempo', 'kukur'];               // stunned by a stomp, never knocked out
+const TOUGH = ['buffalo', 'tempo', 'kukur', 'yak'];               // stunned by a stomp, never knocked out
 function charger(f, p, dt, speed, warn) {          // grazes, warns, then charges along its patch
   const mid = f.w / 2, near = abs(p.x - f.x - mid) < 230 && abs(p.y + p.h - f.y - f.h) < 90;
   if (f.s === 'graze' && near && f.t < 0) { f.s = 'warn'; f.t = warn; f.d = sign(p.x + 11 - f.x - mid) || 1; }
@@ -118,12 +120,12 @@ function updateRocks(p, dt) {
   game.rocks = game.rocks.filter(r => !r.dead);
 }
 export function updateFoes(dt) {
-  const p = game.p;
+  const p = game.p, pace = rules().pace;
   for (const f of game.foes) {
     if (!f.on) continue;
     if (f.out) { f.vy += 1100 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.spin += 9 * dt; if ((f.out += dt) > 2.2) f.on = 0; continue; }
-    f.t -= dt;
-    brains[f.kind](f, p, dt);
+    f.t -= dt * pace;
+    brains[f.kind](f, p, dt * pace);
     if (f.s === 'dizzy' || !hit({ x: p.x + 2, y: p.y, w: p.w - 4, h: p.h }, { x: f.x + 4, y: f.y + 4, w: f.w - 8, h: f.h - 4 })) continue;
     if (p.dash > 0) ram(f, p); else if (p.vy > 40 && p.y + p.h - f.y < 22) stomp(f, p); else hurt(0, sign(p.x + 11 - f.x - f.w / 2) || -1);
   }

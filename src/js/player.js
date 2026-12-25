@@ -9,6 +9,7 @@ import { saveRun } from './save.js';
 import { spawn } from './world.js';
 import { windAt } from './wind.js';
 import { has } from './journey.js';
+import { rules } from './difficulty.js';
 const { abs, sign, hypot } = Math;
 
 export function hurt(fell, dir = 0) {
@@ -19,8 +20,8 @@ export function hurt(fell, dir = 0) {
     sfx('hook'); burst(p.x + 11, p.y + 8, '#c8283c', 14, 220); label(p.x + 11, p.y - 14, 'The mask took it!'); return hud();
   }
   game.hearts--; shake(.25); sfx('hurt');
-  if (game.hearts <= 0) { game.falls++; game.hearts = 3; game.shield = 1; fell = 1; }
-  if (fell) { spawn(); game.p.inv = 1.6; game.rocks = []; game.fruit = []; if (game.hearts === 3) label(game.p.x, game.p.y - 60, 'Rested at the last stop', 1.6); }
+  if (game.hearts <= 0) { game.falls++; game.hearts = rules().hearts; game.shield = 1; fell = 1; }
+  if (fell) { spawn(); game.p.inv = 1.6; game.rocks = []; game.fruit = []; if (game.hearts === rules().hearts) label(game.p.x, game.p.y - 60, 'Rested at the last stop', 1.6); }
   else { p.inv = 1.4; p.vy = -320; p.vx = dir * 240; p.lock = .2; p.hook = null; p.a.hurt = .45; }
   hud();
 }
@@ -61,16 +62,16 @@ function dash(p) {                                // rhino charge
 function run(p, mv, dt) {
   p.glide = 0;
   if (p.dash > 0) { p.vx = p.f * M.dash; p.vy = Math.min(p.vy + M.gravity * dt, M.maxFall); if (Math.random() < dt * 40) dust(p.x + 11 - p.f * 12, p.y + 36, -p.f); return; }
-  const max = M.run * (p.tea > 0 ? M.teaBoost : 1);
+  const wind = windAt(p.x + 11, p.y + 19), max = M.run * (p.tea > 0 ? M.teaBoost : 1) - wind.west * mv * M.headwind;
   if (mv) {
-    if (sign(p.vx) === mv && abs(p.vx) > max) p.vx -= sign(p.vx) * (p.g ? 900 : 120) * dt; // keep swing speed in the air
+    if (sign(p.vx) === mv && abs(p.vx) > max) p.vx -= sign(p.vx) * (p.g || wind.west ? 900 : 120) * dt; // keep swing speed in the air
     else p.vx = clamp(p.vx + mv * (p.g ? M.groundAccel : M.airAccel) * dt, -max, max);
   } else if (p.lock <= 0) {
     const f = (p.g ? M.groundAccel : 350) * dt;
     p.vx = abs(p.vx) < f ? 0 : p.vx - sign(p.vx) * f;
+    if (wind.west && p.vx > -90) p.vx -= (p.g ? 1900 : 900) * wind.west * dt;
   }
   p.vy = Math.min(p.vy + M.gravity * dt, M.maxFall);
-  const wind = windAt(p.x + 11, p.y + 19);
   if (wind.east && !p.g && p.vx < M.windFly) p.vx = Math.min(p.vx + M.windPush * wind.east * dt, M.windFly);
   if (wind.up && p.vy > -M.windLift) { p.vy = Math.max(p.vy - M.gravity * 1.9 * wind.up * dt, -M.windLift); p.cut = 0; }
   if (!key.j && p.vy < -230 && p.cut) { p.vy = -230; p.cut = 0; }     // short tap, short jump
@@ -94,7 +95,7 @@ function jump(p) {
 function smash(s) {                               // a block broken by the rhino charge
   s.gone = 1; game.level.solids = game.level.solids.filter(q => q !== s);
   sfx('slam'); shake(.15);
-  for (let i = 0; i < 4; i++) burst(s.x + s.w / 2, s.y + s.h * (i + .5) / 4, { crate: '#b57a45' }[s.style] ?? '#8d8078', 9, 260);
+  for (let i = 0; i < 4; i++) burst(s.x + s.w / 2, s.y + s.h * (i + .5) / 4, { crate: '#b57a45', serac: '#cfeefa' }[s.style] ?? '#8d8078', 9, 260);
 }
 function collide(p, mv, dt) {
   const { solids, oneWay } = game.level;
@@ -141,13 +142,13 @@ function zones(p) {                               // wild bees, and the hidden p
 }
 function pickups(p) {
   game.level.camps.forEach((c, i) => {
-    if (i > game.camp && abs(p.x - c.x) < 40 && abs(p.y + 38 - c.y) < 60) { game.camp = i; game.shield = 1; game.hearts = Math.min(3, game.hearts + 1); hud(); sfx('camp'); label(c.x, c.y - 110, 'Checkpoint'); saveRun(); }
+    if (i > game.camp && abs(p.x - c.x) < 40 && abs(p.y + 38 - c.y) < 60) { game.camp = i; game.shield = 1; game.hearts = Math.min(rules().hearts, game.hearts + 1); hud(); sfx('camp'); label(c.x, c.y - 110, 'Checkpoint'); saveRun(); }
   });
   for (const i of game.items) {
     if (!i.on || abs(i.x - p.x - 11) > 24 || abs(i.y - p.y - 19) > 30) continue;
     i.on = 0;
     if (i.k === 'gold') { game.gold++; sfx('gold'); burst(i.x, i.y, '#ffb21e', 7, 130, 1); }
-    else if (i.k === 'momo') { game.hearts = Math.min(3, game.hearts + 1); sfx('camp'); label(i.x, i.y - 14, 'Momo! +1 heart'); }
+    else if (i.k === 'momo') { game.hearts = Math.min(rules().hearts, game.hearts + 1); sfx('camp'); label(i.x, i.y - 14, 'Momo! +1 heart'); }
     else { p.tea = M.teaTime; sfx('camp'); label(i.x, i.y - 14, 'Chiya! Speed up'); }
     hud();
   }
@@ -167,7 +168,7 @@ export function updatePlayer(dt) {
   jump(p);
   collide(p, mv, dt);
   if (p.g) p.run += p.vx * p.f * dt;
-  const chasm = L.data.chasm;                    // a dry drop instead of water
-  if (p.y > (chasm && p.x > chasm.from * T ? chasm.depth * T : L.water + 6)) { burst(p.x, Math.min(p.y, L.water), '#cfeef2', 16, 240); sfx('splash'); return hurt(1); }
+  const chasm = [].concat(L.data.chasm ?? []).findLast(c => p.x > c.from * T);   // a dry drop instead of water
+  if (p.y > (chasm ? chasm.depth * T : L.water + 6)) { burst(p.x, Math.min(p.y, L.water), '#cfeef2', 16, 240); sfx('splash'); return hurt(1); }
   zones(p); if (game.p === p) pickups(p);         // a sting can end the run
 }

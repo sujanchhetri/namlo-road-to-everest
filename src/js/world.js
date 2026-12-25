@@ -2,19 +2,21 @@
 import { T, clamp } from './config.js';
 import { game } from './state.js';
 import { hud } from './ui.js';
+import { rules, start } from './difficulty.js';
+import { growIcicles, setSlide } from './hazards.js';
 const many = v => (v === undefined ? [] : [].concat(v));          // one, several or none
 
 const FOE_SIZE = { monkey: { w: 28, h: 30 }, buffalo: { w: 62, h: 40 }, boar: { w: 46, h: 30 }, croc: { w: 34, h: 66 }, pigeon: { w: 28, h: 22 }, tempo: { w: 72, h: 50 },
-  naur: { w: 38, h: 34 }, giddha: { w: 46, h: 24 }, kukur: { w: 50, h: 34 } };
-const SMASH = ['boulder', 'crate'];              // blocks the rhino charge breaks
-const SLICK = ['garden', 'cave'];                        // too smooth to climb
+  naur: { w: 38, h: 34 }, giddha: { w: 46, h: 24 }, kukur: { w: 50, h: 34 }, yak: { w: 68, h: 46 } };
+const SMASH = ['boulder', 'crate', 'serac'];              // blocks the rhino charge breaks
+const SLICK = ['garden', 'cave', 'ice', 'serac', 'roof'];                        // too smooth to climb
 const BOSS_SIZE = { bandar: { w: 64, h: 62 }, gaida: { w: 108, h: 68 }, lakhey: { w: 58, h: 70 }, chituwa: { w: 88, h: 46 } };
 
 // Every part of a level below solids and camps is optional.
 export function loadLevel(d) {
   const L = {
     data: d, width: d.width * T, water: d.water * T, finish: d.finish * T,
-    solids: d.solids.map(([x, w, y, style]) => ({ style, x: x * T, y: y * T, w: w * T, h: (24 - y) * T })),
+    solids: d.solids.map(([x, w, y, style]) => ({ style, slick: SLICK.includes(style), x: x * T, y: y * T, w: w * T, h: (24 - y) * T })),
     blocks: (d.blocks ?? []).map(([x, y, w, h, style]) => ({ block: 1, style, smash: SMASH.includes(style), slick: SLICK.includes(style), x: x * T, y: y * T, w: w * T, h: h * T })),
     bees: (d.bees ?? []).map(([x, y, w, h]) => ({ x: x * T, y: y * T, w: w * T, h: h * T })),
     ledges: (d.ledges ?? []).map(([x, y, w, legs, style]) => ({ style, x: x * T, y: y * T, w: w * T, h: 12, legs: legs * T || (y > 11 ? 80 : 96) })),
@@ -23,7 +25,7 @@ export function loadLevel(d) {
     bridges: many(d.bridge),
     planks: many(d.bridge).flatMap(q => Array.from({ length: q.planks }, (_, i) => ({ plank: 1, x: (q.x + i) * T, y: bridgeY(q, i + .5), w: T, h: 10, t: -1, dy: 0 }))),
     rings: (d.rings ?? []).map(([x, y]) => ({ x: x * T, y: y * T })),
-    winds: (d.winds ?? []).map(([x, y, w, h, way, gust, lull]) => ({ x: x * T, y: y * T, w: w * T, h: h * T, up: way === 'up', gust, lull })),
+    winds: (d.winds ?? []).map(([x, y, w, h, way, gust, lull]) => ({ x: x * T, y: y * T, w: w * T, h: h * T, up: way === 'up', west: way === 'west', gust, lull })),
     camps: d.camps.map(([x, y]) => ({ x: x * T, y: y * T })),
   };
   L.ground = L.solids;                           // blocks join the solids on reset, and leave them when smashed
@@ -49,10 +51,11 @@ function makeBoss({ boss: b }) {
   if (!b) return null;
   const { w, h } = BOSS_SIZE[b.kind];
   return { kind: b.kind, x: b.x * T - w / 2, y: b.y * T - h, w, h, ground: b.y * T, lo: b.from * T, hi: b.to * T,
-    hp: b.hp, max: b.hp, s: 'wait', t: 0, d: -1, vx: 0, vy: 0, shots: 0, leaps: 0, runs: 0, gait: 0, retreat: 0, waves: [], sq: 0, spin: 0, on: 1, beaten: 0 };
+    hp: b.hp + rules().boss, max: b.hp + rules().boss, s: 'wait', t: 0, d: -1, vx: 0, vy: 0, shots: 0, leaps: 0, runs: 0, gait: 0, retreat: 0, waves: [], sq: 0, spin: 0, on: 1, beaten: 0 };
 }
 
 export function spawn() {
+  setSlide(game.level.data);
   if (!game.boss?.beaten) game.boss = makeBoss(game.level.data);
   const c = game.level.camps[game.camp];
   game.p = {
@@ -63,15 +66,15 @@ export function spawn() {
   };
 }
 export function reset(run) {                     // run: a saved run to carry on with, see save.js
-  const d = game.level.data;
-  Object.assign(game, { boss: null, items: makeItems(d), foes: makeFoes(d), camp: 0, raised: d.camps.map(() => 0), time: 0, gold: 0, falls: 0, hearts: 3, shield: 1, rocks: [], fruit: [], bits: [], pops: [], winT: 0 });
+  const d = game.level.data; start(run);
+  Object.assign(game, { boss: null, items: makeItems(d), foes: makeFoes(d), camp: 0, raised: d.camps.map(() => 0), time: 0, gold: 0, falls: 0, hearts: rules().hearts, shield: 1, rocks: [], fruit: [], bits: [], pops: [], winT: 0 });
   const L = game.level;
-  L.solids = [...L.ground, ...L.blocks]; for (const b of L.blocks) b.gone = 0;
+  L.ice = growIcicles(d); L.solids = [...L.ground, ...L.blocks]; for (const b of L.blocks) b.gone = 0;
   if (L.secret) L.secret.seen = 0;
   for (const q of L.planks) { q.t = -1; q.dy = 0; }
   if (run) {
     const camp = clamp(run.camp, 0, d.camps.length - 1);
-    Object.assign(game, { camp, raised: d.camps.map((_, i) => +(i <= camp)), time: run.time || 0, falls: run.falls || 0, hearts: run.hearts || 3 });
+    Object.assign(game, { camp, raised: d.camps.map((_, i) => +(i <= camp)), time: run.time || 0, falls: run.falls || 0, hearts: Math.min(run.hearts || 3, rules().hearts) });
     if (run.on?.length === game.items.length) game.items.forEach((i, n) => { i.on = run.on[n]; });   // the level may have changed since
     game.gold = game.items.filter(i => i.k === 'gold' && !i.on).length;
     if (run.beaten && d.boss) game.boss = { ...makeBoss(d), beaten: 1, on: 0 };

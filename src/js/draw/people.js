@@ -32,6 +32,7 @@ const looks = {
   priest: t => standing(t, '#a8323a', '#ffb21e', '#7d1f2c', '#c98659', () => {}),
   ranger: t => standing(t, '#4f6b3a', '#3a2a1e', '#5d5a3a', '#b97a50', y => { rr('#6e5a34', -14, y - 2, 27, 4, 2); rr('#7d683e', -8, y - 10, 16, 9, 3); }),
   dancer: t => standing(t, '#25232f', '#c8283c', '#25232f', '#d99a6c', y => { ell('#1d1318', 2, y - 1, 9, 6); ell('#1d1318', 9, y, 4.6); ell('#ffb21e', 10, y - 4, 2.6); line('#c8283c', 3, -11, y + 32, 11, y + 32); }),
+  sherpa: t => standing(t, '#d2303c', '#2f6fc4', '#2c3548', '#b97a50', y => { rr('#2f6fc4', -10, y - 9, 20, 10, 5); rr('#ffb21e', -10.5, y - 2, 21, 4, 2); ell('#ffb21e', 0, y - 10, 3.4); }),
   trader: t => standing(t, '#5a2f3e', '#e8a21a', '#4a3a35', '#b97a50', y => { rr('#7a4a2a', -11, y - 3, 21, 6, 3); rr('#c8283c', -8, y - 9, 15, 7, 4); }),
 };
 export function people(see) {

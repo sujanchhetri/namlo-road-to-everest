@@ -1,4 +1,4 @@
-// Monkeys, buffalo, boar, crocodiles, pigeons, tempos, blue sheep, vultures, chained dogs, fruit and rocks.
+// Monkeys, buffalo, boar, crocodiles, pigeons, tempos, blue sheep, vultures, chained dogs, yaks, fruit and rocks.
 import { TAU, ease } from '../config.js';
 import { game } from '../state.js';
 import { x, poly, ell, rect, line, limb, stride } from './canvas.js';
@@ -157,7 +157,22 @@ function kukur(f) {
   else { ell('#c98a4c', 2, -6, 2.4, 1.6); ell(o ? '#ffcf4a' : '#fff', 2.4, -1.8, 2.4); ell('#1a0d14', 3, -1.8, 1.2); }
   x.restore();
 }
-const draws = { monkey, buffalo, boar, croc, pigeon, tempo, naur, giddha, kukur };
+function yak(f) {                                 // a shaggy load carrier with a red blanket and a bell
+  const t = game.clock, ch = f.s === 'charge', off = f.s === 'dizzy', g = f.gait / 92, b = ch ? -Math.abs(sin(g * TAU)) * 3 : sin(t * 1.8) * .5, low = f.s === 'graze' ? 8 : f.s === 'warn' ? 4 + sin(t * 26) : 6;
+  x.save(); x.translate(f.x + 34, f.y + 46); ell('#3a103033', 0, 1, 37, 3.6); x.scale(f.d, 1);
+  const leg = (q, ph) => { const s = ch ? stride(ph, 12, 8) : [0, 0]; line('#1c151c', 8, q, -14 + b, q + s[0], s[1] - 4); };
+  leg(-20, g + .5); leg(-12, g); leg(12, g + .1); leg(20, g + .6);
+  const tw = sin(t * 3 + f.a) * 4; ell('#2a2028', -36, -18 + b + tw * .4, 6, 12, .3);
+  ell('#3a2c34', -4, -27 + b, 31, 14); ell('#3a2c34', 13, -32 + b, 17, 13);
+  for (let i = 0; i < 14; i++) { const q = -31 + i * 4.4, l = 9 + (i * 7 % 5); poly('#2a2028', q - 4, -20 + b, q + 4, -20 + b, q + sin(t * 4 + i) * 1.4 - (ch ? 4 : 0), -10 + b + l * .5); }
+  poly('#c8283c', -20, -40 + b, 4, -42 + b, 7, -23 + b, -22, -22 + b); line('#ffb21e', 2.4, -22, -25 + b, 7, -26 + b); for (let i = 0; i < 4; i++) ell('#ffb21e', -16 + i * 6.4, -33 + b, 1.8);
+  x.translate(31, -30 + b + low); ell('#3a2c34', 0, 0, 12, 10.5, .4); ell('#a08c8a', 8, 5, 6.4, 5.4); ell('#1c151c', 11, 4, 1.3); poly('#2a2028', -6, -8, 5, -9, 2, 1, -3, 2);
+  x.strokeStyle = '#e9dcc4'; x.lineWidth = 4.4; x.lineCap = 'round'; for (const d of [-1, 1]) { x.beginPath(); x.moveTo(-1 + d * 4, -8); x.quadraticCurveTo(-1 + d * 15, -10, d * 11, -23); x.stroke(); }
+  if (off) { line('#fff3dc', 1.5, 2, -4, 6, 0); line('#fff3dc', 1.5, 6, -4, 2, 0); for (let i = 0; i < 3; i++) ell('#ffb21e', cos(t * 5 + i * 2.1) * 17, -28 + sin(t * 5 + i * 2.1) * 5, 3); }
+  else { ell(f.s === 'graze' ? '#fff' : '#ffcf4a', 4, -2, 2.5); ell('#1a0d14', 4.6, -2, 1.2); }
+  ell('#f8c94a', -4, 13, 3.6, 4); x.restore();
+}
+const draws = { yak, monkey, buffalo, boar, croc, pigeon, tempo, naur, giddha, kukur };
 export function foes(see) {
   for (const f of game.foes) if (f.on && see(f.x)) draws[f.kind](f);
   for (const f of game.fruit) { ell('#7da33a', f.x + 6, f.y + 6, 7); ell('#b5d45e', f.x + 4, f.y + 4, 3); }

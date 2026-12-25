@@ -68,7 +68,7 @@ export function lake(){
 export function rings(){const p=game.p;for(const h of game.level.rings){const near=!p.g&&Math.hypot(h.x-p.x,h.y-p.y)<MOVE.hookReach,sw=p.hook===h?p.vx*.012:sin(game.clock*1.7+h.x)*1.2;line('#5b3a35',3,h.x,h.y-20,h.x+sw,h.y-6);if(near)ell('#fff6d866',h.x+sw,h.y,17+sin(game.clock*8)*2);x.strokeStyle=near?'#fff3dc':'#ffb21e';x.lineWidth=4.5;x.beginPath();x.arc(h.x+sw,h.y,8.5,0,TAU);x.stroke()}}
 export function bridge(b){
   const y=i=>bridgeY(b,i),n=b.planks;
-  for(const o of[-34,0]){x.strokeStyle='#5b3a35';x.lineWidth=3;x.beginPath();for(let i=0;i<=n*2;i++)x.lineTo((b.x+i/2)*T,y(i/2)+o);x.stroke()}
-  for(let i=0;i<=n;i++)line('#5b3a35',2,(b.x+i)*T,y(i)-34,(b.x+i)*T,y(i));
-  for(const q of game.level.planks){if(q.x<b.x*T||q.x>=(b.x+n)*T)continue;const w=q.t>=0&&q.t<.55?sin(game.clock*60)*1.5:0;x.save();x.translate(q.x+20+w,q.y+q.dy+4);x.rotate(q.dy*.006);rr('#b57a45',-18,-4,36,9,2);rect('#d9a066',-16,-4,32,3);x.restore()}
+  if(!b.snow)for(const o of[-34,0]){x.strokeStyle='#5b3a35';x.lineWidth=3;x.beginPath();for(let i=0;i<=n*2;i++)x.lineTo((b.x+i/2)*T,y(i/2)+o);x.stroke()}
+  if(!b.snow)for(let i=0;i<=n;i++)line('#5b3a35',2,(b.x+i)*T,y(i)-34,(b.x+i)*T,y(i));
+  for(const q of game.level.planks){if(q.x<b.x*T||q.x>=(b.x+n)*T)continue;const w=q.t>=0&&q.t<.55?sin(game.clock*60)*1.5:0;x.save();x.translate(q.x+20+w,q.y+q.dy+4);x.rotate(q.dy*.006);if(b.snow){rr('#8fc6e2',-20,2,40,15,5);rr('#fff',-21,-6,42,15,6)}else{rr('#b57a45',-18,-4,36,9,2);rect('#d9a066',-16,-4,32,3)}x.restore()}
 }

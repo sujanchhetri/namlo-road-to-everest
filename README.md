@@ -25,6 +25,11 @@ Each world is a job that pays towards the climb, and each boss teaches you a pow
 | Chitwan | Medicine for the watchtower | Rhino charge: dash through animals and rocks |
 | Kathmandu | A mask for Indra Jatra | Lakhey's mask: takes one hit per checkpoint |
 | Mustang | Rice for Lo Manthang | Snow leopard coat: glide |
+| Everest | Hajurba's khada and the flag, to the summit | None. You need all four |
+
+Everest opens when the other jobs are done and the fund reaches Rs 50,000. Your most marigolds in each world pay into it.
+
+Pick Easy (five hearts), Normal (three) or Hard (two, with faster animals and longer boss fights) on the title screen or the map. Best times are kept for each.
 
 New to it? **How to play** on the title screen opens a practice village.
 
@@ -45,7 +50,7 @@ Windows and macOS warn the first time you open it, because the apps are not sign
 
 Each world opens when the one before it is finished. Your last checkpoint in each world is saved, so you can leave and carry on later. To start a world again, pause and pick Restart world. The world map keeps your best time and most marigolds.
 
-Every world also hides a path that you cannot take on your first visit. Come back with a power from later on: a boulder that sounds hollow, bees that hate bare faces, a view that is worth a jump, and a wind that goes higher than it needs to.
+Each of the first four worlds also hides a path that you cannot take on your first visit. Come back with a power from later on: a boulder that sounds hollow, bees that hate bare faces, a view that is worth a jump, and a wind that goes higher than it needs to.
 
 | 1. Pokhara | 2. Chitwan |
 | :---: | :---: |
@@ -58,6 +63,11 @@ Every world also hides a path that you cannot take on your first visit. Come bac
 | <img src="docs/kathmandu.jpg" alt="Kathmandu: Durbar Square at dusk"> | <img src="docs/mustang.jpg" alt="Mustang: a snow leopard pounces from a crag below Dhaulagiri"> |
 | Bouncy awnings, rooftops, tempos and a chariot on Indra Jatra night | Wind that carries your jumps, sky caves, a wire basket and the walled city of Lo Manthang |
 | **Boss:** the Lakhey | **Boss:** Hiun Chituwa, the snow leopard |
+
+| 5. Everest |
+| :---: |
+| <img src="docs/everest.jpg" alt="Everest: yellow tents, prayer flags and a yak at Base Camp"> |
+| Ladders over the Khumbu Icefall, an avalanche, a night on the South Col and sunrise on the summit |
 
 ## Controls
 
@@ -81,17 +91,20 @@ Modules need a local server, so opening the file directly will not work:
     src/
       index.html
       fonts/             bundled, so the game works offline
-      css/style.css
+      css/               style.css, and map.css for the world map
       img/               world map pictures
       js/
         main.js          game flow and loop
         config.js        movement values and helpers
         state.js         the one shared game state
-        save.js          best times and marigolds, open worlds and saved checkpoints
+        save.js          best times and marigolds, finished worlds and saved checkpoints
+        store.js         reads and writes the browser's storage
+        difficulty.js    the three difficulty levels
         world.js         turns level data into live objects
         player.js        movement, hook, collisions, pickups
-        foes.js          monkeys, buffalo, boar, crocodiles, pigeons, tempos, blue sheep, vultures, chained dogs, fruit, rocks
-        journey.js       the Everest fund, levels and powers
+        foes.js          monkeys, buffalo, boar, crocodiles, pigeons, tempos, blue sheep, vultures, chained dogs, yaks, fruit, rocks
+        hazards.js       icicles and the avalanche
+        journey.js       the Everest fund, open worlds, levels and powers
         story.js         the words of the story panels
         wind.js          gusts and updrafts
         boss.js          boss fights: gates, contact, stomps, shockwaves
@@ -99,14 +112,16 @@ Modules need a local server, so opening the file directly will not work:
         effects.js       particles and labels
         input.js         keyboard and touch
         audio.js         sound effects, music and their remembered volumes
-        ui.js            HUD, panels and the world map
+        ui.js            HUD and panels
+        map.js           the world map: round stops, the trail and how it lights up
         levels/          level data only, in tiles; index.js sets the world order
-        draw/            canvas, scene, scenery, jungle, city, mustang, blocks, wind, flag, hero, people, icons, foes, boss, plus backdrops/ and bosses/
+        draw/            canvas, scene, scenery, jungle, city, mustang, blocks, everest, wind, flag, hero, people, icons, foes, boss, plus backdrops/ and bosses/
 
 ## Common changes
 
 - Game feel: `MOVE` in `js/config.js`
-- New world: copy a file in `js/levels/`, add it to `js/levels/index.js`, put its world map picture in `img/` under the level's `id` (900 x 420 `.jpg`), and set its colours in `look`. A new backdrop goes in `js/draw/backdrops/` and is registered in `js/draw/scene.js`. Boats, awnings, rings, bridge, blocks, bees, secret, rockfall, winds and boss are all optional.
+- New world: copy a file in `js/levels/`, add it to `js/levels/index.js`, put its world map picture in `img/` under the level's `id` (900 x 420 `.jpg`), and set its colours in `look`. Add its place on the trail to `WIDE` and `TALL` in `js/map.js`. A new backdrop goes in `js/draw/backdrops/` and is registered in `js/draw/scene.js`. Boats, awnings, rings, bridge, blocks, bees, secret, rockfall, icicles, avalanche, winds and boss are all optional.
+- Difficulty: `LEVELS` in `js/difficulty.js`.
 - Wind: `winds` in the level file places the gusts and updrafts, and `windPush`, `windFly` and `windLift` in `js/config.js` set how strong they are.
 - Hidden paths: `secret` in the level file marks the area, and `cave: true` covers it with rock until the player gets in. `blocks` are free-standing rock, crates and boulders; `SMASH` and `SLICK` in `js/world.js` list the ones that the charge breaks and the ones too smooth to climb. Only the mask gets through `bees`.
 - Longer or changed worlds: raise `LAYOUT` in `js/save.js` to clear best times and checkpoints. Finished worlds, powers and marigolds are kept.

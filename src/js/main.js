@@ -3,18 +3,19 @@ import { T, STEP, clamp, coarse, ease } from './config.js';
 import { game } from './state.js';
 import { worlds } from './levels/index.js';
 import practice from './levels/practice.js';
-import { INTRO, POWERS, READY } from './story.js';
-import { GOAL, fund, has, level, rupees } from './journey.js';
-import { isDone, bestTime, bestGold, isOpen, finish, saveRun, clearRun, runOf, lastRun, once, snapshot } from './save.js';
+import { INTRO, POWERS, SUMMIT } from './story.js';
+import { GOAL, fund, short, has, isOpen, level, rupees } from './journey.js';
+import { isDone, bestTime, bestGold, finish, saveRun, clearRun, runOf, lastRun, once, snapshot } from './save.js';
 import { loadLevel, reset, spawn, totalGold } from './world.js';
 import { updatePlayer } from './player.js';
 import { updateWind } from './wind.js';
 import { updateFoes } from './foes.js';
+import { updateHazards } from './hazards.js';
 import { updateBoss, fighting } from './boss.js';
 import { updateEffects, burst } from './effects.js';
 import { initInput, key, edge, clearKeys } from './input.js';
 import { startAudio, sfx, sound, toggleSound, setVolume } from './audio.js';
-import { panel, art, showMix, showMap, mapShown, clearHud, closePanel, updateUi, fmt } from './ui.js';
+import { panel, art, showMix, showDiff, showMap, mapShown, clearHud, closePanel, updateUi, fmt } from './ui.js';
 import { view, resize } from './draw/canvas.js';
 import { draw } from './draw/scene.js';
 import { animateHero } from './draw/hero.js';
@@ -32,7 +33,7 @@ function step(dt) {
   if (game.mode === 'story') game.p.g = 1;
   if (game.mode === 'play') {
     game.time += dt;
-    updateWind(); updatePlayer(dt); updateFoes(dt); updateBoss(dt);
+    updateWind(); updatePlayer(dt); updateFoes(dt); updateBoss(dt); updateHazards(dt);
     if (game.p.x > game.level.finish && game.p.g) win();
   }
   game.raised.forEach((v, i) => { if (i <= game.camp && v < 1) game.raised[i] = Math.min(1, v + dt * 1.6); });
@@ -72,14 +73,15 @@ function start(i) {                              // tells any part of the story 
   startAudio();
   if (once('intro')) return intro(i);
   load(i);
-  const { id, name, job } = worlds[i], panels = worlds.flatMap((w, k) => (isDone(k) && once('power:' + w.id) ? [powerPanel(k)] : []));
-  if (!runOf(i) && !isDone(i) && once('job:' + id)) panels.push([`Job ${i + 1}: ${name}`, `${job.text} Pay: ${rupees(job.pay)}.`]);
+  const { id, name, job, brief } = worlds[i], panels = worlds.flatMap((w, k) => (w.power && isDone(k) && once('power:' + w.id) ? [powerPanel(k)] : []));
+  if (!runOf(i) && !isDone(i) && once('job:' + id)) panels.push(brief ?? [`Job ${i + 1}: ${name}`, `${job.text} Pay: ${rupees(job.pay)}.`]);
   if (panels.length) story(panels, () => play(i)); else play(i);
 }
 function intro(i) {
   load(PRACTICE);
   story(INTRO, () => {
     panel('Ready to go?', 'Try running, jumping and hooking in the village first, or set off now.', [`Go to ${worlds[i].name}`, () => start(i)], ['Practise first', () => play(PRACTICE)]);
+    showDiff();
   });
 }
 function setOff() { const i = upNext(); if (i < 0) openMap(); else start(i); }   // leave practice for the real thing
@@ -87,7 +89,9 @@ function restart() { clearRun(game.world); play(game.world); }
 function resume() { startAudio(); closePanel(); game.mode = 'play'; }
 function openMap() {
   startAudio(); game.mode = 'title';
-  showMap(worlds.map((w, i) => ({ id: w.id, name: w.name, intro: w.intro, data: w, open: isOpen(i), done: isDone(i), best: bestTime(i), gold: bestGold(i), camp: runOf(i)?.camp, before: worlds[i - 1]?.name })), start, openTitle);
+  const next = worlds.findIndex((w, i) => isOpen(i) && !isDone(i)), light = worlds.reduce((n, w, i) => (i && isOpen(i) && once('lit:' + w.id) ? i : n), -1);
+  showMap(worlds.map((w, i) => ({ id: w.id, name: w.name, intro: w.intro, data: w, open: isOpen(i), done: isDone(i), next: i === next, best: bestTime(i), gold: bestGold(i), camp: runOf(i)?.camp,
+    locked: i && isDone(i - 1) ? `${rupees(short())} more to save` : `Finish ${worlds[i - 1]?.name}` })), start, openTitle, openMap, light >= 0 && isDone(light) ? -1 : light);
 }
 function upNext() {                              // the run to carry on with, or the first unfinished world. -1 once every world is finished
   const on = lastRun();
@@ -100,6 +104,7 @@ function openTitle() {
   panel('Namlo', 'Carry your doko across Nepal, from Phewa Lake towards Everest.',
     next < 0 ? undefined : [runOf(next) ? `Continue ${worlds[next].name}` : next ? `Play ${worlds[next].name}` : 'Start', () => start(next)],
     ['World map', openMap], ['How to play', () => play(PRACTICE)], inApp && ['Quit', () => inApp.invoke('quit')]);
+  showDiff();
 }
 function win() {
   const i = game.world, next = worlds[i + 1], before = fund();
@@ -108,12 +113,13 @@ function win() {
   if (i < 0) return void setTimeout(() => {
     if (game.mode === 'win') panel('You are ready!', 'You can run, jump, climb and swing. Time to earn your way to Everest.', ['Set off', setOff], ['Practise again', () => play(PRACTICE)]);
   }, 1800);
-  const record = finish(i, game.time, game.gold), again = ['Play again', () => play(i)];
-  const panels = once('power:' + worlds[i].id) ? [powerPanel(i), [`Level ${level()} porter!`, `This job and its marigolds earned you ${rupees(fund() - before)}. Your Everest fund is now ${rupees(fund())}.`, ['purse']]] : [];
-  if (!next && once('ready')) panels.push(READY);
-  setTimeout(() => story(panels, () => panel(next ? `${game.level.data.name} done!` : 'You made it!',
-    `Time ${fmt(game.time)}${record.time ? ', your best yet' : `, best ${fmt(bestTime(i))}`}. Marigolds ${game.gold} of ${totalGold()}${record.gold ? '' : `, best ${bestGold(i)}`}. Everest fund: ${rupees(fund())} of ${GOAL.toLocaleString('en')}.`,
-    ...(next ? [[`Go to ${next.name}`, () => start(i + 1)], again] : [again]), ['World map', openMap])), 2600);
+  const first = !isDone(i), record = finish(i, game.time, game.gold), again = ['Play again', () => play(i)], w = worlds[i], map = ['World map', openMap];
+  const panels = w.power && once('power:' + w.id) ? [powerPanel(i), [`Level ${level()} porter!`, `This job and its marigolds earned you ${rupees(fund() - before)}. Your Everest fund is now ${rupees(fund())}.`, ['purse']]] : [];
+  if (!next) panels.push(...SUMMIT);
+  const saved = !next ? 'Thank you for walking with Hajurba.' : next.needsFund && short() ? `Save ${rupees(short())} more for Everest: every new best in marigolds pays into the fund, and hidden paths hold plenty.` : `Everest fund: ${rupees(fund())} of ${GOAL.toLocaleString('en')}.`;
+  const onward = next && isOpen(i + 1) ? [[`Go to ${next.name}`, first ? openMap : () => start(i + 1)], again] : [again];   // the first time, the map lights the next stop up
+  setTimeout(() => story(panels, () => panel(next ? `${w.name} done!` : 'You climbed Everest!',
+    `Time ${fmt(game.time)}${record.time ? ', your best yet' : `, best ${fmt(bestTime(i, game.rank))}`}. Marigolds ${game.gold} of ${totalGold()}${record.gold ? '' : `, best ${bestGold(i)}`}. ${saved}`, ...onward, map)), next ? 2600 : 5200);
 }
 function help() {
   const more = [has('leap') && 'Jump again in the air.', has('charge') && `${coarse ? 'Charge' : 'C or L'} to dash.`, has('coat') && 'Hold Jump to glide.'];

@@ -3,8 +3,10 @@ import { worlds } from './levels/index.js';
 import { isDone, bestGold } from './save.js';
 export const GOAL = 50000, PER_MARIGOLD = 30;    // rupees
 export const rupees = n => 'Rs ' + n.toLocaleString('en');
-export const earned = i => (isDone(i) ? worlds[i].job.pay + (bestGold(i) ?? 0) * PER_MARIGOLD : 0);
+export const earned = i => (isDone(i) && worlds[i].job ? worlds[i].job.pay + (bestGold(i) ?? 0) * PER_MARIGOLD : 0);
 export const fund = () => worlds.reduce((n, w, i) => n + earned(i), 0);
 export const has = power => worlds.some((w, i) => w.power === power && isDone(i));
-export const powers = () => worlds.filter((w, i) => isDone(i)).map(w => w.power);
+export const short = () => Math.max(0, GOAL - fund());       // still to save
+export const isOpen = i => i === 0 || (isDone(i - 1) && (!worlds[i].needsFund || isDone(i) || !short()));
+export const powers = () => worlds.filter((w, i) => w.power && isDone(i)).map(w => w.power);
 export const level = () => powers().length + 1;

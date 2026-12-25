@@ -1,0 +1,45 @@
+/* The world map: see js/map.js */
+#over.atlas{padding:0;place-items:stretch;overflow:auto;touch-action:pan-y;background:linear-gradient(#17325f,#4f86b5 38%,#f2b98a 74%,#7a4a5c)}
+.atlas>div{display:flex;flex-direction:column;position:relative;width:100%;min-height:100%;overflow:hidden;padding:max(12px,var(--st)) calc(16px + var(--sr)) max(8px,var(--sb)) calc(16px + var(--sl))}
+.atlas>div::before{content:"";position:absolute;inset:0;background:url(../img/map.svg) 50% 100%/cover no-repeat}
+.atlas>div>*{position:relative}
+#over.atlas h1{font-size:clamp(28px,5.6vh,46px);line-height:48px;margin:0 0 8px}#over.atlas p{display:none}
+.atlas #acts{position:absolute;top:max(12px,var(--st));left:calc(16px + var(--sl));z-index:4}.atlas #alt{height:48px;padding:0 20px;background:#3a1030}
+.atlas #bars{display:flex;gap:8px 14px;justify-content:center;align-items:stretch;flex-wrap:wrap;z-index:3}
+.atlas #fund{margin:0;background:#3a1030e0;flex:0 1 640px}.atlas #diff{margin:0;background:#3a1030e0}.atlas #rank{display:none}
+
+#map{flex:1;min-height:330px}#map.tall{min-height:660px}
+#map>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#map path{fill:none;stroke-linecap:round}
+#map .bed{stroke:#3a103070;stroke-width:22}#map .dots{stroke:#fff3dc;stroke-width:7;stroke-dasharray:.1 17;opacity:.75}
+#map .gold{stroke:var(--marigold);stroke-width:11;filter:drop-shadow(0 0 7px #ffcf6b)}#map .off{visibility:hidden}
+#map ol{list-style:none;margin:0;padding:0}
+#map li{position:absolute;width:0;height:0}
+.stop{position:absolute;width:calc(var(--r)*2);height:calc(var(--r)*2);left:calc(var(--r)*-1);top:calc(var(--r)*-1);padding:0;border-radius:50%;background:none;touch-action:manipulation;transition:transform .18s}
+.stop:hover:enabled{transform:scale(1.06)}.stop:active:enabled{transform:scale(.96)}
+#map .stop:focus-visible{outline:4px solid #fff;outline-offset:6px}
+.face{position:absolute;inset:0;border-radius:50%;padding:max(6px,calc(var(--r)*.1));background:conic-gradient(var(--marigold) calc(var(--full)*1turn),#fff3dc 0);box-shadow:0 7px 0 #3a1030,0 12px 22px #3a103080}
+.face img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #3a1030}
+.badge{position:absolute;left:-2%;top:-2%;width:max(30px,calc(var(--r)*.56));aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--red);border:3px solid var(--cream);font-size:max(15px,calc(var(--r)*.29));line-height:1}
+.done .badge{background:var(--marigold);color:var(--deep)}.badge svg{width:58%}
+.text{position:absolute;top:calc(100% + 11px);left:50%;transform:translateX(-50%);width:max-content;max-width:190px;padding:3px 14px 5px;border-radius:14px;background:#3a1030e6;line-height:1.2}
+.name{display:block;font:400 clamp(18px,calc(var(--r)*.36),30px)/1.15 "Yatra One",Mukta,serif}
+#map small{display:flex;flex-wrap:wrap;justify-content:center;column-gap:10px;font-size:14px}#map i{font-style:normal;white-space:nowrap}#map small svg{width:15px;height:15px;vertical-align:-2px}
+.locked .face,.asleep .face{background:#8f8296}.locked img,.asleep img{filter:grayscale(1) brightness(.5)}.locked .stop{cursor:default}.locked .badge{background:#5c3a55}.locked .text{background:#3a1030b8;color:#e6d8dd}
+.next .stop::before{content:"";position:absolute;inset:-7px;border-radius:50%;border:5px solid #fff3dc;animation:ping 1.7s ease-out infinite}
+.asleep .stop::before{display:none}
+.lit .face{animation:pop .75s cubic-bezier(.2,1.6,.4,1)}.lit img{animation:wake .9s}
+.petal{position:absolute;left:-6px;top:-5px;width:13px;height:10px;border-radius:50%;opacity:0;animation:fly 1.2s ease-out}
+.token{position:absolute;left:0;top:0;pointer-events:none}.token svg{position:absolute;width:calc(var(--r)*.72);left:calc(var(--r)*.42);top:calc(var(--r)*-1.22);filter:drop-shadow(0 4px 0 #3a1030a0);animation:bob 1.5s ease-in-out infinite alternate}
+@keyframes ping{from{transform:scale(1);opacity:.9}to{transform:scale(1.32);opacity:0}}
+@keyframes pop{0%{transform:scale(.8)}50%{transform:scale(1.22);box-shadow:0 0 0 16px #ffcf6b66,0 0 60px 26px #ffcf6b}100%{transform:none}}
+@keyframes wake{from{filter:grayscale(1) brightness(.5)}55%{filter:brightness(1.7)}to{filter:none}}
+@keyframes fly{from{opacity:1;transform:rotate(var(--a)) translateX(var(--r))}to{opacity:0;transform:rotate(var(--a)) translateX(calc(var(--r)*var(--d)))}}
+@keyframes bob{to{transform:translateY(-6px)}}
+
+/* Difficulty: three choices in one bar, on the title and the map */
+#diff{display:flex;gap:4px;width:fit-content;margin:0 auto 16px;padding:5px;border-radius:16px;background:#3a1030d9}
+#diff button{padding:7px 18px;border-radius:12px;background:none;font-weight:700;font-size:16px;touch-action:manipulation}#diff [aria-checked=true]{background:var(--marigold);color:var(--deep)}
+#over #rank{margin:-8px auto 16px;font-size:16px;font-weight:700;text-shadow:0 1px 3px #3a1030,0 0 8px #3a1030}
+@media(max-height:480px){#diff{margin-bottom:10px;padding:3px}#diff button{padding:5px 14px;font-size:15px}#over #rank{display:none}#over.atlas h1{display:none}.atlas #bars{padding-left:96px;justify-content:flex-start}.atlas #level,.atlas #fund>b:first-child{display:none}#map{min-height:250px}.text{max-width:150px;padding:2px 9px 3px;top:calc(100% + 8px)}#map small{font-size:12.5px}}
+@media(max-width:640px){#over.atlas h1{text-align:right;font-size:30px}.atlas #fund{flex-basis:100%}}

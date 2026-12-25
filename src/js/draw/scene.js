@@ -7,11 +7,13 @@ import { chitwan } from './backdrops/chitwan.js';
 import { kathmandu } from './backdrops/kathmandu.js';
 import { mustang } from './backdrops/mustang.js';
 import { solu } from './backdrops/solu.js';
+import { everest } from './backdrops/everest.js';
 import * as S from './scenery.js';
 import * as J from './jungle.js';
 import * as C from './city.js';
 import * as M from './mustang.js';
 import * as B from './blocks.js';
+import * as E from './everest.js';
 import { winds } from './wind.js';
 import { flagpole } from './flag.js';
 import { foes } from './foes.js';
@@ -19,13 +21,20 @@ import { boss } from './boss.js';
 import { people } from './people.js';
 import { hero } from './hero.js';
 
-const backdrops = { pokhara, chitwan, kathmandu, mustang, solu };
+const backdrops = { pokhara, chitwan, kathmandu, mustang, solu, everest };
 const props = { house: S.house, tree: S.tree, pagoda: S.pagoda, hut: J.hut, simal: J.simal, sal: J.sal, reeds: J.reeds, machan: J.machan,
   temple: C.temple, shikhara: C.shikhara, swayambhu: C.swayambhu, chaitya: C.chaitya, lamps: C.lamps, stall: C.stall, pokhari: C.pokhari,
   loHouse: M.loHouse, chorten: M.chorten, mani: M.mani, poplar: M.poplar, darchog: M.darchog, caves: M.caves, crag: M.crag, gompa: M.gompa, gate: M.gate,
-  paddy: B.paddy, falls: B.falls, dharahara: B.dharahara, hermit: B.hermit, nook: B.nook };
-const planks = { bough: B.bough, balcony: B.balcony };   // ledges with a look of their own
+  paddy: B.paddy, falls: B.falls, dharahara: B.dharahara, hermit: B.hermit, nook: B.nook,
+  tent: E.tent, icecave: E.icecave, cairn: E.cairn, cairnTall: E.cairnTall };
+const planks = { bough: B.bough, balcony: B.balcony, ladder: E.ladder, span: E.span };
+const terrain = { snow: E.snow, ice: E.ice, rock: E.rock };   // ledges with a look of their own
 
+function summit(f, up) {                         // the flag at the end of every world; on Everest the khada goes up with it
+  const a = f.x * T, b = f.y * T, t = game.clock;
+  if (!f.khada) return flagpole(a, b, 178, 62, up, t);
+  E.glow(a, b - 120, up); flagpole(a, b, 204, 84, up, t); E.khada(a, b - 92, clamp((game.winT - 1.7) / 1.4, 0, 1), t);
+}
 export function draw() {
   const { cam, level: L, p } = game, d = L.data, s = view.dpr * view.K;
   x.setTransform(s, 0, 0, s, 0, 0);
@@ -43,20 +52,21 @@ export function draw() {
   else if (c) for (const a of [c.x1, c.x2]) line('#5b3a35', 7, a * T, c.ground * T, a * T, c.y * T);
   for (const [a, b, e, f, sag] of d.prayerFlags ?? []) if (see(a * T, (e - a) * T)) S.prayerFlags(a * T, b * T, e * T, f * T, sag);
   L.camps.forEach((q, i) => see(q.x) && S.campsite(q, i, props[d.look.campTree]));
-  if (see(d.summitFlag.x * T)) { const u = clamp(game.winT / 1.8, 0, 1); flagpole(d.summitFlag.x * T, d.summitFlag.y * T, 178, 62, u * u * (3 - 2 * u), game.clock); }
+  if (see(d.summitFlag.x * T)) { const u = clamp(game.winT / 1.8, 0, 1); summit(d.summitFlag, u * u * (3 - 2 * u)); }
   S.rings();
   for (const b of L.bridges) if (see(b.x * T, b.planks * T)) S.bridge(b);
   B.hollow();
   for (const g of L.solids) if (g.style === 'newar' && see(g.x, g.w)) C.building(g); else if (g.style === 'lo' && see(g.x, g.w)) M.house(g);
-  for (const g of L.solids) if (!g.style && see(g.x, g.w)) S.ground(g);
+  for (const g of L.solids) if ((!g.style || terrain[g.style]) && !g.block && see(g.x, g.w)) (terrain[g.style] ?? S.ground)(g);
   B.blocks(see, false);
   for (const a of L.awnings) if (see(a.x, a.w)) C.awning(a);
   for (const l of L.ledges) if (see(l.x, l.w)) (planks[l.style] ?? S.ledge)(l);
   for (const b of L.boats) if (see(b.x, b.w)) b.tuin ? M.tuin(b, S.bobAt(b)) : b.rath ? C.rath(b) : b.elephant ? J.elephant(b, S.bobAt(b)) : S.boat(b);
   for (const i of game.items) if (i.on && see(i.x)) S.item(i);
   B.cover(); B.blocks(see, true); B.bees(see);
-  people(see); boss(see); foes(see); winds(see);
+  people(see); boss(see); foes(see); E.icicles(see); winds(see);
   x.save(); if (p.ride) x.translate(0, S.bobAt(p.ride)); hero(); x.restore();
+  E.avalanche(); if (d.look.backdrop === 'everest') E.flakes();
 
   for (const b of game.bits) { x.globalAlpha = clamp(b.t * 2, 0, b.puff ? .6 : 1); if (b.petal) ell(b.c, b.x, b.y, b.r * 1.3, b.r * .7, b.a); else ell(b.c, b.x, b.y, b.r); }
   x.textAlign = 'center'; x.font = '700 17px Mukta,sans-serif';

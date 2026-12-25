@@ -11,4 +11,7 @@ export const POWERS = {
   mask: { name: 'Lakhey\'s mask', from: 'The Lakhey gives you a mask of your own.', how: 'It takes one hit for you, and comes back at every checkpoint.' },
   coat: { name: 'Snow leopard coat', from: 'Hiun Chituwa leaves you a warm winter coat.', how: 'Hold Jump while falling to glide. It will keep out the cold on Everest too.' },
 };
-export const READY = ['Everest is next', 'All four jobs are done, and Hajurba\'s khada and flag are packed. The climb itself opens in a coming update.', ['khada', 'flag']];
+export const SUMMIT = [
+  ['The top of the world', 'You tie Hajurba\'s khada to the summit and raise the flag of Nepal beside it, 8,848.86 metres above the sea.'],
+  ['Hajurba\'s dream', 'Far below, an old porter looks up at the mountain. He carried loads to its foot all his life. Today his khada flies at the top.', ['doko', 'khada']],
+];

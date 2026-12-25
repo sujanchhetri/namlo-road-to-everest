@@ -3,6 +3,7 @@ import { T, TAU, hit } from '../config.js';
 import { game } from '../state.js';
 import { x, poly, rect, ell, rr, line, rnd } from './canvas.js';
 import { ground, rock } from './scenery.js';
+import { roof, serac } from './everest.js';
 const { sin, cos } = Math;
 
 function boulder({ x: a, y: b, w, h }) {         // cracked, to show that it can be broken
@@ -33,7 +34,7 @@ function stone(s) {
   const b = s.y + s.h; rect('#2a182455', s.x, b - 7, s.w, 7);
   for (let q = s.x + 12, i = 0; q < s.x + s.w - 8; q += 22 + rnd(q) * 26, i++) poly('#6b5450', q - 6, b - 1, q + 6, b - 1, q + 1, b + 7 + rnd(q + 1) * 11);
 }
-const looks = { stone, cave: stone, wall: s => rock(s), boulder, crate, garden };
+const looks = { stone, cave: stone, wall: s => rock(s), boulder, crate, garden, roof, serac };
 export function blocks(see, front) {             // front: the breakable ones, which stand before the rock that hides a cave
   for (const b of game.level.blocks) if (!b.gone && b.smash === front && see(b.x, b.w)) looks[b.style](b);
 }

@@ -1,0 +1,83 @@
+// The world map: round stops on a trail that climbs to Everest. A newly opened world lights up when the trail reaches it.
+import { calm } from './config.js';
+import { goldIn } from './world.js';
+import { sfx } from './audio.js';
+import { picture } from './draw/icons.js';
+const $ = i => document.getElementById(i), NS = 'http://www.w3.org/2000/svg';
+const WIDE = [[10, 72], [29, 38], [48, 70], [67, 40], [87, 27]], TALL = [[25, 87], [72, 72], [27, 54], [72, 37], [46, 13]];   // centres, in percent
+const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="4.5" y="11" width="15" height="10" rx="2.5" fill="currentColor"/></svg>';
+const MARIGOLD = document.querySelector('#hud .gold svg').outerHTML;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const fmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+let watch = null, run = 0;                       // run: raised to stop an animation when the map is drawn again
+
+function stop(s, i, pick) {
+  const li = el('li'), b = el('button', 'stop'), face = el('span', 'face'), img = new Image(), badge = el('b', 'badge'), text = el('span', 'text');
+  img.src = `img/${s.id}.jpg`; img.alt = ''; img.draggable = false; face.append(img);
+  if (s.open) badge.textContent = i + 1; else badge.innerHTML = LOCK;
+  text.append(el('span', 'name', s.name));
+  const small = el('small');
+  if (!s.open) small.append(s.locked);
+  else {
+    if (s.best) small.append(el('i', '', `Best ${fmt(s.best)}`));
+    if (s.done) { const g = el('i'); g.innerHTML = MARIGOLD; g.append(` ${s.gold ?? 0}/${goldIn(s.data)}`); g.title = 'Most marigolds in one run'; small.append(g); }
+    if (s.camp) small.append(el('i', '', `Checkpoint ${s.camp} of ${s.data.camps.length - 1}`));
+    if (!small.childNodes.length) small.append(s.next ? 'Tap to play' : 'Open');
+  }
+  text.append(small); b.append(face, badge, text);
+  b.disabled = !s.open; b.title = s.intro; b.onclick = () => pick(i);
+  b.style.setProperty('--full', s.done ? Math.min(1, (s.gold ?? 0) / goldIn(s.data)) : 0);   // the gold ring shows the marigolds found
+  li.className = [s.done && 'done', s.next && 'next', !s.open && 'locked'].filter(Boolean).join(' ');
+  li.append(b);
+  return li;
+}
+function bend([a, b], [c, d], i) {               // one winding leg of the trail
+  const mx = (a + c) / 2, my = (b + d) / 2, k = i % 2 ? -.16 : .16, dx = c - a, dy = d - b;
+  return `M${a} ${b}Q${mx - dy * k - dx * .12} ${my + dx * k} ${mx} ${my}T${c} ${d}`;
+}
+const path = (d, cls) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('class', cls); return p; };
+
+// stops: what main.js knows about each world. light: the index of a world that has just opened, or -1.
+export function drawMap(stops, pick, light = -1) {
+  const map = $('map'), svg = document.createElementNS(NS, 'svg'), list = el('ol'), token = el('span', 'token'), at = Math.max(0, stops.findLastIndex(s => s.open)), mine = ++run;
+  token.append(picture('doko')); svg.setAttribute('aria-hidden', 'true');
+  list.append(...stops.map((s, i) => stop(s, i, pick)));
+  map.replaceChildren(svg, list, token);
+  let points = [], gold = [], moving = light > 0 && !calm;
+  const put = ([a, b]) => { token.style.transform = `translate(${a}px,${b}px)`; };
+  const layout = () => {
+    const w = map.clientWidth, h = map.clientHeight, tall = w < 720 && h > w * .9, r = tall ? Math.min(w * .15, h * .068) : Math.min(w * .078, h * .185);
+    map.style.setProperty('--r', `${Math.round(Math.max(30, r))}px`); map.classList.toggle('tall', tall);
+    points = (tall ? TALL : WIDE).map(([a, b]) => [a * w / 100, Math.min(b * h / 100, h - r - 68)]);   // keeps the lowest label on screen
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    [...list.children].forEach((li, i) => { li.style.left = `${points[i][0]}px`; li.style.top = `${points[i][1]}px`; });
+    const legs = points.slice(1).map((p, i) => bend(points[i], p, i));
+    gold = legs.map((d, i) => path(d, stops[i + 1].open && !(moving && i + 1 === light) ? 'gold' : 'gold off'));
+    svg.replaceChildren(...legs.map(d => path(d, 'bed')), ...legs.map(d => path(d, 'dots')), ...gold);
+    if (!moving) put(points[at]);
+  };
+  layout(); watch?.disconnect(); watch = new ResizeObserver(layout); watch.observe(map);
+  if (moving) travel(); else list.children[at].scrollIntoView({ block: 'center' });
+
+  async function travel() {
+    const li = list.children[light], wait = ms => new Promise(r => setTimeout(r, ms));
+    li.classList.add('asleep'); put(points[light - 1]);
+    li.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+    await wait(550);
+    const t0 = performance.now(), D = 1300;
+    await new Promise(done => {
+      const tick = () => {
+        if (mine !== run || $('map').hidden) return done();
+        const k = Math.min(1, (performance.now() - t0) / D), e = k * k * (3 - 2 * k), p = gold[light - 1], l = p.getTotalLength(), q = p.getPointAtLength(l * e);
+        p.setAttribute('class', 'gold'); p.style.strokeDasharray = `${l * e} ${l}`; put([q.x, q.y - Math.abs(Math.sin(k * 16)) * 7]);
+        if (k < 1) requestAnimationFrame(tick); else done();
+      };
+      tick();
+    });
+    if (mine !== run) return;
+    moving = false; gold[light - 1].style.strokeDasharray = ''; put(points[at]);
+    li.classList.remove('asleep'); li.classList.add('lit'); sfx('win');
+    for (let i = 0; i < 16; i++) { const s = el('span', 'petal'); s.style.setProperty('--a', `${i * 22.5}deg`); s.style.setProperty('--d', `${1.5 + (i % 3) * .35}`); s.style.background = ['#ffb21e', '#e8730c', '#d2303c'][i % 3]; li.append(s); }
+    li.firstChild.focus({ preventScroll: true });
+  }
+}
