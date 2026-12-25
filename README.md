@@ -124,3 +124,7 @@ To run the desktop app locally you need Rust, Node and the [Tauri prerequisites]
     npm run dev
 
 Icons come from `src-tauri/app-icon.png`: `npx tauri icon src-tauri/app-icon.png`.
+
+## Credits
+
+Made by [Sujan Chhetri](https://github.com/sujanchhetri), built with Claude.
