@@ -41,5 +41,8 @@
 </div>
 
 <script type="module" src="js/main.js"></script>
+<script>// in plain old JavaScript, for browsers too old to run the game
+setTimeout(function () { if (!window.namlo) { document.getElementById("msg").textContent = "This needs a newer browser. On Android, update Chrome and Android System WebView in the Play Store, then open Namlo again."; document.getElementById("go").style.display = "none"; } }, 9000);
+</script>
 </body>
 </html>

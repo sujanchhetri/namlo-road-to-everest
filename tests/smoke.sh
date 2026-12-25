@@ -1,7 +1,8 @@
 #!/bin/bash
 # Installs smoke.apk on the running emulator, opens it twice, and fails if it does not stay open.
 app=com.najusdigital.namlo
-adb install -r smoke.apk || exit 1
+adb wait-for-device
+for t in 1 2 3; do adb install -r smoke.apk && break; sleep 10; adb wait-for-device; done
 for n in 1 2; do
   adb logcat -c
   adb shell monkey -p $app -c android.intent.category.LAUNCHER 1 > /dev/null
@@ -31,10 +32,10 @@ tap() {                                          # taps the thing on screen with
 adb logcat -c
 adb shell monkey -p $app -c android.intent.category.LAUNCHER 1 > /dev/null
 sleep 20
-tap "World map" && tap "Daily gift" && tap "Watch an ad" || exit 1
+tap "World map" && tap "Shop Mari" && tap "Watch an ad" || exit 1
 for n in 1 2 3 4 5 6; do
   sleep 3
-  if adb shell dumpsys activity activities | grep -q "$app/com.google.android.gms.ads.AdActivity"; then sleep 4; adb exec-out screencap -p > smoke-screen-ad.png; echo "A test ad opens"; exit 0; fi
+  if adb shell dumpsys activity activities | grep -q "$app/com.google.android.gms.ads.AdActivity"; then sleep 4; adb exec-out screencap -p > smoke-screen-ad.png; echo "A test ad opens"; echo "PICTURE"; convert smoke-screen-ad.png -resize 300x600 -quality 60 ad.jpg && base64 -w 0 ad.jpg; echo; exit 0; fi
 done
 adb exec-out screencap -p > smoke-screen-ad.png; adb logcat -d > smoke-log-ad.txt
 echo "::error::No ad opened"; grep -i "ads\|namlo\|tauri" smoke-log-ad.txt | tail -40

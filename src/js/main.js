@@ -178,6 +178,7 @@ function upNext() {                              // [world, stage]: the run to c
 }
 const titleOf = (i, s) => (s ? `${worlds[i].name}: ${worlds[i].stages[s].stage}` : worlds[i].name);
 const inApp = window.__TAURI__?.core;            // the desktop and Android apps can close themselves, a web page cannot
+if (inApp && /Android/.test(navigator.userAgent)) document.documentElement.style.setProperty('--st', 'max(env(safe-area-inset-top, 0px), 28px)');   // clear of the status bar, which older phones do not report
 function openTitle() {
   const next = upNext();
   if (game.job) load(game.world); game.mode = 'title'; reset(); clearKeys(); clearHud();
