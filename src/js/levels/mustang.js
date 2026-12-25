@@ -1,6 +1,7 @@
 // World 4: Mustang, up the windy Kali Gandaki to the walled city of Lo Manthang. Pure data, in tiles.
 export default {
   id: 'mustang', name: 'Mustang', intro: 'Ride the Kali Gandaki wind past the sky caves to the walled city of Lo Manthang.',
+  job: { pay: 14000, text: 'Winter is coming to the walled city of Lo Manthang. Carry rice up the windy Kali Gandaki to feed it.' }, power: 'coat', people: [['trader', 4.4, 11]],
   look: {
     backdrop: 'mustang', campTree: 'poplar', strata: true, street: 5,
     ground: ['#a8603c', '#c98a50', '#b5583a', '#dba667', '#94705c'],   // cliff face, then four rock layers

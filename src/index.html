@@ -15,15 +15,16 @@
       <span id="hearts" aria-label="Hearts"></span>
       <span class="gold"><svg viewBox="0 0 24 24" role="img" aria-label="Marigolds"><g fill="#ffb21e"><circle cx="12" cy="5" r="4"/><circle cx="19" cy="10" r="4"/><circle cx="16" cy="18" r="4"/><circle cx="8" cy="18" r="4"/><circle cx="5" cy="10" r="4"/></g><circle cx="12" cy="12" r="5" fill="#e8730c"/></svg> <span id="gold">0</span></span>
       <span id="time">0:00</span><span class="sp"></span>
+      <button id="ready" hidden>I'm ready</button>
       <button id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z" fill="#fff3dc"/><path d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="#fff3dc" stroke-width="2" stroke-linecap="round"/></svg></button><button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="#fff3dc"/></svg></button>
     </div>
     <div id="boss" hidden><span id="bossName"></span><span id="bossHp" role="img"></span></div>
     <div id="tip" role="status"></div>
-    <div id="over"><div><h1 id="ttl">Namlo</h1><div id="sub">Road to Everest</div><p id="msg">Carry your doko from Phewa Lake to the hilltop pagoda above Pokhara.</p><ol id="map" hidden></ol><div id="mix" hidden><label>Music <input type="range" id="music" min="0" max="100" step="5"></label><label>Effects <input type="range" id="effects" min="0" max="100" step="5"></label></div><div id="acts"><button id="go">Start</button><button id="alt" hidden></button><button id="third" hidden></button><button id="fourth" hidden></button></div></div></div>
+    <div id="over"><div><div id="art" hidden></div><h1 id="ttl">Namlo</h1><div id="sub">Road to Everest</div><p id="msg">Carry your doko from Phewa Lake to the hilltop pagoda above Pokhara.</p><div id="fund" hidden><b>Everest fund</b><span class="track"><i id="bar"></i></span><span id="saved"></span><b id="level"></b><span id="powers"></span></div><ol id="map" hidden></ol><div id="mix" hidden><label>Music <input type="range" id="music" min="0" max="100" step="5"></label><label>Effects <input type="range" id="effects" min="0" max="100" step="5"></label></div><div id="acts"><button id="go">Start</button><button id="alt" hidden></button><button id="third" hidden></button><button id="fourth" hidden></button></div></div></div>
   </div>
   <div id="pad">
     <div id="dir"><button id="bL" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M17 3v18L4 12z" fill="#fff3dc"/></svg></button><button id="bR" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M7 3v18l13-9z" fill="#fff3dc"/></svg></button></div>
-    <div><button id="bH">Hook</button><button id="bJ">Jump</button></div>
+    <div><div id="hc"><button id="bC" hidden>Charge</button><button id="bH">Hook</button></div><button id="bJ">Jump</button></div>
   </div>
 </div>
 

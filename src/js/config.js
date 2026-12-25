@@ -8,8 +8,10 @@ export const MOVE = {
   jump: 660, bounce: 930, wallJump: 590, wallSlide: 95, maxFall: 820,
   coyote: 0.09, jumpBuffer: 0.13,
   windPush: 1000, windFly: 440, windLift: 250, hookReach: 250, rope: 160, teaBoost: 1.35, teaTime: 7,
+  leap: 600, dash: 560, dashTime: 0.32, dashRest: 0.75, glide: 120,   // powers
 };
 
+export const coarse = matchMedia('(pointer:coarse)').matches;   // a touch device
 export const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 export const lerp = (a, b, t) => a + (b - a) * t;

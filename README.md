@@ -15,7 +15,18 @@
 
 </div>
 
-Named after the head strap porters use to carry a doko basket. Run, climb, swing and stomp your way from Phewa Lake towards Everest.
+Named after the head strap porters use to carry a doko basket. Your grandfather carried loads to Everest Base Camp all his life but never stood on the summit. Take his khada and the flag of Nepal there for him.
+
+Each world is a job that pays towards the climb, and each boss teaches you a power:
+
+| World | Job | Power |
+| --- | --- | --- |
+| Pokhara | Win back the pagoda's garland | Monkey leap: jump again in the air |
+| Chitwan | Medicine for the watchtower | Rhino charge: dash through animals and rocks |
+| Kathmandu | A mask for Indra Jatra | Lakhey's mask: takes one hit per checkpoint |
+| Mustang | Rice for Lo Manthang | Snow leopard coat: glide |
+
+New to it? **How to play** on the title screen opens a practice village.
 
 ## Download
 
@@ -53,6 +64,8 @@ Each world opens when the one before it is finished. Your last checkpoint in eac
 | Run | Arrow keys, or A and D | Left and right buttons |
 | Jump, wall jump | Space, W, Z or Up | Jump |
 | Hook onto a ring | Hold X, K or Shift | Hold Hook |
+| Rhino charge, from Chitwan | C or L | Charge |
+| Glide, from Mustang | Hold jump while falling | Hold Jump |
 | Pause, music and effects volume | P or Esc | Pause button |
 
 ## Run it
@@ -76,6 +89,8 @@ Modules need a local server, so opening the file directly will not work:
         world.js         turns level data into live objects
         player.js        movement, hook, collisions, pickups
         foes.js          monkeys, buffalo, boar, crocodiles, pigeons, tempos, blue sheep, vultures, chained dogs, fruit, rocks
+        journey.js       the Everest fund, levels and powers
+        story.js         the words of the story panels
         wind.js          gusts and updrafts
         boss.js          boss fights: gates, contact, stomps, shockwaves
         bosses/          each boss's own moves
@@ -84,13 +99,14 @@ Modules need a local server, so opening the file directly will not work:
         audio.js         sound effects, music and their remembered volumes
         ui.js            HUD, panels and the world map
         levels/          level data only, in tiles; index.js sets the world order
-        draw/            canvas, scene, scenery, jungle, city, mustang, wind, flag, hero, foes, boss, plus backdrops/ and bosses/
+        draw/            canvas, scene, scenery, jungle, city, mustang, wind, flag, hero, people, icons, foes, boss, plus backdrops/ and bosses/
 
 ## Common changes
 
 - Game feel: `MOVE` in `js/config.js`
 - New world: copy a file in `js/levels/`, add it to `js/levels/index.js`, put its world map picture in `img/` under the level's `id` (900 x 420 `.jpg`), and set its colours in `look`. A new backdrop goes in `js/draw/backdrops/` and is registered in `js/draw/scene.js`. Boats, awnings, rings, bridge, rockfall, winds and boss are all optional.
 - Wind: `winds` in the level file places the gusts and updrafts, and `windPush`, `windFly` and `windLift` in `js/config.js` set how strong they are.
+- Jobs and powers: `job` (pay and text), `power` and `people` in the level file, power names and panels in `js/story.js`, and the fund goal in `js/journey.js`. `js/levels/practice.js` is the practice village.
 - New enemy: add behaviour to `brains` in `js/foes.js`, a size in `js/world.js` and a drawing in `js/draw/foes.js`
 - Boss: place, name and hits are `boss` in the level file. Its moves go in `js/bosses/` (registered in `js/boss.js`) and its drawing in `js/draw/bosses/` (registered in `js/draw/boss.js`).
 

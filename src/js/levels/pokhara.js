@@ -1,6 +1,7 @@
 // World 1: Pokhara. Pure data, in tiles. Copy this file to start a new world.
 export default {
   id: 'pokhara', name: 'Pokhara', intro: 'Carry your doko from Phewa Lake to the hilltop pagoda above Pokhara.',
+  job: { pay: 8000, text: 'The hilltop pagoda needs its festival garland, but Thulo Bandar has run off with it. Get it back.' }, power: 'leap', people: [['priest', 4.4, 12]],
   look: {
     backdrop: 'pokhara', campTree: 'tree',
     ground: ['#7a4a3a', '#8f5a44', '#a06a4e', '#865240', '#94614b'],   // mortar, then four stone shades

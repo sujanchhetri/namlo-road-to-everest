@@ -2,6 +2,7 @@
 import { MOVE, clamp, ease, lerp } from '../config.js';
 import { game } from '../state.js';
 import { dust } from '../effects.js';
+import { has } from '../journey.js';
 import { x, poly, rect, ell, rr, line, limb, stride } from './canvas.js';
 const { sin, cos, abs, PI } = Math;
 const STRIDE = 58; // pixels run per full leg cycle
@@ -25,6 +26,8 @@ function pose(p) { // foot and hand targets, relative to feet at 0,0, facing rig
   const a = p.a, t = game.clock, sp = abs(p.vx), ph = p.run / STRIDE;
   if (p.hook) { const k = clamp(p.vx / 420, -1, 1) * p.f; return { bob: 0, feet: [[-7 - k * 5, -5, .5], [-2 - k * 8, -2, .5]], hands: [[7, -48], [4, -44]] }; }
   if (p.wall && !p.g) { const c = sin(t * 9) * (p.vy < 0 ? 3 : 0); return { bob: 0, feet: [[8, -5 + c, -1], [7, -15 - c, -1]], hands: [[12, -39 - c], [12, -31 + c]] }; }
+  if (p.dash > 0) return { bob: 3, feet: [[-13, -2, .8], [9, -3, -.2]], hands: [[-10, -26], [13, -26]] };
+  if (p.glide) { const c = sin(t * 7) * 1.5; return { bob: 0, feet: [[-7, -4, .7], [1, -2, .5]], hands: [[-13, -41 + c], [15, -41 - c]] }; }
   if (!p.g) {
     const k = clamp(p.vy / 420, -1, 1), u = (k + 1) / 2, fl = sin(t * 24) * 2.5 * Math.max(0, k);
     return { bob: 0, feet: [[lerp(-11, 6, u), lerp(-3, -5, u), lerp(.9, -.1, u)], [lerp(8, -5, u), lerp(-10, -1, u), lerp(.1, .4, u)]], hands: [[lerp(-6, -13, u), lerp(-18, -32, u) + fl], [lerp(12, 13, u), lerp(-37, -30, u) - fl]] };
@@ -45,7 +48,7 @@ export function hero() {
   const cx = p.x + 11, by = p.y + 38, q = pose(p), hip = -15.5 + q.bob, win = game.mode === 'win';
   if (win) { const j = abs(sin(t * 6)); q.hands = [[-9, -46 - j * 3], [11, -47 - j * 3]]; }
   if (p.hook) line('#e8d3a0', 3, p.hook.x, p.hook.y + 6, cx + p.f * 4, p.y - 8);
-  if (p.tea > 0) for (let i = 1; i < 4; i++) { x.globalAlpha = .15; ell('#ffb21e', cx - p.f * i * 11, by - 20, 11, 17); x.globalAlpha = 1; }
+  if (p.tea > 0 || p.dash > 0) for (let i = 1; i < 4; i++) { x.globalAlpha = .15; ell('#ffb21e', cx - p.f * i * 11, by - 20, 11, 17); x.globalAlpha = 1; }
   if (p.g) ell('#3a103033', cx, by + 1, 14, 3);
 
   x.save(); x.translate(cx, by);
@@ -66,6 +69,7 @@ export function hero() {
   for (let i = 0; i < 4; i++) line('#d9a04c', 1.6, -15.6 + i * 1.7, 4 + i * 6, 1 - i * .3, 5 + i * 6);
   line('#6f4318', 1.4, -12, 1, -7.4, 24); line('#6f4318', 1.4, -5, 1, -3.4, 24); line('#e6b566', 2.6, -17.4, 0, 2.4, 1);
   const lift = clamp(-a.sway * 14, 0, 5);
+  if (has('mask')) { rr('#c8283c', -14, 6, 12, 14, 5); for (const e of [-11, -5]) { ell('#fff', e, 11.5, 2.2, 2); ell('#2c1620', e + .5, 11.7, 1); } line('#2c1620', 2, -11, 16.4, -5, 16.4); line('#ffb21e', 1.6, -13, 8, -3, 8); if (!game.shield) { x.globalAlpha = .55; rr('#3a1030', -14, 6, 12, 14, 5); x.globalAlpha = 1; } }
   ell('#d2303c', -12, -2 - lift, 5.2, 4.4); ell('#ffb21e', -4, -2 - lift * .7, 4.8, 4); ell('#e8730c', -8, -4 - lift, 4, 3.4);
   x.restore();
   x.restore();
@@ -79,6 +83,9 @@ export function hero() {
   poly('#f5e9d2', -8, -14 + b, 8, -14 + b, 9.5, -10 + b, -9.5 - clamp(p.vx * p.f * .012, 0, 3), -9.5 + b);
   rr('#f5e9d2', -8, -28 + b, 16, 16, 5); rr('#26406e', -8.4, -28 + b, 14, 13.5, 4); line('#f5e9d2', 2, 3, -27 + b, 5, -16 + b); rr('#c8283c', -8.6, -16.5 + b, 17.2, 4, 1.5);
   const tail = clamp(p.vx * p.f * .02, -2, 5) + sin(t * 9) * (abs(p.vx) > 40 ? 1.6 : .3); line('#c8283c', 2.6, -7, -14 + b, -9 - tail, -9 + b + sin(t * 9) * .6);
+  if (has('leap')) for (let i = 0; i < 5; i++) ell(i % 2 ? '#e8730c' : '#ffb21e', -5 + i * 2.8, -26.5 + b + sin(i / 4 * PI) * 6, 2.1);      // Pokhara's garland
+  if (has('charge')) poly('#d9d2cc', 4, -13 + b, 8.4, -13 + b, 10, -4.5 + b);                                                                    // a horn from Chitwan
+  if (has('coat')) { rr('#e9e6ee', -9.6, -30.5 + b, 18, 6.4, 3.2); for (const i of [-6, -1, 4]) ell('#6f6985', i, -27.2 + b, 1.2, 1); }        // fur collar
   // head, slightly counter-rotated so the eyes stay level
   x.translate(1, -30 + b * 1.15); x.rotate(-lean * .7 + (p.g ? 0 : clamp(p.vy / 2600, -.16, .2)));
   ell('#d99a6c', 1, -5.5, 8.6); ell('#c98659', -5.6, -4.6, 2.4, 2.9);
@@ -91,6 +98,12 @@ export function hero() {
   poly('#c8283c', -8, -10.5, -7, -18.5, 2, -21.5, 9, -17, 9, -10.5); poly('#fff3dc', -5, -14, -3, -17, -1, -14, -3, -11.6); poly('#ffb21e', 1, -14.6, 3, -17.6, 5, -14.6, 3, -12); line('#26406e', 2, -7, -10.5, 8.6, -10.5);
   x.restore();
 
+  if (p.glide) {                                  // the snow leopard coat, held overhead like a canopy
+    const f = sin(t * 11) * 1.5; x.fillStyle = '#e9e6ee';
+    x.beginPath(); x.moveTo(-26, -40 + f); x.quadraticCurveTo(-14, -66, 0, -66); x.quadraticCurveTo(14, -66, 26, -40 - f); x.quadraticCurveTo(13, -51, 0, -48); x.quadraticCurveTo(-13, -51, -26, -40 + f); x.fill();
+    line('#c8283c', 2, -26, -40 + f, -17, -47, -9, -49.4); line('#c8283c', 2, 26, -40 - f, 17, -47, 9, -49.4);
+    for (const [u, v] of [[-17, -52], [-9, -59], [0, -55], [1, -62], [10, -58], [18, -51]]) { ell('#6f6985', u, v, 2.3, 1.8); ell('#e9e6ee', u, v, 1.1, .8); }
+  }
   // near arm on top
   const h = limb('#26406e', 5, shoulder[0] - 1, shoulder[1] + .5, q.hands[1][0] + sx, q.hands[1][1] + q.bob, 7.2, 8, -1, '#d99a6c'); ell('#d99a6c', h[0], h[1], 2.6);
   x.restore();

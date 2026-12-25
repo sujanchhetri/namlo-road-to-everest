@@ -1,6 +1,7 @@
 // World 2: Chitwan. Pure data, in tiles.
 export default {
   id: 'chitwan', name: 'Chitwan', intro: 'Cross the Rapti and the jungle to the watchtower at the edge of the park.',
+  job: { pay: 10000, text: 'The rangers at the far watchtower are short of medicine. Carry a load through the jungle to them.' }, power: 'charge', people: [['ranger', 4.2, 11]],
   look: {
     backdrop: 'chitwan', campTree: 'simal',
     ground: ['#4a3324', '#6b4a30', '#77543a', '#61422b', '#7d5a3c'],

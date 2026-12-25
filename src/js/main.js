@@ -1,8 +1,11 @@
 // Entry point: game flow and the main loop.
-import { T, STEP, clamp, ease } from './config.js';
+import { T, STEP, clamp, coarse, ease } from './config.js';
 import { game } from './state.js';
 import { worlds } from './levels/index.js';
-import { bestTime, bestGold, isOpen, finish, saveRun, clearRun, runOf, lastRun, snapshot } from './save.js';
+import practice from './levels/practice.js';
+import { INTRO, POWERS, READY } from './story.js';
+import { GOAL, fund, has, level, rupees } from './journey.js';
+import { bestTime, bestGold, isOpen, finish, saveRun, clearRun, runOf, lastRun, once, snapshot } from './save.js';
 import { loadLevel, reset, spawn, totalGold } from './world.js';
 import { updatePlayer } from './player.js';
 import { updateWind } from './wind.js';
@@ -11,7 +14,7 @@ import { updateBoss, fighting } from './boss.js';
 import { updateEffects, burst } from './effects.js';
 import { initInput, key, edge, clearKeys } from './input.js';
 import { startAudio, sfx, sound, toggleSound, setVolume } from './audio.js';
-import { panel, showMix, showMap, mapShown, clearHud, closePanel, updateUi, fmt } from './ui.js';
+import { panel, art, showMix, showMap, mapShown, clearHud, closePanel, updateUi, fmt } from './ui.js';
 import { view, resize } from './draw/canvas.js';
 import { draw } from './draw/scene.js';
 import { animateHero } from './draw/hero.js';
@@ -26,6 +29,7 @@ function step(dt) {
   game.clock += dt;
   movePlatforms(dt); updateEffects(dt);
   if (game.mode === 'win') game.winT += dt;
+  if (game.mode === 'story') game.p.g = 1;
   if (game.mode === 'play') {
     game.time += dt;
     updateWind(); updatePlayer(dt); updateFoes(dt); updateBoss(dt);
@@ -43,36 +47,80 @@ function moveCamera(dt) {
   cam.y += (ty - cam.y) * ease(dt, p.g ? 5 : 3.5);
 }
 
-function start(i) {                              // play a world, from its saved checkpoint if there is one
-  if (game.world !== i) { game.world = i; loadLevel(worlds[i]); }
-  startAudio(); clearKeys(); reset(runOf(i)); closePanel(); game.mode = 'play';
+const PRACTICE = -1;                             // game.world while practising
+function load(i) {
+  if (game.world !== i) { game.world = i; loadLevel(worlds[i] ?? practice); }
+  game.mode = 'story'; clearKeys(); reset(i < 0 ? undefined : runOf(i));
 }
-function restart() { clearRun(game.world); start(game.world); }
+function play(i) { startAudio(); load(i); closePanel(); game.mode = 'play'; }   // from its saved checkpoint if there is one
+
+// Story panels play over the level's opening scene, or over the finish after a win.
+let skip = null;                                 // ends the panels being shown
+function story(panels, then) {
+  if (game.mode !== 'win') { game.mode = 'story'; clearHud(); }
+  const done = () => { skip = null; then(); };
+  const show = k => {
+    if (k === panels.length) return done();
+    const [title, text, pictures] = panels[k];
+    panel(title, text, ['Next', () => show(k + 1)], ['Skip', done]); art(pictures);
+    if (game.mode === 'story') $('go').focus();
+  };
+  skip = done; show(0);
+}
+const powerPanel = i => { const p = POWERS[worlds[i].power]; return [p.name, `${p.from} ${p.how}`, [worlds[i].power]]; };
+function start(i) {                              // tells any part of the story not seen yet, then plays world i
+  startAudio();
+  if (once('intro')) return intro(i);
+  load(i);
+  const { id, name, job } = worlds[i], panels = worlds.flatMap((w, k) => (bestTime(k) && once('power:' + w.id) ? [powerPanel(k)] : []));
+  if (!runOf(i) && !bestTime(i) && once('job:' + id)) panels.push([`Job ${i + 1}: ${name}`, `${job.text} Pay: ${rupees(job.pay)}.`]);
+  if (panels.length) story(panels, () => play(i)); else play(i);
+}
+function intro(i) {
+  load(PRACTICE);
+  story(INTRO, () => {
+    panel('Ready to go?', 'Try running, jumping and hooking in the village first, or set off now.', [`Go to ${worlds[i].name}`, () => start(i)], ['Practise first', () => play(PRACTICE)]);
+  });
+}
+function setOff() { const i = upNext(); if (i < 0) openMap(); else start(i); }   // leave practice for the real thing
+function restart() { clearRun(game.world); play(game.world); }
 function resume() { startAudio(); closePanel(); game.mode = 'play'; }
 function openMap() {
   startAudio(); game.mode = 'title';
   showMap(worlds.map((w, i) => ({ id: w.id, name: w.name, intro: w.intro, data: w, open: isOpen(i), best: bestTime(i), gold: bestGold(i), camp: runOf(i)?.camp, before: worlds[i - 1]?.name })), start, openTitle);
 }
+function upNext() {                              // the run to carry on with, or the first unfinished world. -1 once every world is finished
+  const on = lastRun();
+  return on >= 0 ? on : worlds.findIndex((w, i) => isOpen(i) && !bestTime(i));
+}
 const inApp = window.__TAURI__?.core;            // the desktop and Android apps can close themselves, a web page cannot
 function openTitle() {
-  const on = lastRun(), next = on >= 0 ? on : worlds.findIndex((w, i) => isOpen(i) && !bestTime(i));   // -1 once every world is finished
+  const next = upNext();
   game.mode = 'title'; reset(); clearKeys(); clearHud();
   panel('Namlo', 'Carry your doko across Nepal, from Phewa Lake towards Everest.',
-    next < 0 ? undefined : [on >= 0 || runOf(next) ? `Continue ${worlds[next].name}` : next ? `Play ${worlds[next].name}` : 'Start', () => start(next)],
-    ['World map', openMap], inApp && ['Quit', () => inApp.invoke('quit')]);
+    next < 0 ? undefined : [runOf(next) ? `Continue ${worlds[next].name}` : next ? `Play ${worlds[next].name}` : 'Start', () => start(next)],
+    ['World map', openMap], ['How to play', () => play(PRACTICE)], inApp && ['Quit', () => inApp.invoke('quit')]);
 }
 function win() {
-  const i = game.world, next = worlds[i + 1];
+  const i = game.world, next = worlds[i + 1], before = fund();
   game.mode = 'win'; game.winT = 0; clearKeys(); game.p.vx = 0; sfx('win');
   ['#ffb21e', '#e8730c', '#d2303c'].forEach((c, k) => burst(game.p.x + k * 40 - 40, game.p.y - 60, c, 16, 280, 1));
-  const record = finish(i, game.time, game.gold), again = ['Play again', () => start(i)];
-  setTimeout(() => panel(next ? `${game.level.data.name} done!` : 'You made it!',
-    `Time ${fmt(game.time)}${record.time ? ', your best yet' : `, best ${fmt(bestTime(i))}`}. Marigolds ${game.gold} of ${totalGold()}${record.gold ? '' : `, best ${bestGold(i)}`}. Rests taken: ${game.falls}.`,
-    ...(next ? [[`Go to ${next.name}`, () => start(i + 1)], again] : [again]), ['World map', openMap]), 2600);
+  if (i < 0) return void setTimeout(() => {
+    if (game.mode === 'win') panel('You are ready!', 'You can run, jump, climb and swing. Time to earn your way to Everest.', ['Set off', setOff], ['Practise again', () => play(PRACTICE)]);
+  }, 1800);
+  const record = finish(i, game.time, game.gold), again = ['Play again', () => play(i)];
+  const panels = once('power:' + worlds[i].id) ? [powerPanel(i), [`Level ${level()} porter!`, `This job and its marigolds earned you ${rupees(fund() - before)}. Your Everest fund is now ${rupees(fund())}.`, ['purse']]] : [];
+  if (!next && once('ready')) panels.push(READY);
+  setTimeout(() => story(panels, () => panel(next ? `${game.level.data.name} done!` : 'You made it!',
+    `Time ${fmt(game.time)}${record.time ? ', your best yet' : `, best ${fmt(bestTime(i))}`}. Marigolds ${game.gold} of ${totalGold()}${record.gold ? '' : `, best ${bestGold(i)}`}. Everest fund: ${rupees(fund())} of ${GOAL.toLocaleString('en')}.`,
+    ...(next ? [[`Go to ${next.name}`, () => start(i + 1)], again] : [again]), ['World map', openMap])), 2600);
 }
-const HELP = matchMedia('(pointer:coarse)').matches ? 'Hold Hook near a ring to swing.' : 'Arrow keys or A/D to run, Space to jump, X or Shift to hook.';
-function pausePanel(text = `${HELP} ${game.camp ? 'Your checkpoint is saved, so you can leave and carry on later.' : 'Reach a checkpoint to save your place.'}`) {
-  panel('Paused', text, ['Resume', resume], ['Restart world', game.camp ? askRestart : restart], ['World map', openMap], ['Quit', openTitle]);
+function help() {
+  const more = [has('leap') && 'Jump again in the air.', has('charge') && `${coarse ? 'Charge' : 'C or L'} to dash.`, has('coat') && 'Hold Jump to glide.'];
+  return [coarse ? 'Hold Hook near a ring to swing.' : 'Arrow keys or A/D to run, Space to jump, X or Shift to hook.', ...more].filter(Boolean).join(' ');
+}
+function pausePanel(text = `${help()} ${game.world < 0 ? '' : game.camp ? 'Your checkpoint is saved, so you can leave and carry on later.' : 'Reach a checkpoint to save your place.'}`) {
+  panel('Paused', text, ['Resume', resume], ...(game.world < 0 ? [['Set off', setOff]] : [['Restart world', game.camp ? askRestart : restart], ['World map', openMap]]), ['Quit', openTitle]);
   showMix();
 }
 function askRestart() {
@@ -82,6 +130,7 @@ function pause() {
   if (mapShown()) return openTitle();
   if (game.mode === 'play') { game.mode = 'pause'; clearKeys(); saveRun(); pausePanel(); }
   else if (game.mode === 'pause') resume();
+  else if (game.mode === 'story') skip?.();
 }
 
 let last = 0, acc = 0;
@@ -104,6 +153,7 @@ function showSound() {
   $('snd').classList.toggle('off', !sound.on); $('snd').setAttribute('aria-pressed', sound.on);
   for (const k of ['music', 'effects']) $(k).value = sound[k] * 100;
 }
+$('ready').onclick = e => { e.currentTarget.blur(); setOff(); };
 $('snd').onclick = e => { toggleSound(); showSound(); e.currentTarget.blur(); };
 for (const k of ['music', 'effects']) $(k).oninput = e => { setVolume(k, e.target.value / 100); showSound(); };
 $('effects').onchange = () => sfx('gold');       // a sample at the new volume
@@ -113,8 +163,8 @@ initInput(pause);
 new ResizeObserver(resize).observe($('stage')); resize();
 
 const hot = window.claude?.hot;                  // keeps progress when the hosted page updates
-hot?.snapshot?.(() => (game.mode === 'play' || game.mode === 'pause' ? { world: game.world, ...snapshot() } : {}));
+hot?.snapshot?.(() => (game.world >= 0 && (game.mode === 'play' || game.mode === 'pause') ? { world: game.world, ...snapshot() } : {}));
 if (hot?.ready) hot.ready(boot); else boot(hot?.data);
 
 // Handle for tests and the browser console.
-window.namlo = { start, game, key, edge, step, draw, warp(i) { game.camp = i; spawn(); game.p.inv = 0; game.cam.x = game.p.x - view.W * .4; game.cam.y = game.p.y - view.H * .56; } };
+window.namlo = { start: play, game, key, edge, step, draw, warp(i) { game.camp = i; spawn(); game.p.inv = 0; game.cam.x = game.p.x - view.W * .4; game.cam.y = game.p.y - view.H * .56; } };

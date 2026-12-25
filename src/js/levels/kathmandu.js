@@ -1,6 +1,7 @@
 // World 3: Kathmandu on the night of Indra Jatra. Pure data, in tiles.
 export default {
   id: 'kathmandu', name: 'Kathmandu', intro: 'Down from Swayambhu and over the rooftops to Durbar Square on festival night.',
+  job: { pay: 12000, text: 'The dancers in Durbar Square need a mask for Indra Jatra tonight. The streets are full, so take the rooftops.' }, power: 'mask', people: [['dancer', 4.4, 3]],
   look: {
     backdrop: 'kathmandu', campTree: 'tree', paved: true,
     ground: ['#4a2630', '#8a4438', '#97503f', '#7c3b34', '#a35c46'],

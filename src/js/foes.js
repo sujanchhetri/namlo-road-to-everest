@@ -92,11 +92,18 @@ function charger(f, p, dt, speed, warn) {          // grazes, warns, then charge
     if (f.t < 0 || f.x < f.a || f.x + f.w > f.b) { f.x = clamp(f.x, f.a, f.b - f.w); f.s = 'graze'; f.t = 1.1; }
   } else if (f.s === 'dizzy' && f.t < 0) { f.s = 'graze'; f.t = .3; }
 }
+function ram(f, p) {                              // knocked aside by the rhino charge
+  sfx('slam'); burst(f.x + f.w / 2, f.y + f.h / 2, '#fff3dc', 10, 220);
+  knock(f, p.f * 260);
+}
 function stomp(f, p) {
-  p.vy = key.j ? -MOVE.jump : -430; p.cut = 0; p.hook = null; p.a.sq = -.2;
+  p.leap = 1; p.vy = key.j ? -MOVE.jump : -430; p.cut = 0; p.hook = null; p.a.sq = -.2;
   sfx('stomp'); burst(f.x + f.w / 2, f.y, '#fff3dc', 8);
+  knock(f, p.f * 90);
+}
+function knock(f, vx) {
   if (f.kind === 'croc') f.vy = Math.max(f.vy, 260);                               // knocked back under
-  else if (!TOUGH.includes(f.kind)) { f.out = 1; f.vy = -260; f.vx = p.f * 90; f.spin = 0; } else { f.s = 'dizzy'; f.t = 2.4; }
+  else if (!TOUGH.includes(f.kind)) { f.out = 1; f.vy = -260; f.vx = vx; f.spin = 0; } else { f.s = 'dizzy'; f.t = 2.4; }
 }
 function updateRocks(p, dt) {
   const r0 = game.level.data.rockfall;
@@ -105,7 +112,7 @@ function updateRocks(p, dt) {
   for (const r of game.rocks) {
     r.vy += MOVE.gravity * .7 * dt; r.x += r.vx * dt; r.a += (r.vx * dt) / 15; r.y += r.vy * dt;
     for (const s of game.level.solids) if (hit(r, s) && r.y + r.h - s.y < 24) { if (r.vy > 200) { dust(r.x, s.y, -1); dust(r.x + 30, s.y, 1); r.vy *= -.25; } else r.vy = 0; r.y = s.y - r.h; }
-    if (hit({ x: p.x + 3, y: p.y + 2, w: 16, h: 34 }, { x: r.x + 4, y: r.y + 4, w: 22, h: 24 })) hurt(0, -1);
+    if (hit({ x: p.x + 3, y: p.y + 2, w: 16, h: 34 }, { x: r.x + 4, y: r.y + 4, w: 22, h: 24 })) { if (p.dash > 0) { r.dead = 1; sfx('slam'); burst(r.x + 15, r.y + 15, '#8d8078', 16); } else hurt(0, -1); }
     if (r.x < r0.stop * T) { r.dead = 1; burst(r.x + 15, r.y + 15, '#8d8078', 12); }
   }
   game.rocks = game.rocks.filter(r => !r.dead);
@@ -118,7 +125,7 @@ export function updateFoes(dt) {
     f.t -= dt;
     brains[f.kind](f, p, dt);
     if (f.s === 'dizzy' || !hit({ x: p.x + 2, y: p.y, w: p.w - 4, h: p.h }, { x: f.x + 4, y: f.y + 4, w: f.w - 8, h: f.h - 4 })) continue;
-    if (p.vy > 40 && p.y + p.h - f.y < 22) stomp(f, p); else hurt(0, sign(p.x + 11 - f.x - f.w / 2) || -1);
+    if (p.dash > 0) ram(f, p); else if (p.vy > 40 && p.y + p.h - f.y < 22) stomp(f, p); else hurt(0, sign(p.x + 11 - f.x - f.w / 2) || -1);
   }
   for (const f of game.fruit) {
     f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 900 * dt;

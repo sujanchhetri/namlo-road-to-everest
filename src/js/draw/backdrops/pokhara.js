@@ -4,7 +4,7 @@ import { game } from '../../state.js';
 import { x, view, poly, rect, ell, line, rnd } from '../canvas.js';
 const { sin, abs } = Math;
 
-function peak(cx,base,w,h,lean=0){ // snow peak: lit east face, shaded west face, ridges
+export function peak(cx,base,w,h,lean=0){ // snow peak: lit east face, shaded west face, ridges
   const t=base-h,ax=cx+lean;
   poly('#7d6a9c',cx-w,base,cx-w*.45,base-h*.42,cx-w*.3,base-h*.5,ax,t,cx+w*.1,base);
   poly('#ffd9bd',ax,t,cx+w*.24,base-h*.6,cx+w*.4,base-h*.46,cx+w,base,cx+w*.1,base,cx+w*.02,base-h*.45);
@@ -26,7 +26,7 @@ export function pokhara(){
   hill('#3f7a6a',o*.32,hz+68,26,130,1);
   flyers(o,hz);
 }
-function hill(c,o,y,a,l,vill){
+export function hill(c,o,y,a,l,vill){
   const {W,H}=view;
   const f=v=>y-sin(v/l)*a-sin(v/l*2.3+1)*a*.4;x.fillStyle=c;x.beginPath();x.moveTo(0,H);for(let i=0;i<=W+12;i+=12)x.lineTo(i,f(i+o));x.lineTo(W+12,H);x.fill();
   if(!vill)return;
@@ -34,9 +34,9 @@ function hill(c,o,y,a,l,vill){
   for(let i=Math.floor(o/170);i<(o+W)/170+1;i++){const q=i*170+rnd(i)*80,h=f(q)+4,s=q-o;rect('#b5533a',s,h-6,22,9);rect('#f6e7cd',s,h-15,22,9);poly('#4a3a52',s-4,h-15,s+11,h-25,s+26,h-15)}
 }
 // Paragliders over Sarangkot, and birds.
-function flyers(o,hz){
+export function flyers(o,hz,gliders=1){
   const {W}=view,t=game.clock,wrap=(v,m)=>((v%m)+m)%m;
-  [['#e8344c','#ffd766'],['#2f6fc4','#fff3dc']].forEach(([a,b],i)=>{
+  [['#e8344c','#ffd766'],['#2f6fc4','#fff3dc']].slice(gliders?0:2).forEach(([a,b],i)=>{
     const px=wrap(W*(.2+i*.6)+t*(9+i*4)-o*.1,W+240)-120,py=hz-185+i*58+sin(t*.5+i*2)*14,r=sin(t*.6+i)*.12;
     x.save();x.translate(px,py);x.rotate(r);x.scale(1-i*.25,1-i*.25);
     x.fillStyle=a;x.beginPath();x.moveTo(-26,2);x.quadraticCurveTo(0,-24,26,2);x.quadraticCurveTo(0,-9,-26,2);x.fill();x.fillStyle=b;x.beginPath();x.moveTo(-9,-6);x.quadraticCurveTo(0,-17,9,-6);x.quadraticCurveTo(0,-6,-9,-6);x.fill();
