@@ -4,7 +4,7 @@
   "type": "module",
   "version": "0.9.0",
   "scripts": {
-    "test": "node tests/saves.mjs && node tests/dive.mjs && node tests/all.mjs",
+    "test": "node tests/saves.mjs && node tests/dive.mjs && node tests/badges.mjs && node tests/words.mjs && node tests/all.mjs",
     "tauri": "tauri",
     "dev": "tauri dev",
     "build": "tauri build"

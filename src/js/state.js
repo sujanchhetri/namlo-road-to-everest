@@ -4,7 +4,7 @@ export const game = {
   world: 0, stage: 0, level: null, p: null,
   items: [], foes: [], rocks: [], fruit: [], bits: [], pops: [],
   boss: null,                      // rebuilt on every respawn until beaten
-  camp: 0, raised: [], hearts: 3, shield: 1, gold: 0, time: 0, falls: 0,
+  camp: 0, raised: [], hearts: 3, shield: 1, gold: 0, time: 0, falls: 0, hurts: 0,      // hurts: hearts lost in this run
   job: null, saved: 0,             // a side job, and how many were found in it, see jobs.js
   rank: 1,                         // the difficulty this run counts for, see difficulty.js
   slide: null,                     // the avalanche

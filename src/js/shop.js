@@ -1,6 +1,8 @@
 // The village shop: a page over the world map. The porter tries on whatever is picked.
 import { WARES, owns, purse, wearing, buy, put } from './wares.js';
 import { el, marigolds } from './map.js';
+import { t } from './lang.js';
+import { check } from './badges.js';
 import { sfx } from './audio.js';
 import { portrait, counter, gear } from './draw/portrait.js';
 const $ = i => document.getElementById(i), KINDS = [['topi', 'Topis'], ['doko', 'Dokos'], ['gear', 'Useful things']];
@@ -16,11 +18,11 @@ function price(w) {
 }
 function talk() {                                // the line under the counter, with the button
   const w = WARES.find(q => q.id === picked), bar = $('shop').querySelector('.talk'), b = el('button', 'main'), text = el('p');
-  if (!w) { text.textContent = 'Namaste! Have a look round. What you buy here never comes out of your Everest fund.'; bar.replaceChildren(text); return; }
-  const lack = w.price - purse(); text.append(el('b', '', w.name), ` ${w.about}`);
+  if (!w) { text.textContent = t('Namaste! Have a look round. What you buy here never comes out of your Everest fund.'); bar.replaceChildren(text); return; }
+  const lack = w.price - purse(); text.append(el('b', '', w.name), ` ${t(w.about)}`);
   if (owns(w.id)) return bar.replaceChildren(text);
-  b.append('Buy for '); b.append(marigolds(w.price)); b.disabled = lack > 0; b.onclick = () => { if (buy(w.id)) { sfx('win'); paint(); $('shop').querySelector(`[data-id=${w.id}]`).focus({ preventScroll: true }); } };
-  bar.replaceChildren(text, b); if (lack > 0) text.append(` You need ${lack} more. Better counts in any stage add to your purse.`);
+  b.append(t('Buy for') + ' '); b.append(marigolds(w.price)); b.disabled = lack > 0; b.onclick = () => { if (buy(w.id)) { sfx('win'); paint(); check(); $('shop').querySelector(`[data-id=${w.id}]`).focus({ preventScroll: true }); } };
+  bar.replaceChildren(text, b); if (lack > 0) text.append(' ' + t('You need [n] more. Better counts in any stage add to your purse.', { n: lack }));
 }
 function paint() {
   $('shop').querySelector('.purse').replaceChildren(marigolds(purse()));

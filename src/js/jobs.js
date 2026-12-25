@@ -1,7 +1,7 @@
 // Side jobs in finished worlds: timed deliveries and rescues, on parts of the stage maps. They pay marigolds for the shop.
 import { game } from './state.js';
 import { worlds } from './levels/index.js';
-import { isDone, extra, keepWares } from './save.js';
+import { isDone, extra, keep } from './save.js';
 import { choice } from './difficulty.js';
 import { JOBS } from './levels/jobs.js';
 export const PAY = 30, BONUS = 15, EACH = 12;    // marigolds
@@ -14,7 +14,7 @@ export const paid = j => extra['job:' + j.id] ?? 0;
 export const jobOpen = j => isDone(j.world);
 export function settle(j) {                      // after the run: what it paid, and how much of that is new
   const pay = j.kind === 'delivery' ? PAY + (game.time <= quick(j) ? BONUS : 0) : EACH * game.saved, more = Math.max(0, pay - paid(j));
-  if (more) { extra['job:' + j.id] = pay; keepWares(); }
+  if (more) { extra['job:' + j.id] = pay; keep(); }
   return { pay, more };
 }
 // The level data for a job: a part of a stage without its boss, story or marigolds.

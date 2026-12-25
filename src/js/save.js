@@ -14,9 +14,10 @@ if (!saved && old) done.push('pokhara');
 const stages = saved?.stages ?? [...done];       // ids of finished stages. Up to 0.9 a world was one map, which is now its first stage
 const seen = saved?.seen ?? [];                  // story panels already shown
 export const owned = saved?.owned ?? [], wear = saved?.wear ?? {}, extra = saved?.extra ?? {};   // bought in the village shop, and worn. extra: marigolds earned outside the stages, by name
+export const badges = saved?.badges ?? [], tally = saved?.tally ?? {};   // see badges.js
 let last = saved?.last;                          // id of the stage played most recently
-const store = () => write(KEY, { layout: LAYOUT, done, stages, best, gold, runs, seen, last, owned, wear, extra });
-export const keepWares = store;
+const store = () => write(KEY, { layout: LAYOUT, done, stages, best, gold, runs, seen, last, owned, wear, extra, badges, tally });
+export const keep = store;
 
 export const LAST = 2;                           // the stage with the boss, or the summit
 export const idOf = (i, s) => worlds[i].stages[s].id;      // the first stage has the id of its world
@@ -25,6 +26,8 @@ export const stageDone = (i, s) => stages.includes(idOf(i, s));
 export const stageOpen = (i, s) => s === 0 || isDone(i) || stageDone(i, s - 1);
 export const nextStage = i => worlds[i].stages.findIndex((_, s) => !stageDone(i, s));   // -1 when all are finished
 export const bestTime = (i, s, rank = choice()) => best[timeKey(idOf(i, s), rank)];   // undefined until the stage is finished on its present layout
+export const rushTime = (rank = choice()) => best[timeKey('rush', rank)];
+export function keepRush(time) { const k = timeKey('rush', game.rank), record = !best[k] || time < best[k]; if (record) best[k] = time; store(); return record; }
 export const bestGold = (i, s) => gold[idOf(i, s)];      // undefined for worlds finished before marigolds were counted
 export const worldGold = i => worlds[i].stages.reduce((n, _, s) => n + (bestGold(i, s) ?? 0), 0);
 export function finish(i, s, time, picked) {     // says which of the two are new bests
@@ -38,7 +41,7 @@ export function finish(i, s, time, picked) {     // says which of the two are ne
 }
 
 // A run is a stage in progress. It carries on from its last checkpoint, keeping the time and marigolds so far.
-export const snapshot = () => ({ camp: game.camp, rank: game.rank, time: game.time, falls: game.falls, hearts: game.hearts, beaten: !!game.boss?.beaten, on: game.items.map(i => i.on) });
+export const snapshot = () => ({ camp: game.camp, rank: game.rank, time: game.time, falls: game.falls, hurts: game.hurts, hearts: game.hearts, beaten: !!game.boss?.beaten, on: game.items.map(i => i.on) });
 export const runOf = (i, s) => runs[idOf(i, s)];
 export function lastRun() {                      // [world, stage], or nothing
   for (let i = 0; i < worlds.length; i++) for (let s = 0; s <= LAST; s++) if (idOf(i, s) === last && runs[last]) return [i, s];

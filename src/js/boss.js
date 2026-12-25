@@ -6,6 +6,8 @@ import { burst, dust, label, shake } from './effects.js';
 import { sfx } from './audio.js';
 import { hurt } from './player.js';
 import { saveRun } from './save.js';
+import { t } from './lang.js';
+import { did } from './badges.js';
 import { go, face } from './bosses/common.js';
 import bandar from './bosses/bandar.js';
 import gaida from './bosses/gaida.js';
@@ -20,7 +22,7 @@ const WAVE = 215;                                // shockwave speed
 export const fighting = b => !!b && b.s !== 'wait' && !b.beaten;
 
 const shared = {
-  wait(b, p) { if (p.x > b.lo + 50) { go(b, 'roar', 1.2); sfx('roar'); shake(.2); label(b.x + b.w / 2, b.y - 26, game.level.data.boss.name + '!', 1.6); } },
+  wait(b, p) { if (p.x > b.lo + 50) { go(b, 'roar', 1.2); b.hurts = game.hurts; sfx('roar'); shake(.2); label(b.x + b.w / 2, b.y - 26, t(game.level.data.boss.name) + '!', 1.6); } },
   roar(b, p, dt, kind) { face(b, p); if (b.t < 0) { b.retreat = 0; kind.begin(b); } },
   dizzy(b, p, dt, kind) { if (b.t < 0) kind.begin(b); },
 };
@@ -35,6 +37,7 @@ function stomped(b, p, kind) {
   go(b, 'out', 2.6); kind.leave(b, p);
   for (const c of ['#ffb21e', '#e8730c', '#fff3dc']) burst(b.x + b.w / 2, b.y + 20, c, 16, 320, 1);
   sfx('win'); label(p.x + 11, p.y - 70, game.level.data.boss.won, 2.4);
+  if (b.hurts === game.hurts) did('untouched');
   saveRun();
 }
 function updateWaves(b, p, dt) {

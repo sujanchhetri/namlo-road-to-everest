@@ -4,6 +4,7 @@ import { game } from './state.js';
 import { key } from './input.js';
 import { burst, dust, label } from './effects.js';
 import { sfx } from './audio.js';
+import { count } from './badges.js';
 import { hurt } from './player.js';
 import { rules } from './difficulty.js';
 const { abs, sign, sin } = Math;
@@ -140,7 +141,7 @@ export function shockwave(p) {                    // a dive lands: everything cl
 }
 function stomp(f, p) {
   p.leap = 1; p.dive = 0; p.vy = key.j ? -MOVE.jump : -430; p.cut = 0; p.hook = null; p.a.sq = -.2;
-  sfx('stomp'); burst(f.x + f.w / 2, f.y, '#fff3dc', 8);
+  sfx('stomp'); count('stomp'); burst(f.x + f.w / 2, f.y, '#fff3dc', 8);
   if (f.s !== 'roll') knock(f, p.f * 90); else label(f.x + 23, f.y - 12, 'Wait until it opens', .9);
 }
 function knock(f, vx) {

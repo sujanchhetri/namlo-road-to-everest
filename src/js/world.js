@@ -74,7 +74,7 @@ export function spawn() {
 }
 export function reset(run) {                     // run: a saved run to carry on with, see save.js
   const d = game.level.data; start(run);
-  Object.assign(game, { boss: null, items: makeItems(d), foes: makeFoes(d), camp: 0, raised: d.camps.map(() => 0), time: 0, gold: 0, saved: 0, falls: 0, hearts: hearts(), shield: 1, rocks: [], fruit: [], bits: [], pops: [], winT: 0 });
+  Object.assign(game, { boss: null, items: makeItems(d), foes: makeFoes(d), camp: 0, raised: d.camps.map(() => 0), time: 0, gold: 0, saved: 0, falls: 0, hurts: run ? run.hurts ?? 1 : 0, hearts: hearts(), shield: 1, rocks: [], fruit: [], bits: [], pops: [], winT: 0 });
   const L = game.level;
   L.ice = growIcicles(d); L.solids = [...L.ground, ...L.blocks]; for (const b of L.blocks) { b.gone = b.k = 0; b.y = b.y0; } for (const w of L.wheels) w.t = 0;
   L.water = d.water * T; game.sky = 0;

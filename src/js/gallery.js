@@ -4,6 +4,8 @@ import { worlds } from './levels/index.js';
 import { isDone, once, wasSeen } from './save.js';
 import { PAGES } from './story.js';
 import { picture } from './draw/icons.js';
+import { t } from './lang.js';
+import { el } from './map.js';
 const $ = i => document.getElementById(i);
 // id: the picture in img/gallery/. camp: the checkpoint that opens it, or none for the end of the world.
 export const PLACES = {
@@ -49,19 +51,18 @@ export const PLACES = {
     { id: 'sagarmatha', name: 'Sagarmatha', text: 'The highest place on Earth, 8,848.86 metres. Nepal and China measured it together and announced the figure in 2020. In Tibetan it is Chomolungma.' },
   ],
 };
-const open = (i, p) => isDone(i) || wasSeen('view:' + p.id);
+export const open = (i, p) => isDone(i) || wasSeen('view:' + p.id);
 export function discover(i, camp) {              // opens the pictures that belong to a checkpoint, and names the newest
   let name = '';
   for (const p of (game.stage === 0 && !game.job && PLACES[worlds[i]?.id]) || []) if (p.camp <= camp && once('view:' + p.id) && !isDone(i)) name = p.name;
   return name;
 }
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const src = p => `img/gallery/${p.id}.jpg`;
 let back = null;
 
 function view(i, list, k) {                      // one picture, large
   const p = list[k], box = $('photo'), img = new Image(), text = el('div', 'about'), bar = el('div', 'turn');
-  img.src = src(p); img.alt = p.name; text.append(el('h2', '', p.name), el('p', '', p.text));
+  img.src = src(p); img.alt = t(p.name); text.append(el('h2', '', p.name), el('p', '', p.text));
   const step = (label, d) => { const b = el('button', '', label); b.onclick = () => view(i, list, (k + d + list.length) % list.length); return b; };
   const close = el('button', 'main', 'Close'); close.onclick = shut;
   bar.append(...(list.length > 1 ? [step('Previous', -1), close, step('Next', 1)] : [close])); text.append(bar);
@@ -75,15 +76,15 @@ export function openGallery(read) {              // read(panels): shows a chapte
   worlds.forEach((w, i) => {
     const part = el('section'), head = el('div', 'head'), grid = el('div', 'grid');
     head.append(el('h2', '', w.name));
-    if (PAGES[w.id] && isDone(i)) { const b = el('button', 'page'); b.append(picture('notebook'), 'Read the page'); b.onclick = () => { $('gallery').hidden = true; read(PAGES[w.id]); }; head.append(b); }
+    if (PAGES[w.id] && isDone(i)) { const b = el('button', 'page'); b.append(picture('notebook'), t('Read the page')); b.onclick = () => { $('gallery').hidden = true; read(PAGES[w.id]); }; head.append(b); }
     for (const p of PLACES[w.id]) {
       const b = el('button', 'shot'), yes = open(i, p);
       if (yes) { const img = new Image(); img.src = src(p); img.alt = ''; img.loading = 'lazy'; b.append(img, el('span', '', p.name)); b.onclick = () => { back = b; view(i, found, found.indexOf(p)); }; }
-      else { b.disabled = true; b.append(el('i', '', '?'), el('span', '', p.camp ? `Checkpoint ${p.camp} in ${w.name}` : `Finish ${w.name}`)); }
+      else { b.disabled = true; b.append(el('i', '', '?'), el('span', '', p.camp ? t('Checkpoint [n] in [name]', { n: p.camp, name: t(w.name) }) : t('Finish [name]', { name: t(w.name) }))); }
       grid.append(b);
     }
     part.append(head, grid); body.append(part);
   });
-  const top = el('header'), b = el('button', '', 'Back'); b.onclick = closeGallery; top.append(b, el('h1', '', 'Beautiful Nepal'), el('span', 'count', `${found.length} of ${all.length}`));
+  const top = el('header'), b = el('button', '', 'Back'); b.onclick = closeGallery; top.append(b, el('h1', '', 'Beautiful Nepal'), el('span', 'count', t('[n] of [all]', { n: found.length, all: all.length })));
   $('gallery').querySelector('div')?.remove(); $('gallery').querySelector('header')?.remove(); $('gallery').prepend(top, body); $('photo').hidden = true; $('gallery').hidden = false; $('gallery').scrollTop = 0; b.focus();
 }

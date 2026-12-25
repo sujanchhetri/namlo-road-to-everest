@@ -1,6 +1,7 @@
 // Particles and floating labels.
 import { TAU, calm } from './config.js';
 import { game } from './state.js';
+import { t as say } from './lang.js';
 
 export function burst(x, y, c, n = 10, s = 160, petal = 0) {
   for (let i = 0; i < n; i++) {
@@ -11,7 +12,7 @@ export function burst(x, y, c, n = 10, s = 160, petal = 0) {
 export function dust(x, y, dir = 0) {
   game.bits.push({ x, y: y - 3, vx: dir * (30 + Math.random() * 40), vy: -20 - Math.random() * 25, c: '#efe3c8', t: .45, r: 3 + Math.random() * 3, g: 0, puff: 1 });
 }
-export const label = (x, y, s, t = 1.4) => game.pops.push({ x, y, s, t });
+export const label = (x, y, s, t = 1.4) => game.pops.push({ x, y, s: say(s), t });
 export const shake = t => { if (!calm) game.shake = t; };
 
 export function updateEffects(dt) {

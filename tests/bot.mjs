@@ -3,18 +3,18 @@
 // Run: node tests/bot.mjs <world> <stage> [easy|normal|hard] [first checkpoint]
 import { kept } from './stubs.mjs';
 const [wi, si, rank = 'normal', from = 0, only] = process.argv.slice(2), { worlds } = await import('../src/js/levels/index.js'), { JOBS } = await import('../src/js/levels/jobs.js');
-const job = wi === 'job' ? JOBS[+si] : null, W = job ? job.world : +wi, S = job ? job.stage : +si;      // node tests/bot.mjs job 3 plays a side job
+const job = wi === 'job' ? JOBS[+si] : null, rush = wi === 'rush', W = rush ? +si : job ? job.world : +wi, S = rush ? 2 : job ? job.stage : +si;      // node tests/bot.mjs job 3 plays a side job, and rush 3 an arena of the boss rush
 kept['namlo.difficulty'] = String(['easy', 'normal', 'hard'].indexOf(rank));
 const ids = worlds.map(w => w.id);
-kept['namlo.save'] = JSON.stringify({ layout: 7, done: ids.slice(0, W + !!job), stages: ids.slice(0, W + !!job), seen: [], best: {}, gold: {}, runs: {} });
+kept['namlo.save'] = JSON.stringify({ layout: 7, done: ids.slice(0, rush ? 6 : W + !!job), stages: ids.slice(0, rush ? 6 : W + !!job), seen: [], best: {}, gold: {}, runs: {} });
 const { game } = await import('../src/js/state.js');
 const { loadLevel, reset, spawn } = await import('../src/js/world.js');
 const { key, edge } = await import('../src/js/input.js');
 const { move, act } = await import('../src/js/sim.js');
 const { STEP, T } = await import('../src/js/config.js');
-const { has } = await import('../src/js/journey.js'), { mapOf, limit, quick } = await import('../src/js/jobs.js');
+const { has } = await import('../src/js/journey.js'), { mapOf, limit, quick } = await import('../src/js/jobs.js'), { arena } = await import('../src/js/rush.js');
 
-const data = job ? mapOf(job) : worlds[W].stages[S], name = job ? job.name : `${worlds[W].name} ${S + 1}`;
+const data = rush ? arena(W) : job ? mapOf(job) : worlds[W].stages[S], name = rush ? `Boss rush ${W + 1}` : job ? job.name : `${worlds[W].name} ${S + 1}`;
 game.world = W; game.stage = S; loadLevel(data); reset(); game.mode = 'play';
 game.items = game.items.filter(i => i.k !== 'gold');
 const L = game.level, SCALARS = ['camp', 'saved', 'hearts', 'shield', 'time', 'falls', 'clock', 'rockT', 'shake', 'sky', 'boss', 'p', 'slide'];

@@ -6,14 +6,19 @@ import practice from './levels/practice.js';
 import { INTRO, PAGES, POWERS, SUMMIT } from './story.js';
 import { GOAL, fund, short, has, isOpen, level, rupees } from './journey.js';
 import { openGallery, closeGallery, galleryShown } from './gallery.js';
-import { LAST, isDone, stageDone, stageOpen, nextStage, bestTime, bestGold, finish, saveRun, clearRun, runOf, lastRun, once, snapshot } from './save.js';
+import { LAST, isDone, stageDone, stageOpen, nextStage, bestTime, bestGold, rushTime, keepRush, finish, saveRun, clearRun, runOf, lastRun, once, snapshot } from './save.js';
 import { loadLevel, reset, spawn, totalGold } from './world.js';
 import { move, act } from './sim.js';
 import { fighting } from './boss.js';
 import { updateEffects, burst } from './effects.js';
 import { initInput, key, edge, clearKeys } from './input.js';
 import { startAudio, sfx, sound, toggleSound, setVolume } from './audio.js';
-import { panel, art, showMix, showDiff, showMap, mapShown, clearHud, closePanel, updateUi, fmt } from './ui.js';
+import { hud, panel, art, showMix, showDiff, showMap, mapShown, clearHud, closePanel, updateUi } from './ui.js';
+import { t, fmt, nepali, setLang, dressPage } from './lang.js';
+import { check } from './badges.js';
+import { badgesShown, closeBadges } from './badge-page.js';
+import { rushOpen, rushJob, arena, settleRush, RIVALS } from './rush.js';
+import { hearts } from './wares.js';
 import { mapOf, settle, limit, quick, most, jobsOf, paid, jobOpen, EACH } from './jobs.js';
 import { openShop, closeShop, shopShown } from './shop.js';
 import { sheetShown, closeSheet } from './stages.js';
@@ -29,7 +34,7 @@ function step(dt) {
   if (game.mode === 'play') {
     if (game.job?.kind === 'delivery' && game.time > limit(game.job, game.rank)) return endJob(true);
     act(dt);
-    if (game.p.x > game.level.finish && game.p.g) win();
+    if (game.job?.kind === 'rush') rushStep(dt); else if (game.p.x > game.level.finish && game.p.g) win();
   }
   game.raised.forEach((v, i) => { if (i <= game.camp && v < 1) game.raised[i] = Math.min(1, v + dt * 1.6); });
   animateHero(game.p, dt);
@@ -45,6 +50,7 @@ function moveCamera(dt) {
 
 const PRACTICE = -1;                             // game.world while practising
 function load(i, s = 0) {
+  $('c').classList.remove('dim');
   if (game.world !== i || game.stage !== s || game.job) { game.job = null; game.world = i; game.stage = s; loadLevel(worlds[i]?.stages[s] ?? practice); }
   game.mode = 'story'; clearKeys(); reset(i < 0 ? undefined : runOf(i, s));
 }
@@ -63,20 +69,20 @@ function story(panels, then) {
   };
   skip = done; show(0);
 }
-const powerPanel = i => { const p = POWERS[worlds[i].power]; return [p.name, `${p.from} ${p.how}`, [worlds[i].power]]; };
+const powerPanel = i => { const p = POWERS[worlds[i].power]; return [p.name, `${t(p.from)} ${t(p.how)}`, [worlds[i].power]]; };
 const pages = w => (PAGES[w.id] && once('page:' + w.id) ? PAGES[w.id] : []);
 function start(i, s = 0) {                       // tells any part of the story not seen yet, then plays stage s of world i
   startAudio();
   if (once('intro')) return intro(i);
   load(i, s);
   const { id, name, job, brief } = worlds[i].stages[s], panels = worlds.flatMap((w, k) => (isDone(k) ? [...(w.power && once('power:' + w.id) ? [powerPanel(k)] : []), ...pages(w)] : []));
-  if (!runOf(i, s) && (s || !isDone(i)) && once('job:' + id)) panels.push(brief ?? [`Job ${i + 1}: ${name}`, `${job.text} Pay: ${rupees(job.pay)}.`]);
+  if (!runOf(i, s) && (s || !isDone(i)) && once('job:' + id)) panels.push(brief ?? [t('Job [n]: [name]', { n: i + 1, name: t(name) }), `${t(job.text)} ${t('Pay: [money].', { money: rupees(job.pay) })}`]);
   if (panels.length) story(panels, () => play(i, s)); else play(i, s);
 }
 function intro(i) {
   load(PRACTICE);
   story(INTRO, () => {
-    panel('Ready to go?', 'Try running, jumping and hooking in the village first, or set off now.', [`Go to ${worlds[i].name}`, () => start(i)], ['Practise first', () => play(PRACTICE)]);
+    panel('Ready to go?', 'Try running, jumping and hooking in the village first, or set off now.', [t('Go to [name]', { name: t(worlds[i].name) }), () => start(i)], ['Practise first', () => play(PRACTICE)]);
     showDiff();
   });
 }
@@ -86,18 +92,43 @@ function playJob(j) {                            // a side job, from its start
 }
 function startJob(j) {
   startAudio(); game.job = j; game.world = j.world; game.stage = j.stage; loadLevel(mapOf(j)); game.mode = 'story'; clearKeys(); reset(); clearHud();
-  panel(j.name, `${j.about} ${j.kind === 'delivery' ? `You have ${limit(j)} seconds. Under ${quick(j)} pays a bonus.` : `Each one that you bring home pays ${EACH} marigolds.`}`, ['Go', () => playJob(j)], ['World map', openMap]);
+  panel(j.name, `${t(j.about)} ${j.kind === 'delivery' ? t('You have [n] seconds. Under [quick] pays a bonus.', { n: limit(j), quick: quick(j) }) : t('Each one that you bring home pays [n] marigolds.', { n: EACH })}`, ['Go', () => playJob(j)], ['World map', openMap]);
 }
 function endJob(late) {
   const j = game.job, again = ['Try again', () => playJob(j)], map = ['World map', openMap];
   clearKeys(); game.p.vx = 0; game.mode = 'win'; game.winT = late ? -99 : 0;
   if (late) { sfx('hurt'); return panel('Too late!', 'So close. The next one will be faster.', again, map); }
   sfx('win'); ['#ffb21e', '#e8730c', '#d2303c'].forEach((c, k) => burst(game.p.x + k * 40 - 40, game.p.y - 60, c, 16, 280, 1));
-  const { pay, more } = settle(j), all = most(j), none = !pay;
-  const what = j.kind === 'delivery' ? `Delivered with ${Math.max(0, Math.ceil(limit(j, game.rank) - game.time))} seconds left.` : none ? 'You came back alone. They are still out there.' : `${game.saved} of ${j.lost.length} home and safe.`;
-  setTimeout(() => { if (game.job === j && game.mode === 'win') panel(none ? 'Nobody found' : j.kind === 'delivery' ? 'Delivered!' : 'Rescued!', `${what} ${more ? `+${more} marigolds for the shop.` : none ? '' : 'You have already been paid for this.'}${pay < all && !none ? j.kind === 'delivery' ? ` Under ${quick(j)} seconds pays a bonus.` : ' Somebody is still waiting.' : ''}`, ...(pay === all ? [map, again] : [again, map])); }, 1500);
+  const { pay, more } = settle(j), all = most(j), none = !pay, left = Math.max(0, Math.ceil(limit(j, game.rank) - game.time)); check();
+  const what = j.kind === 'delivery' ? t('Delivered with [n] seconds left.', { n: left }) : none ? t('You came back alone. They are still out there.') : t('[n] of [all] home and safe.', { n: game.saved, all: j.lost.length });
+  const money = more ? t('+[n] marigolds for the shop.', { n: more }) : none ? '' : t('You have already been paid for this.'), hint = pay === all || none ? '' : j.kind === 'delivery' ? t('Under [n] seconds pays a bonus.', { n: quick(j) }) : t('Somebody is still waiting.');
+  setTimeout(() => { if (game.job === j && game.mode === 'win') panel(none ? 'Nobody found' : j.kind === 'delivery' ? 'Delivered!' : 'Rescued!', [what, money, hint].filter(Boolean).join(' '), ...(pay === all ? [map, again] : [again, map])); }, 1500);
 }
-function restart() { if (game.job) return playJob(game.job); clearRun(game.world, game.stage); play(game.world, game.stage); }
+// The boss rush: one arena after another, keeping the hearts and the clock.
+function openRush() {
+  startAudio(); enter(rushJob(0)); game.mode = 'story'; clearHud(); const best = rushTime();
+  panel('Boss rush', `${t('All six are back, and they want a rematch. One set of hearts, and one heart back after each win.')} ${best ? t('Best [time]', { time: fmt(best) }) + t('.') : ''}`, ['Go', playRush], ['World map', openMap]);
+}
+function enter(j, time = 0, left = hearts()) { game.job = j; game.world = j.world; game.stage = j.stage; loadLevel(arena(j.k)); clearKeys(); reset(); game.time = time; game.hearts = Math.min(hearts(), left); hud(); }
+function playRush() { startAudio(); enter(rushJob(0)); closePanel(); game.mode = 'play'; $('c').classList.remove('dim'); }
+let rest = 0;                                    // the breath after a win
+function rushStep(dt) {
+  const b = game.boss, j = game.job;
+  if (game.falls) return endRush(j.k);
+  if (!b.beaten) { rest = 0; return; }
+  if (!rest) check();
+  rest += dt; if (rest > 1.9) $('c').classList.add('dim');
+  if (rest < 2.4) return;
+  rest = 0; if (j.k + 1 === j.all) return endRush(j.all);
+  enter(rushJob(j.k + 1), game.time, game.hearts + 1); $('c').classList.remove('dim');
+}
+function endRush(beaten) {
+  const all = beaten === RIVALS.length, best = all && keepRush(game.time), more = settleRush(beaten), again = ['Try again', playRush], map = ['World map', openMap];
+  clearKeys(); game.pops = []; game.p.vx = 0; game.mode = 'win'; game.winT = all ? 0 : -99; $('c').classList.remove('dim'); $('boss').hidden = true; check(); sfx(all ? 'win' : 'hurt');
+  const what = all ? `${t('Time [time]', { time: fmt(game.time) })}${best ? t(', your best yet') : t(', best [time]', { time: fmt(rushTime(game.rank)) })}${t('.')} ${t('They shake your hand, the ones that have hands.')}` : t('You beat [n] of [all]. They will be here when you are ready.', { n: beaten, all: RIVALS.length });
+  panel(all ? 'All six!' : 'So close!', `${what} ${more ? t('+[n] marigolds for the shop.', { n: more }) : ''}`, ...(all ? [map, again] : [again, map]));
+}
+function restart() { if (game.job) return game.job.kind === 'rush' ? playRush() : playJob(game.job); clearRun(game.world, game.stage); play(game.world, game.stage); }
 function resume() { startAudio(); closePanel(); game.mode = 'play'; }
 function openMap() {
   startAudio(); if (game.job) load(game.world); game.mode = 'title';
@@ -105,22 +136,22 @@ function openMap() {
   showMap(worlds.map((w, i) => ({ id: w.id, name: w.name, intro: w.intro, data: w, open: isOpen(i), done: isDone(i), next: i === next,
     stages: w.stages.map((d, s) => ({ data: d, name: d.stage, about: d.about, boss: d.boss?.name, open: stageOpen(i, s), done: stageDone(i, s), next: s === nextStage(i), best: bestTime(i, s), gold: bestGold(i, s), camp: runOf(i, s)?.camp })),
     jobs: jobsOf(i).map(j => ({ name: j.name, about: j.about, kind: j.kind, open: jobOpen(j), paid: paid(j), most: most(j), go: () => startJob(j) })),
-    locked: i && isDone(i - 1) ? `${rupees(short())} more to save` : `Finish ${worlds[i - 1]?.name}` })), start, openTitle, openMap, () => openGallery(again => story(again, () => { openMap(); openGallery(p => story(p, openMap)); })), shop, light >= 0 && isDone(light) ? -1 : light);
+    locked: i && isDone(i - 1) ? t('[money] more to save', { money: rupees(short()) }) : t('Finish [name]', { name: t(worlds[i - 1]?.name ?? '') }) })), start, openTitle, openMap, () => openGallery(again => story(again, () => { openMap(); openGallery(p => story(p, openMap)); })), shop, light >= 0 && isDone(light) ? -1 : light, rushOpen() && openRush);
 }
 function shop() { openShop(openMap); }
 function upNext() {                              // [world, stage]: the run to carry on with, or the first unfinished one. Nothing once all are finished
   const on = lastRun(), i = worlds.findIndex((w, k) => isOpen(k) && !isDone(k)), k = i < 0 ? worlds.findIndex((w, n) => isOpen(n) && nextStage(n) >= 0) : i;
   return on ?? (k < 0 ? undefined : [k, nextStage(k)]);
 }
-const titleOf = (i, s) => (s ? `${worlds[i].name}: ${worlds[i].stages[s].stage}` : worlds[i].name);
+const titleOf = (i, s) => (s ? `${t(worlds[i].name)}: ${t(worlds[i].stages[s].stage)}` : t(worlds[i].name));
 const inApp = window.__TAURI__?.core;            // the desktop and Android apps can close themselves, a web page cannot
 function openTitle() {
   const next = upNext();
   if (game.job) load(game.world); game.mode = 'title'; reset(); clearKeys(); clearHud();
   panel('Namlo', 'Carry your doko across Nepal, from Phewa Lake towards Everest.',
-    next && [runOf(...next) ? `Continue ${titleOf(...next)}` : next[0] || next[1] ? `Play ${titleOf(...next)}` : 'Start', () => start(...next)],
+    next && [runOf(...next) ? t('Continue [name]', { name: titleOf(...next) }) : next[0] || next[1] ? t('Play [name]', { name: titleOf(...next) }) : 'Start', () => start(...next)],
     ['World map', openMap], ['How to play', () => play(PRACTICE)], inApp && ['Quit', () => inApp.invoke('quit')]);
-  showDiff();
+  showDiff(); $('lang').textContent = nepali() ? 'English' : 'नेपाली'; $('lang').lang = nepali() ? 'en' : 'ne';
 }
 function win() {
   if (game.job) return endJob();
@@ -130,33 +161,35 @@ function win() {
   if (i < 0) return void setTimeout(() => {
     if (game.mode === 'win') panel('You are ready!', 'You can run, jump, climb and swing. Time to earn your way to Everest.', ['Set off', setOff], ['Practise again', () => play(PRACTICE)]);
   }, 1800);
-  const first = !isDone(i), record = finish(i, s, game.time, game.gold), again = ['Play again', () => play(i, s)], w = worlds[i], map = ['World map', openMap];
-  const result = `Time ${fmt(game.time)}${record.time ? ', your best yet' : `, best ${fmt(bestTime(i, s, game.rank))}`}. Marigolds ${game.gold} of ${totalGold()}${record.gold ? '' : `, best ${bestGold(i, s)}`}.`;
+  const first = !isDone(i), clean = !game.hurts, record = finish(i, s, game.time, game.gold), again = ['Play again', () => play(i, s)], w = worlds[i], map = ['World map', openMap];
+  if (clean) once('did:sure'); check();
+  const result = `${t('Time [time]', { time: fmt(game.time) })}${record.time ? t(', your best yet') : t(', best [time]', { time: fmt(bestTime(i, s, game.rank)) })}${t('.')} ${t('Marigolds [n] of [all]', { n: game.gold, all: totalGold() })}${record.gold ? '' : t(', best [n]', { n: bestGold(i, s) })}${t('.')}`;
   if (s < LAST) {
     const d = w.stages[s], n = w.stages[s + 1];
-    return void setTimeout(() => story(d.after && once('after:' + d.id) ? d.after : [], () => panel(`${d.stage} done!`, `${result} Next: ${n.about}`, [`Go to ${n.stage}`, () => start(i, s + 1)], again, map)), 2600);
+    return void setTimeout(() => story(d.after && once('after:' + d.id) ? d.after : [], () => panel(t('[name] done!', { name: t(d.stage) }), `${result} ${t('Next:')} ${t(n.about)}`, [t('Go to [name]', { name: t(n.stage) }), () => start(i, s + 1)], again, map)), 2600);
   }
-  const panels = w.power && once('power:' + w.id) ? [powerPanel(i), [`Level ${level()} porter!`, `This job and its marigolds earned you ${rupees(fund() - before)}. Your Everest fund is now ${rupees(fund())}.`, ['purse']]] : [];
+  const panels = w.power && once('power:' + w.id) ? [powerPanel(i), [t('Level [n] porter!', { n: level() }), t('This job and its marigolds earned you [money]. Your Everest fund is now [fund].', { money: rupees(fund() - before), fund: rupees(fund()) }), ['purse']]] : [];
   panels.push(...pages(w)); if (!next) panels.push(...SUMMIT);
-  const saved = !next ? 'Thank you for walking with Hajurba and Pasang.' : next.needsFund && short() ? `Save ${rupees(short())} more for Everest: every new best in marigolds pays into the fund, and hidden paths hold plenty.` : `Everest fund: ${rupees(fund())} of ${GOAL.toLocaleString('en')}.`;
-  const onward = next && isOpen(i + 1) ? [[`Go to ${next.name}`, first ? openMap : () => start(i + 1)], again] : [again];   // the first time, the map lights the next stop up
-  setTimeout(() => story(panels, () => panel(next ? `${w.name} done!` : 'You climbed Everest!',
+  const saved = !next ? t('Thank you for walking with Hajurba and Pasang.') : next.needsFund && short() ? t('Save [money] more for Everest: every new best in marigolds pays into the fund, and hidden paths hold plenty.', { money: rupees(short()) }) : t('Everest fund: [money] of [goal].', { money: rupees(fund()), goal: GOAL });
+  const onward = next && isOpen(i + 1) ? [[t('Go to [name]', { name: t(next.name) }), first ? openMap : () => start(i + 1)], again] : [again];   // the first time, the map lights the next stop up
+  setTimeout(() => story(panels, () => panel(next ? t('[name] done!', { name: t(w.name) }) : 'You climbed Everest!',
     `${result} ${saved}`, ...onward, map)), next ? 2600 : 5200);
 }
 function help() {
-  const more = [has('leap') && 'Jump again in the air.', has('charge') && `${coarse ? 'Charge' : 'C or L'} to dash.`, has('coat') && 'Hold Jump to glide.', has('cling') && 'Hold towards a wall to cling.', has('dive') && `${coarse ? 'Dive' : 'Down or S'} in the air to dive.`];
-  return [coarse ? 'Hold Hook near a ring to swing.' : 'Arrow keys or A/D to run, Space to jump, X or Shift to hook.', ...more].filter(Boolean).join(' ');
+  const more = [has('leap') && 'Jump again in the air.', has('charge') && (coarse ? 'Charge to dash.' : 'C or L to dash.'), has('coat') && 'Hold Jump to glide.', has('cling') && 'Hold towards a wall to cling.', has('dive') && (coarse ? 'Dive in the air to plunge.' : 'Down or S in the air to dive.')];
+  return [coarse ? 'Hold Hook near a ring to swing.' : 'Arrow keys or A/D to run, Space to jump, X or Shift to hook.', ...more].filter(Boolean).map(q => t(q)).join(' ');
 }
-function pausePanel(text = `${help()} ${game.world < 0 || game.job ? '' : game.camp ? 'Your checkpoint is saved, so you can leave and carry on later.' : 'Reach a checkpoint to save your place.'}`) {
+function pausePanel(text = `${help()} ${game.world < 0 || game.job ? '' : t(game.camp ? 'Your checkpoint is saved, so you can leave and carry on later.' : 'Reach a checkpoint to save your place.')}`) {
   panel('Paused', text, ['Resume', resume], ...(game.world < 0 ? [['Set off', setOff]] : game.job ? [['Start again', restart], ['World map', openMap]] : [['Restart stage', game.camp ? askRestart : restart], ['World map', openMap]]), ['Quit', openTitle]);
   showMix();
 }
 function askRestart() {
-  panel(`Restart ${game.level.data.stage}?`, 'You will go back to the start and lose this run\'s checkpoint, time and marigolds. Your bests stay.', ['Restart', restart], ['Back', () => pausePanel()]);
+  panel(t('Restart [name]?', { name: t(game.level.data.stage) }), 'You will go back to the start and lose this run\'s checkpoint, time and marigolds. Your bests stay.', ['Restart', restart], ['Back', () => pausePanel()]);
 }
 function pause() {
   if (galleryShown()) return closeGallery();
   if (shopShown()) return closeShop();
+  if (badgesShown()) return closeBadges();
   if (sheetShown()) return closeSheet();
   if (mapShown()) return openTitle();
   if (game.mode === 'play') { game.mode = 'pause'; clearKeys(); saveRun(); pausePanel(); }
@@ -190,6 +223,8 @@ $('snd').onclick = e => { toggleSound(); showSound(); e.currentTarget.blur(); };
 for (const k of ['music', 'effects']) $(k).oninput = e => { setVolume(k, e.target.value / 100); showSound(); };
 $('effects').onchange = () => sfx('gold');       // a sample at the new volume
 showSound();
+$('lang').onclick = () => { setLang(nepali() ? 'en' : 'ne'); openTitle(); };
+dressPage(); check(true);                       // older saves have earned some badges already
 document.addEventListener('visibilitychange', () => { if (document.hidden && game.mode === 'play') pause(); });
 initInput(pause);
 new ResizeObserver(resize).observe($('stage')); resize();

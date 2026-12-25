@@ -1,7 +1,7 @@
 // What the village shop sells, and what the porter wears. Marigolds to spend: the best count of every stage, less what was bought.
 import { rules } from './difficulty.js';
 import { worlds } from './levels/index.js';
-import { worldGold, owned, wear, extra, keepWares } from './save.js';
+import { worldGold, owned, wear, extra, keep } from './save.js';
 export const WARES = [
   { id: 'red', kind: 'topi', name: 'Red topi', about: 'The one you set out in.', price: 0 },
   { id: 'dhaka', kind: 'topi', name: 'Dhaka topi', about: 'Handwoven in Palpa, in pink, orange and black.', price: 60 },
@@ -29,7 +29,7 @@ export const wearing = kind => (owns(wear[kind]) ? wear[kind] : WARES.find(w => 
 export function buy(id) {                        // says whether there were enough marigolds
   const w = WARES.find(q => q.id === id);
   if (owns(id) || purse() < w.price) return false;
-  owned.push(id); if (w.kind !== 'gear') wear[w.kind] = id; keepWares(); return true;
+  owned.push(id); if (w.kind !== 'gear') wear[w.kind] = id; keep(); return true;
 }
-export function put(id) { const w = WARES.find(q => q.id === id); if (owns(id)) { wear[w.kind] = id; keepWares(); } }
+export function put(id) { const w = WARES.find(q => q.id === id); if (owns(id)) { wear[w.kind] = id; keep(); } }
 export const hearts = () => rules().hearts + (owns('heart') ? 1 : 0);     // a full set
