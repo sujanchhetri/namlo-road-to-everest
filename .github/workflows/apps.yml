@@ -67,7 +67,8 @@ jobs:
           npx tauri android init --ci --skip-targets-install
           sed -i '/LEANBACK_LAUNCHER/d' src-tauri/gen/android/app/src/main/AndroidManifest.xml   # a touch game, so not offered on TVs
           npx tauri icon src-tauri/app-icon.png
-          npx tauri android build --ci --apk --aab --target aarch64 armv7
+          npx tauri android build --ci --apk --target aarch64 armv7
+          npx tauri android build --ci --aab --target aarch64 armv7 --features ads   # only the Play bundle has ads
       - name: Sign them
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
@@ -105,6 +106,16 @@ jobs:
               [ $((align)) -ge 16384 ] || { echo "::error::$lib does not support 16 KB pages"; exit 1; }
             done
           done
+      - name: Check that only the Play bundle has ads
+        run: |
+          has_ads() { unzip -p "$1" '*.dex' | grep -qa 'com/google/android/gms/ads'; }
+          if has_ads Namlo-android.apk; then echo "::error::The APK has the ads SDK in it"; exit 1; fi
+          aab=$(find src-tauri/gen/android -name '*release.aab' | head -1)
+          has_ads "$aab" || { echo "::error::The Play bundle has no ads SDK"; exit 1; }
+          manifest=$(unzip -p "$aab" base/manifest/AndroidManifest.xml | strings)
+          if grep -E 'permission.AD_ID|ACCESS_ADSERVICES' <<< "$manifest"; then echo "::error::The Play bundle asks for the advertising ID"; exit 1; fi
+          grep -q 'gms.ads.APPLICATION_ID' <<< "$manifest"
+          if grep -q 'ca-app-pub-3940256099942544' src-tauri/ads/android/build.gradle.kts; then echo "::warning::The Play bundle shows Google's test ads. Put your own AdMob IDs in src-tauri/ads/android/build.gradle.kts before release."; fi
       - uses: actions/upload-artifact@v7
         with: { name: namlo-android, path: Namlo-android.apk, if-no-files-found: error }
       - uses: actions/upload-artifact@v7
