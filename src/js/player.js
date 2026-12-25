@@ -11,7 +11,7 @@ import { shockwave } from './foes.js';
 import { windAt } from './wind.js';
 import { has } from './journey.js';
 import { discover } from './gallery.js';
-import { rules } from './difficulty.js';
+import { owns, hearts } from './wares.js';
 const { abs, sign, hypot } = Math;
 const can = k => has(k) && !(game.p.load && (k === 'leap' || k === 'coat' || k === 'dive'));   // no tricks with someone in the doko
 
@@ -23,12 +23,13 @@ export function hurt(fell, dir = 0) {
     sfx('hook'); burst(p.x + 11, p.y + 8, '#c8283c', 14, 220); label(p.x + 11, p.y - 14, 'The mask took it!'); return hud();
   }
   game.hearts--; shake(.25); sfx('hurt');
-  if (game.hearts <= 0) { game.falls++; game.hearts = rules().hearts; game.shield = 1; fell = 1; }
-  if (fell) { spawn(); game.p.inv = 1.6; game.rocks = []; game.fruit = []; if (game.hearts === rules().hearts) label(game.p.x, game.p.y - 60, 'Rested at the last stop', 1.6); }
+  if (game.hearts <= 0) { game.falls++; game.hearts = hearts(); game.shield = 1; fell = 1; }
+  if (fell) { spawn(); game.p.inv = 1.6; game.rocks = []; game.fruit = []; if (game.hearts === hearts()) label(game.p.x, game.p.y - 60, 'Rested at the last stop', 1.6); }
   else { p.inv = 1.4; p.vy = -320; p.vx = dir * 240; p.lock = .2; p.hook = null; p.dive = 0; p.a.hurt = .45; }
   hud();
 }
 
+export const reach = () => M.hookReach + (owns('rope') ? 32 : 0);
 function release(p) {
   p.vy = Math.min(p.vy, 60) - 230; p.vx *= 1.12;
   p.last = p.hook; p.lt = .7; p.hook = null; p.f = sign(p.vx) || p.f; sfx('jump');
@@ -37,7 +38,7 @@ function tryHook(p) {
   let best = null, score = 1e9;
   for (const h of game.level.rings) {
     const dx = h.x - p.x - 11, dy = h.y - p.y, d = hypot(dx, dy);
-    if (d > M.hookReach || dy > -20 || (h === p.last && p.lt > 0)) continue;
+    if (d > reach() || dy > -20 || (h === p.last && p.lt > 0)) continue;
     const s = d - dx * p.f * .6;
     if (s < score) { score = s; best = h; }
   }
@@ -69,6 +70,7 @@ function dive(p) {                                // the danphe's dive: straight
   p.dive = 1; p.dash = 0; p.vx *= .3; p.vy = M.dive; p.cut = 0; sfx('dash');
 }
 function crash(s) { s.gone = 1; game.level.solids = game.level.solids.filter(q => q !== s); sfx('slam'); shake(.2); for (let i = 0; i < 3; i++) burst(s.x + s.w * (i + .5) / 3, s.y + 10, '#ffffff', 10, 240); }
+const grip = () => (owns('shoes') ? 2 : 1);
 const smooth = s => s.slick && !(s.style === 'moss' && has('cling'));   // the red panda's grip holds on moss, but not on ice
 function run(p, mv, dt) {
   const slide = has('cling') ? 0 : M.wallSlide;
@@ -78,9 +80,9 @@ function run(p, mv, dt) {
   const wind = windAt(p.x + 11, p.y + 19), max = M.run * (p.tea > 0 ? M.teaBoost : p.load ? .93 : 1) - wind.west * mv * M.headwind;
   if (mv) {
     if (sign(p.vx) === mv && abs(p.vx) > max) p.vx -= sign(p.vx) * (p.icy ? 260 : p.g || wind.west ? 900 : 120) * dt; // keep swing speed in the air
-    else p.vx = clamp(p.vx + mv * (p.icy ? M.iceAccel : p.g ? M.groundAccel : M.airAccel) * dt, -max, max);
+    else p.vx = clamp(p.vx + mv * (p.icy ? M.iceAccel * grip() : p.g ? M.groundAccel : M.airAccel) * dt, -max, max);
   } else if (p.lock <= 0) {
-    const f = (p.icy ? M.iceStop : p.g ? M.groundAccel : 350) * dt;
+    const f = (p.icy ? M.iceStop * grip() : p.g ? M.groundAccel : 350) * dt;
     p.vx = abs(p.vx) < f ? 0 : p.vx - sign(p.vx) * f;
     if (wind.west && p.vx > -90) p.vx -= (p.g ? 1900 : 900) * wind.west * dt;
   }
@@ -112,7 +114,7 @@ function smash(s) {                               // a block broken by the rhino
 }
 function collide(p, mv, dt) {
   const { solids, oneWay } = game.level;
-  if (p.g && p.ride) p.x += p.ride.v * dt;
+  if (p.g && p.ride) p.x += p.ride.v * (p.ride.style === 'mud' ? 1 / grip() : 1) * dt;
   p.x += p.vx * dt; p.wall = 0;
   const touch = d => { p.dive = 0; p.wall = p.wd = d; p.wt = .1; p.leap = 1; p.dash = 0; };
   for (const s of solids) if (hit(p, s)) {
@@ -158,14 +160,15 @@ function zones(p) {                               // wild bees, and the hidden p
 }
 function pickups(p) {
   game.level.camps.forEach((c, i) => {
-    if (i > game.camp && abs(p.x - c.x) < 40 && abs(p.y + 38 - c.y) < 60) { game.camp = i; game.shield = 1; game.hearts = Math.min(rules().hearts, game.hearts + 1); hud(); sfx('camp'); label(c.x, c.y - 110, 'Checkpoint'); const seen = discover(game.world, i); if (seen) label(c.x, c.y - 136, `New picture: ${seen}`, 2.2); saveRun(); }
+    if (i > game.camp && abs(p.x - c.x) < 40 && abs(p.y + 38 - c.y) < 60) { game.camp = i; game.shield = 1; game.hearts = Math.min(hearts(), game.hearts + 1); hud(); sfx('camp'); label(c.x, c.y - 110, 'Checkpoint'); const seen = discover(game.world, i); if (seen) label(c.x, c.y - 136, `New picture: ${seen}`, 2.2); saveRun(); }
   });
+  const net = owns('net') ? 16 : 0;
   for (const i of game.items) {
-    if (!i.on || abs(i.x - p.x - 11) > 24 || abs(i.y - p.y - 19) > 30) continue;
+    const far = i.k === 'gold' ? net : 0; if (!i.on || abs(i.x - p.x - 11) > 24 + far || abs(i.y - p.y - 19) > 30 + far) continue;
     i.on = 0;
     if (i.k === 'gold') { game.gold++; sfx('gold'); burst(i.x, i.y, '#ffb21e', 7, 130, 1); }
-    else if (i.k === 'momo') { game.hearts = Math.min(rules().hearts, game.hearts + 1); sfx('camp'); label(i.x, i.y - 14, 'Momo! +1 heart'); }
-    else { p.tea = M.teaTime; sfx('camp'); label(i.x, i.y - 14, 'Chiya! Speed up'); }
+    else if (i.k === 'momo') { game.hearts = Math.min(hearts(), game.hearts + (owns('lunch') ? 2 : 1)); sfx('camp'); label(i.x, i.y - 14, owns('lunch') ? 'Momo! +2 hearts' : 'Momo! +1 heart'); }
+    else { p.tea = M.teaTime + (owns('flask') ? 3 : 0); sfx('camp'); label(i.x, i.y - 14, 'Chiya! Speed up'); }
     hud();
   }
 }

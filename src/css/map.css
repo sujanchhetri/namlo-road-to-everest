@@ -1,15 +1,15 @@
 /* The world map: see js/map.js */
-#over.atlas{padding:0;place-items:stretch;overflow:auto;touch-action:pan-y;background:linear-gradient(#17325f,#4f86b5 38%,#f2b98a 74%,#7a4a5c)}
-.atlas>div{display:flex;flex-direction:column;position:relative;width:100%;min-height:100%;overflow:hidden;padding:max(12px,var(--st)) calc(16px + var(--sr)) max(8px,var(--sb)) calc(16px + var(--sl))}
+#over.atlas{padding:0;place-items:stretch;grid-template-rows:minmax(max-content,1fr);overflow:hidden auto;touch-action:pan-y;overscroll-behavior:contain;background:linear-gradient(#17325f,#4f86b5 38%,#f2b98a 74%,#7a4a5c)}
+.atlas>div{display:flex;flex-direction:column;position:relative;width:100%;overflow:clip;padding:max(12px,var(--st)) calc(16px + var(--sr)) max(8px,var(--sb)) calc(16px + var(--sl))}
 .atlas>div::before{content:"";position:absolute;inset:0;background:url(../img/map.svg) 50% 100%/cover no-repeat}
 .atlas>div>*{position:relative}
 #over.atlas h1{font-size:clamp(28px,5.6vh,46px);line-height:48px;margin:0 0 8px}#over.atlas p{display:none}
-.atlas #acts{position:absolute;top:max(12px,var(--st));left:calc(16px + var(--sl));z-index:4}.atlas #alt{height:48px;padding:0 20px;background:#3a1030}
-.atlas #acts{gap:8px;flex-wrap:nowrap}.atlas #third{height:48px;padding:0 18px;background:var(--red)}
+.atlas #acts{position:fixed;top:max(12px,var(--st));left:calc(16px + var(--sl));z-index:4}.atlas #alt{height:48px;padding:0 20px;background:#3a1030}
+.atlas #acts{gap:8px;flex-wrap:nowrap}.atlas #third,.atlas #fourth{height:48px;padding:0 18px;background:var(--red)}.atlas #fourth{background:#8a4a14;white-space:nowrap}.atlas #fourth i{font-style:normal;margin-left:7px}.atlas #fourth svg{width:19px;height:19px;vertical-align:-3px}
 .atlas #bars{display:flex;gap:8px 14px;justify-content:center;align-items:stretch;flex-wrap:wrap;z-index:3}
 .atlas #fund{margin:0;background:#3a1030e0;flex:0 1 640px}.atlas #diff{margin:0;background:#3a1030e0}.atlas #rank{display:none}
 
-#map{flex:1;min-height:330px}#map.tall{min-height:760px}
+#map{flex:1;min-height:330px}#map.tall{min-height:720px}
 #map>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #map path{fill:none;stroke-linecap:round}
 #map .bed{stroke:#3a103070;stroke-width:22}#map .dots{stroke:#fff3dc;stroke-width:7;stroke-dasharray:.1 17;opacity:.75}
@@ -51,9 +51,11 @@
 #sheet .shut{min-height:46px;padding:0 30px;border-radius:14px;background:#5c1c4c;font-weight:700;touch-action:manipulation}#sheet button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(max-height:480px) and (orientation:landscape){#sheet>div{width:min(860px,100%);padding:8px 14px 12px}#sheet h2{font-size:26px;margin-bottom:6px}#sheet ol{grid-template-columns:repeat(3,minmax(0,1fr))}.stage{grid-template-columns:minmax(0,1fr);height:100%;align-content:start;justify-items:start}.num{width:36px;height:36px;font-size:20px}}
 
+@media(pointer:fine){.atlas #acts{position:absolute}}
 /* Difficulty: three choices in one bar, on the title and the map */
 #diff{display:flex;gap:4px;width:fit-content;margin:0 auto 16px;padding:5px;border-radius:16px;background:#3a1030d9}
 #diff button{padding:7px 18px;border-radius:12px;background:none;font-weight:700;font-size:16px;touch-action:manipulation}#diff [aria-checked=true]{background:var(--marigold);color:var(--deep)}
 #over #rank{margin:-8px auto 16px;font-size:16px;font-weight:700;text-shadow:0 1px 3px #3a1030,0 0 8px #3a1030}
-@media(max-height:480px){#diff{margin-bottom:10px;padding:3px}#diff button{padding:5px 14px;font-size:15px}#over #rank{display:none}#over.atlas h1{display:none}.atlas #bars{padding-left:206px;justify-content:flex-start}.atlas #level,.atlas #fund>b:first-child{display:none}#map{min-height:250px}.text{max-width:150px;padding:2px 9px 3px;top:calc(100% + 8px)}#map small{font-size:12.5px}}
-@media(max-width:640px){#over.atlas h1{text-align:right;font-size:26px}.atlas #fund{flex-basis:100%}}
+@media(max-height:480px){#diff{margin-bottom:10px;padding:3px}#diff button{padding:5px 14px;font-size:15px}#over #rank{display:none}#over.atlas h1{display:none}.atlas #bars{padding-left:330px;justify-content:flex-start}.atlas #level,.atlas #fund>b:first-child{display:none}#map{min-height:250px}.text{max-width:150px;padding:2px 9px 3px;top:calc(100% + 8px)}#map small{font-size:12.5px}}
+@media(max-width:940px){#over.atlas h1{visibility:hidden}}
+@media(max-width:640px){#over.atlas h1{visibility:hidden;font-size:26px}.atlas #alt,.atlas #third,.atlas #fourth{padding:0 15px}.atlas #fund{flex-basis:100%}}

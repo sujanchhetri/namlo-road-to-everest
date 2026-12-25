@@ -13,8 +13,10 @@ const old = read('namlo.best.boss');             // Pokhara's time from before t
 if (!saved && old) done.push('pokhara');
 const stages = saved?.stages ?? [...done];       // ids of finished stages. Up to 0.9 a world was one map, which is now its first stage
 const seen = saved?.seen ?? [];                  // story panels already shown
+export const owned = saved?.owned ?? [], wear = saved?.wear ?? {}, extra = saved?.extra ?? {};   // bought in the village shop, and worn. extra: marigolds earned outside the stages, by name
 let last = saved?.last;                          // id of the stage played most recently
-const store = () => write(KEY, { layout: LAYOUT, done, stages, best, gold, runs, seen, last });
+const store = () => write(KEY, { layout: LAYOUT, done, stages, best, gold, runs, seen, last, owned, wear, extra });
+export const keepWares = store;
 
 export const LAST = 2;                           // the stage with the boss, or the summit
 export const idOf = (i, s) => worlds[i].stages[s].id;      // the first stage has the id of its world

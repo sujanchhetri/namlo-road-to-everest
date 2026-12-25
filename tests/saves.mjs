@@ -12,3 +12,11 @@ assert.deepEqual(save.lastRun(), [2, 0]); assert.equal(save.runOf(2, 0).camp, 4)
 assert.equal(fund(), 18000 + 140 * 30);
 const ids = worlds.flatMap(w => w.stages.map(s => s.id)); assert.equal(new Set(ids).size, ids.length);
 console.log('PASS old saves');
+// The shop: the purse is every best count less what was bought, and buying never touches the fund.
+const { buy, purse, owns, wearing, hearts, WARES } = await import('../src/js/wares.js');
+assert.equal(purse(), 140); const before = fund(), full = hearts();
+assert(!buy('heart')); assert(buy('dhaka')); assert(owns('dhaka') && wearing('topi') === 'dhaka' && wearing('doko') === 'plain');
+assert.equal(purse(), 80); assert(!buy('dhaka')); assert.equal(fund(), before); assert.equal(hearts(), full);
+assert.deepEqual(JSON.parse(kept['namlo.save']).owned, ['dhaka']); assert.equal(new Set(WARES.map(w => w.id)).size, WARES.length);
+const all = worlds.reduce((n, w) => n + w.stages.reduce((m, s) => m + [...s.marigolds, ...(s.marigoldColumns ?? [])].reduce((k, q) => k + q[2], 0), 0), 0), cost = WARES.reduce((n, w) => n + w.price, 0);
+assert(cost < all * .9, 'everything can be bought without finding every marigold'); console.log(`PASS the shop: ${cost} to buy it all, ${all} marigolds in the game`);

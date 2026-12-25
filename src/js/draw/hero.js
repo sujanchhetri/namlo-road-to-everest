@@ -3,8 +3,10 @@ import { MOVE, clamp, ease, lerp } from '../config.js';
 import { game } from '../state.js';
 import { dust } from '../effects.js';
 import { has } from '../journey.js';
+import { wearing } from '../wares.js';
+import { HATS, DOKOS } from './wares.js';
 import { x, poly, ell, line, stride, taper, joint, grad } from './canvas.js';
-import { shoe, face, topi } from './figure.js';
+import { shoe, face } from './figure.js';
 import { passenger } from './extras.js';
 const { sin, cos, abs, PI } = Math;
 const STRIDE = 58; // pixels run per full leg cycle
@@ -44,6 +46,9 @@ function pose(p) { // foot and hand targets, relative to feet at 0,0, facing rig
   return { bob: b * .7 + .4, feet: [[-4, 0, 0], [5, 0, 0]], hands: [[-3, -14 + b * .5], [9, -35 + b * .7]] };
 }
 
+let look = null;
+export const dress = l => { look = l; };        // what the shop has him try on
+const own = k => has(k) && !look?.bare;          // the keepsakes are left off in the small pictures
 const HIP = -26, SHO = -44, FOOT = 1.42, REACH = 1.4;          // hip and shoulder height, and how far the poses above are stretched
 
 function doko(p, a, b) {                         // a woven basket hung from the namlo, with its load
@@ -56,8 +61,9 @@ function doko(p, a, b) {                         // a woven basket hung from the
   for (let i = 0; i < 9; i++) { const u = i / 9, l = -19.2 + u * 8, r = 3.2 - u * 2.8, y = 1.6 + u * 26; line(i % 2 ? '#e2b56acc' : '#6b431899', 1, l, y, (l + r) / 2, y + 1.3, r, y + .3); }
   for (let i = 0; i < 6; i++) line('#4f2f1088', .8, -17 + i * 3.8, 1, -10.2 + i * 2, 27.6);
   line('#e8bf78', 2.2, -20, 0, -8, 1.4, 3.8, 1);
-  if (has('cling')) for (let i = 0; i < 6; i++) ell(i % 2 ? '#e0a36a' : '#a8451c', -18.5 - Math.sin(i * .5) * 2, 6 + i * 3.2, 2.9 - i * .16, 2.2);   // a keepsake from the red panda
-  if (has('mask')) {
+  DOKOS[look?.doko ?? wearing('doko')]();
+  if (own('cling')) for (let i = 0; i < 6; i++) ell(i % 2 ? '#e0a36a' : '#a8451c', -18.5 - Math.sin(i * .5) * 2, 6 + i * 3.2, 2.9 - i * .16, 2.2);   // a keepsake from the red panda
+  if (own('mask')) {
     ell('#a81f30', -8, 14, 6.6, 7.6); ell('#d23a48', -7.4, 12.6, 5.2, 5.6);
     for (const e of [-10.4, -5]) { ell('#fff6e6', e, 12.6, 2.1, 1.8); ell('#1d0f14', e + .5, 12.8, .9); } line('#1d0f14', 1.7, -11, 17.4, -8, 18.4, -4.8, 17.4); line('#ffb21e', 1.3, -12.6, 9, -8, 7.6, -3.2, 9);
     if (!game.shield) { x.globalAlpha = .55; ell('#3a1030', -8, 14, 6.8, 7.8); x.globalAlpha = 1; }
@@ -109,15 +115,15 @@ export function hero() {
     poly('#f6ead0', 1.8, SHO - .4 + b, 5.2, SHO + .4 + b, 6.4, SHO + 7 + b, 4.4, HIP - 4 + b, 3.4, SHO + 8 + b); line('#0c162c', .8, 1.8, SHO + b, 3.4, SHO + 8 + b, 4.2, HIP - 4 + b);
     x.fillStyle = grad(-7, 0, 7, 0, '#7d1626', '#c0283a', '#dc4a55'); x.beginPath(); x.roundRect(-6.9, HIP - 5 + b, 13.4, 4.6, 1.8); x.fill(); line('#7d162699', .7, -6, HIP - 2.8 + b, 6, HIP - 3.4 + b);    // patuka
     const tail = clamp(p.vx * p.f * .024, -2, 6) + flap; line('#a81f30', 2.4, -5.6, HIP - 2 + b, -7.6 - tail, HIP + 5 + b + flap); line('#c0283a', 1.8, -5, HIP - 2 + b, -9 - tail * 1.2, HIP + 2.4 + b);
-    if (has('charge')) { x.fillStyle = '#cfc6bd'; x.beginPath(); x.moveTo(3.4, HIP - 1 + b); x.quadraticCurveTo(8, HIP + 1 + b, 8.4, HIP + 8 + b); x.quadraticCurveTo(4.4, HIP + 5 + b, 3.4, HIP - 1 + b); x.fill(); }          // a horn from Chitwan
-    if (has('leap')) for (let i = 0; i < 7; i++) { const u = i / 6; ell(i % 2 ? '#d9690c' : '#ffb21e', -4.4 + u * 10, SHO + 1 + b + sin(u * PI) * 9, 1.7); }                                                    // Pokhara's garland
+    if (own('charge')) { x.fillStyle = '#cfc6bd'; x.beginPath(); x.moveTo(3.4, HIP - 1 + b); x.quadraticCurveTo(8, HIP + 1 + b, 8.4, HIP + 8 + b); x.quadraticCurveTo(4.4, HIP + 5 + b, 3.4, HIP - 1 + b); x.fill(); }          // a horn from Chitwan
+    if (own('leap')) for (let i = 0; i < 7; i++) { const u = i / 6; ell(i % 2 ? '#d9690c' : '#ffb21e', -4.4 + u * 10, SHO + 1 + b + sin(u * PI) * 9, 1.7); }                                                    // Pokhara's garland
     x.save(); x.translate(1.4, SHO - 1 + b * 1.05); x.rotate(-lean * .7 + (p.g ? 0 : clamp(p.vy / 2600, -.16, .2)));
     taper('#b0724c', -.4, 1.6, .4, -3, 2.7, 2.5);
-    if (has('coat')) { ell('#cfcad8', -1, 1.4, 6.6, 3.2); ell('#efecf4', .4, .6, 5.4, 2.3); for (const i of [-4, 0, 3.4]) ell('#6f6985', i, .8, .9, .7); }        // fur collar
+    if (own('coat')) { ell('#cfcad8', -1, 1.4, 6.6, 3.2); ell('#efecf4', .4, .6, 5.4, 2.3); for (const i of [-4, 0, 3.4]) ell('#6f6985', i, .8, .9, .7); }        // fur collar
     face(0, -8, { skin: ['#a8683f', '#d3936a', '#eab58c'], blink: t % 3.4 < .11 || a.hurt, mouth: win || p.hook ? 'open' : !p.g && p.vy > 200 ? 'oh' : '', hair: '#1d1416' });
     line('#8a6a3c', 3, -6.8, -2.6, -5.6, -9.6, -.6, -13, 5, -12.4); line('#ead6a6', 2, -6.8, -2.8, -5.6, -9.6, -.6, -13, 5, -12.4);                              // namlo strap
-    topi(0, -8, ['#7d1626', '#c0283a', '#e05560'], true);
-    if (has('dive')) { ell('#1f5fa8', -5, -21, 2.6, 7, -.5); ell('#2fb0a0', -5.2, -21, 1.3, 5, -.5); ell('#ffb21e', -7.6, -26, 1.8); }                              // a feather from Rara
+    HATS[look?.topi ?? wearing('topi')]();
+    if (own('dive')) { ell('#1f5fa8', -5, -21, 2.6, 7, -.5); ell('#2fb0a0', -5.2, -21, 1.3, 5, -.5); ell('#ffb21e', -7.6, -26, 1.8); }                              // a feather from Rara
     x.restore();
   });
 

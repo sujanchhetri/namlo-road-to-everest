@@ -55,6 +55,8 @@ export function joint(ax, ay, bx, by, l1, l2, bend) {
 }
 export const grad = (ax, ay, bx, by, ...c) => { const g = x.createLinearGradient(ax, ay, bx, by); c.forEach((v, i) => g.addColorStop(i / (c.length - 1), v)); return g; };
 
+export function onto(c, paint) { const main = x; x = c; c.save(); try { paint(); } finally { c.restore(); x = main; } }          // draws on another canvas for a while
+
 // Draws a sprite on a spare canvas, then lights it from above and shades it below, so flat shapes look round.
 const spare = document.createElement('canvas'), sx = spare.getContext('2d');
 export function lit(a, b, w, h, paint, dark = .34) {

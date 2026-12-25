@@ -2,10 +2,11 @@
 import { T, coarse } from './config.js';
 import { game } from './state.js';
 import { totalGold } from './world.js';
-import { drawMap } from './map.js';
+import { drawMap, marigolds } from './map.js';
 import { fighting } from './boss.js';
 import { GOAL, fund, has, level, powers, rupees } from './journey.js';
 import { POWERS } from './story.js';
+import { hearts, purse } from './wares.js';
 import { picture } from './draw/icons.js';
 import { LEVELS, rules, choice, choose } from './difficulty.js';
 let shown = null, tip = '';                       // what the boss bar and the tip show now
@@ -14,7 +15,7 @@ const heart = f => `<svg viewBox="0 0 24 24"><path d="M12 21C3 14 1 10 3 6c2-4 7
 export const fmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 
 export function hud() {
-  $('hearts').innerHTML = Array.from({ length: rules().hearts }, (_, i) => heart(i < game.hearts)).join('');
+  $('hearts').innerHTML = Array.from({ length: hearts() }, (_, i) => heart(i < game.hearts)).join('');
   if (has('mask')) { const m = picture('mask'); m.classList.toggle('used', !game.shield); $('hearts').append(m); }
   $('gold').textContent = game.gold + '/' + totalGold();
 }
@@ -23,7 +24,7 @@ const ACTS = ['go', 'alt', 'third', 'fourth'];
 export function panel(title, text, ...acts) {     // up to four buttons, each [text, action]
   const first = game.mode === 'title';
   $('tip').classList.remove('on'); tip = '';
-  $('sub').hidden = $('privacy').hidden = !first; $('map').hidden = $('sheet').hidden = true;
+  $('sub').hidden = $('privacy').hidden = !first; $('map').hidden = $('sheet').hidden = $('shop').hidden = true;
   $('ttl').textContent = title; $('msg').textContent = text; ACTS.forEach((id, i) => button(id, acts[i])); for (const k of ['mix', 'art', 'fund', 'diff', 'rank']) $(k).hidden = true;
   $('over').classList.toggle('low', game.mode === 'win' || game.mode === 'story'); $('over').classList.remove('atlas'); $('over').hidden = false;
 }
@@ -50,8 +51,8 @@ export function showDiff(changed) {
 }
 export const showMix = () => { $('mix').hidden = false; };
 export const mapShown = () => !$('over').hidden && !$('map').hidden;
-export function showMap(stops, pick, back, redraw, gallery, light) {
-  panel('World map', '', [], ['Back', back], ['Gallery', gallery]);
+export function showMap(stops, pick, back, redraw, gallery, shop, light) {
+  panel('World map', '', [], ['Back', back], ['Gallery', gallery], ['Shop', shop]); $('fourth').append(marigolds(purse()));
   $('sub').hidden = $('privacy').hidden = true; clearHud();
   showFund(); $('over').classList.add('atlas'); $('map').hidden = false;
   showDiff(redraw); drawMap(stops, pick, light);

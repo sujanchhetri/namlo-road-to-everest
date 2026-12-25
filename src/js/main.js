@@ -14,6 +14,7 @@ import { updateEffects, burst } from './effects.js';
 import { initInput, key, edge, clearKeys } from './input.js';
 import { startAudio, sfx, sound, toggleSound, setVolume } from './audio.js';
 import { panel, art, showMix, showDiff, showMap, mapShown, clearHud, closePanel, updateUi, fmt } from './ui.js';
+import { openShop, closeShop, shopShown } from './shop.js';
 import { sheetShown, closeSheet } from './stages.js';
 import { view, resize, keepUp } from './draw/canvas.js';
 import { draw } from './draw/scene.js';
@@ -85,8 +86,9 @@ function openMap() {
   const next = worlds.findIndex((w, i) => isOpen(i) && !isDone(i)), light = worlds.reduce((n, w, i) => (i && isOpen(i) && once('lit:' + w.id) ? i : n), -1);
   showMap(worlds.map((w, i) => ({ id: w.id, name: w.name, intro: w.intro, data: w, open: isOpen(i), done: isDone(i), next: i === next,
     stages: w.stages.map((d, s) => ({ data: d, name: d.stage, about: d.about, boss: d.boss?.name, open: stageOpen(i, s), done: stageDone(i, s), next: s === nextStage(i), best: bestTime(i, s), gold: bestGold(i, s), camp: runOf(i, s)?.camp })),
-    locked: i && isDone(i - 1) ? `${rupees(short())} more to save` : `Finish ${worlds[i - 1]?.name}` })), start, openTitle, openMap, () => openGallery(again => story(again, () => { openMap(); openGallery(p => story(p, openMap)); })), light >= 0 && isDone(light) ? -1 : light);
+    locked: i && isDone(i - 1) ? `${rupees(short())} more to save` : `Finish ${worlds[i - 1]?.name}` })), start, openTitle, openMap, () => openGallery(again => story(again, () => { openMap(); openGallery(p => story(p, openMap)); })), shop, light >= 0 && isDone(light) ? -1 : light);
 }
+function shop() { openShop(openMap); }
 function upNext() {                              // [world, stage]: the run to carry on with, or the first unfinished one. Nothing once all are finished
   const on = lastRun(), i = worlds.findIndex((w, k) => isOpen(k) && !isDone(k)), k = i < 0 ? worlds.findIndex((w, n) => isOpen(n) && nextStage(n) >= 0) : i;
   return on ?? (k < 0 ? undefined : [k, nextStage(k)]);
@@ -134,6 +136,7 @@ function askRestart() {
 }
 function pause() {
   if (galleryShown()) return closeGallery();
+  if (shopShown()) return closeShop();
   if (sheetShown()) return closeSheet();
   if (mapShown()) return openTitle();
   if (game.mode === 'play') { game.mode = 'pause'; clearKeys(); saveRun(); pausePanel(); }

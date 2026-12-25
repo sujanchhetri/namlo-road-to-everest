@@ -1,7 +1,8 @@
 // Ground, buildings, checkpoints, boats, bridge and pickups.
-import { T, TAU, MOVE, calm } from '../config.js';
+import { T, TAU, calm } from '../config.js';
 import { game } from '../state.js';
 import { bridgeY } from '../world.js';
+import { reach } from '../player.js';
 import { x, view, poly, rect, ell, rr, line, rnd } from './canvas.js';
 import { flagpole } from './flag.js';
 import { earth, crown, leaves } from './nature.js';
@@ -76,7 +77,7 @@ export function lake(){
   wave(g,0,1.6,26,1.6);wave(w1,16,2.4,38,-1.1);wave(w2,38,3,52,.8);
   for(let i=0;i<26;i++){const q=cam.x+((i*97-cam.x*.4+sin(t+i)*14)%(W+80)+W+80)%(W+80)-40;x.globalAlpha=.25+.3*sin(t*2+i*1.7)**2;rect(glint,q,y0+7+(i*13)%90,26-(i%5)*4,2);x.globalAlpha=1}
 }
-export function rings(){const p=game.p;for(const h of game.level.rings){const near=!p.g&&Math.hypot(h.x-p.x,h.y-p.y)<MOVE.hookReach,sw=p.hook===h?p.vx*.012:sin(game.clock*1.7+h.x)*1.2;if(!h.kite)line('#5b3a35',3,h.x,h.y-20,h.x+sw,h.y-6);if(near)ell('#fff6d866',h.x+sw,h.y,17+sin(game.clock*8)*2);x.strokeStyle=near?'#fff3dc':'#ffb21e';x.lineWidth=4.5;x.beginPath();x.arc(h.x+sw,h.y,8.5,0,TAU);x.stroke()}}
+export function rings(){const p=game.p;for(const h of game.level.rings){const near=!p.g&&Math.hypot(h.x-p.x,h.y-p.y)<reach(),sw=p.hook===h?p.vx*.012:sin(game.clock*1.7+h.x)*1.2;if(!h.kite)line('#5b3a35',3,h.x,h.y-20,h.x+sw,h.y-6);if(near)ell('#fff6d866',h.x+sw,h.y,17+sin(game.clock*8)*2);x.strokeStyle=near?'#fff3dc':'#ffb21e';x.lineWidth=4.5;x.beginPath();x.arc(h.x+sw,h.y,8.5,0,TAU);x.stroke()}}
 export function bridge(b){
   const y=i=>bridgeY(b,i),n=b.planks;
   if(!b.snow)for(const o of[-34,0]){x.strokeStyle='#5b3a35';x.lineWidth=3;x.beginPath();for(let i=0;i<=n*2;i++)x.lineTo((b.x+i/2)*T,y(i/2)+o);x.stroke()}
