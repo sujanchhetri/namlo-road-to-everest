@@ -18,7 +18,4 @@
 #toast{position:absolute;z-index:8;left:50%;top:calc(60px + var(--st));transform:translate(-50%,-160px);width:max-content;max-width:90%;padding:10px 22px;border-radius:16px;background:var(--marigold);color:var(--deep);font-weight:700;box-shadow:0 5px 0 #b36a08;transition:transform .35s;pointer-events:none;visibility:hidden}
 #toast.on{transform:translate(-50%,0);visibility:visible}
 #c{transition:opacity .4s}#c.dim{opacity:0}
-#lang{position:absolute;top:calc(6px + var(--st));left:calc(10px + var(--sl));min-height:44px;padding:0 18px;border-radius:14px;background:#3a1030d9;font-weight:700}
 @media(max-height:480px){.atlas #more{order:1}.atlas #fund{order:2}#more button{height:40px;font-size:15px;padding:0 13px}}
-/* Nepali letters are taller, and need more room above and below */
-:lang(ne) :is(h1,h2,h3,.name,#sub){line-height:1.35!important}#over:not(.atlas):lang(ne) h1{line-height:1.25!important;padding-top:.08em}#over.atlas:lang(ne) h1{line-height:48px!important}

@@ -2,14 +2,14 @@
 import { BADGES, need } from './badges.js';
 import { badges } from './save.js';
 import { el } from './map.js';
-import { t, num } from './lang.js';
+import { num } from './text.js';
 import { medal } from './draw/medals.js';
 const $ = i => document.getElementById(i);
 export const badgesShown = () => !$('badges').hidden;
 export function closeBadges() { $('badges').hidden = true; $('bBadges').focus({ preventScroll: true }); }
 export function openBadges() {
   const top = el('header'), back = el('button', '', 'Back'), list = el('ul'); back.onclick = closeBadges;
-  top.append(back, el('h1', '', 'Badges'), el('span', 'count', t('[n] of [all]', { n: badges.length, all: BADGES.length })));
+  top.append(back, el('h1', '', 'Badges'), el('span', 'count', `${badges.length} of ${BADGES.length}`));
   for (const b of BADGES) {
     const yes = badges.includes(b.id), li = el('li', yes ? 'won' : ''), all = need(b), text = el('div'), now = Math.min(all, b.now());
     text.append(el('b', '', b.name), el('span', '', b.about));

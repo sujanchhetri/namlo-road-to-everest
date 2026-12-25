@@ -37,7 +37,7 @@ If the upload key is ever lost, Google can reset it for Play. Nothing can restor
 
 Actions, Build apps, Run workflow, on `main`. When it finishes, download the `namlo-play` artifact and unzip it to get `Namlo-play.aab`. It is missing if the secrets are not set. The bundle is never added to the GitHub release.
 
-The versionCode comes from the version: major x 1,000,000 + minor x 1,000 + patch, so 0.9.0 is 9000. Play never accepts the same number twice, even for a test, so raise the version for every upload.
+The versionCode comes from the version: major x 1,000,000 + minor x 1,000 + patch, so 1.0.0 is 1000000. Play never accepts the same number twice, even for a test, so raise the version for every upload.
 
 ## 3. Create the app
 
@@ -67,7 +67,7 @@ Category: Game. Answer what the form asks, using these facts:
 | Fear | Mild: a masked dancer with fangs, falls and an avalanche. The story tells of a climber who broke his leg long ago |
 | Sexual content, bad language, drugs, alcohol, tobacco | None |
 | Gambling, or random items for money | None |
-| Purchases with real money | None. The rupees in the game are only a score |
+| Purchases with real money | None. The rupees are only a score, and the village shop takes only marigolds picked in the game |
 | Players talking to each other, sharing location or content | None |
 
 ### Target audience

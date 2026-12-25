@@ -6,7 +6,6 @@ import { goldIn } from './world.js';
 import { PLACES, open } from './gallery.js';
 import { WARES, owns } from './wares.js';
 import { most, paid } from './jobs.js';
-import { t } from './lang.js';
 import { sfx } from './audio.js';
 const stages = f => worlds.reduce((n, w, i) => n + w.stages.filter((d, s) => f(i, s, d)).length, 0), jobs = kind => JOBS.filter(j => j.kind === kind), sold = () => WARES.filter(w => w.price);
 const full = (i, s, d) => bestGold(i, s) >= goldIn(d), flag = id => () => +wasSeen('did:' + id), counted = k => () => tally[k] ?? 0;
@@ -41,7 +40,7 @@ export const need = b => b.of?.() ?? 1;
 let wait = [], busy = false;
 function toast() {                               // one at a time, over whatever is on screen
   const b = wait.shift(), box = document.getElementById('toast'); busy = !!b; if (!b) return;
-  box.textContent = t('New badge: [name]', { name: t(b.name) }); box.classList.add('on'); sfx('camp');
+  box.textContent = `New badge: ${b.name}`; box.classList.add('on'); sfx('camp');
   setTimeout(() => { box.classList.remove('on'); setTimeout(toast, 350); }, 2800);
 }
 export function check(quiet) {                   // gives out whatever has been earned

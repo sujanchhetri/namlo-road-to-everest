@@ -26,11 +26,21 @@ Each world is a job that pays towards the climb, and each boss teaches you a pow
 | Kathmandu | A mask for Indra Jatra | Lakhey's mask: takes one hit per checkpoint |
 | Mustang | Rice for Lo Manthang | Snow leopard coat: glide |
 | Ilam | The first tea of the season | Red panda grip: cling to walls, even wet moss |
+| Rara | Letters for the snowed-in villages | Danphe dive: plunge from the air through crusted snow |
 | Everest | The khada and the flag, to the summit | None. The mountain is the test |
 
-Everest opens when the other jobs are done and the fund reaches Rs 65,000. Your most marigolds in each world pay into it.
+Everest opens when the other jobs are done and the fund reaches Rs 80,000. Your most marigolds in each stage pay into it.
 
-The **Gallery** on the world map collects 22 real places in Nepal, each with a picture and a few facts. They open as the story reaches them, and you can read the notebook again there.
+Every world has three stages: the journey, a second map with a twist of its own, and a short, hard run to the boss. On Everest the last one is the summit push.
+
+The **Gallery** on the world map collects 27 real places in Nepal, each with a picture and a few facts. They open as the story reaches them, and you can read the notebook again there.
+
+There is more to do once a world is finished:
+
+- **Side jobs:** a timed delivery and a rescue in each world.
+- **Village shop:** spend marigolds on topis, doko designs and small upgrades. Spending never touches the Everest fund, and there is no real money in the game.
+- **Badges:** 24 to earn.
+- **Boss rush:** all six bosses in a row on one set of hearts, once you have beaten each of them.
 
 Pick Easy (five hearts), Normal (three) or Hard (two, with faster animals and longer boss fights) on the title screen or the map. Best times are kept for each.
 
@@ -51,9 +61,19 @@ Windows and macOS warn the first time you open it, because the apps are not sign
 
 ## Worlds
 
-Each world opens when the one before it is finished. Your last checkpoint in each world is saved, so you can leave and carry on later. To start a world again, pause and pick Restart world. The world map keeps your best time and most marigolds.
+Each world opens when the one before it is finished, and so does each stage. Your last checkpoint in each stage is saved, so you can leave and carry on later. To start a stage again, pause and pick Restart stage. The world map keeps your best times and most marigolds.
 
-Each of the first five worlds also hides a path that you cannot take on your first visit. Come back with a power from later on: a boulder that sounds hollow, bees that hate bare faces, a view that is worth a jump, a wind that goes higher than it needs to, and a mossy rock that only a red panda could climb.
+Every world also hides a path. In the first six you cannot take it on your first visit. Come back with a power from later on: a boulder that sounds hollow, bees that hate bare faces, a view that is worth a jump, a wind that goes higher than it needs to, a mossy rock that only a red panda could climb, and snow with nothing under it.
+
+| World | The journey | The twist | The last stage |
+| --- | --- | --- | --- |
+| Pokhara | The lake road | Monsoon: the lake rises and falls, and mud slides | Bandar's cliff |
+| Chitwan | The river way | Night walk: one lamp, and tigers in the grass | Gaida's grass |
+| Kathmandu | Festival night | Kite day: swing from kites that drift | The last dance |
+| Mustang | The windy valley | The sky caves: prayer wheels open the doors for a moment | The leopard's ridge |
+| Ilam | The tea road | Hailstorm: get from roof to roof | Habre's grove |
+| Rara | The frozen shore | The mirror: the way across shows only in the lake | The danphe's ridge |
+| Everest | To the South Col | Whiteout: find a lost climber and carry him back | Summit push |
 
 | 1. Pokhara | 2. Chitwan |
 | :---: | :---: |
@@ -67,11 +87,20 @@ Each of the first five worlds also hides a path that you cannot take on your fir
 | Bouncy awnings, rooftops, tempos and a chariot on Indra Jatra night | Wind that carries your jumps, sky caves, a wire basket and the walled city of Lo Manthang |
 | **Boss:** the Lakhey | **Boss:** Hiun Chituwa, the snow leopard |
 
-| 5. Ilam | 6. Everest |
+| 5. Ilam | 6. Rara |
 | :---: | :---: |
-| <img src="docs/ilam.jpg" alt="Ilam: the porter faces a red panda in his bamboo grove at sunrise"> | <img src="docs/everest.jpg" alt="Everest: yellow tents, prayer flags and a yak at Base Camp"> |
-| Tea terraces, ropeways, bent bamboo, a tea factory and the misty Sandakpur ridge | Ladders over the Khumbu Icefall, an avalanche, a night on the South Col and sunrise on the summit |
-| **Boss:** Habre, the red panda | |
+| <img src="docs/ilam.jpg" alt="Ilam: the porter faces a red panda in his bamboo grove at sunrise"> | <img src="docs/rara.jpg" alt="Rara: a giant danphe guards its nest in the snow"> |
+| Tea terraces, ropeways, bent bamboo, a tea factory and the misty Sandakpur ridge | Snowy pines, slippery lake ice, a bear or two and a lake like a mirror |
+| **Boss:** Habre, the red panda | **Boss:** Danphe Raja, the giant danphe |
+
+| 7. Everest | The village shop |
+| :---: | :---: |
+| <img src="docs/everest.jpg" alt="Everest: yellow tents, prayer flags and a yak at Base Camp"> | <img src="docs/shop.jpg" alt="The village shop: the porter tries on a painted doko"> |
+| Ladders over the Khumbu Icefall, an avalanche, a night on the South Col and sunrise on the summit | Topis, dokos and useful things, for marigolds |
+
+| Chitwan by night | Kathmandu on kite day |
+| :---: | :---: |
+| <img src="docs/night.jpg" alt="Chitwan at night: a tiger waits in the lamplight"> | <img src="docs/kites.jpg" alt="Kathmandu: swinging from a kite above the rooftops"> |
 
 ## Controls
 
@@ -83,6 +112,7 @@ Each of the first five worlds also hides a path that you cannot take on your fir
 | Rhino charge, from Chitwan | C or L | Charge |
 | Glide, from Mustang | Hold jump while falling | Hold Jump |
 | Cling, from Ilam | Hold towards a wall | Hold towards a wall |
+| Dive, from Rara | Down or S in the air | Dive |
 | Pause, music and effects volume | P or Esc | Pause button |
 
 ## Run it
@@ -91,26 +121,34 @@ Modules need a local server, so opening the file directly will not work:
 
     cd src && python3 -m http.server 8000
 
+## Tests
+
+    npm test
+
+This needs only Node. It checks that old saves still load, that the shop, side jobs, badges and boss rush pay what they should, and then a bot plays every stage, side job and boss with the real rules to prove that each can be finished. The bot takes about ten minutes. For one stage: `node tests/bot.mjs 2 1 hard` is Kathmandu's second stage on Hard, `node tests/bot.mjs job 3` a side job and `node tests/bot.mjs rush 0` a boss rush fight.
+
 ## Layout
 
     src/
       index.html
       privacy.html         the privacy policy, also linked from the title screen
       fonts/             bundled, so the game works offline
-      css/               style.css, map.css for the world map, gallery.css and privacy.css
+      css/               style.css, map.css for the world map and stages, gallery.css, shop.css, badges.css and privacy.css
       img/               world map pictures; gallery/ and story/ hold the gallery and the notebook
       js/
         main.js          game flow and loop
         config.js        movement values and helpers
         state.js         the one shared game state
-        save.js          best times and marigolds, finished worlds and saved checkpoints
+        sim.js           one step of play, shared by the game and the tests
+        save.js          best times and marigolds, finished worlds and stages, saved checkpoints, purchases and badges
         privacy.js       shows the policy's outside link as text in the apps
         store.js         reads and writes the browser's storage
         difficulty.js    the three difficulty levels
         world.js         turns level data into live objects
         player.js        movement, hook, collisions, pickups
-        foes.js          monkeys, buffalo, boar, crocodiles, pigeons, tempos, blue sheep, vultures, chained dogs, yaks, leeches, pangolins, fruit, rocks
-        hazards.js       icicles and the avalanche
+        foes.js          monkeys, buffalo, boar, crocodiles, pigeons, tempos, blue sheep, vultures, chained dogs, yaks, leeches, pangolins, tigers, bats, musk deer, bears, geese, fruit, rocks
+        hazards.js       icicles, the avalanche, hail and whiteouts
+        platforms.js     boats, belts, rings on kites, prayer wheels and rising water
         journey.js       the Everest fund, open worlds, levels and powers
         story.js         the words of the story panels and the notebook
         gallery.js       the places of Nepal, their facts and the gallery page
@@ -121,19 +159,28 @@ Modules need a local server, so opening the file directly will not work:
         input.js         keyboard and touch
         audio.js         sound effects, music and their remembered volumes
         ui.js            HUD and panels
+        text.js          numbers and times as text
         map.js           the world map: round stops, the trail and how it lights up
-        levels/          level data only, in tiles; index.js sets the world order
-        draw/            canvas, scene, scenery, jungle, city, mustang, ilam, blocks, everest, wind, flag, hero, figure, people, icons, foes, boss, plus backdrops/ and bosses/; nature.js paints the mountains, hills, earth and leaves once from noise
+        stages.js        the sheet with a world's stages and side jobs
+        shop.js          the village shop page; wares.js holds what it sells and what is worn
+        jobs.js          side jobs: time limits and pay
+        rush.js          the boss rush
+        badges.js        the badges and what earns them; badge-page.js shows them
+        levels/          level data only, in tiles; index.js sets the order of worlds and stages, jobs.js holds the side jobs
+        draw/            canvas, scene, scenery, jungle, city, mustang, ilam, rara, extras, weather, little, medals, portrait, wares, blocks, everest, wind, flag, hero, figure, people, icons, foes, boss, plus backdrops/ and bosses/; nature.js paints the mountains, hills, earth and leaves once from noise
+    tests/               see Tests
 
 ## Common changes
 
 - Game feel: `MOVE` in `js/config.js`
-- New world: copy a file in `js/levels/`, add it to `js/levels/index.js`, put its world map picture in `img/` under the level's `id` (900 x 420 `.jpg`), and set its colours in `look`. Add its place on the trail to `WIDE` and `TALL` in `js/map.js`. A new backdrop goes in `js/draw/backdrops/` and is registered in `js/draw/scene.js`. Boats, belts, awnings, rings, bridge, mists, blocks, bees, secret, rockfall, icicles, avalanche, winds and boss are all optional.
+- New stage: copy a file in `js/levels/` and list it with its world in `js/levels/index.js`. `stage`, `about`, `brief` and `after` are its name, its line on the sheet and the story before and after it.
+- New world: copy a file in `js/levels/`, add it to `js/levels/index.js`, put its world map picture in `img/` under the level's `id` (900 x 420 `.jpg`), and set its colours in `look`. Add its place on the trail to `WIDE` and `TALL` in `js/map.js`. A new backdrop goes in `js/draw/backdrops/` and is registered in `js/draw/scene.js`. Boats, belts, awnings, rings, bridge, mists, blocks, bees, secret, rockfall, icicles, avalanche, winds, wheels, flood, hail, whiteout and boss are all optional.
 - Difficulty: `LEVELS` in `js/difficulty.js`.
 - Wind: `winds` in the level file places the gusts and updrafts, and `windPush`, `windFly` and `windLift` in `js/config.js` set how strong they are.
-- Hidden paths: `secret` in the level file marks the area, and `cave: true` covers it with rock until the player gets in. `blocks` are free-standing rock, crates and boulders; `SMASH` and `SLICK` in `js/world.js` list the ones that the charge breaks and the ones too smooth to climb. Only the mask gets through `bees`.
+- Hidden paths: `secret` in the level file marks the area, and `cave: true` covers it with rock until the player gets in. `blocks` are free-standing rock, crates and boulders; `SMASH` , `CRUST` and `SLICK` in `js/world.js` list the ones that the charge breaks, the ones that a dive breaks and the ones too smooth to climb. Only the mask gets through `bees`.
 - Longer or changed worlds: raise `LAYOUT` in `js/save.js` to clear best times and checkpoints. Finished worlds, powers and marigolds are kept.
 - Jobs and powers: `job` (pay and text), `power` and `people` in the level file, power names and panels in `js/story.js`, and the fund goal in `js/journey.js`. `js/levels/practice.js` is the practice village.
+- Shop: `WARES` in `js/wares.js`, with a drawing in `js/draw/wares.js`. Badges: `BADGES` in `js/badges.js`, with a drawing in `js/draw/medals.js`. Side jobs: `js/levels/jobs.js`.
 - Gallery: `PLACES` in `js/gallery.js`, with a 960 x 540 `.jpg` in `img/gallery/`. `camp` is the checkpoint that opens a place.
 - Slow devices: `keepUp` in `js/draw/canvas.js` lowers the drawing quality when frames take too long.
 - New enemy: add behaviour to `brains` in `js/foes.js`, a size in `js/world.js` and a drawing in `js/draw/foes.js`

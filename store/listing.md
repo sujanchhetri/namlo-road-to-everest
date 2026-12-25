@@ -16,27 +16,32 @@ Your grandfather carried loads to Everest Base Camp all his life, but he never s
 
 He gives you his namlo, the head strap porters use to carry a basket, along with a khada and the flag of Nepal. Take them to the top for him, and find out what happened up there.
 
-SIX WORLDS
+SEVEN WORLDS, 21 STAGES
 • Pokhara: lake boats, rockfalls and a hilltop pagoda
 • Chitwan: misty jungle, crocodiles and an elephant ride
 • Kathmandu: rooftops and awnings on Indra Jatra night
 • Mustang: high winds, sky caves and the walled city of Lo Manthang
 • Ilam: tea gardens, ropeways and bamboo that throws you into the air
+• Rara: snow, tall pines and a lake like a mirror
 • Everest: the Khumbu Icefall, an avalanche, the South Col and the summit
 
-FIVE BOSSES, FIVE POWERS
-Learn something from each boss: a second jump in the air, a rhino charge, a mask that takes a hit for you, a snow leopard coat for gliding, and a red panda's grip.
+Every world has three stages, each with a twist: monsoon floods in Pokhara, tigers in the dark in Chitwan, kites over Kathmandu, prayer wheels that open the sky caves, hail on the tea hills and a path that shows only in the water.
+
+SIX BOSSES, SIX POWERS
+Learn something from each boss: a second jump in the air, a rhino charge, a mask that takes a hit for you, a snow leopard coat for gliding, a red panda's grip and a danphe's dive. Then take on all six again in the boss rush.
 
 A STORY TO PIECE TOGETHER
 Every job brings back a page of the notebook, and a little more of the truth about two young porters and one clear day on the mountain.
 
 BEAUTIFUL NEPAL
-Unlock a gallery of 22 real places, from Phewa Lake to the Khumbu Icefall, each with a few facts.
+Unlock a gallery of 27 real places, from Phewa Lake to the Khumbu Icefall, each with a few facts.
 
 MADE TO BE EXPLORED
 • Run, wall jump, and swing from ring to ring
 • Hidden paths that open only when you come back with a new power
-• Marigolds to collect and best times to beat
+• Timed deliveries and rescues in every finished world
+• A village shop for topis, dokos and small upgrades, paid for with the marigolds you pick
+• 24 badges to earn and best times to beat
 • Easy, Normal and Hard
 • A practice village for learning the controls
 • Checkpoints that save, so you can stop and carry on later
@@ -49,10 +54,11 @@ Made by Sujan Chhetri.
 ## Release notes (500)
 
 The first release on Google Play.
-• Six worlds, from Pokhara to the summit of Everest
-• Five bosses, and a power to learn from each
+• Seven worlds and 21 stages, from Pokhara to the summit of Everest
+• Six bosses, a power to learn from each, and a boss rush
 • Hajurba's notebook, a story told page by page
-• A gallery of 22 real places in Nepal
+• Side jobs, a village shop and 24 badges
+• A gallery of 27 real places in Nepal
 • Easy, Normal and Hard, hidden paths and saved checkpoints
 
 ## Details

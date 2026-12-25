@@ -12,7 +12,6 @@ import { windAt } from './wind.js';
 import { has } from './journey.js';
 import { discover } from './gallery.js';
 import { owns, hearts } from './wares.js';
-import { t } from './lang.js';
 import { count, did } from './badges.js';
 const { abs, sign, hypot } = Math;
 const can = k => has(k) && !(game.p.load && (k === 'leap' || k === 'coat' || k === 'dive'));   // no tricks with someone in the doko
@@ -162,7 +161,7 @@ function zones(p) {                               // wild bees, and the hidden p
 }
 function pickups(p) {
   game.level.camps.forEach((c, i) => {
-    if (i > game.camp && abs(p.x - c.x) < 40 && abs(p.y + 38 - c.y) < 60) { game.camp = i; game.shield = 1; game.hearts = Math.min(hearts(), game.hearts + 1); hud(); sfx('camp'); label(c.x, c.y - 110, 'Checkpoint'); const seen = discover(game.world, i); if (seen) label(c.x, c.y - 136, t('New picture: [name]', { name: t(seen) }), 2.2); saveRun(); }
+    if (i > game.camp && abs(p.x - c.x) < 40 && abs(p.y + 38 - c.y) < 60) { game.camp = i; game.shield = 1; game.hearts = Math.min(hearts(), game.hearts + 1); hud(); sfx('camp'); label(c.x, c.y - 110, 'Checkpoint'); const seen = discover(game.world, i); if (seen) label(c.x, c.y - 136, `New picture: ${seen}`, 2.2); saveRun(); }
   });
   const net = owns('net') ? 16 : 0;
   for (const i of game.items) {

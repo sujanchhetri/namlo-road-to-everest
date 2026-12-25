@@ -1,6 +1,5 @@
 // Small pictures for the story panels, the HUD and the world map.
 import { paintFlag, FLAG_RATIO } from './flag.js';
-import { t } from '../lang.js';
 const svg = (inner, label) => `<svg viewBox="0 0 48 48" role="img" aria-label="${label}">${inner}</svg>`;
 const gold = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffb21e"/><circle cx="${x}" cy="${y}" r="${r * .5}" fill="#e8730c"/>`;
 const spot = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="2.3" ry="1.8" fill="none" stroke="#5a5468" stroke-width="1.5"/>`;
@@ -19,7 +18,7 @@ const PICTURES = {
 };
 const LABELS = { basecamp: 'Base Camp below Everest', rara: 'Two porters look at a mountain reflected in a lake', lake: 'Two young porters beside Phewa Lake', tower: 'Two porters by a jungle watchtower', pasang: 'An old man with a crutch at the city gate', carry: 'A porter carries his friend down through the ice', tea: 'A woman picking tea, and a young man listening', home: 'Coming home to Hajurba', letter: 'A page of the notebook' };
 export function picture(name) {
-  if (name.startsWith('sketch-')) { const k = name.slice(7), i = new Image(); i.src = `img/story/${k}.jpg`; i.alt = t(LABELS[k]); i.className = 'sketch'; return i; }
-  if (name === 'flag') { const c = document.createElement('canvas'); c.width = 240; c.height = Math.ceil(240 * FLAG_RATIO); paintFlag(c.getContext('2d'), 240); c.setAttribute('role', 'img'); c.setAttribute('aria-label', t('The flag of Nepal')); return c; }
-  const h = document.createElement('template'); h.innerHTML = PICTURES[name]; const s = h.content.firstChild; s.setAttribute('aria-label', t(s.getAttribute('aria-label'))); return s;
+  if (name.startsWith('sketch-')) { const k = name.slice(7), i = new Image(); i.src = `img/story/${k}.jpg`; i.alt = LABELS[k]; i.className = 'sketch'; return i; }
+  if (name === 'flag') { const c = document.createElement('canvas'); c.width = 240; c.height = Math.ceil(240 * FLAG_RATIO); paintFlag(c.getContext('2d'), 240); c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'The flag of Nepal'); return c; }
+  const h = document.createElement('template'); h.innerHTML = PICTURES[name]; return h.content.firstChild;
 }
