@@ -13,6 +13,7 @@ android {
 
     defaultConfig {
         minSdk = 24
+        consumerProguardFiles("consumer-rules.pro")
         manifestPlaceholders["admobApp"] = admobApp
         buildConfigField("String", "REWARDED", "\"$admobRewarded\"")
     }

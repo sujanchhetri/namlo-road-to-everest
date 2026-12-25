@@ -16,3 +16,25 @@ for n in 1 2; do
   adb shell am force-stop $app
 done
 echo "It opens and stays open"
+
+# An ad must open when the player asks for one.
+tap() {                                          # taps the thing on screen with this text
+  for t in 1 2 3 4 5; do
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    at=$(adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -E "(text|content-desc)=\"[^\"]*$1" | tail -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/')
+    if [ -n "$at" ]; then set -- $at; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)); sleep 3; return 0; fi
+    sleep 3
+  done
+  echo "::error::Could not find $1 on the screen"; adb exec-out screencap -p > smoke-screen-lost.png; return 1
+}
+adb logcat -c
+adb shell monkey -p $app -c android.intent.category.LAUNCHER 1 > /dev/null
+sleep 20
+tap "World map" && tap "Daily gift" && tap "Watch an ad" || exit 1
+for n in 1 2 3 4 5 6; do
+  sleep 3
+  if adb shell dumpsys activity activities | grep -q "$app/com.google.android.gms.ads.AdActivity"; then sleep 4; adb exec-out screencap -p > smoke-screen-ad.png; echo "A test ad opens"; exit 0; fi
+done
+adb exec-out screencap -p > smoke-screen-ad.png; adb logcat -d > smoke-log-ad.txt
+echo "::error::No ad opened"; grep -i "ads\|namlo\|tauri" smoke-log-ad.txt | tail -40
+exit 1
