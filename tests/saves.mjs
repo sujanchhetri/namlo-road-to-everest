@@ -21,7 +21,7 @@ assert.deepEqual(JSON.parse(kept['namlo.save']).owned, ['dhaka']); assert.equal(
 const all = worlds.reduce((n, w) => n + w.stages.reduce((m, s) => m + [...s.marigolds, ...(s.marigoldColumns ?? [])].reduce((k, q) => k + q[2], 0), 0), 0), cost = WARES.reduce((n, w) => n + w.price, 0);
 assert(cost < all * .9, 'everything can be bought without finding every marigold'); console.log(`PASS the shop: ${cost} to buy it all, ${all} marigolds in the game`);
 // Side jobs pay once, and a better run pays only the difference.
-const { JOBS, settle, limit, quick, jobOpen } = await import('../src/js/jobs.js'), { game } = await import('../src/js/state.js');
+const { JOBS } = await import('../src/js/levels/jobs.js'), { settle, limit, quick, jobOpen } = await import('../src/js/jobs.js'), { game } = await import('../src/js/state.js');
 assert(jobOpen(JOBS[0]) && !jobOpen(JOBS[4])); for (const j of JOBS) if (j.time) assert(quick(j) < limit(j));
 let was = purse(); game.saved = 2; assert.deepEqual(settle(JOBS[1]), { pay: 24, more: 24 }); game.saved = 3; assert.deepEqual(settle(JOBS[1]), { pay: 36, more: 12 }); game.saved = 1; assert.equal(settle(JOBS[1]).more, 0); assert.equal(purse(), was + 36);
 console.log('PASS side jobs pay');
