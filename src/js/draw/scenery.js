@@ -7,6 +7,7 @@ import { x, view, poly, rect, ell, rr, line, rnd } from './canvas.js';
 import { flagpole } from './flag.js';
 import { earth, crown, leaves } from './nature.js';
 import { paving } from './city.js';
+import { little } from './little.js';
 import { strata } from './mustang.js';
 const { sin, abs } = Math;
 
@@ -51,6 +52,7 @@ export function pagoda(a,b){
   rr('#e2a21f',a-17,b-112,34,42,17);rr('#8c1a34',a-13,b-106,26,36,13);ell('#f8c94a',a,b-92,6,7);rr('#f8c94a',a-8,b-86,16,14,5);
   rect('#e2a21f',a-14,b-156,28,15);for(let i=0;i<7;i++)rr(i%2?'#f8c94a':'#e2a21f',a-13+i*1.5,b-163-i*7,26-i*3,7,2);poly('#f8c94a',a-3,b-210,a+3,b-210,a,b-232)}
 export function item(i){const y=i.y+sin(game.clock*3+i.x*.02)*3;
+  if(i.k==='lost')return little(game.level.data.who,i.x,i.y);
   if(i.k==='gold'){for(let k=0;k<7;k++){const a=k/7*TAU+game.clock*.6;ell('#ffb21e',i.x+Math.cos(a)*6,y+sin(a)*6,4.4)}ell('#f08a12',i.x,y,5.5);ell('#ffd766',i.x-1,y-1,2.2)}
   else if(i.k==='momo'){ell('#fff6d855',i.x,y,21);x.fillStyle='#fff6e6';x.beginPath();x.moveTo(i.x-15,y+7);x.quadraticCurveTo(i.x-13,y-9,i.x,y-13);x.quadraticCurveTo(i.x+13,y-9,i.x+15,y+7);x.quadraticCurveTo(i.x,y+14,i.x-15,y+7);x.fill();for(let k=-2;k<3;k++)line('#d8bf9f',1.6,i.x,y-12,i.x+k*5,y-1)}
   else{ell('#fff6d855',i.x,y,21);poly('#c77a3c',i.x-8,y-7,i.x+8,y-7,i.x+6,y+11,i.x-6,y+11);rect('#e7b27a',i.x-8,y-8,16,4);x.strokeStyle='#ffffffb0';x.lineWidth=1.5;x.strokeRect(i.x-8,y-11,16,22);for(let k=-1;k<2;k+=2)line('#ffffffcc',2,i.x+k*3,y-14,i.x+k*3+sin(game.clock*4)*2,y-19,i.x+k*3,y-24)}}

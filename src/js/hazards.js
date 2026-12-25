@@ -5,6 +5,7 @@ import { burst, dust, label, shake } from './effects.js';
 import { sfx } from './audio.js';
 import { hurt } from './player.js';
 import { rules } from './difficulty.js';
+import { limit } from './jobs.js';
 const { abs } = Math;
 
 export const growIcicles = d => (d.icicles ?? []).map(([x, y]) => ({ x: x * T, y: y * T, y0: y * T, w: 18, h: 46, vy: 0, s: 'hang', t: 0 }));
@@ -52,4 +53,9 @@ function weather(p, dt) {
   if (s === 'warn' && was === 'calm') { sfx('rumble'); label(p.x + 11, p.y - 54, d.hail ? 'Hail! Find a roof' : 'Whiteout! Stay low', 1.5); }
   if (d.hail && s === 'on' && k > .9 && !roofed(p)) hurt(0, 0);
 }
-export function updateHazards(dt) { icicles(game.p, dt); avalanche(game.p, dt); weather(game.p, dt); }
+function countdown() {                           // a delivery against the clock
+  const j = game.job; if (j?.kind !== 'delivery') return;
+  const left = limit(j, game.rank) - game.time, s = Math.ceil(left);
+  if (s !== j.tick && s <= 10 && s > 0) sfx('hook'); j.tick = s;
+}
+export function updateHazards(dt) { countdown(); icicles(game.p, dt); avalanche(game.p, dt); weather(game.p, dt); }

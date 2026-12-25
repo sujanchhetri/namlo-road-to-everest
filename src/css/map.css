@@ -48,8 +48,10 @@
 .stage.now{background:var(--red);box-shadow:0 5px 0 #7d1428}.stage:disabled{cursor:default;background:#2a0b23;color:#b79fb0}
 .num{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;font:400 26px/1 "Yatra One",Mukta,serif;background:#3a1030;border:3px solid var(--cream)}.won .num{background:var(--marigold);color:var(--deep)}.stage:disabled .num{border-color:#7a4a6a}
 .about b{display:block;font-size:19px}.about span{display:block;font-size:15.5px}.about small{display:flex;flex-wrap:wrap;column-gap:12px;font-size:14px;font-weight:700}.about small i{font-style:normal;white-space:nowrap}.about small svg{width:15px;height:15px;vertical-align:-2px}
+#sheet h3{margin:0 0 8px;font:400 22px/1.2 "Yatra One",Mukta,serif;color:var(--marigold)}#sheet .soon{margin:0 0 12px;font-size:15px;color:#d8c4d0}
+.jobs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.job{padding:9px 12px;border-radius:14px;background:#8a4a14;text-align:left;line-height:1.25;touch-action:manipulation}.job b{display:block;font-size:17px}.job small{display:flex;flex-wrap:wrap;column-gap:10px;font-size:14px}.job i{font-style:normal;white-space:nowrap;font-weight:700}.job svg{width:15px;height:15px;vertical-align:-2px}
 #sheet .shut{min-height:46px;padding:0 30px;border-radius:14px;background:#5c1c4c;font-weight:700;touch-action:manipulation}#sheet button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-@media(max-height:480px) and (orientation:landscape){#sheet>div{width:min(860px,100%);padding:8px 14px 12px}#sheet h2{font-size:26px;margin-bottom:6px}#sheet ol{grid-template-columns:repeat(3,minmax(0,1fr))}.stage{grid-template-columns:minmax(0,1fr);height:100%;align-content:start;justify-items:start}.num{width:36px;height:36px;font-size:20px}}
+@media(max-height:480px) and (orientation:landscape){#sheet>div{width:min(860px,100%);padding:8px 14px 12px}#sheet h2{font-size:26px;margin-bottom:6px}#sheet ol{grid-template-columns:repeat(3,minmax(0,1fr))}.stage{grid-template-columns:minmax(0,1fr);height:100%;align-content:start;justify-items:start}.num{width:36px;height:36px;font-size:20px}.stage{min-height:0;gap:4px;padding:7px 12px}#sheet h3{display:none}}
 
 @media(pointer:fine){.atlas #acts{position:absolute}}
 /* Difficulty: three choices in one bar, on the title and the map */

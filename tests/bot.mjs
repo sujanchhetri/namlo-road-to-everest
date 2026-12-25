@@ -2,22 +2,22 @@
 // It searches the real rules: short moves are tried from every place reached so far, the most promising first.
 // Run: node tests/bot.mjs <world> <stage> [easy|normal|hard] [first checkpoint]
 import { kept } from './stubs.mjs';
-const [wi, si, rank = 'normal', from = 0, only] = process.argv.slice(2), W = +wi, S = +si;
-const { worlds } = await import('../src/js/levels/index.js');
+const [wi, si, rank = 'normal', from = 0, only] = process.argv.slice(2), { worlds } = await import('../src/js/levels/index.js'), { JOBS } = await import('../src/js/levels/jobs.js');
+const job = wi === 'job' ? JOBS[+si] : null, W = job ? job.world : +wi, S = job ? job.stage : +si;      // node tests/bot.mjs job 3 plays a side job
 kept['namlo.difficulty'] = String(['easy', 'normal', 'hard'].indexOf(rank));
 const ids = worlds.map(w => w.id);
-kept['namlo.save'] = JSON.stringify({ layout: 7, done: ids.slice(0, W), stages: ids.slice(0, W), seen: [], best: {}, gold: {}, runs: {} });
+kept['namlo.save'] = JSON.stringify({ layout: 7, done: ids.slice(0, W + !!job), stages: ids.slice(0, W + !!job), seen: [], best: {}, gold: {}, runs: {} });
 const { game } = await import('../src/js/state.js');
 const { loadLevel, reset, spawn } = await import('../src/js/world.js');
 const { key, edge } = await import('../src/js/input.js');
 const { move, act } = await import('../src/js/sim.js');
 const { STEP, T } = await import('../src/js/config.js');
-const { has } = await import('../src/js/journey.js');
+const { has } = await import('../src/js/journey.js'), { mapOf, limit, quick } = await import('../src/js/jobs.js');
 
-const data = worlds[W].stages[S], name = `${worlds[W].name} ${S + 1}`;
+const data = job ? mapOf(job) : worlds[W].stages[S], name = job ? job.name : `${worlds[W].name} ${S + 1}`;
 game.world = W; game.stage = S; loadLevel(data); reset(); game.mode = 'play';
 game.items = game.items.filter(i => i.k !== 'gold');
-const L = game.level, SCALARS = ['camp', 'hearts', 'shield', 'time', 'falls', 'clock', 'rockT', 'shake', 'sky', 'boss', 'p', 'slide'];
+const L = game.level, SCALARS = ['camp', 'saved', 'hearts', 'shield', 'time', 'falls', 'clock', 'rockT', 'shake', 'sky', 'boss', 'p', 'slide'];
 const live = () => [game.p, game.p.a, ...game.foes, ...game.items, ...L.boats, ...L.awnings, ...L.planks, ...L.rings, ...L.blocks, ...L.wheels, ...L.ice, ...L.winds, ...(game.boss ? [game.boss] : []), ...(game.slide ? [game.slide] : [])];
 function save() {
   return { g: Object.fromEntries(SCALARS.map(k => [k, game[k]])), o: live().map(r => [r, { ...r }]), rocks: game.rocks.map(r => ({ ...r })), fruit: game.fruit.map(r => ({ ...r })), waves: game.boss?.waves.map(w => ({ ...w })), solids: L.solids, water: L.water, seen: L.secret?.seen };
@@ -38,7 +38,7 @@ function run(m, held) {                          // returns 'dead' after a fall
 const R = Math.round, full = game.hearts;
 function cell() {
   const p = game.p, b = game.boss, hot = b && b.s !== 'wait' && !b.beaten;
-  const base = [R(p.x / 20), R(p.y / 20), R(p.vx / 140), R(p.vy / 200), p.g, p.hook ? 1 : 0, p.leap, p.dash > 0 ? 1 : 0, p.load, game.hearts];
+  const base = [R(p.x / 20), R(p.y / 20), R(p.vx / 140), R(p.vy / 200), p.g, p.hook ? 1 : 0, p.leap, p.dash > 0 ? 1 : 0, Math.ceil(p.rest * 4), p.load, game.hearts];
   if (hot) base.push(b.s, b.hp, R(b.x / 50), b.shots, b.runs, b.leaps, R(b.t * 4), b.retreat); else base.push(R(game.clock / DUST) % 40);
   return base.join();
 }
@@ -85,6 +85,13 @@ function duel(width = 220, depth = 260) {
 // How far is left: along the route's checkpoints, across and up.
 const camps = L.camps, report = []; let bad = 0, total = 0;
 const heading = (x, y) => () => { const p = game.p, dx = Math.abs(x - p.x - 11), dy = p.y + 38 - y; return dx / 225 + Math.max(0, Math.abs(dy) - dx * .9) / 330; };
+if (job) {                                       // one run from start to finish, by way of everyone who is lost
+  const stops = [...(job.lost ?? []).map(([x, y], i) => [() => !game.items.filter(q => q.k === 'lost')[i].on, heading(x * T, y * T)]), [() => game.p.x > data.finish * T && game.p.g, heading(data.finish * T + 20, data.summitFlag.y * T)]];
+  const route = job.lost ? stops : [...camps.slice(1).map((c, i) => [() => game.camp > i, heading(c.x, c.y)]), stops.at(-1)]; let r, k = 0;
+  for (const [goal, dist] of route) { r = search(goal, dist, 120000); if (!r.ok) break; total += r.time; k++; }
+  const ok = r.ok && (job.lost || (total * 1.9 < limit(job, 1) && total * 1.25 < quick(job, 1)));
+  console.log(`${ok ? 'PASS' : 'FAIL'} ${name}: ${k} of ${route.length} legs, ${total.toFixed(1)}s at full speed${job.time ? `, limit ${job.time}, bonus ${job.fast}` : ''}${r.ok ? '' : `, stuck at x ${r.far?.toFixed(1)}`}`); process.exit(ok ? 0 : 1);
+}
 for (let c = +from; c < (only ? +from + 1 : camps.length); c++) {
   game.boss = null; game.camp = c; spawn(); game.hearts = full; game.shield = 1; game.rocks = []; game.fruit = [];
   const next = camps[c + 1], t = Date.now(); let r;

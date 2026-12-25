@@ -44,7 +44,7 @@ export function lastRun() {                      // [world, stage], or nothing
   for (let i = 0; i < worlds.length; i++) for (let s = 0; s <= LAST; s++) if (idOf(i, s) === last && runs[last]) return [i, s];
 }
 export function saveRun() {
-  if (!game.camp || game.world < 0) return;                        // nothing to come back to before the first checkpoint, or in practice
+  if (!game.camp || game.world < 0 || game.job) return;                        // nothing to come back to before the first checkpoint, or in practice
   last = idOf(game.world, game.stage); runs[last] = snapshot(); store();
 }
 export function clearRun(i, s) { delete runs[idOf(i, s)]; store(); }

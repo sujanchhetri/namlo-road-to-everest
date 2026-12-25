@@ -6,6 +6,7 @@ import { drawMap, marigolds } from './map.js';
 import { fighting } from './boss.js';
 import { GOAL, fund, has, level, powers, rupees } from './journey.js';
 import { POWERS } from './story.js';
+import { limit } from './jobs.js';
 import { hearts, purse } from './wares.js';
 import { picture } from './draw/icons.js';
 import { LEVELS, rules, choice, choose } from './difficulty.js';
@@ -17,7 +18,8 @@ export const fmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).pa
 export function hud() {
   $('hearts').innerHTML = Array.from({ length: hearts() }, (_, i) => heart(i < game.hearts)).join('');
   if (has('mask')) { const m = picture('mask'); m.classList.toggle('used', !game.shield); $('hearts').append(m); }
-  $('gold').textContent = game.gold + '/' + totalGold();
+  const d = game.level.data; $('gold').textContent = d.lost ? `${game.saved}/${d.lost.length}` : `${game.gold}/${totalGold()}`;
+  $('hud').classList.toggle('rescue', !!d.lost); $('hud').classList.toggle('dash', game.job?.kind === 'delivery');
 }
 function button(id, [text, act] = []) { const b = $(id); b.hidden = !text; if (text) { b.textContent = text; b.onclick = act; } }
 const ACTS = ['go', 'alt', 'third', 'fourth'];
@@ -72,7 +74,8 @@ export function updateUi() {
   if (game.mode === 'win' && tip) { tip = ''; $('tip').classList.remove('on'); }
   if (game.mode !== 'play') return;
   bossBar();
-  $('time').textContent = fmt(game.time);
+  const j = game.job, left = j?.kind === 'delivery' ? Math.max(0, limit(j, game.rank) - game.time) : 0;
+  $('time').textContent = fmt(left ? Math.ceil(left) : game.time); $('time').classList.toggle('late', left > 0 && left < 10);
   const a = game.p.x / T, q = game.level.data.tips.find(v => a >= v[0] && a < v[1]), b = game.boss, n = fighting(b) ? (b.hp === b.max ? game.level.data.boss.tip : '') : q ? (coarse && q[3]) || q[2] : '';
   if (n === tip) return;
   tip = n; if (n) $('tip').innerHTML = rich(n);

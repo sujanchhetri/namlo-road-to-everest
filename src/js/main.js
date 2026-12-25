@@ -14,6 +14,7 @@ import { updateEffects, burst } from './effects.js';
 import { initInput, key, edge, clearKeys } from './input.js';
 import { startAudio, sfx, sound, toggleSound, setVolume } from './audio.js';
 import { panel, art, showMix, showDiff, showMap, mapShown, clearHud, closePanel, updateUi, fmt } from './ui.js';
+import { mapOf, settle, limit, quick, most, jobsOf, paid, jobOpen, EACH } from './jobs.js';
 import { openShop, closeShop, shopShown } from './shop.js';
 import { sheetShown, closeSheet } from './stages.js';
 import { view, resize, keepUp } from './draw/canvas.js';
@@ -26,6 +27,7 @@ function step(dt) {
   if (game.mode === 'win') game.winT += dt;
   if (game.mode === 'story') game.p.g = 1;
   if (game.mode === 'play') {
+    if (game.job?.kind === 'delivery' && game.time > limit(game.job, game.rank)) return endJob(true);
     act(dt);
     if (game.p.x > game.level.finish && game.p.g) win();
   }
@@ -43,7 +45,7 @@ function moveCamera(dt) {
 
 const PRACTICE = -1;                             // game.world while practising
 function load(i, s = 0) {
-  if (game.world !== i || game.stage !== s) { game.world = i; game.stage = s; loadLevel(worlds[i]?.stages[s] ?? practice); }
+  if (game.world !== i || game.stage !== s || game.job) { game.job = null; game.world = i; game.stage = s; loadLevel(worlds[i]?.stages[s] ?? practice); }
   game.mode = 'story'; clearKeys(); reset(i < 0 ? undefined : runOf(i, s));
 }
 function play(i, s = 0) { startAudio(); load(i, s); closePanel(); game.mode = 'play'; }   // from its saved checkpoint if there is one
@@ -79,13 +81,30 @@ function intro(i) {
   });
 }
 function setOff() { const next = upNext(); if (next) start(...next); else openMap(); }   // leave practice for the real thing
-function restart() { clearRun(game.world, game.stage); play(game.world, game.stage); }
+function playJob(j) {                            // a side job, from its start
+  startAudio(); game.job = j; game.world = j.world; game.stage = j.stage; loadLevel(mapOf(j)); clearKeys(); reset(); closePanel(); game.mode = 'play';
+}
+function startJob(j) {
+  startAudio(); game.job = j; game.world = j.world; game.stage = j.stage; loadLevel(mapOf(j)); game.mode = 'story'; clearKeys(); reset(); clearHud();
+  panel(j.name, `${j.about} ${j.kind === 'delivery' ? `You have ${limit(j)} seconds. Under ${quick(j)} pays a bonus.` : `Each one that you bring home pays ${EACH} marigolds.`}`, ['Go', () => playJob(j)], ['World map', openMap]);
+}
+function endJob(late) {
+  const j = game.job, again = ['Try again', () => playJob(j)], map = ['World map', openMap];
+  clearKeys(); game.p.vx = 0; game.mode = 'win'; game.winT = late ? -99 : 0;
+  if (late) { sfx('hurt'); return panel('Too late!', 'So close. The next one will be faster.', again, map); }
+  sfx('win'); ['#ffb21e', '#e8730c', '#d2303c'].forEach((c, k) => burst(game.p.x + k * 40 - 40, game.p.y - 60, c, 16, 280, 1));
+  const { pay, more } = settle(j), all = most(j), none = !pay;
+  const what = j.kind === 'delivery' ? `Delivered with ${Math.max(0, Math.ceil(limit(j, game.rank) - game.time))} seconds left.` : none ? 'You came back alone. They are still out there.' : `${game.saved} of ${j.lost.length} home and safe.`;
+  setTimeout(() => { if (game.job === j && game.mode === 'win') panel(none ? 'Nobody found' : j.kind === 'delivery' ? 'Delivered!' : 'Rescued!', `${what} ${more ? `+${more} marigolds for the shop.` : none ? '' : 'You have already been paid for this.'}${pay < all && !none ? j.kind === 'delivery' ? ` Under ${quick(j)} seconds pays a bonus.` : ' Somebody is still waiting.' : ''}`, ...(pay === all ? [map, again] : [again, map])); }, 1500);
+}
+function restart() { if (game.job) return playJob(game.job); clearRun(game.world, game.stage); play(game.world, game.stage); }
 function resume() { startAudio(); closePanel(); game.mode = 'play'; }
 function openMap() {
-  startAudio(); game.mode = 'title';
+  startAudio(); if (game.job) load(game.world); game.mode = 'title';
   const next = worlds.findIndex((w, i) => isOpen(i) && !isDone(i)), light = worlds.reduce((n, w, i) => (i && isOpen(i) && once('lit:' + w.id) ? i : n), -1);
   showMap(worlds.map((w, i) => ({ id: w.id, name: w.name, intro: w.intro, data: w, open: isOpen(i), done: isDone(i), next: i === next,
     stages: w.stages.map((d, s) => ({ data: d, name: d.stage, about: d.about, boss: d.boss?.name, open: stageOpen(i, s), done: stageDone(i, s), next: s === nextStage(i), best: bestTime(i, s), gold: bestGold(i, s), camp: runOf(i, s)?.camp })),
+    jobs: jobsOf(i).map(j => ({ name: j.name, about: j.about, kind: j.kind, open: jobOpen(j), paid: paid(j), most: most(j), go: () => startJob(j) })),
     locked: i && isDone(i - 1) ? `${rupees(short())} more to save` : `Finish ${worlds[i - 1]?.name}` })), start, openTitle, openMap, () => openGallery(again => story(again, () => { openMap(); openGallery(p => story(p, openMap)); })), shop, light >= 0 && isDone(light) ? -1 : light);
 }
 function shop() { openShop(openMap); }
@@ -97,13 +116,14 @@ const titleOf = (i, s) => (s ? `${worlds[i].name}: ${worlds[i].stages[s].stage}`
 const inApp = window.__TAURI__?.core;            // the desktop and Android apps can close themselves, a web page cannot
 function openTitle() {
   const next = upNext();
-  game.mode = 'title'; reset(); clearKeys(); clearHud();
+  if (game.job) load(game.world); game.mode = 'title'; reset(); clearKeys(); clearHud();
   panel('Namlo', 'Carry your doko across Nepal, from Phewa Lake towards Everest.',
     next && [runOf(...next) ? `Continue ${titleOf(...next)}` : next[0] || next[1] ? `Play ${titleOf(...next)}` : 'Start', () => start(...next)],
     ['World map', openMap], ['How to play', () => play(PRACTICE)], inApp && ['Quit', () => inApp.invoke('quit')]);
   showDiff();
 }
 function win() {
+  if (game.job) return endJob();
   const i = game.world, s = game.stage, next = worlds[i + 1], before = fund();
   game.mode = 'win'; game.winT = 0; clearKeys(); game.p.vx = 0; sfx('win');
   ['#ffb21e', '#e8730c', '#d2303c'].forEach((c, k) => burst(game.p.x + k * 40 - 40, game.p.y - 60, c, 16, 280, 1));
@@ -127,8 +147,8 @@ function help() {
   const more = [has('leap') && 'Jump again in the air.', has('charge') && `${coarse ? 'Charge' : 'C or L'} to dash.`, has('coat') && 'Hold Jump to glide.', has('cling') && 'Hold towards a wall to cling.', has('dive') && `${coarse ? 'Dive' : 'Down or S'} in the air to dive.`];
   return [coarse ? 'Hold Hook near a ring to swing.' : 'Arrow keys or A/D to run, Space to jump, X or Shift to hook.', ...more].filter(Boolean).join(' ');
 }
-function pausePanel(text = `${help()} ${game.world < 0 ? '' : game.camp ? 'Your checkpoint is saved, so you can leave and carry on later.' : 'Reach a checkpoint to save your place.'}`) {
-  panel('Paused', text, ['Resume', resume], ...(game.world < 0 ? [['Set off', setOff]] : [['Restart stage', game.camp ? askRestart : restart], ['World map', openMap]]), ['Quit', openTitle]);
+function pausePanel(text = `${help()} ${game.world < 0 || game.job ? '' : game.camp ? 'Your checkpoint is saved, so you can leave and carry on later.' : 'Reach a checkpoint to save your place.'}`) {
+  panel('Paused', text, ['Resume', resume], ...(game.world < 0 ? [['Set off', setOff]] : game.job ? [['Start again', restart], ['World map', openMap]] : [['Restart stage', game.camp ? askRestart : restart], ['World map', openMap]]), ['Quit', openTitle]);
   showMix();
 }
 function askRestart() {
@@ -175,7 +195,7 @@ initInput(pause);
 new ResizeObserver(resize).observe($('stage')); resize();
 
 const hot = window.claude?.hot;                  // keeps progress when the hosted page updates
-hot?.snapshot?.(() => (game.world >= 0 && (game.mode === 'play' || game.mode === 'pause') ? { world: game.world, stage: game.stage, ...snapshot() } : {}));
+hot?.snapshot?.(() => (game.world >= 0 && !game.job && (game.mode === 'play' || game.mode === 'pause') ? { world: game.world, stage: game.stage, ...snapshot() } : {}));
 if (hot?.ready) hot.ready(boot); else boot(hot?.data);
 
 // Handle for tests and the browser console.

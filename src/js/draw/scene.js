@@ -20,6 +20,7 @@ import * as R from './rara.js';
 import { rara } from './backdrops/rara.js';
 import * as X from './extras.js';
 import { behind, weather } from './weather.js';
+import { pointer } from './little.js';
 import { winds } from './wind.js';
 import { flagpole } from './flag.js';
 import { foes } from './foes.js';
@@ -79,6 +80,7 @@ export function draw() {
   x.save(); if (p.ride?.boat) x.translate(0, S.bobAt(p.ride)); hero(); x.restore();
   E.avalanche(); I.mists(see); if (d.look.backdrop === 'everest' || d.look.snow && !d.look.still) E.flakes();
   weather();
+  if (d.lost) pointer(view, cam);
 
   for (const b of game.bits) { x.globalAlpha = clamp(b.t * 2, 0, b.puff ? .6 : 1); if (b.petal) ell(b.c, b.x, b.y, b.r * 1.3, b.r * .7, b.a); else ell(b.c, b.x, b.y, b.r); }
   x.textAlign = 'center'; x.font = '700 17px Mukta,sans-serif';

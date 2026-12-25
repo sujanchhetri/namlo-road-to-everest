@@ -20,7 +20,15 @@ export function sheet(world, pick, from) {       // pick(k): plays stage k
     b.onclick = () => { $('sheet').hidden = true; pick(k); };
     li.append(b); list.append(li);
   });
-  box.append(el('h2', '', world.name), list, close); $('sheet').replaceChildren(box); $('sheet').hidden = false;
+  box.append(el('h2', '', world.name), list);
+  if (world.jobs[0]?.open) {
+    const row = el('div', 'jobs');
+    for (const j of world.jobs) {
+      const b = el('button', j.paid ? 'job won' : 'job'), small = el('small'); small.append(j.kind === 'delivery' ? 'Timed delivery' : 'Rescue', marigolds(j.paid, j.most)); b.append(el('b', '', j.name), small); b.title = j.about; b.onclick = () => { $('sheet').hidden = true; j.go(); }; row.append(b);
+    }
+    box.append(el('h3', '', 'Side jobs'), row);
+  } else box.append(el('p', 'soon', 'Finish all three to open two side jobs.'));
+  box.append(close); $('sheet').replaceChildren(box); $('sheet').hidden = false;
   $('sheet').onclick = e => { if (e.target === $('sheet')) closeSheet(); };
   (list.querySelector('.now') ?? list.querySelector('.stage')).focus({ preventScroll: true });
 }

@@ -164,9 +164,10 @@ function pickups(p) {
   });
   const net = owns('net') ? 16 : 0;
   for (const i of game.items) {
-    const far = i.k === 'gold' ? net : 0; if (!i.on || abs(i.x - p.x - 11) > 24 + far || abs(i.y - p.y - 19) > 30 + far) continue;
+    const far = i.k === 'gold' ? net : i.k === 'lost' ? 6 : 0; if (!i.on || abs(i.x - p.x - 11) > 24 + far || abs(i.y - p.y - 19) > 30 + far) continue;
     i.on = 0;
     if (i.k === 'gold') { game.gold++; sfx('gold'); burst(i.x, i.y, '#ffb21e', 7, 130, 1); }
+    else if (i.k === 'lost') { game.saved++; sfx('win'); label(i.x, i.y - 50, game.saved === game.level.data.lost.length ? 'That is everyone!' : 'Hop in!', 1.8); }
     else if (i.k === 'momo') { game.hearts = Math.min(hearts(), game.hearts + (owns('lunch') ? 2 : 1)); sfx('camp'); label(i.x, i.y - 14, owns('lunch') ? 'Momo! +2 hearts' : 'Momo! +1 heart'); }
     else { p.tea = M.teaTime + (owns('flask') ? 3 : 0); sfx('camp'); label(i.x, i.y - 14, 'Chiya! Speed up'); }
     hud();

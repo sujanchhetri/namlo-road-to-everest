@@ -8,6 +8,7 @@ import { HATS, DOKOS } from './wares.js';
 import { x, poly, ell, line, stride, taper, joint, grad } from './canvas.js';
 import { shoe, face } from './figure.js';
 import { passenger } from './extras.js';
+import { riders } from './little.js';
 const { sin, cos, abs, PI } = Math;
 const STRIDE = 58; // pixels run per full leg cycle
 
@@ -57,6 +58,7 @@ function doko(p, a, b) {                         // a woven basket hung from the
   taper('#7d2430', -15, -4 - lift, 0, -5 - lift, 4.6, 4.6); for (const q of [-12, -7, -2]) line('#e9c06a', 1, q, -8.6 - lift, q, -.6 - lift);   // a rolled blanket
   for (const [q, r, c] of [[-13, 0, '#c4600c'], [-8.5, -1.4, '#f0960f'], [-4, -.4, '#d9780c'], [.6, -1, '#f5a81c']]) { ell(c, q, r - lift * .5, 3.4, 3); ell('#ffd76a88', q + .8, r - 1 - lift * .5, 1.5, 1.1); }
   if (p.load) passenger(-lift);
+  if (game.saved && !look) riders(game.level.data.who, Math.min(3, game.saved), lift);
   poly(grad(-20, 0, 5, 0, '#5e3a14', '#a8742f', '#c8934a'), -19.5, 0, 3.4, 1, .6, 28, -11.4, 28);
   for (let i = 0; i < 9; i++) { const u = i / 9, l = -19.2 + u * 8, r = 3.2 - u * 2.8, y = 1.6 + u * 26; line(i % 2 ? '#e2b56acc' : '#6b431899', 1, l, y, (l + r) / 2, y + 1.3, r, y + .3); }
   for (let i = 0; i < 6; i++) line('#4f2f1088', .8, -17 + i * 3.8, 1, -10.2 + i * 2, 27.6);

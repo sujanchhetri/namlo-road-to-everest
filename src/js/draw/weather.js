@@ -67,7 +67,7 @@ export function weather() {                      // over everything but the word
     for (const [kind, a, g, s] of d.scenery) if (LAMPS[kind]) { const [q, y, r] = LAMPS[kind]; lights.push([a * T + q * s, g * T + y * s, r * s * (1 + sin(t * 9 + a) * .03)]); }
     game.level.camps.forEach((c, i) => { if (i <= game.camp) lights.push([c.x + 10, c.y - 40, 130]); });
     for (const w of game.level.wheels) lights.push([w.x, w.y - 40, w.t > 0 ? 120 : 70]);
-    for (const i of game.items) if (i.on) lights.push([i.x, i.y, i.k === 'gold' ? 30 : 48, .8]);
+    for (const i of game.items) if (i.on) lights.push([i.x, i.y, i.k === 'gold' ? 30 : i.k === 'lost' ? 70 : 48, .8]);
     for (const h of game.level.rings) lights.push([h.x, h.y, 46, .85]);
     if (game.boss?.on) lights.push([game.boss.x + game.boss.w / 2, game.boss.y + 20, 150]);
     for (const q of game.foes) if (q.on && q.kind === 'bagh' && q.s !== 'graze') lights.push([q.x + 32, q.y + 14, 90]);
