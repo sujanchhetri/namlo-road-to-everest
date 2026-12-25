@@ -25,7 +25,8 @@ tap() {                                          # taps the thing on screen with
     if [ -n "$at" ]; then set -- $at; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)); sleep 3; return 0; fi
     sleep 3
   done
-  echo "::error::Could not find $1 on the screen"; adb exec-out screencap -p > smoke-screen-lost.png; return 1
+  echo "::error::Could not find $1 on the screen"; adb exec-out screencap -p > smoke-screen-lost.png; adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -oE '(text|content-desc)="[^"]+"' | head -60
+  echo "PICTURE"; convert smoke-screen-lost.png -resize 300x600 -quality 60 lost.jpg && base64 -w 0 lost.jpg; echo; return 1
 }
 adb logcat -c
 adb shell monkey -p $app -c android.intent.category.LAUNCHER 1 > /dev/null

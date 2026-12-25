@@ -27,6 +27,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: src-tauri, shared-key: smoke }
       - run: npm ci
+      - run: which convert || (sudo apt-get update && sudo apt-get install -y imagemagick)
       - name: Build it for the emulator
         env: { NAMLO_TEST_ADS: 'true' }
         run: |
