@@ -1,6 +1,7 @@
-// The two IDs from AdMob. They are public. These are Google's test ones, which always show test ads and never pay.
-val admobApp = "ca-app-pub-3940256099942544~3347511713"
-val admobRewarded = "ca-app-pub-3940256099942544/5224354917"
+// The IDs from AdMob. They are public. With NAMLO_TEST_ADS=true the bundle shows Google's test ads, which are safe to tap and never pay.
+val testAds = System.getenv("NAMLO_TEST_ADS") == "true"
+val admobApp = "ca-app-pub-8791656041929131~3827839298"
+val admobRewarded = if (testAds) "ca-app-pub-3940256099942544/5224354917" else "ca-app-pub-8791656041929131/4947505968"
 
 plugins {
     id("com.android.library")

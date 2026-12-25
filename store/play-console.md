@@ -49,12 +49,21 @@ Play Console, Create app. Name, language, Game and Free are in [listing.md](list
 | --- | --- |
 | Privacy policy | https://sujan.najusdigital.com/namlo-road-to-everest/privacy.html |
 | App access | All functionality is available without special access |
-| Ads | No, my app does not contain ads |
-| Advertising ID | No |
+| Ads | Yes, my app contains ads |
+| Advertising ID | No. The permission is taken out of the bundle, and the build checks that |
 | Government, financial, health, news | None of these |
-| Data safety: collects or shares required user data types? | No |
+| Data safety: collects or shares required user data types? | Yes, because of AdMob. See below |
 
-Why Data safety is No: saves stay in the app's own storage, and nothing is sent to you or anyone else. Android's own backup goes to the player's Google account, not to you.
+Data safety answers for AdMob, from [Google's own list](https://developers.google.com/admob/android/privacy/play-data-disclosure). Each one is collected and shared, not optional, and used for advertising, analytics and fraud prevention:
+
+| Type | Why |
+| --- | --- |
+| Location: approximate | worked out from the IP address |
+| App activity: app interactions | app launches, taps and video views |
+| App info and performance: crash logs, diagnostics | the ads SDK reports on itself |
+| Device or other IDs | the app set ID. The advertising ID is not used |
+
+Data is encrypted in transit: Yes. Saves stay in the app's own storage and are not part of this. Android's own backup goes to the player's Google account, not to you.
 
 ### Content rating (IARC)
 
@@ -72,9 +81,18 @@ Category: Game. Answer what the form asks, using these facts:
 
 ### Target audience
 
-Suggested: 9-12, 13-15, 16-17 and 18+. The cartoon look appeals to children, and Google judges that for itself whatever you tick. Choosing under 13 means following the Families policy. With no ads, data, purchases or chat, there is little in it that affects this game. It is your declaration, so tick only what you mean.
+Suggested: 9-12, 13-15, 16-17 and 18+. The cartoon look appeals to children, and Google judges that for itself whatever you tick. Choosing under 13 means following the Families policy. It asks for ads that suit children: no personalised ads, and only from an ads SDK that Google has certified for families. The bundle treats every player as a child (`AdsPlugin.java`), and mediation with other ad networks must stay off in AdMob. It is your declaration, so tick only what you mean.
 
-## 4. Test, then release
+## 4. Ads
+
+Only the Play bundle has ads. The website, the desktop apps and the APK on GitHub do not, and the build stops if the APK contains the ads SDK. All ads are rewarded: the player asks for one in the village shop (25 marigolds, five a day) or after losing the boss rush (one second chance).
+
+- The AdMob IDs are at the top of `src-tauri/ads/android/build.gradle.kts`.
+- Never tap your own real ads, and ask testers not to: AdMob can close the account. For testers, tick **Test ads** when you start Build apps.
+- `app-ads.txt` belongs at the root of the website named in the Play listing: `sujan.najusdigital.com/app-ads.txt`.
+- After the app is on Google Play, link it in AdMob: Apps, the app, App settings, Add store.
+
+## 5. Test, then release
 
 **Internal testing** (up to 100 people, no waiting). Testing, Internal testing, Create release. Keep Google's own signing key when it offers Play App Signing. Upload the `.aab`, paste the release notes, add your own Gmail to the testers, and install from the link. Check sound, touch buttons, both orientations, the Back gesture, Privacy policy, and that a checkpoint survives closing the app. Uninstall the GitHub APK first, because it has a different signature.
 
@@ -86,7 +104,7 @@ A personal account made after 13 November 2023 needs **at least 12 testers opted
 
 Older personal accounts and organisation accounts can skip the 12 testers.
 
-## 5. After release
+## 6. After release
 
 - Play and GitHub copies are signed differently, so one cannot update the other.
 - Android is starting to require that apps installed from outside Play are registered too: Brazil, Indonesia, Singapore and Thailand since 30 September 2026, everywhere in 2027. In Play Console, check Android developer verification, and register the key used for the GitHub APK as well.

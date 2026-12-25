@@ -38,7 +38,7 @@ The **Gallery** on the world map collects 27 real places in Nepal, each with a p
 There is more to do once a world is finished:
 
 - **Side jobs:** a timed delivery and a rescue in each world.
-- **Village shop:** spend marigolds on topis, doko designs and small upgrades. Spending never touches the Everest fund, and there is no real money in the game.
+- **Village shop:** spend marigolds on topis, doko designs and small upgrades. Spending never touches the Everest fund, and there is no real money in the game. In the Google Play app you can also choose to watch an ad for a few marigolds.
 - **Badges:** 24 to earn.
 - **Boss rush:** all six bosses in a row on one set of hearts, once you have beaten each of them.
 
@@ -165,6 +165,7 @@ This needs only Node. It checks that old saves still load, that the shop, side j
         shop.js          the village shop page; wares.js holds what it sells and what is worn
         jobs.js          side jobs: time limits and pay
         rush.js          the boss rush
+        ads.js           rewarded ads, only in the Google Play app
         badges.js        the badges and what earns them; badge-page.js shows them
         levels/          level data only, in tiles; index.js sets the order of worlds and stages, jobs.js holds the side jobs
         draw/            canvas, scene, scenery, jungle, city, mustang, ilam, rara, extras, weather, little, medals, portrait, wares, blocks, everest, wind, flag, hero, figure, people, icons, foes, boss, plus backdrops/ and bosses/; nature.js paints the mountains, hills, earth and leaves once from noise
@@ -202,7 +203,7 @@ Every push to `main` that changes `src/` deploys to GitHub Pages through `.githu
 | Linux | `.AppImage`, `.deb` |
 | Android | `.apk`, and a signed `.aab` for Google Play |
 
-Each run keeps its files under Artifacts. The `.aab` is made only when the signing secrets below are set, and stays out of GitHub releases. Google Play steps, answers, store text and graphics are in [`store/`](store/play-console.md).
+Each run keeps its files under Artifacts. The `.aab` is made only when the signing secrets below are set, and stays out of GitHub releases. Only the `.aab` has ads (rewarded ones, through `src-tauri/ads/`, built with `--features ads`), and the build checks that the APK has none. Google Play steps, answers, store text and graphics are in [`store/`](store/play-console.md).
 
 To make a release:
 

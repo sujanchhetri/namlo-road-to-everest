@@ -47,7 +47,7 @@ MADE TO BE EXPLORED
 • Checkpoints that save, so you can stop and carry on later
 
 NO CATCH
-No ads, no purchases and no account. The game plays offline and collects no personal information.
+No purchases and no account, and the game plays offline. No ad ever starts by itself: you can choose to watch one for a few marigolds or a second chance, and you never need to.
 
 Made by Sujan Chhetri.
 

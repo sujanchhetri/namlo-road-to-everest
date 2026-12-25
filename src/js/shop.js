@@ -3,6 +3,7 @@ import { WARES, owns, purse, wearing, buy, put } from './wares.js';
 import { el, marigolds } from './map.js';
 import { num } from './text.js';
 import { check } from './badges.js';
+import { GIFT, giftsLeft, watchForGift } from './ads.js';
 import { sfx } from './audio.js';
 import { portrait, counter, gear } from './draw/portrait.js';
 const $ = i => document.getElementById(i), KINDS = [['topi', 'Topis'], ['doko', 'Dokos'], ['gear', 'Useful things']];
@@ -26,15 +27,23 @@ function talk() {                                // the line under the counter, 
 }
 function paint() {
   $('shop').querySelector('.purse').replaceChildren(marigolds(purse()));
+  const ad = $('shop').querySelector('.ad'); if (ad) ad.hidden = !giftsLeft();
   for (const c of $('shop').querySelectorAll('.ware')) {
     const w = WARES.find(q => q.id === c.dataset.id); c.classList.toggle('picked', picked === w.id); c.querySelector('small').replaceWith(price(w));
   }
   talk();
 }
 function choose(w) { picked = w.id; if (owns(w.id) && w.kind !== 'gear' && wearing(w.kind) !== w.id) { put(w.id); sfx('camp'); } else sfx('hook'); paint(); }
+async function gift(e) {                         // an ad, only when asked for, pays a few marigolds
+  const b = e.currentTarget, bar = $('shop').querySelector('.talk'); b.disabled = true;
+  const paid = await watchForGift(); b.disabled = false; if ($('shop').hidden) return;
+  if (paid) sfx('win'); picked = null; paint();
+  bar.replaceChildren(el('p', '', paid ? `Thank you! ${GIFT} marigolds for your purse.${giftsLeft() ? '' : ' That is all for today.'}` : 'No reward this time. The ad was closed early, or there was none to show.'));
+}
 export function openShop(then) {
   close = then; const top = el('header'), back = el('button', '', 'Back'), scene = el('canvas', 'scene'), bar = el('div', 'talk'), body = el('div', 'shelves');
-  back.onclick = closeShop; top.append(back, el('h1', '', 'Village shop'), el('span', 'purse')); bar.setAttribute('role', 'status');
+  back.onclick = closeShop; top.append(back, el('h1', '', 'Village shop'));
+  top.append(el('span', 'purse')); bar.setAttribute('role', 'status');
   for (const [kind, title] of KINDS) {
     const grid = el('div', 'wares');
     for (const w of WARES.filter(q => q.kind === kind)) {
@@ -43,6 +52,7 @@ export function openShop(then) {
     }
     body.append(el('h2', '', title), grid);
   }
-  const front = el('div', 'front'); front.append(scene, bar); $('shop').replaceChildren(top, front, body); $('shop').hidden = false; paint(); back.focus();
+  const front = el('div', 'front'); front.append(scene, bar);
+  if (giftsLeft()) { const ad = el('button', 'ad', 'Watch an ad '); ad.append(marigolds(`+${GIFT}`)); ad.onclick = gift; front.append(ad); } $('shop').replaceChildren(top, front, body); $('shop').hidden = false; paint(); back.focus();
   const tick = () => { if (!scene.isConnected || $('shop').hidden) return; counter(scene, looks()); requestAnimationFrame(tick); }; tick();
 }

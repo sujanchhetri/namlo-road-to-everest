@@ -19,6 +19,7 @@ import { check } from './badges.js';
 import { badgesShown, closeBadges } from './badge-page.js';
 import { rushOpen, rushJob, arena, settleRush, RIVALS } from './rush.js';
 import { hearts } from './wares.js';
+import { adsOn, watchAd } from './ads.js';
 import { mapOf, settle, limit, quick, most, jobsOf, paid, jobOpen, EACH } from './jobs.js';
 import { openShop, closeShop, shopShown } from './shop.js';
 import { sheetShown, closeSheet } from './stages.js';
@@ -110,8 +111,12 @@ function openRush() {
   panel('Boss rush', `All six are back, and they want a rematch. One set of hearts, and one heart back after each win.${best ? ` Best ${fmt(best)}.` : ''}`, ['Go', playRush], ['World map', openMap]);
 }
 function enter(j, time = 0, left = hearts()) { game.job = j; game.world = j.world; game.stage = j.stage; loadLevel(arena(j.k)); clearKeys(); reset(); game.time = time; game.hearts = Math.min(hearts(), left); hud(); }
-function playRush() { startAudio(); enter(rushJob(0)); closePanel(); game.mode = 'play'; $('c').classList.remove('dim'); }
-let rest = 0;                                    // the breath after a win
+function playRush() { startAudio(); helped = false; enter(rushJob(0)); closePanel(); game.mode = 'play'; $('c').classList.remove('dim'); }
+let rest = 0, helped = false;                    // the breath after a win, and whether an ad gave a second chance
+async function secondChance(k, time) {           // once in a rush: the same boss again, with full hearts
+  if (!(await watchAd())) { if (game.mode === 'win') $('msg').textContent = 'No second chance this time. The ad was closed early, or there was none to show.'; return; }
+  startAudio(); helped = true; enter(rushJob(k), time); closePanel(); game.mode = 'play';
+}
 function rushStep(dt) {
   const b = game.boss, j = game.job;
   if (game.falls) return endRush(j.k);
@@ -123,10 +128,10 @@ function rushStep(dt) {
   enter(rushJob(j.k + 1), game.time, game.hearts + 1); $('c').classList.remove('dim');
 }
 function endRush(beaten) {
-  const all = beaten === RIVALS.length, best = all && keepRush(game.time), more = settleRush(beaten), again = ['Try again', playRush], map = ['World map', openMap];
+  const all = beaten === RIVALS.length, time = game.time, best = all && !helped && keepRush(time), kept = rushTime(game.rank), more = settleRush(beaten), again = ['Try again', playRush], map = ['World map', openMap];
   clearKeys(); game.pops = []; game.p.vx = 0; game.mode = 'win'; game.winT = all ? 0 : -99; $('c').classList.remove('dim'); $('boss').hidden = true; check(); sfx(all ? 'win' : 'hurt');
-  const what = all ? `Time ${fmt(game.time)}${best ? ', your best yet' : `, best ${fmt(rushTime(game.rank))}`}. They shake your hand, the ones that have hands.` : `You beat ${beaten} of ${RIVALS.length}. They will be here when you are ready.`;
-  panel(all ? 'All six!' : 'So close!', `${what} ${more ? `+${more} marigolds for the shop.` : ''}`, ...(all ? [map, again] : [again, map]));
+  const what = all ? `Time ${fmt(time)}${best ? ', your best yet' : helped ? '. With a second chance it does not count as a best time' : `, best ${fmt(kept)}`}. They shake your hand, the ones that have hands.` : `You beat ${beaten} of ${RIVALS.length}. They will be here when you are ready.`;
+  panel(all ? 'All six!' : 'So close!', `${what} ${more ? `+${more} marigolds for the shop.` : ''}`, ...(all ? [map, again] : [again, ...(adsOn() && !helped ? [['Watch an ad to carry on', () => secondChance(beaten, time)]] : []), map]));
 }
 function restart() { if (game.job) return game.job.kind === 'rush' ? playRush() : playJob(game.job); clearRun(game.world, game.stage); play(game.world, game.stage); }
 function resume() { startAudio(); closePanel(); game.mode = 'play'; }

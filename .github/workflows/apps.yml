@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths: ['src-tauri/**', 'package-lock.json', '.github/workflows/apps.yml']
   workflow_dispatch:   # started by hand: also makes a draft release
+    inputs:
+      test_ads: { type: boolean, default: false, description: 'Test ads in the Play bundle (for testers)' }
 
 permissions:
   contents: read
@@ -62,6 +64,8 @@ jobs:
         with: { workspaces: src-tauri }
       - run: npm ci
       - name: Build the APK and the Play bundle
+        env:
+          NAMLO_TEST_ADS: ${{ inputs.test_ads || github.ref != 'refs/heads/main' }}   # real ads only from main
         run: |
           export NDK_HOME="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
           npx tauri android init --ci --skip-targets-install
@@ -115,7 +119,7 @@ jobs:
           manifest=$(unzip -p "$aab" base/manifest/AndroidManifest.xml | strings)
           if grep -E 'permission.AD_ID|ACCESS_ADSERVICES' <<< "$manifest"; then echo "::error::The Play bundle asks for the advertising ID"; exit 1; fi
           grep -q 'gms.ads.APPLICATION_ID' <<< "$manifest"
-          if grep -q 'ca-app-pub-3940256099942544' src-tauri/ads/android/build.gradle.kts; then echo "::warning::The Play bundle shows Google's test ads. Put your own AdMob IDs in src-tauri/ads/android/build.gradle.kts before release."; fi
+          if unzip -p "$aab" '*.dex' | grep -qa 'ca-app-pub-3940256099942544/5224354917'; then echo "::notice::This Play bundle shows Google's test ads, which do not pay."; else echo "::notice::This Play bundle shows real ads. Do not tap them yourself."; fi
       - uses: actions/upload-artifact@v7
         with: { name: namlo-android, path: Namlo-android.apk, if-no-files-found: error }
       - uses: actions/upload-artifact@v7
