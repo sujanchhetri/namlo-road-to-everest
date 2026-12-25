@@ -1,5 +1,5 @@
 // HUD, tips and the title, pause and win panels.
-import { T, coarse } from './config.js';
+import { T } from './config.js';
 import { game } from './state.js';
 import { totalGold } from './world.js';
 import { drawMap, marigolds } from './map.js';
@@ -8,6 +8,7 @@ import { GOAL, fund, has, level, powers, rupees } from './journey.js';
 import { POWERS } from './story.js';
 import { left as timeLeft } from './jobs.js';
 import { num, fmt } from './text.js';
+import { rich, buttonsIn } from './buttons.js';
 import { BADGES } from './badges.js';
 import { badges } from './save.js';
 import { openBadges } from './badge-page.js';
@@ -32,7 +33,7 @@ export function panel(title, text, ...acts) {     // up to four buttons, each [t
   const first = game.mode === 'title';
   $('tip').classList.remove('on'); tip = '';
   $('sub').hidden = $('privacy').hidden = $('about').hidden = !first; $('map').hidden = $('sheet').hidden = $('shop').hidden = true;
-  $('ttl').textContent = title; $('msg').textContent = text; ACTS.forEach((id, i) => button(id, acts[i])); for (const k of ['mix', 'art', 'fund', 'diff', 'rank', 'more']) $(k).hidden = true;
+  $('ttl').textContent = title; $('msg').replaceChildren(...rich(text)); ACTS.forEach((id, i) => button(id, acts[i])); for (const k of ['mix', 'art', 'fund', 'diff', 'rank', 'more']) $(k).hidden = true;
   $('over').classList.toggle('low', game.mode === 'win' || game.mode === 'story'); $('over').classList.remove('atlas', 'words'); $('over').hidden = false;
 }
 export function showAbout(back) {                // from the title screen
@@ -71,11 +72,11 @@ export function showMap(stops, pick, back, redraw, gallery, shop, light, rush, g
   showFund(); $('over').classList.add('atlas'); $('map').hidden = false;
   showDiff(redraw); drawMap(stops, pick, light);
 }
-export function closePanel() {
+export function closePanel(free) {                // free: may leave practice at any time
   $('over').hidden = true; $('hud').hidden = false;
-  $('hud').classList.toggle('practice', !!game.level.data.practice); $('ready').hidden = !game.level.data.practice; $('bC').hidden = !has('charge'); $('bD').hidden = !has('dive');
+  $('hud').classList.toggle('practice', !!game.level.data.practice); $('ready').hidden = !free; far = 0; $('bC').hidden = !has('charge'); $('bD').hidden = !has('dive');
 }
-const rich = s => s.replace(/\{(.+?)\}/g, '<kbd>$1</kbd>');   // {X} in a tip is a key
+let far = 0;                                     // how far the player got in practice
 function bossBar() {
   const b = game.boss, n = fighting(b) ? b.hp : 0;
   if (n === shown) return;
@@ -89,9 +90,10 @@ export function updateUi() {
   bossBar();
   const j = game.job, left = j?.kind === 'delivery' ? Math.max(0, timeLeft(j)) : 0;
   $('time').textContent = fmt(left ? Math.ceil(left) : game.time); $('time').classList.toggle('late', left > 0 && left < 10);
-  const a = game.p.x / T, q = game.level.data.tips.find(v => a >= v[0] && a < v[1]), b = game.boss, n = fighting(b) ? (b.hp === b.max ? game.level.data.boss.tip : '') : q ? (coarse && q[3]) || q[2] : '';
+  const a = game.p.x / T, q = game.level.data.tips.find(v => a >= v[0] && a < v[1]), b = game.boss, n = fighting(b) ? (b.hp === b.max ? game.level.data.boss.tip : '') : q ? q[2] : '', { teach } = game.level.data;
+  far = Math.max(far, a); for (const id of ['bJ', 'bH']) $(id).classList.toggle('later', far < (teach?.[id] ?? -99));   // practice brings in one button at a time
   if (n === tip) return;
-  tip = n; if (n) $('tip').innerHTML = rich(n);
-  for (const id of ['bR', 'bJ', 'bH']) $(id).classList.toggle('hint', q?.[4] === id);
+  tip = n; if (n) $('tip').replaceChildren(...rich(n));
+  const lit = buttonsIn(n); for (const id of ['bR', 'bJ', 'bH', 'bC', 'bD']) $(id).classList.toggle('hint', lit.includes(id));
   $('tip').classList.toggle('on', !!n);
 }

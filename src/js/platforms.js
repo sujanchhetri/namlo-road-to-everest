@@ -2,6 +2,7 @@
 import { T, clamp, ease, hit } from './config.js';
 import { game } from './state.js';
 import { sfx } from './audio.js';
+import { label } from './effects.js';
 const { sin, cos, PI, abs } = Math;
 
 // The lake rises and sinks again. Four parts of a cycle: low, rising, high, sinking.
@@ -20,6 +21,12 @@ export function movePlatforms(dt) {
   for (const q of L.planks) if (q.t >= 0) { q.t += dt; if (q.t > .55) q.dy += (q.t - .55) * 900 * dt + 60 * dt; if (q.t > 3.2) { q.t = -1; q.dy = 0; } }
   for (const r of L.rings) if (r.kite) { const a = game.clock / r.time * PI * 2 + r.lag; r.x = r.x0 + sin(a) * r.dx; r.y = r.y0 + sin(a * 2) * r.dy; }
   for (const w of L.wheels) turn(w, dt);
+  for (const b of L.blocks) if (b.style === 'gate') gate(b, dt);
+}
+function gate(b, dt) {                           // shut until every animal before it is gone
+  if (b.gone) { b.k = Math.min(1, b.k + dt * 1.6); return; }
+  if (game.foes.some(f => f.on && !f.out && f.a < b.x)) return;
+  b.gone = 1; game.level.solids = game.level.solids.filter(s => s !== b); sfx('camp'); label(b.x + b.w / 2, b.y - 20, game.level.data.gate, 2.4);
 }
 function turn(w, dt) {                           // a prayer wheel, spun by walking past, holds its doors open for a while
   const p = game.p, near = abs(p.x + 11 - w.x) < 30 && p.y + 38 > w.y - 70 && p.y < w.y;

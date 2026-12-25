@@ -45,7 +45,7 @@ There is more to do once a world is finished:
 
 Pick Easy (five hearts), Normal (three) or Hard (two, with faster animals and longer boss fights) on the title screen or the map. Best times are kept for each.
 
-New to it? **How to play** on the title screen opens a practice village.
+A new game starts with a short errand in Hajurba's village that teaches one button at a time, and each new power has a short lesson of its own. **How to play** on the title screen opens them again.
 
 ## Download
 
@@ -107,13 +107,13 @@ Every world also hides a path. In the first six you cannot take it on your first
 
 | Action | Keyboard | Touch |
 | --- | --- | --- |
-| Run | Arrow keys, or A and D | Left and right buttons |
-| Jump, wall jump | Space, W, Z or Up | Jump |
-| Hook onto a ring | Hold X, K or Shift | Hold Hook |
-| Rhino charge, from Chitwan | C or L | Charge |
-| Glide, from Mustang | Hold jump while falling | Hold Jump |
+| Run | Arrow keys, or A and D | Left and right arrows |
+| Jump, wall jump | Space, W, Z or Up | Yellow button, arrow up |
+| Hook onto a ring | Hold X, K or Shift | Hold the hook button |
+| Rhino charge, from Chitwan | C or L | The horn |
+| Glide, from Mustang | Hold jump while falling | Hold the yellow button |
 | Cling, from Ilam | Hold towards a wall | Hold towards a wall |
-| Dive, from Rara | Down or S in the air | Dive |
+| Dive, from Rara | Down or S in the air | Arrow down |
 | Pause, music and effects volume | P or Esc | Pause button |
 
 ## Run it
@@ -158,6 +158,7 @@ This needs only Node. It checks that old saves still load, that the shop, side j
         bosses/          each boss's own moves
         effects.js       particles and labels
         input.js         keyboard and touch
+        buttons.js       the pictures on the touch buttons and in the tips
         audio.js         sound effects, music and their remembered volumes
         ui.js            HUD and panels
         text.js          numbers and times as text
@@ -182,7 +183,7 @@ This needs only Node. It checks that old saves still load, that the shop, side j
 - Wind: `winds` in the level file places the gusts and updrafts, and `windPush`, `windFly` and `windLift` in `js/config.js` set how strong they are.
 - Hidden paths: `secret` in the level file marks the area, and `cave: true` covers it with rock until the player gets in. `blocks` are free-standing rock, crates and boulders; `SMASH` , `CRUST` and `SLICK` in `js/world.js` list the ones that the charge breaks, the ones that a dive breaks and the ones too smooth to climb. Only the mask gets through `bees`.
 - Longer or changed worlds: raise `LAYOUT` in `js/save.js` to clear best times and checkpoints. Finished worlds, powers and marigolds are kept.
-- Jobs and powers: `job` (pay and text), `power` and `people` in the level file, power names and panels in `js/story.js`, and the fund goal in `js/journey.js`. `js/levels/practice.js` is the practice village.
+- Jobs and powers: `job` (pay and text), `power` and `people` in the level file, power names and panels in `js/story.js`, and the fund goal in `js/journey.js`. `js/levels/practice.js` is the practice village, and `js/levels/lessons.js` the lesson for each new power. In any tip, write `{jump}` or `{hook}` to show that button.
 - Shop: `WARES` in `js/wares.js`, with a drawing in `js/draw/wares.js`. Badges: `BADGES` in `js/badges.js`, with a drawing in `js/draw/medals.js`. Side jobs: `js/levels/jobs.js`.
 - Gallery: `PLACES` in `js/gallery.js`, with a 960 x 540 `.jpg` in `img/gallery/`. `camp` is the checkpoint that opens a place.
 - Slow devices: `keepUp` in `js/draw/canvas.js` lowers the drawing quality when frames take too long.

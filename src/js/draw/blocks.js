@@ -37,15 +37,21 @@ function stone(s) {
   const b = s.y + s.h; rect('#2a182455', s.x, b - 7, s.w, 7);
   for (let q = s.x + 12, i = 0; q < s.x + s.w - 8; q += 22 + rnd(q) * 26, i++) poly('#6b5450', q - 6, b - 1, q + 6, b - 1, q + 1, b + 7 + rnd(q + 1) * 11);
 }
-const looks = { stone, cave: stone, wall: s => rock(s), boulder, crate, garden, roof, serac, moss, door, crust, packed: snow };
+function gate({ x: a, y: b, w, h, k }) {          // a plank gate between two posts, as on a village path. It swings back when it opens
+  const s = w * (1 - k * .82), n = 5;
+  for (let i = 0; i < n; i++) { rr('#6d4526', a + i * s / n, b + 12 + i % 2 * 4, s / n, h - 14 - i % 2 * 4, 3); rr('#a86c3c', a + i * s / n + 1, b + 13 + i % 2 * 4, s / n * .72, h - 18 - i % 2 * 4, 3); }
+  for (const y of [b + 34, b + h - 26]) rect('#54331d', a, y, s, 8); line('#54331d', 7 * (1 - k * .5), a + 4, b + h - 24, a + s - 4, b + 38); ell('#ffb21e', a + s * .84, b + h * .55, 4 * (1 - k), 4);
+  for (const q of [a - 11, a + w - 3]) { rr('#5b3a35', q, b, 14, h, 4); rr('#8a5c44', q + 2, b + 2, 5, h - 4, 2); ell('#ffb21e', q + 7, b - 3, 8, 6.5); ell('#e8730c', q + 7, b - 3, 3.8); }
+}
+const looks = { stone, cave: stone, wall: s => rock(s), boulder, crate, garden, roof, serac, moss, door, crust, packed: snow, gate };
 export function blocks(see, front) {             // front: the breakable ones, which stand before the rock that hides a cave
-  for (const b of game.level.blocks) if (!b.gone && b.smash === front && see(b.x, b.w)) looks[b.style](b);
+  for (const b of game.level.blocks) if ((!b.gone || b.style === 'gate') && b.smash === front && see(b.x, b.w)) looks[b.style](b);
 }
 
 const inside = s => s.seen || s.areas.some(a => hit(game.p, a));
 export function hollow() {                       // the dark inside of a cave
   const s = game.level.secret;
-  if (s?.cave) for (const a of s.areas) { rect('#2a1a26', a.x, a.y, a.w, a.h); for (let q = a.x + 14; q < a.x + a.w - 10; q += 46) { ell('#ffcf6b12', q, a.y + a.h * .6, 40, 34); poly('#3d2935', q - 9, a.y + a.h, q, a.y + a.h - 14 - rnd(q) * 20, q + 9, a.y + a.h); } }
+  for (const a of [...(s?.cave ? s.areas : []), ...(game.level.data.hollows ?? []).map(([q, y, w, h]) => ({ x: q * T, y: y * T, w: w * T, h: h * T }))]) { rect('#2a1a26', a.x, a.y, a.w, a.h); for (let q = a.x + 14; q < a.x + a.w - 10; q += 46) { ell('#ffcf6b12', q, a.y + a.h * .6, 40, 34); poly('#3d2935', q - 9, a.y + a.h, q, a.y + a.h - 14 - rnd(q) * 20, q + 9, a.y + a.h); } }
 }
 export function cover() {                        // plain rock over the cave until someone gets in
   const s = game.level.secret;

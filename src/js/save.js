@@ -51,6 +51,7 @@ export function saveRun() {
   last = idOf(game.world, game.stage); runs[last] = snapshot(); store();
 }
 export function clearRun(i, s) { delete runs[idOf(i, s)]; store(); }
+export const begun = () => stages.length > 0 || !!lastRun();   // has played before
 export const wasSeen = id => seen.includes(id);
 export function once(id) {                        // true the first time only
   if (seen.includes(id)) return false;

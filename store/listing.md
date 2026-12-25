@@ -44,7 +44,7 @@ MADE TO BE EXPLORED
 • A small gift every day
 • 24 badges to earn and best times to beat
 • Easy, Normal and Hard
-• A practice village for learning the controls
+• A first errand that teaches one button at a time
 • Checkpoints that save, so you can stop and carry on later
 
 NO CATCH

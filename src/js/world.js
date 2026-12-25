@@ -12,14 +12,14 @@ const FOE_SIZE = { monkey: { w: 28, h: 30 }, buffalo: { w: 62, h: 40 }, boar: { 
   kasturi: { w: 34, h: 32 }, bhalu: { w: 58, h: 38 }, haans: { w: 34, h: 24 } };
 const SMASH = ['boulder', 'crate', 'serac'];
 const CRUST = ['crust'];                          // and the ones that a dive breaks              // blocks the rhino charge breaks
-const SLICK = ['garden', 'cave', 'ice', 'serac', 'roof', 'moss', 'door'];                // too smooth to climb
+const SLICK = ['garden', 'cave', 'ice', 'serac', 'roof', 'moss', 'door', 'gate'];                // too smooth to climb
 const BOSS_SIZE = { bandar: { w: 64, h: 62 }, gaida: { w: 108, h: 68 }, lakhey: { w: 58, h: 70 }, chituwa: { w: 88, h: 46 }, habre: { w: 60, h: 46 }, danphe: { w: 88, h: 62 } };
 
 // Every part of a level below solids and camps is optional.
 export function loadLevel(d) {
   const L = {
     data: d, width: d.width * T, water: d.water * T, finish: d.finish * T,
-    solids: d.solids.map(([x, w, y, style]) => ({ style, slick: SLICK.includes(style), x: x * T, y: y * T, w: w * T, h: (24 - y) * T })),
+    solids: d.solids.map(([x, w, y, style]) => ({ style, slick: SLICK.includes(style) || !!d.smooth, x: x * T, y: y * T, w: w * T, h: (24 - y) * T })),
     blocks: (d.blocks ?? []).map(([x, y, w, h, style, id]) => ({ block: 1, style, id, k: 0, y0: y * T, smash: SMASH.includes(style), crust: CRUST.includes(style), slick: SLICK.includes(style), x: x * T, y: y * T, w: w * T, h: h * T })),
     bees: (d.bees ?? []).map(([x, y, w, h]) => ({ x: x * T, y: y * T, w: w * T, h: h * T })),
     ledges: (d.ledges ?? []).map(([x, y, w, legs, style]) => ({ style, x: x * T, y: y * T, w: w * T, h: 12, legs: legs * T || (y > 11 ? 80 : 96) })),

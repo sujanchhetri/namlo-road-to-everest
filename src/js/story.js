@@ -1,5 +1,4 @@
 // The story, as short panels: [title, text, pictures]. Pictures are named in draw/icons.js; the ones called sketch- are in img/story/.
-import { coarse } from './config.js';
 export const INTRO = [
   ['Hajurba\'s dream', 'Your grandfather carried loads to Everest Base Camp all his life, but he never stood on the summit.', ['sketch-basecamp']],
   ['The notebook', '"Why did you never go up?" you ask. He hands you an old notebook. Most of its pages are gone. "I left them along the way," he says.', ['notebook']],
@@ -38,11 +37,11 @@ export const PAGES = {
 };
 export const POWERS = {
   leap: { name: 'Monkey leap', from: 'Thulo Bandar shows you his trick.', how: 'Press Jump again in the air to jump twice.' },
-  charge: { name: 'Rhino charge', from: 'Gaida lends you his strength.', how: `Press ${coarse ? 'Charge' : 'C or L'} to dash. It knocks animals aside and smashes rocks.` },
+  charge: { name: 'Rhino charge', from: 'Gaida lends you his strength.', how: 'Press Charge to dash. It knocks animals aside and smashes rocks.' },
   mask: { name: 'Lakhey\'s mask', from: 'The Lakhey gives you a mask of your own.', how: 'It takes one hit for you, and comes back at every checkpoint.' },
   coat: { name: 'Snow leopard coat', from: 'Hiun Chituwa leaves you a warm winter coat.', how: 'Hold Jump while falling to glide. It will keep out the cold on Everest too.' },
   cling: { name: 'Red panda grip', from: 'Habre shows you how he sleeps in the treetops.', how: 'Hold towards a wall to cling to it without slipping. You can even hold on to wet moss.' },
-  dive: { name: 'Danphe dive', from: 'Danphe Raja drops one shining feather for you.', how: `Press ${coarse ? 'Dive' : 'Down or S'} in the air to plunge. It breaks crusted snow and knocks over animals close by.` },
+  dive: { name: 'Danphe dive', from: 'Danphe Raja drops one shining feather for you.', how: 'Press Dive in the air to plunge. It breaks crusted snow and knocks over animals close by.' },
 };
 export const SUMMIT = [
   ['The top of the world', 'You raise the flag of Nepal, 8,848.86 metres above the sea. Then you tie the khada with two knots: one for Hajurba, and one for Pasang.', ['khada', 'flag']],

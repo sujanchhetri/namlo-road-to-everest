@@ -1,6 +1,6 @@
 [package]
 name = "namlo"
-version = "1.1.1"
+version = "1.1.2"
 description = "Namlo: Road to Everest, a 2D platformer set across Nepal"
 edition = "2021"
 rust-version = "1.77.2"

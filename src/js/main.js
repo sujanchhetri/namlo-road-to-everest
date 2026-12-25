@@ -2,11 +2,11 @@
 import { T, STEP, clamp, coarse, ease } from './config.js';
 import { game } from './state.js';
 import { worlds } from './levels/index.js';
-import practice from './levels/practice.js';
+import { LESSONS } from './levels/lessons.js';
 import { INTRO, PAGES, POWERS, SUMMIT } from './story.js';
 import { GOAL, fund, short, has, isOpen, level, rupees } from './journey.js';
 import { openGallery, closeGallery, galleryShown } from './gallery.js';
-import { LAST, isDone, stageDone, stageOpen, nextStage, bestTime, bestGold, rushTime, keepRush, finish, saveRun, clearRun, runOf, lastRun, once, snapshot } from './save.js';
+import { LAST, isDone, stageDone, stageOpen, nextStage, bestTime, bestGold, rushTime, keepRush, finish, saveRun, clearRun, runOf, lastRun, once, wasSeen, begun, snapshot } from './save.js';
 import { loadLevel, reset, spawn, totalGold } from './world.js';
 import { move, act } from './sim.js';
 import { fighting } from './boss.js';
@@ -53,10 +53,10 @@ function moveCamera(dt) {
 const PRACTICE = -1;                             // game.world while practising
 function load(i, s = 0) {
   $('c').classList.remove('dim');
-  if (game.world !== i || game.stage !== s || game.job) { game.job = null; game.world = i; game.stage = s; loadLevel(worlds[i]?.stages[s] ?? practice); }
+  if (game.world !== i || game.stage !== s || game.job) { game.job = null; game.world = i; game.stage = s; loadLevel(i < 0 ? LESSONS[s] : worlds[i].stages[s]); }
   game.mode = 'story'; clearKeys(); reset(i < 0 ? undefined : runOf(i, s));
 }
-function play(i, s = 0) { startAudio(); load(i, s); closePanel(); game.mode = 'play'; }   // from its saved checkpoint if there is one
+function play(i, s = 0) { startAudio(); load(i, s); closePanel(i < 0 && !onward); game.mode = 'play'; }   // from its saved checkpoint if there is one
 
 // An offer to watch an ad, as a button for a panel. Nothing where there are no ads. give: runs when it was watched, and says what to write.
 const offer = (text, give) => (adsOn() ? [[text, async e => {
@@ -81,9 +81,25 @@ function story(panels, then) {
 }
 const powerPanel = i => { const p = POWERS[worlds[i].power]; return [p.name, `${p.from} ${p.how}`, [worlds[i].power]]; };
 const pages = w => (PAGES[w.id] && once('page:' + w.id) ? PAGES[w.id] : []);
+// Practice. The village comes first for a new player, and each new power has a short lesson. onward: what to do after one that has to be finished.
+let onward = null;
+const trained = () => begun() || wasSeen('trained');
+const due = () => LESSONS.findIndex(l => l.power && has(l.power) && !wasSeen('try:' + l.power) && !worlds.some((w, i) => i > worlds.findIndex(v => v.power === l.power) && stageDone(i, 0)));   // not for a power already used in a later world
+const next = s => LESSONS.findIndex((l, i) => i > s && has(l.power));   // the lessons can all be played again from the title
+function teach(then) {                           // true when there is something to learn first
+  const k = trained() ? due() : 0; if (k < 0) return false;
+  onward = then; play(PRACTICE, k); return true;
+}
+function practise(s = 0) { onward = trained() ? null : setOff; play(PRACTICE, s); }
+function learnt() {
+  const s = game.stage, { done, power } = LESSONS[s], then = onward, more = next(s);
+  once(power ? 'try:' + power : 'trained'); onward = null;
+  setTimeout(() => { if (game.mode === 'win' && game.world < 0) panel(...done, [then && s ? 'Carry on' : 'Set off', then ?? setOff], ['Practise again', () => { onward = then; play(PRACTICE, s); }], ...(!then && more > 0 ? [[POWERS[LESSONS[more].power].name, () => practise(more)]] : [])); }, 1800);
+}
 function start(i, s = 0) {                       // tells any part of the story not seen yet, then plays stage s of world i
   startAudio();
   if (once('intro')) return intro(i);
+  if (teach(() => start(i, s))) return;
   load(i, s);
   const { id, name, job, brief } = worlds[i].stages[s], panels = worlds.flatMap((w, k) => (isDone(k) ? [...(w.power && once('power:' + w.id) ? [powerPanel(k)] : []), ...pages(w)] : []));
   if (!runOf(i, s) && (s || !isDone(i)) && once('job:' + id)) panels.push(brief ?? [`Job ${i + 1}: ${name}`, `${job.text} Pay: ${rupees(job.pay)}.`]);
@@ -92,7 +108,8 @@ function start(i, s = 0) {                       // tells any part of the story 
 function intro(i) {
   load(PRACTICE);
   story(INTRO, () => {
-    panel('Ready to go?', 'Try running, jumping and hooking in the village first, or set off now.', [`Go to ${worlds[i].name}`, () => start(i)], ['Practise first', () => play(PRACTICE)]);
+    if (wasSeen('trained')) return start(i);
+    panel('One small load first', 'Sani across the valley is out of salt. Carry it over to her, and Hajurba will know that you are ready.', ['Go', () => start(i)]);
     showDiff();
   });
 }
@@ -101,6 +118,7 @@ function playJob(j) {                            // a side job, from its start
   startAudio(); game.job = j; game.world = j.world; game.stage = j.stage; loadLevel(mapOf(j)); clearKeys(); reset(); closePanel(); game.mode = 'play';
 }
 function startJob(j) {
+  if (teach(() => startJob(j))) return;
   startAudio(); game.job = j; game.world = j.world; game.stage = j.stage; loadLevel(mapOf(j)); game.mode = 'story'; clearKeys(); reset(); clearHud();
   panel(j.name, `${j.about} ${j.kind === 'delivery' ? `You have ${limit(j)} seconds. Under ${quick(j)} pays a bonus.` : `Each one that you bring home pays ${EACH} marigolds.`}`, ['Go', () => playJob(j)], ['World map', openMap]);
 }
@@ -144,7 +162,7 @@ function endRush(beaten) {
   panel(all ? 'All six!' : 'So close!', `${what} ${more ? `+${more} marigolds for the shop.` : ''}`, ...(all ? [map, again] : [again, ...(adsOn() && !helped ? [['Watch an ad to carry on', () => secondChance(beaten, time)]] : []), map]));
 }
 function restart() { if (game.job) return game.job.kind === 'rush' ? playRush() : playJob(game.job); clearRun(game.world, game.stage); play(game.world, game.stage); }
-function resume() { startAudio(); closePanel(); game.mode = 'play'; }
+function resume() { startAudio(); closePanel(game.world < 0 && !onward); game.mode = 'play'; }
 function openMap() {
   startAudio(); if (game.job) load(game.world); game.mode = 'title';
   const next = worlds.findIndex((w, i) => isOpen(i) && !isDone(i)), light = worlds.reduce((n, w, i) => (i && isOpen(i) && once('lit:' + w.id) ? i : n), -1);
@@ -165,7 +183,7 @@ function openTitle() {
   if (game.job) load(game.world); game.mode = 'title'; reset(); clearKeys(); clearHud();
   panel('Namlo', 'Carry your doko across Nepal, from Phewa Lake towards Everest.',
     next && [runOf(...next) ? `Continue ${titleOf(...next)}` : next[0] || next[1] ? `Play ${titleOf(...next)}` : 'Start', () => start(...next)],
-    ['World map', openMap], ['How to play', () => play(PRACTICE)], inApp && ['Quit', () => inApp.invoke('quit')]);
+    ['World map', openMap], ['How to play', () => practise()], inApp && ['Quit', () => inApp.invoke('quit')]);
   showDiff(); $('about').onclick = () => showAbout(openTitle);
 }
 function win() {
@@ -173,9 +191,7 @@ function win() {
   const i = game.world, s = game.stage, next = worlds[i + 1], before = fund();
   game.mode = 'win'; game.winT = 0; clearKeys(); game.p.vx = 0; sfx('win');
   ['#ffb21e', '#e8730c', '#d2303c'].forEach((c, k) => burst(game.p.x + k * 40 - 40, game.p.y - 60, c, 16, 280, 1));
-  if (i < 0) return void setTimeout(() => {
-    if (game.mode === 'win') panel('You are ready!', 'You can run, jump, climb and swing. Time to earn your way to Everest.', ['Set off', setOff], ['Practise again', () => play(PRACTICE)]);
-  }, 1800);
+  if (i < 0) return learnt();
   const first = !isDone(i), clean = !game.hurts, record = finish(i, s, game.time, game.gold), again = ['Play again', () => play(i, s)], w = worlds[i], map = ['World map', openMap];
   if (clean) once('did:sure'); check();
   const result = `Time ${fmt(game.time)}${record.time ? ', your best yet' : `, best ${fmt(bestTime(i, s, game.rank))}`}. Marigolds ${game.gold} of ${totalGold()}${record.gold ? '' : `, best ${bestGold(i, s)}`}.`;
@@ -191,11 +207,11 @@ function win() {
     `${result} ${saved}`, ...onward.slice(0, 1), ...doubled(), ...onward.slice(1), map)), next ? 2600 : 5200);
 }
 function help() {
-  const more = [has('leap') && 'Jump again in the air.', has('charge') && (coarse ? 'Charge to dash.' : 'C or L to dash.'), has('coat') && 'Hold Jump to glide.', has('cling') && 'Hold towards a wall to cling.', has('dive') && (coarse ? 'Dive in the air to plunge.' : 'Down or S in the air to dive.')];
-  return [coarse ? 'Hold Hook near a ring to swing.' : 'Arrow keys or A/D to run, Space to jump, X or Shift to hook.', ...more].filter(Boolean).join(' ');
+  const more = [has('leap') && '{jump} again in the air.', has('charge') && '{charge} to dash.', has('coat') && 'Hold Jump to glide.', has('cling') && 'Hold towards a wall to cling.', has('dive') && '{dive} in the air to plunge.'];
+  return [coarse ? '{left} {right} to run, {jump} to jump, and hold {hook} near a ring to swing.' : 'Arrow keys or A/D to run, Space to jump, X or Shift to hook.', ...more].filter(Boolean).join(' ');
 }
 function pausePanel(text = `${help()} ${game.world < 0 || game.job ? '' : game.camp ? 'Your checkpoint is saved, so you can leave and carry on later.' : 'Reach a checkpoint to save your place.'}`) {
-  panel('Paused', text, ['Resume', resume], ...(game.world < 0 ? [['Set off', setOff]] : game.job ? [['Start again', restart], ['World map', openMap]] : [['Restart stage', game.camp ? askRestart : restart], ['World map', openMap]]), ['Quit', openTitle]);
+  panel('Paused', text, ['Resume', resume], ...(game.world < 0 ? [onward ? ['Start again', () => play(PRACTICE, game.stage)] : ['Set off', setOff]] : game.job ? [['Start again', restart], ['World map', openMap]] : [['Restart stage', game.camp ? askRestart : restart], ['World map', openMap]]), ['Quit', openTitle]);
   showMix();
 }
 function askRestart() {
