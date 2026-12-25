@@ -1,0 +1,42 @@
+name: Release from a build
+
+# Makes the draft release from apps that are already built, so nothing waits for a new build.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: { type: string, default: '', description: 'A finished Build apps run (the number in its address). Empty: the newest on main that has every app' }
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN: ${{ inputs.run_id }}
+    steps:
+      - name: Find the build
+        run: |
+          full() { [ "$(gh api "repos/$GH_REPO/actions/runs/$1/artifacts" --jq '[.artifacts[] | select(.expired | not) | .name] | unique | map(select(IN("namlo-windows", "namlo-macos", "namlo-linux", "namlo-android"))) | length')" = 4 ]; }
+          if [ -z "$RUN" ]; then
+            for id in $(gh run list --workflow apps.yml --branch main --limit 30 --json databaseId --jq '.[].databaseId'); do if full "$id"; then RUN=$id; break; fi; done
+          fi
+          case "$RUN" in ''|*[!0-9]*) echo "::error::No finished build with every app was found."; exit 1;; esac
+          full "$RUN" || { echo "::error::Build $RUN does not have all four apps."; exit 1; }
+          read -r branch sha <<< "$(gh api "repos/$GH_REPO/actions/runs/$RUN" --jq '.head_branch + " " + .head_sha')"
+          [ "$branch" = main ] || { echo "::error::Build $RUN is not from main."; exit 1; }
+          tag="v$(gh api "repos/$GH_REPO/contents/src-tauri/tauri.conf.json?ref=$sha" -H 'Accept: application/vnd.github.raw' | jq -r .version)"
+          echo "Build $RUN, $tag, commit $sha"
+          { echo "RUN=$RUN"; echo "TAG=$tag"; echo "SHA=$sha"; } >> "$GITHUB_ENV"
+      - name: Make or refresh the draft release
+        run: |
+          draft=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null || echo none)
+          if [ "$draft" = false ]; then echo "::error::$TAG is already published."; exit 1; fi
+          newest=$(gh release list --exclude-drafts --limit 100 --json tagName --jq '.[].tagName' | sort -V | tail -1)
+          if [ -n "$newest" ] && [ "$(printf '%s\n' "$newest" "$TAG" | sort -V | tail -1)" != "$TAG" ]; then echo "::error::$TAG is older than $newest."; exit 1; fi
+          for a in windows macos linux android; do gh run download "$RUN" -n "namlo-$a" -D "files/$a"; done
+          if [ "$draft" = none ]; then gh release create "$TAG" --draft --target "$SHA" --title "Namlo $TAG" --notes ""; fi
+          find files -type f ! -name '*.aab' -print0 | xargs -0 gh release upload "$TAG" --clobber

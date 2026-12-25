@@ -211,7 +211,7 @@ Each run keeps its files under Artifacts. The `.aab` is made only when the signi
 To make a release:
 
 1. Raise the version in `src-tauri/tauri.conf.json`. Android's versionCode is worked out from it.
-2. Open Actions, Build apps, Run workflow, on `main`. It puts the files in a draft release named after the version.
+2. Open Actions, Build apps, Run workflow, on `main`. It puts the files in a draft release named after the version. If GitHub has no Mac to spare, run **Release from a build** instead: it makes the same draft from the newest build on `main` that has every app.
 3. Open Releases, edit the draft and publish it. The Download link above then points to it.
 
 Nothing is signed with a paid certificate, so Windows and macOS warn on first open. The APK is signed with a throwaway key unless the secrets `ANDROID_KEYSTORE` (base64 of a keystore with alias `namlo`) and `ANDROID_KEYSTORE_PASSWORD` are set. Without them, uninstall the old APK before installing a newer one.
