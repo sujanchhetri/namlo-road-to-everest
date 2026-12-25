@@ -32,7 +32,9 @@ tap() {                                          # taps the thing on screen with
 adb logcat -c
 adb shell monkey -p $app -c android.intent.category.LAUNCHER 1 > /dev/null
 sleep 20
-tap "World map" && tap "Shop Mari" && tap "Watch an ad" || exit 1
+size=$(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+'); w=${size%x*}; h=${size#*x}
+top() { for n in 1 2 3; do adb shell input swipe $((w / 2)) $((h * 4 / 10)) $((w / 2)) $((h * 9 / 10)) 250; sleep 1; done; }   # the map opens at the next stop, with its buttons out of sight on an emulator with a mouse
+tap "World map" && top && tap "Shop Mari" && tap "Watch an ad" || exit 1
 for n in 1 2 3 4 5 6; do
   sleep 3
   if adb shell dumpsys activity activities | grep -q "$app/com.google.android.gms.ads.AdActivity"; then sleep 4; adb exec-out screencap -p > smoke-screen-ad.png; echo "A test ad opens"; echo "PICTURE"; convert smoke-screen-ad.png -resize 300x600 -quality 60 ad.jpg && base64 -w 0 ad.jpg; echo; exit 0; fi
