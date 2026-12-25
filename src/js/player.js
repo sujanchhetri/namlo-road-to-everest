@@ -5,6 +5,7 @@ import { key, edge } from './input.js';
 import { burst, dust, label, shake } from './effects.js';
 import { sfx } from './audio.js';
 import { hud } from './ui.js';
+import { saveRun } from './save.js';
 import { spawn } from './world.js';
 import { windAt } from './wind.js';
 const { abs, sign, hypot } = Math;
@@ -107,7 +108,7 @@ function collide(p, mv, dt) {
 }
 function pickups(p) {
   game.level.camps.forEach((c, i) => {
-    if (i > game.camp && abs(p.x - c.x) < 40 && abs(p.y + 38 - c.y) < 60) { game.camp = i; game.hearts = Math.min(3, game.hearts + 1); hud(); sfx('camp'); label(c.x, c.y - 110, 'Checkpoint'); }
+    if (i > game.camp && abs(p.x - c.x) < 40 && abs(p.y + 38 - c.y) < 60) { game.camp = i; game.hearts = Math.min(3, game.hearts + 1); hud(); sfx('camp'); label(c.x, c.y - 110, 'Checkpoint'); saveRun(); }
   });
   for (const i of game.items) {
     if (!i.on || abs(i.x - p.x - 11) > 24 || abs(i.y - p.y - 19) > 30) continue;

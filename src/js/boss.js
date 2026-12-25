@@ -5,6 +5,7 @@ import { key } from './input.js';
 import { burst, dust, label, shake } from './effects.js';
 import { sfx } from './audio.js';
 import { hurt } from './player.js';
+import { saveRun } from './save.js';
 import { go, face } from './bosses/common.js';
 import bandar from './bosses/bandar.js';
 import gaida from './bosses/gaida.js';
@@ -32,6 +33,7 @@ function stomped(b, p, kind) {
   go(b, 'out', 2.6); kind.leave(b, p);
   for (const c of ['#ffb21e', '#e8730c', '#fff3dc']) burst(b.x + b.w / 2, b.y + 20, c, 16, 320, 1);
   sfx('win'); label(p.x + 11, p.y - 70, game.level.data.boss.won, 2.4);
+  saveRun();
 }
 function updateWaves(b, p, dt) {
   for (const w of b.waves) {

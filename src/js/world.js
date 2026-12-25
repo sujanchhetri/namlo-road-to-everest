@@ -1,5 +1,5 @@
 // Turns level data (tiles) into live objects (pixels), and handles spawn and reset.
-import { T } from './config.js';
+import { T, clamp } from './config.js';
 import { game } from './state.js';
 import { hud } from './ui.js';
 
@@ -54,12 +54,20 @@ export function spawn() {
     a: { face: 1, lean: 0, sq: 0, sway: 0, swayV: 0, air: 0, skid: 0, hurt: 0, speed: 0, dust: 0 }, // animation only
   };
 }
-export function reset() {
+export function reset(run) {                     // run: a saved run to carry on with, see save.js
   const d = game.level.data;
   Object.assign(game, { boss: null, items: makeItems(d), foes: makeFoes(d), camp: 0, raised: d.camps.map(() => 0), time: 0, gold: 0, falls: 0, hearts: 3, rocks: [], fruit: [], bits: [], pops: [], winT: 0 });
   for (const q of game.level.planks) { q.t = -1; q.dy = 0; }
+  if (run) {
+    const camp = clamp(run.camp, 0, d.camps.length - 1);
+    Object.assign(game, { camp, raised: d.camps.map((_, i) => +(i <= camp)), time: run.time || 0, falls: run.falls || 0, hearts: run.hearts || 3 });
+    if (run.on?.length === game.items.length) game.items.forEach((i, n) => { i.on = run.on[n]; });   // the level may have changed since
+    game.gold = game.items.filter(i => i.k === 'gold' && !i.on).length;
+    if (run.beaten && d.boss) game.boss = { ...makeBoss(d), beaten: 1, on: 0 };
+  }
   spawn();
-  game.cam.x = -60; game.cam.y = game.p.y - 300;
+  game.cam.x = run ? game.p.x - 100 : -60; game.cam.y = game.p.y - 300;
   hud();
 }
-export const totalGold = () => game.items.filter(i => i.k === 'gold').length;
+export const goldIn = d => [...d.marigolds, ...(d.marigoldColumns ?? [])].reduce((n, m) => n + m[2], 0);   // marigolds in a level
+export const totalGold = () => goldIn(game.level.data);

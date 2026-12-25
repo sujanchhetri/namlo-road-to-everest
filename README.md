@@ -32,7 +32,7 @@ Windows and macOS warn the first time you open it, because the apps are not sign
 
 ## Worlds
 
-Each world opens when the one before it is finished.
+Each world opens when the one before it is finished. Your last checkpoint in each world is saved, so you can leave and carry on later. To start a world again, pause and pick Restart world. The world map keeps your best time and most marigolds.
 
 | 1. Pokhara | 2. Chitwan |
 | :---: | :---: |
@@ -53,7 +53,7 @@ Each world opens when the one before it is finished.
 | Run | Arrow keys, or A and D | Left and right buttons |
 | Jump, wall jump | Space, W, Z or Up | Jump |
 | Hook onto a ring | Hold X, K or Shift | Hold Hook |
-| Pause | P or Esc | Pause button |
+| Pause, music and effects volume | P or Esc | Pause button |
 
 ## Run it
 
@@ -72,7 +72,7 @@ Modules need a local server, so opening the file directly will not work:
         main.js          game flow and loop
         config.js        movement values and helpers
         state.js         the one shared game state
-        save.js          best times and which worlds are open
+        save.js          best times and marigolds, open worlds and saved checkpoints
         world.js         turns level data into live objects
         player.js        movement, hook, collisions, pickups
         foes.js          monkeys, buffalo, boar, crocodiles, pigeons, tempos, blue sheep, vultures, chained dogs, fruit, rocks
@@ -81,7 +81,7 @@ Modules need a local server, so opening the file directly will not work:
         bosses/          each boss's own moves
         effects.js       particles and labels
         input.js         keyboard and touch
-        audio.js         sound effects and music
+        audio.js         sound effects, music and their remembered volumes
         ui.js            HUD, panels and the world map
         levels/          level data only, in tiles; index.js sets the world order
         draw/            canvas, scene, scenery, jungle, city, mustang, wind, flag, hero, foes, boss, plus backdrops/ and bosses/

@@ -1,11 +1,12 @@
 // HUD, tips and the title, pause and win panels.
 import { T } from './config.js';
 import { game } from './state.js';
-import { totalGold } from './world.js';
+import { goldIn, totalGold } from './world.js';
 import { fighting } from './boss.js';
 let shown = null, tip = '';                       // what the boss bar and the tip show now
 const $ = i => document.getElementById(i);
 const heart = f => `<svg viewBox="0 0 24 24"><path d="M12 21C3 14 1 10 3 6c2-4 7-3 9 0 2-3 7-4 9 0 2 4 0 8-9 15z" fill="${f ? '#e8344c' : '#3a103099'}" stroke="#fff3dc" stroke-width="1.6"/></svg>`;
+const MARIGOLD = document.querySelector('#hud .gold svg').outerHTML;
 export const fmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 
 export function hud() {
@@ -13,14 +14,16 @@ export function hud() {
   $('gold').textContent = game.gold + '/' + totalGold();
 }
 function button(id, [text, act] = []) { const b = $(id); b.hidden = !text; if (text) { b.textContent = text; b.onclick = act; } }
-export function panel(title, text, main, other, third) {  // each button is [text, action]
+const ACTS = ['go', 'alt', 'third', 'fourth'];
+export function panel(title, text, ...acts) {     // up to four buttons, each [text, action]
   const first = game.mode === 'title';
   $('tip').classList.remove('on'); tip = '';
   $('sub').hidden = !first; $('map').hidden = true;
-  $('ttl').textContent = title; $('msg').textContent = text; button('go', main); button('alt', other); button('quit', third);
+  $('ttl').textContent = title; $('msg').textContent = text; ACTS.forEach((id, i) => button(id, acts[i])); $('mix').hidden = true;
   $('over').classList.toggle('low', game.mode === 'win'); $('over').classList.remove('atlas'); $('over').hidden = false;
 }
 export function clearHud() { $('hud').hidden = true; $('boss').hidden = true; shown = null; }
+export const showMix = () => { $('mix').hidden = false; };
 export const mapShown = () => !$('over').hidden && !$('map').hidden;
 export function showMap(stops, pick, back) {
   panel('World map', '', [], ['Back', back]);
@@ -29,7 +32,9 @@ export function showMap(stops, pick, back) {
   $('map').replaceChildren(...stops.map((s, i) => {
     const li = document.createElement('li'), b = document.createElement('button'), img = new Image(), n = document.createElement('b'), t = document.createElement('span'), d = document.createElement('small');
     n.textContent = s.open ? i + 1 : ''; if (!s.open) n.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="4.5" y="11" width="15" height="10" rx="2.5" fill="currentColor"/></svg>';
-    t.textContent = s.name; d.textContent = !s.open ? `Finish ${s.before} to unlock` : s.best ? `Best ${fmt(s.best)}` : s.intro;
+    t.textContent = s.name; d.textContent = !s.open ? `Finish ${s.before} to unlock` : s.best ? `Best ${fmt(s.best)}` : s.camp ? '' : s.intro;
+    if (s.best) { const g = document.createElement('i'); g.innerHTML = MARIGOLD; g.append(` ${s.gold ?? '–'}/${goldIn(s.data)}`); g.title = 'Most marigolds in one run'; d.append(g); }
+    if (s.camp) { const c = document.createElement('i'); c.textContent = `Checkpoint ${s.camp} of ${s.data.camps.length - 1}`; d.append(c); }
     b.disabled = !s.open; b.onclick = () => pick(i); img.src = `img/${s.id}.jpg`; img.alt = ''; img.draggable = false; b.append(img, n, t, d); li.append(b); li.className = s.best ? 'done' : ''; return li;
   }));
 }
