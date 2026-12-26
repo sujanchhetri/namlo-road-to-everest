@@ -26,7 +26,7 @@ export const BADGES = [
   { id: 'paths', name: 'Hajurba\'s short cuts', about: 'Find the hidden path in every world.', now: () => stages((i, s, d) => wasSeen('did:path:' + d.id)), of: () => stages((i, s, d) => d.secret) },
   { id: 'nepal', name: 'Beautiful Nepal', about: 'Open every picture in the gallery.', now: () => worlds.reduce((n, w, i) => n + PLACES[w.id].filter(p => open(i, p)).length, 0), of: () => worlds.reduce((n, w) => n + PLACES[w.id].length, 0) },
   { id: 'buy', name: 'First customer', about: 'Buy something in the village shop.', now: () => sold().filter(w => owns(w.id)).length },
-  { id: 'shelves', name: 'Empty shelves', about: 'Buy everything in the village shop.', now: () => sold().filter(w => owns(w.id)).length, of: () => sold().length },
+  { id: 'shelves', name: 'Empty shelves', about: 'Buy 16 things in the village shop.', now: () => Math.min(16, sold().filter(w => owns(w.id)).length), of: () => 16 },
   { id: 'ontime', name: 'Always on time', about: 'Earn the bonus on every timed delivery.', now: () => jobs('delivery').filter(j => paid(j) >= most(j)).length, of: () => jobs('delivery').length },
   { id: 'nobody', name: 'Nobody left behind', about: 'Bring everyone home in every rescue.', now: () => jobs('rescue').filter(j => paid(j) >= most(j)).length, of: () => jobs('rescue').length },
   { id: 'rush', name: 'Old friends', about: 'Win the boss rush.', now: () => +[0, 1, 2].some(r => rushTime(r)) },

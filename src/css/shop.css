@@ -15,6 +15,7 @@
 .wares{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,30%),1fr));gap:10px}
 .ware{display:flex;flex-direction:column;align-items:center;padding:8px 6px 9px;border-radius:14px;background:#6d3a22;box-shadow:0 5px 0 #2e140c;touch-action:pan-y;line-height:1.2;text-align:center}
 .ware canvas{width:84px;height:84px;border-radius:50%;background:radial-gradient(#ffe6b8,#d89a5c)}
+.ware.dusk canvas{background:radial-gradient(#6a78b8,#2c2f66)}
 .ware span{margin-top:6px;font-weight:700;font-size:16px}.ware small{margin-top:auto;font-size:15px;font-weight:700}.ware .on{color:var(--marigold)}.ware .have{font-weight:500;color:#f0d8c0}
 .ware.picked{outline:3px solid var(--marigold);outline-offset:-3px}#shop button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(max-height:480px) and (orientation:landscape){#shop{grid-template:auto minmax(0,1fr)/minmax(0,.9fr) minmax(0,1.3fr)}#shop header{grid-column:1/-1;padding-block:5px}.front{display:grid;grid-template-rows:minmax(0,1fr) auto auto}.scene{height:100%}.talk{flex-direction:column;gap:6px;font-size:15px}}

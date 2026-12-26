@@ -4,7 +4,7 @@ import { game } from '../state.js';
 import { dust } from '../effects.js';
 import { has } from '../journey.js';
 import { wearing } from '../wares.js';
-import { HATS, DOKOS } from './wares.js';
+import { HATS, DOKOS, SCARVES, TRAILS, cape } from './wares.js';
 import { x, poly, ell, line, stride, taper, joint, grad } from './canvas.js';
 import { shoe, face } from './figure.js';
 import { passenger } from './extras.js';
@@ -93,6 +93,8 @@ export function hero() {
   if (p.hook) line('#e8d3a0', 2.6, p.hook.x, p.hook.y + 6, cx + p.f * 4, p.y - 20);
   if (p.dive) for (let i = 1; i < 5; i++) { x.globalAlpha = .34 - i * .06; ell(i % 2 ? '#2fb0a0' : '#5a78e0', cx, by - 34 - i * 17, 11 - i, 17); x.globalAlpha = 1; }
   if (p.tea > 0 || p.dash > 0) for (let i = 1; i < 4; i++) { x.globalAlpha = .15; ell('#ffb21e', cx - p.f * i * 11, by - 28, 10, 24); x.globalAlpha = 1; }
+  const worn = k => look?.[k] ?? wearing(k), pace = look ? .8 : Math.min(1, Math.max(abs(p.vx), p.g ? 0 : abs(p.vy) * .5) / MOVE.run), tie = f => { x.save(); x.translate(0, SHO + b); f(pace); x.restore(); };
+  if (pace > .2 || worn('trail') === 'spirit') TRAILS[worn('trail')](cx, by, p.f, pace);
   if (p.g) { ell('#1d0a2830', cx - 2, by + 1, 19, 3.4); ell('#1d0a2840', cx, by + .6, 11, 2.2); }
 
   x.save(); x.translate(cx, by);
@@ -105,6 +107,7 @@ export function hero() {
   arm(sx + 1.6, sy, q.hands[0], lean, true);
   leg(1.4, q.feet[0], true);
   const torso = f => { x.save(); x.translate(0, HIP); x.rotate(lean); x.translate(0, -HIP); f(); x.restore(); };
+  if (worn('scarf') === 'cape') torso(() => tie(cape));
   torso(() => doko(p, a, b));
   leg(-1, q.feet[1], false);
   torso(() => {
@@ -119,6 +122,7 @@ export function hero() {
     const tail = clamp(p.vx * p.f * .024, -2, 6) + flap; line('#a81f30', 2.4, -5.6, HIP - 2 + b, -7.6 - tail, HIP + 5 + b + flap); line('#c0283a', 1.8, -5, HIP - 2 + b, -9 - tail * 1.2, HIP + 2.4 + b);
     if (own('charge')) { x.fillStyle = '#cfc6bd'; x.beginPath(); x.moveTo(3.4, HIP - 1 + b); x.quadraticCurveTo(8, HIP + 1 + b, 8.4, HIP + 8 + b); x.quadraticCurveTo(4.4, HIP + 5 + b, 3.4, HIP - 1 + b); x.fill(); }          // a horn from Chitwan
     if (own('leap')) for (let i = 0; i < 7; i++) { const u = i / 6; ell(i % 2 ? '#d9690c' : '#ffb21e', -4.4 + u * 10, SHO + 1 + b + sin(u * PI) * 9, 1.7); }                                                    // Pokhara's garland
+    tie(SCARVES[worn('scarf')]);
     x.save(); x.translate(1.4, SHO - 1 + b * 1.05); x.rotate(-lean * .7 + (p.g ? 0 : clamp(p.vy / 2600, -.16, .2)));
     taper('#b0724c', -.4, 1.6, .4, -3, 2.7, 2.5);
     if (own('coat')) { ell('#cfcad8', -1, 1.4, 6.6, 3.2); ell('#efecf4', .4, .6, 5.4, 2.3); for (const i of [-4, 0, 3.4]) ell('#6f6985', i, .8, .9, .7); }        // fur collar

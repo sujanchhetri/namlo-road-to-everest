@@ -14,8 +14,8 @@ function porter(look) {                          // hero() draws whoever is in g
   try { hero(); } finally { game.p = was; dress(null); }
 }
 export function portrait(c, kind, id) {          // close on the hat, or on the basket
-  const k = c.width / (kind === 'topi' ? 34 : 50);
-  onto(c.getContext('2d'), () => { x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, 60, 60); x.translate(kind === 'topi' ? 17 : 32, kind === 'topi' ? 81 : 65); porter({ topi: wearing('topi'), doko: wearing('doko'), [kind]: id, bare: true }); });
+  const far = kind === 'scarf' || kind === 'trail', k = c.width / (far ? 72 : kind === 'topi' ? 34 : 50);
+  onto(c.getContext('2d'), () => { x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, 90, 90); x.translate(far ? 45 : kind === 'topi' ? 17 : 32, far ? 74 : kind === 'topi' ? 81 : 65); porter({ topi: wearing('topi'), doko: wearing('doko'), scarf: 'bare', trail: 'quiet', [kind]: id, bare: true }); });
 }
 export const gear = (c, id) => onto(c.getContext('2d'), () => { const k = c.width / 72; x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, 72, 72); x.translate(6, 8); GEAR[id](); });
 export function counter(c, look) {

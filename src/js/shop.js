@@ -6,12 +6,12 @@ import { check } from './badges.js';
 import { GIFT, NONE, giftsLeft, watchForGift } from './ads.js';
 import { sfx } from './audio.js';
 import { portrait, counter, gear } from './draw/portrait.js';
-const $ = i => document.getElementById(i), KINDS = [['topi', 'Topis'], ['doko', 'Dokos'], ['gear', 'Useful things']];
+const $ = i => document.getElementById(i), KINDS = [['topi', 'Topis and hats'], ['scarf', 'Scarves and capes'], ['trail', 'Trails'], ['doko', 'Dokos'], ['gear', 'Useful things']], WORN = ['topi', 'doko', 'scarf', 'trail'];
 let picked = null, close = null;
 
 export const shopShown = () => !$('shop').hidden;
 export function closeShop() { $('shop').hidden = true; picked = null; close?.(); }
-const looks = () => { const w = WARES.find(q => q.id === picked); return { topi: w?.kind === 'topi' ? w.id : wearing('topi'), doko: w?.kind === 'doko' ? w.id : wearing('doko') }; };
+const looks = () => { const w = WARES.find(q => q.id === picked); return Object.fromEntries(WORN.map(k => [k, w?.kind === k ? w.id : wearing(k)])); };
 function price(w) {
   if (w.kind !== 'gear' && wearing(w.kind) === w.id) return el('small', 'on', 'Wearing');
   if (owns(w.id)) return el('small', 'have', w.kind === 'gear' ? 'Yours' : 'Yours, tap to wear');
@@ -47,7 +47,7 @@ export function openShop(then) {
   for (const [kind, title] of KINDS) {
     const grid = el('div', 'wares');
     for (const w of WARES.filter(q => q.kind === kind)) {
-      const b = el('button', 'ware'), c = el('canvas'); b.dataset.id = w.id; c.width = c.height = 168; if (kind === 'gear') gear(c, w.id); else portrait(c, kind, w.id);
+      const b = el('button', 'ware'), c = el('canvas'); b.dataset.id = w.id; b.classList.toggle('dusk', kind === 'trail'); c.width = c.height = 168; if (kind === 'gear') gear(c, w.id); else portrait(c, kind, w.id);
       b.append(c, el('span', '', w.name), el('small')); b.onclick = () => choose(w); grid.append(b);
     }
     body.append(el('h2', '', title), grid);

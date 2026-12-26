@@ -1,6 +1,7 @@
 // The topis and dokos from the shop. Hats sit on a head at 0,-8; baskets are drawn over the plain one, from its rim at 0 down to 28.
 import { game } from '../state.js';
-import { x, poly, ell, rr, line, grad } from './canvas.js';
+import { x, poly, ell, rr, line, grad, rnd } from './canvas.js';
+import { calm } from '../config.js';
 import { topi } from './figure.js';
 const { sin, cos, PI } = Math, FLAGS = ['#2f6fc4', '#fdf6e8', '#d2303c', '#3c9a50', '#f6c433'];
 
@@ -14,7 +15,61 @@ export const HATS = {
     for (let i = 0; i < 5; i++) poly(i % 2 ? '#fff3dc' : '#d2303c', -8 + i * 3.1, -14.4, -6.4 + i * 3.1, -17.6, -4.8 + i * 3.1, -14.4); line('#ffb21e', 1.5, -8.6, -12.4, 7, -13); ell('#d2303c', -.6, -22, 3, 2.8); const w = sin(game.clock * 6) * 1.2; line('#fff3dc', 1.2, -6.4, -1, -7 + w, 6); ell('#d2303c', -7 + w, 7, 1.8, 2.4);
   },
   straw() { x.fillStyle = grad(-15, 0, 13, 0, '#b88a3c', '#e8c878', '#fbe6a8'); x.beginPath(); x.ellipse(-.4, -11.6, 15, 3.2, .04, 0, PI * 2); x.fill(); x.beginPath(); x.moveTo(-8, -12); x.quadraticCurveTo(-4, -19, -.6, -22); x.quadraticCurveTo(4, -19, 8, -12.4); x.fill(); for (let i = 0; i < 3; i++) line('#a87a3088', .8, -6.6 + i * 1.8, -14 - i * 2.4, 6.4 - i * 1.6, -14.2 - i * 2.4); line('#c0283a', 1.8, -7.8, -12.8, 7.6, -13); },
-  mala() { ell('#1d1416', -1.4, -12.6, 8, 4.6); for (let i = 0; i < 9; i++) { const u = i / 8, a = -9 + u * 16.6, b = -11.4 - sin(u * PI) * 4.6; ell(i % 2 ? '#e8730c' : '#ffb21e', a, b, 2.9); ell(i % 2 ? '#ffb21e' : '#ffd766', a + .3, b - .6, 1.3); } },
+  mala() { hair(); for (let i = 0; i < 9; i++) { const u = i / 8, a = -9 + u * 16.6, b = -11.4 - sin(u * PI) * 4.6; ell(i % 2 ? '#e8730c' : '#ffb21e', a, b, 2.9); ell(i % 2 ? '#ffb21e' : '#ffd766', a + .3, b - .6, 1.3); } },
+  band() { hair(); line('#8a1424', 3.4, -8.4, -10.6, -1, -13, 6.6, -11.8); line('#e0344a', 2.2, -8.4, -11, -1, -13.5, 6.6, -12.3); const w = sin(game.clock * 7) * 2; line('#c0283a', 2.2, -8.4, -10.8, -13, -9 + w * .4, -18, -11 + w); line('#e0344a', 1.8, -8.4, -10.4, -12, -6 + w * .3, -16.4, -5 - w * .6); },
+  ears() { hair(); for (const [a, k] of [[-5.4, -1], [3.6, 1]]) { poly('#1d1416', a - 3.8, -14.6, a + k * 1.6, -24, a + 3.6, -15); poly('#f08aa8', a - 1.8, -15.6, a + k * 1.3, -21.4, a + 1.9, -15.8); } line('#e0344a', 1.5, -8.2, -10.4, -7, -15, -1, -17.4, 5, -15.6); ell('#ffb21e', -7.8, -11, 1.7); },
+  storm() {
+    poly('#1f2470', -7.6, -1.6, -13.4, -3, -9.4, -6.4, -16.4, -10.4, -9.8, -12, -14.4, -20, -6.6, -17.6, -6.4, -26, -.4, -20, 4, -26.6, 4.8, -18.8, 11, -20.4, 7.4, -13.6, 6.4, -9.4, 3.8, -12, 1.6, -8.2, -.6, -11.6, -3.4, -8.4, -4.6, -3.6);
+    poly('#4456d8', -8.4, -9.8, -13.6, -10.4, -8.2, -13.4, -12, -18, -5.6, -16.2, -5, -23, -.2, -18, 3.4, -23.4, 4, -17, 8.6, -18.4, 5.8, -13, 3.4, -13.4, 1.4, -10.6, -1, -13.4, -3.8, -10.8);
+    line('#a9b8ff', 1, -4.6, -20, -3, -16); line('#a9b8ff', 1, 3.2, -20.8, 2.6, -16.6); line('#a9b8ff', 1, -10.4, -16.6, -7, -14.8);
+  },
+  fox() {
+    hair(); line('#c0283a', 1.2, -8.4, -9.6, 0, -14.6, 6.4, -12.2); x.save(); x.translate(-3.4, -15); x.rotate(-.32);
+    poly('#d8cfc4', -6, -2, -6.4, -9.6, -1.6, -5.4); poly('#d8cfc4', 6, -2, 6.4, -9.6, 1.6, -5.4); poly('#c0283a', -5, -4, -5.6, -7.8, -3, -5.2); poly('#c0283a', 5, -4, 5.6, -7.8, 3, -5.2);
+    x.fillStyle = grad(-6, 0, 7, 0, '#e4dcd0', '#ffffff'); x.beginPath(); x.moveTo(-6.6, -3); x.quadraticCurveTo(0, -8.4, 6.6, -3); x.quadraticCurveTo(5, 3, 0, 7); x.quadraticCurveTo(-5, 3, -6.6, -3); x.fill();
+    line('#1d1416', 1, -4.4, -1.4, -1.8, -.4); line('#1d1416', 1, 4.4, -1.4, 1.8, -.4); ell('#c0283a', 0, -4.2, 1, 1.6); ell('#1d1416', 0, 5, 1, .8); for (const s of [-1, 1]) { line('#c0283a', .8, s * 3, 2, s * 5, 1.2); line('#c0283a', .8, s * 2.4, 3.6, s * 4, 3.4); } x.restore();
+  },
+  captain() {
+    hair(); ell('#d2303c', -9, -21, 2.4, 6, -.7); ell('#f0606a', -9.4, -21.6, 1.1, 4, -.7);
+    x.fillStyle = grad(0, -26, 0, -11, '#33407c', '#161c40'); x.beginPath(); x.moveTo(-13, -11.4); x.quadraticCurveTo(-14.6, -18.6, -8, -18.8); x.quadraticCurveTo(-4, -26.6, 1, -24.6); x.quadraticCurveTo(6, -25, 7, -18.6); x.quadraticCurveTo(13.6, -18, 12.6, -12.4); x.quadraticCurveTo(0, -16.6, -13, -11.4); x.fill();
+    x.strokeStyle = '#ffb21e'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(-13, -11.4); x.quadraticCurveTo(0, -16.6, 12.6, -12.4); x.stroke(); poly('#fff3dc', -4.4, -15.8, -.6, -21.6, .9, -19.4, 2.4, -21, 5.6, -16); poly('#8fb4e8', -1.8, -19.7, -.6, -21.6, .6, -19.8, -.5, -19);
+  },
+};
+const hair = () => { x.fillStyle = grad(-9, 0, 7, 0, '#0f0a0c', '#2c2226'); x.beginPath(); x.moveTo(-9, -6.6); x.quadraticCurveTo(-10.4, -18, -1, -18.4); x.quadraticCurveTo(6.4, -18, 6.6, -13.4); x.lineTo(4.4, -12.6); x.lineTo(2.6, -13.6); x.lineTo(.6, -11.4); x.lineTo(-1, -13); x.quadraticCurveTo(-5, -11, -5.4, -7.4); x.closePath(); x.fill(); };
+
+// Scarves are tied at the neck, 0,0, and blow back over the load. speed: 0 standing to about 1 running.
+function streamer(paint, a, b, long, wide, speed, late = 0) {
+  const t = game.clock, up = [], down = [], mid = [];
+  for (let i = 0; i <= 8; i++) { const u = i / 8, p = a - u * long * (.45 + speed * .55), q = b + u * (15 - speed * 22) + sin(t * (5 + speed * 5) - u * 5 - late) * u * (1.5 + speed * 3), r = wide * (.7 + u * .5) / 2; up.push(p, q - r); down.unshift(p, q + r); mid.push([p, q]); }
+  poly(paint, ...up, ...down); return mid;
+}
+const wrap = (shade, tone) => { ell(shade, 1, 1.4, 6.4, 3.5); ell(tone, 1.6, .5, 5.6, 2.4); };
+export const SCARVES = {
+  bare() {},
+  ninja(s) { streamer('#8a1424', -2, 1, 28, 4.6, s, 1.4); streamer('#d8283e', -2, -.4, 36, 5.4, s); wrap('#8a1424', '#d8283e'); },
+  guras(s) { streamer('#c23a68', -2, 1, 24, 4.6, s, 1.4); streamer('#f58ab0', -2, -.4, 34, 6, s).forEach(([a, b], i) => { if (i % 2 === 0 && i) { for (let k = 0; k < 5; k++) ell('#d2243c', a + cos(k * 1.26) * 1.5, b + sin(k * 1.26) * 1.5, 1.1); ell('#ffd766', a, b, .8); } }); wrap('#c23a68', '#f58ab0'); },
+  thunder(s) { streamer('#12183c', -2, 1, 26, 4.6, s, 1.4); const m = streamer('#26327c', -2, -.4, 36, 6.4, s); line('#ffd23e', 1.4, ...m.slice(1).flatMap(([a, b], i) => [a, b + (i % 2 ? 1.7 : -1.7)])); wrap('#12183c', '#26327c'); },
+  cape() { wrap('#8a1424', '#c0283a'); ell('#ffb21e', 4.4, 2.6, 1.8); ell('#fff0a8', 4.1, 2.2, .7); },
+};
+export function cape(s) {                        // the cloth itself hangs behind the basket
+  const t = game.clock, f = k => sin(t * (4 + s * 5) + k) * (1 + s * 2), e = 25 + s * 13, h = 41 - s * 11;
+  x.fillStyle = grad(-34, 0, 2, 0, '#e0384c', '#b01f34', '#6d1020'); x.beginPath(); x.moveTo(2, 0); x.quadraticCurveTo(-20, -4, -24 - s * 5, 8); x.quadraticCurveTo(-e, h * .6, -e - 3, h + f(0)); x.quadraticCurveTo(-e * .7, h + 4 + f(1.4), -e * .45, h + 1 + f(2)); x.quadraticCurveTo(-4, h + 5 - s * 3 + f(3), 0, h - 3); x.closePath(); x.fill();
+  line('#ffb21e', 1.5, -e - 2.4, h - .6 + f(0), -e * .72, h + 1.4 + f(1.2), -e * .45, h - .4 + f(2), -1, h - 3.4);
+}
+
+// Trails are drawn behind the porter. a, b: between his feet. f: the way he faces. s: how fast, 0 to 1.
+export const TRAILS = {
+  quiet() {},
+  lines(a, b, f, s) { for (let i = 0; i < 7; i++) { const k = (game.clock * 2.6 + rnd(i)) % 1, p = a - f * (14 + k * 34), q = b - 6 - i * 8.6; x.globalAlpha = (1 - k) * s; line(i % 3 ? '#ffffff' : '#ffe08a', 1.3 + rnd(i + 9), p, q, p - f * (12 + rnd(i + 3) * 14), q); } x.globalAlpha = 1; },
+  petals(a, b, f, s) { for (let i = 0; i < 15; i++) { const k = (game.clock * .9 + i / 15) % 1, p = a - f * (6 + k * 54), q = b - 8 - rnd(i) * 50 + sin(game.clock * 4 + i) * 4 + k * 8; x.globalAlpha = Math.min(1, (1 - k) * 2) * s; ell(i % 3 ? '#e8385c' : '#ff9ab8', p, q, 3.2, 1.8, game.clock * 3 + i); } x.globalAlpha = 1; },
+  bolts(a, b, f, s) { const n = calm ? 0 : Math.floor(game.clock * 7); for (let i = 0; i < 4; i++) { const r = k => rnd(n * 7 + i * 13 + k) - .5, p = a - f * (12 + i * 9), q = b - 8 - i * 13, z = [p, q, p - f * 7 + r(1) * 5, q - 6 + r(2) * 5, p - f * 9 + r(3) * 5, q + 2 + r(4) * 6, p - f * 18 + r(5) * 5, q - 4 + r(6) * 8]; x.globalAlpha = s * .5; line('#ffc21e', 3.6, ...z); x.globalAlpha = s; line('#fff8d0', 1.3, ...z); } x.globalAlpha = 1; },
+  spirit(a, b, f, s) {                           // a flame round the whole of him, blown back as he runs
+    for (const [c, size, alpha] of [['#2f6cf0', 1.16, .34], ['#58c4ff', 1, .42], ['#e4faff', .84, .4]]) {
+      const pts = []; for (let i = 0; i <= 18; i++) { const u = PI + i / 18 * PI, tip = i % 2, r = size * (tip ? 1.12 + sin(game.clock * 11 + i * 2.3) * .1 : .92), q = sin(u) * 48 * r - (tip ? 6 : 0); pts.push(a - f * 6 + cos(u) * 27 * r + f * q * s * .22, b - 14 + q); }
+      x.globalAlpha = alpha * (.6 + s * .4); poly(c, a + 22 * size, b, ...[...Array(19)].flatMap((_, i) => pts.slice(36 - i * 2, 38 - i * 2)), a - 26 * size, b);
+    }
+    x.globalAlpha = 1;
+  },
 };
 
 const body = f => { x.save(); x.beginPath(); x.moveTo(-19.5, 0); x.lineTo(3.4, 1); x.lineTo(.6, 28); x.lineTo(-11.4, 28); x.clip(); f(); x.restore(); };
@@ -26,6 +81,9 @@ export const DOKOS = {
   cloth() { body(() => { x.fillStyle = grad(-20, 0, 4, 0, '#7a1f4c', '#d23a78', '#f07aa4'); x.fillRect(-20, 0, 26, 30); for (let r = 0; r < 5; r++) for (let i = 0; i < 6; i++) { const a = -19 + i * 4.6 + (r % 2) * 2.3, b = 4 + r * 5.6; poly(['#1d1416', '#ffb21e', '#fff3dc'][(i + r) % 3], a, b - 2.5, a + 2.2, b, a, b + 2.5, a - 2.2, b); } }); rim('#ffb21e'); },
   peacock() { body(() => { x.fillStyle = grad(-20, 0, 4, 28, '#2a2f7c', '#1f8a9c', '#c8682c'); x.fillRect(-20, 0, 26, 30); for (let r = 0; r < 5; r++) for (let i = 0; i < 6; i++) { const a = -19 + i * 4.6 + (r % 2) * 2.3, b = 3 + r * 5.6; ell(['#3a3f9c', '#1f8a9c', '#5a4ab0', '#2fb07c', '#e08a3c'][r], a, b, 3, 3.6); ell('#ffffff55', a - .4, b - 1.2, 1.4, 1.2); } }); rim('#4cc48a'); },
   brass() { body(() => { x.fillStyle = grad(-20, 0, 4, 0, '#7d5414', '#f0c04a', '#fff3b8', '#c98a22', '#8a5c18'); x.fillRect(-20, 0, 26, 30); for (const b of [7, 14, 21]) line('#7d541488', 1.2, -20, b, 4, b + .6); for (let i = 0; i < 6; i++) { const a = -17 + i * 3.8; ell('#8a5c1888', a, 10.6, 1.2); ell('#8a5c1888', a + 1, 17.8, 1.2); } }); rim('#fff0a8'); const k = (game.clock * .5) % 1; if (k < .3) { const s = sin(k / .3 * PI) * 5; line('#fff', 1.2, -13 - s, 5, -13 + s, 5); line('#fff', 1.2, -13, 5 - s, -13, 5 + s); } },
+  noodle() { body(() => { x.fillStyle = grad(-20, 0, 4, 0, '#d8cfc0', '#ffffff', '#e8e0d4'); x.fillRect(-20, 0, 26, 30); x.fillStyle = grad(-20, 0, 4, 0, '#a81f30', '#e8384c', '#c0283a'); x.fillRect(-20, 7, 26, 12); for (let i = 0; i < 3; i++) { x.strokeStyle = '#ffd76a'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(-18, 10 + i * 3); for (let a = -18; a <= 4; a += 2) x.quadraticCurveTo(a + 1, 10 + i * 3 + (a % 4 ? 1.6 : -1.6), a + 2, 10 + i * 3); x.stroke(); } ell('#3c9a50', -8, 23, 2.2, 1.2, .5); ell('#e8730c', -11.6, 23.4, 1.5); }); rim('#fff3dc'); for (const q of [-13, -7, -1]) { const w = sin(game.clock * 3 + q) * 1.6; line('#ffffff88', 1.4, q, -11, q + w, -15, q - w, -19); } },
+  chest() { body(() => { x.fillStyle = grad(-20, 0, 4, 0, '#4a2410', '#8a4a20', '#b06a30'); x.fillRect(-20, 0, 26, 30); for (const b of [5.6, 11.4, 17, 22.6]) line('#3a1a0a99', .9, -20, b, 4, b + .5); for (const a of [-14.6, -2.2]) line('#f0b83a', 2.8, a, 0, a * .6 - 3, 28); line('#f0b83a', 2.4, -20, 26.6, 4, 26.6); }); rim('#ffd05a'); rr('#8a5c18', -11.8, 6, 7.6, 8.6, 1.8); rr('#ffd76a', -11, 6.6, 6, 7, 1.4); ell('#3a1a0a', -8, 9.4, 1.2); line('#3a1a0a', 1.2, -8, 9.6, -8, 12); },
+  night() { body(() => { x.fillStyle = grad(0, 0, 0, 28, '#0f1440', '#2c2f7a', '#6a4a9c'); x.fillRect(-20, 0, 26, 30); ell('#fff3c422', -11, 9, 7.4); ell('#fff3c4', -11, 9, 4.6); ell('#e8d69a', -12.4, 8, 1); ell('#e8d69a', -10, 10.6, .8); for (let i = 0; i < 11; i++) { x.globalAlpha = .5 + sin(game.clock * 3 + i * 2) * .4; ell('#fff', -16 + rnd(i + 2) * 18, 3 + rnd(i + 30) * 18, .7); } x.globalAlpha = 1; poly('#171238', -20, 28, -14, 20, -10, 24, -5, 18, 4, 28); }); rim('#a9b8ff'); },
 };
 
 export const GEAR = {                            // pictures for the counter, in a box 60 wide and 60 high
