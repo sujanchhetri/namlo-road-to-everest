@@ -1,0 +1,64 @@
+name: Send to itch.io
+
+# Sends the web game and the apps from a finished build to itch.io. The Play bundle, the only one with ads, is never sent.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: { type: string, default: '', description: 'A finished Build apps run (the number in its address). Empty: the newest on main that has every app' }
+      dry_run: { type: boolean, default: false, description: 'Only list what would be sent' }
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency: itch
+
+jobs:
+  itch:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      GAME: sujanchhetri/namlo-road-to-everest
+      RUN: ${{ inputs.run_id }}
+      DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
+    steps:
+      - name: Check the key
+        if: ${{ !inputs.dry_run }}
+        env: { KEY: '${{ secrets.BUTLER_API_KEY }}' }
+        run: '[ -n "$KEY" ] || { echo "::error::Add the BUTLER_API_KEY secret first: the key comes from itch.io, Settings, API keys."; exit 1; }'
+      - name: Find the build
+        run: |
+          full() { [ "$(gh api "repos/$GH_REPO/actions/runs/$1/artifacts" --jq '[.artifacts[] | select(.expired | not) | .name] | unique | map(select(IN("namlo-windows", "namlo-macos", "namlo-linux", "namlo-android"))) | length')" = 4 ]; }
+          if [ -z "$RUN" ]; then
+            for id in $(gh run list --workflow apps.yml --branch main --limit 30 --json databaseId --jq '.[].databaseId'); do if full "$id"; then RUN=$id; break; fi; done
+          fi
+          case "$RUN" in ''|*[!0-9]*) echo "::error::No finished build with every app was found."; exit 1;; esac
+          full "$RUN" || { echo "::error::Build $RUN does not have all four apps."; exit 1; }
+          read -r branch sha <<< "$(gh api "repos/$GH_REPO/actions/runs/$RUN" --jq '.head_branch + " " + .head_sha')"
+          [ "$branch" = main ] || { echo "::error::Build $RUN is not from main."; exit 1; }
+          { echo "RUN=$RUN"; echo "SHA=$sha"; } >> "$GITHUB_ENV"
+      - uses: actions/checkout@v7
+        with: { ref: '${{ env.SHA }}' }   # the web game comes from the same commit as the apps
+      - name: Get the apps and butler
+        run: |
+          for a in windows macos linux android; do gh run download "$RUN" -n "namlo-$a" -D "files/$a"; done
+          curl -fsSL --retry 3 -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d butler && chmod +x butler/butler && butler/butler -V
+      - name: Send them
+        env: { BUTLER_API_KEY: '${{ secrets.BUTLER_API_KEY }}' }
+        run: |
+          version=$(jq -r .version src-tauri/tauri.conf.json)
+          send() {                               # what, channel. The channel's name tells itch.io the platform
+            [ -e "$1" ] || { echo "::error::Nothing to send to $2"; exit 1; }
+            echo "$1 -> $2"; butler/butler push $DRY "$1" "$GAME:$2" --userversion "$version"
+          }
+          one() { find "files/$1" -type f -name "$2" | head -1; }
+          if find files -name '*.aab' | grep -q .; then echo "::error::The Play bundle must not go to itch.io"; exit 1; fi
+          send src web
+          send "$(one windows '*.exe')" windows
+          send "$(one macos '*.dmg')" mac
+          send "$(one linux '*.AppImage')" linux-appimage
+          send "$(one linux '*.deb')" linux-deb
+          send "$(one android '*.apk')" android
+          if [ -n "$DRY" ]; then echo "::notice::Nothing was sent: this only listed Namlo $version."; else echo "::notice::Namlo $version is on itch.io."; fi
