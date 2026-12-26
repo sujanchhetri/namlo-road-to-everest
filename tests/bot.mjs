@@ -12,7 +12,7 @@ const { game } = await import('../src/js/state.js');
 const { loadLevel, reset, spawn } = await import('../src/js/world.js');
 const { key, edge } = await import('../src/js/input.js');
 const { move, act } = await import('../src/js/sim.js');
-const { STEP, T } = await import('../src/js/config.js');
+const { STEP: TICK, T } = await import('../src/js/config.js'), { rules } = await import('../src/js/difficulty.js'), STEP = TICK * rules().speed;   // as the game steps on this level
 const { has } = await import('../src/js/journey.js'), { mapOf, limit, quick } = await import('../src/js/jobs.js'), { arena } = await import('../src/js/rush.js');
 
 const data = lesson ?? (rush ? arena(W) : job ? mapOf(job) : worlds[W].stages[S]), name = lesson ? `Practice ${lesson.power ?? 'village'}` : rush ? `Boss rush ${W + 1}` : job ? job.name : `${worlds[W].name} ${S + 1}`;
@@ -30,7 +30,7 @@ function load(s) {
 }
 const POWERS = { charge: has('charge') };
 const MOVES = [[0, 1, 0, 0, 0], [0, 1, 1, 0, 0], [0, 0, 0, 0, 0], [0, 0, 1, 0, 0], [1, 0, 0, 0, 0], [1, 0, 1, 0, 0], [0, 1, 0, 1, 0], [0, 0, 0, 1, 0], [1, 0, 0, 1, 0], ...(POWERS.charge ? [[0, 1, 0, 0, 1], [1, 0, 0, 0, 1]] : [])];
-const N = 11;                                    // steps in one move, about a tenth of a second
+const N = Math.round(11 / rules().speed);                                    // steps in one move, about a tenth of a second
 function run(m, held) {                          // returns 'dead' after a fall
   const [l, r, j, h, c] = m, falls = game.falls, p = game.p;
   Object.assign(key, { l, r, j, h, c }); edge.j = j && !held ? 1 : 0; edge.c = c;

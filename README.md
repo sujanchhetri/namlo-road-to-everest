@@ -43,7 +43,7 @@ There is more to do once a world is finished:
 - **Badges:** 24 to earn.
 - **Boss rush:** all six bosses in a row on one set of hearts, once you have beaten each of them.
 
-Pick Easy (five hearts), Normal (three) or Hard (two, with faster animals and longer boss fights) on the title screen or the map. Best times are kept for each.
+Pick Easy (five hearts and a slower game), Normal (three) or Hard (two, with a faster game and longer boss fights) on the title screen or the map. Best times are kept for each.
 
 A new game starts with a short errand in Hajurba's village that teaches one button at a time, and each new power has a short lesson of its own. **How to play** on the title screen opens them again.
 

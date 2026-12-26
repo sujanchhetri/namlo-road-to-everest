@@ -1,5 +1,6 @@
 // Entry point: game flow and the main loop.
-import { T, STEP, clamp, coarse, ease } from './config.js';
+import { rules } from './difficulty.js';
+import { T, STEP, calm, clamp, coarse, ease } from './config.js';
 import { game } from './state.js';
 import { worlds } from './levels/index.js';
 import { LESSONS } from './levels/lessons.js';
@@ -41,9 +42,11 @@ function step(dt) {
   game.raised.forEach((v, i) => { if (i <= game.camp && v < 1) game.raised[i] = Math.min(1, v + dt * 1.6); });
   animateHero(game.p, dt);
 }
+let lead = 0;                                    // on a narrow screen the view slides ahead of a running player, and stays there
 function moveCamera(dt) {
   const { p, cam, level, boss: b } = game, { W, H } = view;
-  let tx = p.x - W * (game.mode === 'title' ? .5 : .4) + clamp(p.vx * .16, -50, 60);
+  if (game.mode === 'title') lead = 0; else if (p.g && Math.abs(p.vx) > 120) lead += ((p.vx > 0 ? .2 : -.4) * W - lead) * ease(dt, 2);
+  let tx = p.x - W * (game.mode === 'title' ? .5 : .4) + (W < 640 && !calm ? lead : clamp(p.vx * .16, -50, 60));
   if (fighting(b)) tx = clamp((p.x + b.x + b.w / 2 - W) / 2, p.x - W + 90, p.x - 70);   // keep both in view
   const ty = level.data.mirror ? Math.min(p.y - 70, 17 * T - H) : Math.min(p.y - H * (level.data.practice ? .7 : .56), 17 * T - H);   // the mirror lake stays in view, and so do the rings in practice
   cam.x += (clamp(tx, -4 * T, level.width - W) - cam.x) * ease(dt, 5);
@@ -234,7 +237,7 @@ let last = 0, acc = 0;
 function frame(t) {
   const took = (t - last) / 1000 || 0, dt = Math.min(took, .05); last = t;
   if (game.mode === 'play') keepUp(took);
-  if (game.mode !== 'pause') { acc += dt; while (acc >= STEP) { step(STEP); acc -= STEP; } moveCamera(dt); }
+  if (game.mode !== 'pause') { acc += dt; while (acc >= STEP) { step(STEP * rules().speed); acc -= STEP; } moveCamera(dt); }
   draw(); updateUi();
   requestAnimationFrame(frame);
 }

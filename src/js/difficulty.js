@@ -1,10 +1,10 @@
-// The three difficulty levels. The choice is remembered, and best times are kept for each level.
+// The three difficulty levels. speed: how fast the whole game runs, the player, falls and timers included. pace: the animals only. The choice is remembered, and best times are kept for each level.
 import { game } from './state.js';
 import { read, write } from './store.js';
 export const LEVELS = [
-  { id: 'easy', name: 'Easy', about: 'Five hearts, slower animals and shorter boss fights.', hearts: 5, pace: .8, boss: -1, slide: .85 },
-  { id: 'normal', name: 'Normal', about: 'Three hearts.', hearts: 3, pace: 1, boss: 0, slide: 1 },
-  { id: 'hard', name: 'Hard', about: 'Two hearts, faster animals and longer boss fights.', hearts: 2, pace: 1.2, boss: 1, slide: 1.06 },
+  { id: 'easy', name: 'Easy', about: 'Five hearts, a slower game and shorter boss fights.', hearts: 5, speed: .8, pace: .8, boss: -1, slide: .85 },
+  { id: 'normal', name: 'Normal', about: 'Three hearts.', hearts: 3, speed: .9, pace: 1, boss: 0, slide: 1 },
+  { id: 'hard', name: 'Hard', about: 'Two hearts, a faster game and longer boss fights.', hearts: 2, speed: 1, pace: 1.2, boss: 1, slide: 1.06 },
 ];
 const KEY = 'namlo.difficulty';
 let chosen = LEVELS[read(KEY)] ? read(KEY) : 1;
