@@ -4,7 +4,7 @@ import { game } from '../state.js';
 import { dust } from '../effects.js';
 import { has } from '../journey.js';
 import { wearing } from '../wares.js';
-import { HATS, DOKOS, SCARVES, TRAILS, cape } from './wares.js';
+import { HATS, DOKOS, SCARVES, TRAILS, SUITS, SHOES, cape } from './wares.js';
 import { x, poly, ell, line, stride, taper, joint, grad } from './canvas.js';
 import { shoe, face } from './figure.js';
 import { passenger } from './extras.js';
@@ -50,6 +50,8 @@ function pose(p) { // foot and hand targets, relative to feet at 0,0, facing rig
 let look = null;
 export const dress = l => { look = l; };        // what the shop has him try on
 const own = k => has(k) && !look?.bare;          // the keepsakes are left off in the small pictures
+const worn = k => look?.[k] ?? wearing(k);
+let suit = null, feet;                           // what he has on, looked up once a frame
 const HIP = -26, SHO = -44, FOOT = 1.42, REACH = 1.4;          // hip and shoulder height, and how far the poses above are stretched
 
 function doko(p, a, b) {                         // a woven basket hung from the namlo, with its load
@@ -74,14 +76,14 @@ function doko(p, a, b) {                         // a woven basket hung from the
 }
 function leg(hx, foot, far) {
   const fx = foot[0] * 1.3, fy = foot[1] * FOOT - 3.4, [kx, ky, ex, ey] = joint(hx, HIP + 1, fx, fy, 12, 12.2, 1);
-  const c = far ? grad(kx - 5, ky, kx + 5, ky, '#8f7d62', '#b5a282') : grad(kx - 6, ky, kx + 6, ky, '#c3ae8a', '#f3e6cc', '#fff6e0');
+  const c = far ? grad(kx - 5, ky, kx + 5, ky, ...suit.far) : grad(kx - 6, ky, kx + 6, ky, ...suit.near);
   taper(c, kx, ky, ex, ey, 3.9, 2.5); taper(c, hx, HIP + 1, kx, ky, 5.4, 4);
-  if (!far) line('#b9a37e88', .9, hx - 2, HIP + 6, kx - 2, ky - 1);
-  shoe(ex, ey + 1.4, foot[2] || 0, far);
+  if (!far) { x.globalAlpha = .5; line(suit.fold, .9, hx - 2, HIP + 6, kx - 2, ky - 1); x.globalAlpha = 1; if (suit.cuff) line(suit.cuff, 1.4, ex - 2.4, ey - 2.4, ex + 2.4, ey - 2.4); }
+  shoe(ex, ey + 1.4, foot[2] || 0, far, feet);
 }
 function arm(sx, sy, hand, lean, far) {
   const hx = sx + (hand[0] - 2) * REACH, hy = sy + (hand[1] + 25) * REACH, [ex, ey, wx, wy] = joint(sx, sy, hx, hy, 9.6, 9.8, -1);
-  const skin = far ? '#a36a48' : grad(ex, ey - 3, ex, ey + 4, '#dda479', '#bd7f56'), sleeve = far ? '#a89a80' : grad(sx - 4, sy, sx + 4, sy, '#d9c8a8', '#fbf0d8');
+  const skin = far ? '#a36a48' : grad(ex, ey - 3, ex, ey + 4, '#dda479', '#bd7f56'), sleeve = far ? suit.sleeveFar : grad(sx - 4, sy, sx + 4, sy, ...suit.sleeve);
   taper(skin, ex, ey, wx, wy, 2.6, 1.8); taper(sleeve, sx, sy, ex, ey, 3.9, 3.1); ell(sleeve, ex, ey, 3.2); ell(far ? '#a36a48' : '#d99a6c', wx, wy, 2.5, 2.2);
 }
 
@@ -93,7 +95,8 @@ export function hero() {
   if (p.hook) line('#e8d3a0', 2.6, p.hook.x, p.hook.y + 6, cx + p.f * 4, p.y - 20);
   if (p.dive) for (let i = 1; i < 5; i++) { x.globalAlpha = .34 - i * .06; ell(i % 2 ? '#2fb0a0' : '#5a78e0', cx, by - 34 - i * 17, 11 - i, 17); x.globalAlpha = 1; }
   if (p.tea > 0 || p.dash > 0) for (let i = 1; i < 4; i++) { x.globalAlpha = .15; ell('#ffb21e', cx - p.f * i * 11, by - 28, 10, 24); x.globalAlpha = 1; }
-  const worn = k => look?.[k] ?? wearing(k), pace = look ? .8 : Math.min(1, Math.max(abs(p.vx), p.g ? 0 : abs(p.vy) * .5) / MOVE.run), tie = f => { x.save(); x.translate(0, SHO + b); f(pace); x.restore(); };
+  suit = SUITS[worn('suit')]; feet = SHOES[worn('feet')];
+  const pace = look ? .8 : Math.min(1, Math.max(abs(p.vx), p.g ? 0 : abs(p.vy) * .5) / MOVE.run), tie = f => { x.save(); x.translate(0, SHO + b); f(pace); x.restore(); };
   if (pace > .2 || worn('trail') === 'spirit') TRAILS[worn('trail')](cx, by, p.f, pace);
   if (p.g) { ell('#1d0a2830', cx - 2, by + 1, 19, 3.4); ell('#1d0a2840', cx, by + .6, 11, 2.2); }
 
@@ -112,12 +115,14 @@ export function hero() {
   leg(-1, q.feet[1], false);
   torso(() => {
     const flare = clamp(p.vx * p.f * .014, -1, 3.6), flap = sin(t * 9) * (abs(p.vx) > 40 ? .9 : .2);
-    x.fillStyle = grad(-8, 0, 9, 0, '#bfae8c', '#efe1c4', '#fff7e2'); x.beginPath();                                 // daura: a long cotton tunic
+    x.fillStyle = grad(-8, 0, 9, 0, ...suit.tunic); x.beginPath();                                 // daura: a long cotton tunic
     x.moveTo(-5.6, HIP - 5 + b); x.lineTo(6, HIP - 5 + b); x.quadraticCurveTo(8, HIP + 2, 8.4, HIP + 7.4 + b); x.quadraticCurveTo(1, HIP + 9.6 + b, -8 - flare, HIP + 7.6 + b + flap); x.quadraticCurveTo(-7, HIP, -5.6, HIP - 5 + b); x.fill();
-    line('#a8946e88', .9, 1.4, HIP - 2 + b, 2.6, HIP + 7.6 + b); line('#a8946e66', .9, -4, HIP - 1 + b, -5.6 - flare * .5, HIP + 7 + b);
-    x.fillStyle = grad(-8, 0, 8, 0, '#101d38', '#223a63', '#33538a'); x.beginPath();                                   // waistcoat
+    if (suit.deco) { x.save(); x.clip(); x.translate(0, b); suit.deco(); x.restore(); }
+    line(suit.fold + '88', .9, 1.4, HIP - 2 + b, 2.6, HIP + 7.6 + b); line(suit.fold + '66', .9, -4, HIP - 1 + b, -5.6 - flare * .5, HIP + 7 + b);
+    x.fillStyle = grad(-8, 0, 8, 0, ...suit.vest); x.beginPath();                                   // waistcoat
     x.moveTo(-5.2, SHO + b); x.quadraticCurveTo(-8.4, SHO + 5 + b, -6.6, HIP - 3 + b); x.lineTo(5.8, HIP - 3 + b); x.quadraticCurveTo(8.2, SHO + 8 + b, 5, SHO + b); x.closePath(); x.fill();
-    poly('#f6ead0', 1.8, SHO - .4 + b, 5.2, SHO + .4 + b, 6.4, SHO + 7 + b, 4.4, HIP - 4 + b, 3.4, SHO + 8 + b); line('#0c162c', .8, 1.8, SHO + b, 3.4, SHO + 8 + b, 4.2, HIP - 4 + b);
+    if (suit.vestDeco) { x.save(); x.clip(); x.translate(0, b); suit.vestDeco(); x.restore(); }
+    poly('#f6ead0', 1.8, SHO - .4 + b, 5.2, SHO + .4 + b, 6.4, SHO + 7 + b, 4.4, HIP - 4 + b, 3.4, SHO + 8 + b); line(suit.edge, .8, 1.8, SHO + b, 3.4, SHO + 8 + b, 4.2, HIP - 4 + b);
     x.fillStyle = grad(-7, 0, 7, 0, '#7d1626', '#c0283a', '#dc4a55'); x.beginPath(); x.roundRect(-6.9, HIP - 5 + b, 13.4, 4.6, 1.8); x.fill(); line('#7d162699', .7, -6, HIP - 2.8 + b, 6, HIP - 3.4 + b);    // patuka
     const tail = clamp(p.vx * p.f * .024, -2, 6) + flap; line('#a81f30', 2.4, -5.6, HIP - 2 + b, -7.6 - tail, HIP + 5 + b + flap); line('#c0283a', 1.8, -5, HIP - 2 + b, -9 - tail * 1.2, HIP + 2.4 + b);
     if (own('charge')) { x.fillStyle = '#cfc6bd'; x.beginPath(); x.moveTo(3.4, HIP - 1 + b); x.quadraticCurveTo(8, HIP + 1 + b, 8.4, HIP + 8 + b); x.quadraticCurveTo(4.4, HIP + 5 + b, 3.4, HIP - 1 + b); x.fill(); }          // a horn from Chitwan

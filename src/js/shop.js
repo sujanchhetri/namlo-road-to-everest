@@ -6,7 +6,7 @@ import { check } from './badges.js';
 import { GIFT, NONE, giftsLeft, watchForGift } from './ads.js';
 import { sfx } from './audio.js';
 import { portrait, counter, gear } from './draw/portrait.js';
-const $ = i => document.getElementById(i), KINDS = [['topi', 'Topis and hats'], ['scarf', 'Scarves and capes'], ['trail', 'Trails'], ['doko', 'Dokos'], ['gear', 'Useful things']], WORN = ['topi', 'doko', 'scarf', 'trail'];
+const $ = i => document.getElementById(i), KINDS = [['topi', 'Topis and hats'], ['suit', 'Daura suruwal'], ['feet', 'Shoes made in Nepal'], ['scarf', 'Scarves and capes'], ['trail', 'Trails'], ['doko', 'Dokos'], ['gear', 'Useful things']], WORN = ['topi', 'suit', 'feet', 'doko', 'scarf', 'trail'];
 let picked = null, close = null;
 
 export const shopShown = () => !$('shop').hidden;

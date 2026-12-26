@@ -1,10 +1,12 @@
 // Parts shared by everyone with two legs: shoes, a face in profile and the Dhaka topi. All face right.
 import { x, poly, ell, line, grad } from './canvas.js';
 
-export function shoe(a, b, turn, far) {
+const LEATHER = { top: ['#6b4030', '#2c1712'], far: '#23130f', sole: '#1a0d0a' };
+// kind: see SHOES in wares.js. boot: how far it goes up the leg. deco: painted on the near one.
+export function shoe(a, b, turn, far, { top, far: dark, sole, boot = 0, deco } = LEATHER) {
   x.save(); x.translate(a, b); x.rotate(turn);
-  x.fillStyle = far ? '#23130f' : grad(0, -3, 0, 3, '#6b4030', '#2c1712'); x.beginPath(); x.moveTo(-3.2, -2.6); x.lineTo(2, -2.8); x.quadraticCurveTo(8.4, -1.6, 8.8, 1.2); x.lineTo(8.6, 2.2); x.lineTo(-3.6, 2.2); x.closePath(); x.fill();
-  line(far ? '#160b09' : '#1a0d0a', 1.3, -3.6, 2.2, 8.6, 2.2); x.restore();
+  x.fillStyle = far ? dark : grad(0, -3 - boot, 0, 3, ...top); x.beginPath(); x.moveTo(-3.2 - boot * .06, -2.6 - boot); x.lineTo(2 + boot * .16, -2.8 - boot); x.lineTo(2.6 + boot * .06, -2.8); x.quadraticCurveTo(8.4, -1.6, 8.8, 1.2); x.lineTo(8.6, 2.2); x.lineTo(-3.6, 2.2); x.closePath(); x.fill();
+  if (deco && !far) deco(); line(sole, sole === LEATHER.sole ? 1.3 : 1.7, -3.6, 2.2, 8.6, 2.2); x.restore();
 }
 // a, b: the middle of the head. skin: shade, tone and light.
 export function face(a, b, { skin: [shade, tone, light], blink, mouth = '', hair = '#1d1416', old = false, brow = hair }) {

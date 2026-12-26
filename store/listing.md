@@ -40,7 +40,7 @@ MADE TO BE EXPLORED
 • Run, wall jump, and swing from ring to ring
 • Hidden paths that open only when you come back with a new power
 • Timed deliveries and rescues in every finished world
-• A village shop full of topis, dokos, ninja scarves, capes, trails and small upgrades, paid for with the marigolds you pick
+• A village shop full of topis, daura suruwals, Nepali-made shoes, dokos, ninja scarves, capes, trails and small upgrades, paid for with the marigolds you pick
 • A small gift every day
 • 24 badges to earn and best times to beat
 • Easy, Normal and Hard

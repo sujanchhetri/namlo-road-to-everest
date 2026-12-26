@@ -37,6 +37,30 @@ export const HATS = {
 };
 const hair = () => { x.fillStyle = grad(-9, 0, 7, 0, '#0f0a0c', '#2c2226'); x.beginPath(); x.moveTo(-9, -6.6); x.quadraticCurveTo(-10.4, -18, -1, -18.4); x.quadraticCurveTo(6.4, -18, 6.6, -13.4); x.lineTo(4.4, -12.6); x.lineTo(2.6, -13.6); x.lineTo(.6, -11.4); x.lineTo(-1, -13); x.quadraticCurveTo(-5, -11, -5.4, -7.4); x.closePath(); x.fill(); };
 
+// Clothes. far: the leg and sleeve on the other side. deco and vestDeco: painted on the tunic and the waistcoat, inside their edges. cuff: a pattern at the ankle.
+const weave = (l, r, t, b, step = 3.4) => { let n = 0; for (let q = t; q < b; q += step) { n++; for (let i = 0, p = l + (n % 2) * step / 2; p < r; p += step, i++) poly(['#1d1416', '#ffb21e', '#fff3dc'][(i + n) % 3], p, q - 1.2, p + 1.1, q, p, q + 1.2, p - 1.1, q); } };
+const flecks = (l, r, t, b) => { for (let q = t, n = 0; q < b; q += 3, n++) for (let p = l + (n % 2) * 1.7; p < r; p += 3.4) { ell('#d99a22', p, q, .75); ell('#fff0b0', p - .2, q - .3, .3); } };
+const WHITE = { far: ['#8f8a84', '#bcb7ae'], near: ['#c9c4ba', '#f4f1ea', '#ffffff'], sleeve: ['#d6d1c6', '#ffffff'], sleeveFar: '#a8a39a', tunic: ['#c4beb2', '#f1eee6', '#ffffff'], fold: '#9a948a' };
+const NAVY = { vest: ['#101d38', '#223a63', '#33538a'], edge: '#0c162c' };
+export const SUITS = {
+  cotton: { far: ['#8f7d62', '#b5a282'], near: ['#c3ae8a', '#f3e6cc', '#fff6e0'], sleeve: ['#d9c8a8', '#fbf0d8'], sleeveFar: '#a89a80', tunic: ['#bfae8c', '#efe1c4', '#fff7e2'], fold: '#a8946e', ...NAVY },
+  hill: { far: ['#2c4a34', '#3f6848'], near: ['#3f6e4a', '#6ba070', '#93c48c'], sleeve: ['#4a7c54', '#8abf86'], sleeveFar: '#35583e', tunic: ['#3f6e4a', '#6ba070', '#93c48c'], fold: '#2c4a34', vest: ['#3a2a1c', '#5e442c', '#80603e'], edge: '#2a1c10' },
+  velvet: { ...WHITE, vest: ['#3c0816', '#7a1430', '#a82a4c'], edge: '#ffb21e' },
+  formal: { ...WHITE, sleeve: ['#15151c', '#34343f'], sleeveFar: '#0d0d12', vest: ['#0c0c12', '#23232c', '#3a3a46'], edge: '#000000' },
+  dhakaset: { far: ['#6a1a44', '#94305e'], near: ['#8a2454', '#cc4a80', '#ee7ca4'], sleeve: ['#a83264', '#ee7ca4'], sleeveFar: '#7a2450', tunic: ['#8a2454', '#cc4a80', '#ee7ca4'], fold: '#5e1638', ...NAVY, deco: () => weave(-13, 10, -22, -14), cuff: '#ffb21e' },
+  brocade: { far: ['#9a7a3c', '#c4a460'], near: ['#c8a050', '#f2dca0', '#fff4d0'], sleeve: ['#d4b060', '#fff0c0'], sleeveFar: '#a8874a', tunic: ['#c8a050', '#f2dca0', '#fff4d0'], fold: '#a8803a', vest: ['#8a5c18', '#d8a83c', '#ffe490'], edge: '#7d1626', deco: () => flecks(-12, 10, -23, -15), vestDeco: () => { for (let i = 0; i < 9; i++) ell('#8a1c30', -5 + (i % 3) * 3 + (i / 3 & 1) * 1.5, -42 + (i / 3 | 0) * 5, .9); }, cuff: '#a81f30' },
+};
+const laces = c => { for (let i = 0; i < 3; i++) line(c, .7, 1.4 + i * 1.5, -2.6 + i * .5, 2.8 + i * 1.5, -1 + i * .4); };
+const upper = f => { x.save(); x.beginPath(); x.moveTo(-3.2, -2.6); x.lineTo(2.6, -2.8); x.quadraticCurveTo(8.4, -1.6, 8.8, 1.2); x.lineTo(-3.6, 1.4); x.clip(); f(); x.restore(); };
+export const SHOES = {                           // passed to shoe() in figure.js
+  leather: undefined,
+  canvas: { top: ['#ffffff', '#d4d8e0'], far: '#9aa0ac', sole: '#d2303c', deco: () => { laces('#8a94a8'); line('#3f6fc4', .9, -3, -.6, .6, -.4); } },
+  hemp: { top: ['#d8c090', '#a0824c'], far: '#6e5a34', sole: '#f4ecd8', deco: () => { upper(() => { for (let i = -4; i < 10; i += 1.5) line('#7d643688', .5, i, -3, i - 1.4, 2); }); laces('#fff6e0'); } },
+  nettle: { top: ['#8fa468', '#5c7440'], far: '#3c4c2a', sole: '#e8dcc0', deco: () => { upper(() => { for (let i = -4; i < 10; i += 1.5) line('#dce8b466', .5, i, 2, i + 1.4, -3); }); laces('#f4ecd0'); } },
+  dhakashoes: { top: ['#e8528c', '#a82a60'], far: '#6a1a40', sole: '#fff3dc', deco: () => { upper(() => weave(-4, 10, -2.4, 2, 2.3)); laces('#fff3dc'); } },
+  felt: { top: ['#d2404c', '#8f1c30'], far: '#5e1422', sole: '#5a3a24', boot: 6.4, deco: () => { line('#fff3dc', 1.8, -3.4, -8.8, 3, -9); for (const [a, b] of [[-1.6, -5], [1.4, -5.4]]) ell('#ffd766', a, b, .9); line('#fff3dc', .7, 1, -1.8, 4, -.8, 7, .4); } },
+};
+
 // Scarves are tied at the neck, 0,0, and blow back over the load. speed: 0 standing to about 1 running.
 function streamer(paint, a, b, long, wide, speed, late = 0) {
   const t = game.clock, up = [], down = [], mid = [];

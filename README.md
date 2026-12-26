@@ -38,7 +38,7 @@ The **Gallery** on the world map collects 27 real places in Nepal, each with a p
 There is more to do once a world is finished:
 
 - **Side jobs:** a timed delivery and a rescue in each world.
-- **Village shop:** spend marigolds on topis and hats, scarves, capes, trails, doko designs and small upgrades. Spending never touches the Everest fund, and there is no real money in the game. In the Google Play app you can also choose to watch an ad for marigolds, an extra heart or a second chance.
+- **Village shop:** spend marigolds on topis and hats, daura suruwals, Nepali-made shoes, scarves, capes, trails, doko designs and small upgrades. Spending never touches the Everest fund, and there is no real money in the game. In the Google Play app you can also choose to watch an ad for marigolds, an extra heart or a second chance.
 - **Daily gift:** a few marigolds, once a day.
 - **Badges:** 24 to earn.
 - **Boss rush:** all six bosses in a row on one set of hearts, once you have beaten each of them.
