@@ -3,12 +3,13 @@
 app=com.najusdigital.namlo
 adb wait-for-device
 for t in 1 2 3; do adb install -r smoke.apk && break; sleep 10; adb wait-for-device; done
-for n in 1 2; do
+for n in 1 2 3 4 5; do
   adb logcat -c
   adb shell monkey -p $app -c android.intent.category.LAUNCHER 1 > /dev/null
-  sleep 25
+  sleep 18
   adb logcat -d > smoke-log-$n.txt
   adb exec-out screencap -p > smoke-screen-$n.png
+  adb shell dumpsys activity activities | grep -m1 -E "topResumedActivity|ResumedActivity"
   if ! adb shell pidof $app || grep -q "FATAL EXCEPTION\|Fatal signal" <(grep -A60 "FATAL EXCEPTION\|Fatal signal" smoke-log-$n.txt | grep "$app\|AndroidRuntime\|FATAL\|Fatal"); then
     echo "::error::The app crashed or closed"
     grep -A45 "FATAL EXCEPTION\|Fatal signal\|RustStdoutStderr" smoke-log-$n.txt | head -120
@@ -26,6 +27,7 @@ tap() {                                          # taps the thing on screen with
     if [ -n "$at" ]; then set -- $at; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)); sleep 3; return 0; fi
     sleep 3
   done
+  echo "WHY"; adb shell pidof $app || echo "the app is not running"; adb logcat -d | grep -E "FATAL|Fatal signal|AndroidRuntime|am_crash|has died|Force finishing|Process .*namlo|chromium.*(rror|FATAL)|lowmemory|ANR in|F DEBUG|killing|Killing" | tail -40
   echo "::error::Could not find $1 on the screen"; adb exec-out screencap -p > smoke-screen-lost.png; adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -oE '(text|content-desc)="[^"]+"' | head -60
   echo "PICTURE"; convert smoke-screen-lost.png -resize 300x600 -quality 60 lost.jpg && base64 -w 0 lost.jpg; echo; return 1
 }
