@@ -2,7 +2,7 @@
 export default {
   name: 'Ilam', stage: 'Hailstorm', about: 'Hail falls in bursts. Get from roof to roof.', intro: 'Bring in the pickers\' baskets before the hail does its worst.',
   brief: ['Hail on the hill', 'The pickers are running for the sheds. One bad storm can strip a whole hillside of tea, so every basket that you bring in counts.'],
-  after: [['Forty baskets', 'Forty out, forty in. The pickers count them twice and then fill your doko with oranges. "Now go up," they say. "She is waiting. Mind the bamboo, though. Somebody is awake in there."']],
+  after: [['Forty baskets', 'Forty out, forty in. The pickers count them twice and then fill your doko with oranges. "Now down to the factory with it," they say. "Wet leaf does not wait until morning. After that, go up. She is waiting."']],
   people: [['picker', 4.4, 11], ['picker', 83, -3.6], ['picker', 211.6, -5]],
   look: { gloom: true },
   music: { step: .15, root: 277.18, notes: [0, , 3, 7, , 5, 3, , , 0, , , 3, , 5, 7, , , 10, , , , , , 12, , 10, 7, , 5, 7, , 3, 5, , 3, 0, , -2, 0, , , , , , , , ,] },

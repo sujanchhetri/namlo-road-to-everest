@@ -11,6 +11,7 @@ import * as E from './everest.js';
 import * as I from './ilam.js';
 import * as R from './rara.js';
 import { shed } from './extras.js';
+import * as Mill from './mill.js';
 const pad = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d');
 let level, sharp, todo = [];
 export function warm() {
@@ -18,7 +19,8 @@ export function warm() {
   if (level !== L || sharp !== k) {
     level = L; sharp = k; const own = { ...B, ...R, ...I, ...E, ...J, ...C, ...M, house: S.house, tree: S.tree, pagoda: S.pagoda }, seen = new Set(), add = (key, f) => { if (!seen.has(key)) { seen.add(key); todo.push(f); } }; todo = [];
     for (const [kind, a, g, s] of [...L.data.scenery].sort((p, q) => p[1] - q[1])) if (own[kind]) add(kind + s + (kind === 'reeds' || kind === 'bamboo' ? a : ''), () => own[kind](a * T, g * T, s));
-    for (const l of L.ledges) { const f = { undefined: S.ledge, shed, bough: B.bough, balcony: B.balcony, pine: R.bough }[l.style]; if (f) add(`${l.style}${l.w}:${l.legs}`, () => f(l)); }
+    Object.assign(own, { sacks: Mill.sacks, dryer: Mill.dryer });
+    for (const l of L.ledges) if (l.style === 'rack') add(`rack${l.w}:${l.legs}`, () => Mill.rack(l)); else { const f = { undefined: S.ledge, shed, bough: B.bough, balcony: B.balcony, pine: R.bough }[l.style]; if (f) add(`${l.style}${l.w}:${l.legs}`, () => f(l)); }
   }
   for (const end = performance.now() + 4; todo.length && performance.now() < end;) onto(pad, todo.shift());
 }

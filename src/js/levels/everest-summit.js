@@ -1,8 +1,8 @@
-// Everest, stage 3: the summit push, from the South Col in the dark to sunrise on the top. No boss: the mountain is enough. Pure data, in tiles.
+// Everest, stage 4: the summit push, from the South Summit along the last ridge to sunrise on the top. No boss: the mountain is enough. Pure data, in tiles.
 export default {
-  name: 'Everest', stage: 'Summit push', about: 'A short, hard climb through the night to the top of the world.', intro: 'The last climb, to Hajurba\'s summit.',
-  brief: ['Summit night', 'One lamp, one doko, one khada and one flag. Above you there is only the ridge, and then the sky.', ['khada', 'flag']],
-  look: { hours: [.68, 1] },
+  name: 'Everest', stage: 'Summit push', about: 'The last ridge, the Hillary Step and the top of the world.', intro: 'The last climb, to Hajurba\'s summit.',
+  brief: ['The last ridge', 'One lamp, one doko, one khada and one flag. In front of you there is only the ridge, and then the sky.', ['khada', 'flag']],
+  look: { hours: [.88, 1] },
   width: 192, water: 13.2, finish: 164.4,
   chasm: [{ from: 9, depth: -3 }, { from: 114, depth: -18 }, { from: 142, depth: -26 }],
   solids: [
@@ -25,7 +25,7 @@ export default {
   marigoldColumns: [[102.6, -24, 12]],
   pickups: [['momo', 34.6, -14.1], ['momo', 73, -17.5], ['chiya', 99, -21.7], ['momo', 127.6, -30.7]],
   tips: [
-    [0, 6, 'Two in the morning, and no wind. Now.'],
+    [0, 6, 'The South Summit is behind you. Snow falls away on both sides now, a very long way.'],
     [28, 31, 'Charge!'],
     [56, 59, 'Icicles shake before they fall.'],
     [72, 77, 'Move when the wind drops.'],
@@ -33,7 +33,7 @@ export default {
     [122, 129, 'The Hillary Step. Jump from the wall to climb.'],
     [151, 158, 'Nearly there, Hajurba. Nearly there, Pasang.'],
   ],
-  scenery: [['tent', -3, -10, 1], ['tent', 6.6, -10, .8], ['cairnTall', 34, -13.4, .7], ['tent', 95.6, -21, .8], ['cairnTall', 98.4, -21, .8], ['cairnTall', 125, -30, 1]],
+  scenery: [['cairnTall', -2, -10, .9], ['darchog', 7, -10, .9], ['cairnTall', 34, -13.4, .7], ['darchog', 95.8, -21, .8], ['cairnTall', 98.4, -21, .8], ['cairnTall', 125, -30, 1]],
   prayerFlags: [[36, -20, 54.8, -20.2, 22], [162.8, -46.4, 166.8, -48, 8], [166.8, -48, 170.6, -44.4, 12]],
   summitFlag: { x: 166.8, y: -44, khada: true },
 };

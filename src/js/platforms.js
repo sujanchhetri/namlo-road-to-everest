@@ -3,6 +3,7 @@ import { T, clamp, ease, hit } from './config.js';
 import { game } from './state.js';
 import { sfx } from './audio.js';
 import { label } from './effects.js';
+import { moveGear } from './gear.js';
 const { sin, cos, PI, abs } = Math;
 
 // The lake rises and sinks again. Four parts of a cycle: low, rising, high, sinking.
@@ -18,9 +19,10 @@ export function movePlatforms(dt) {
   if (d.flood) L.water = (d.water - (d.water - d.flood.top) * floodAt(d.flood, game.clock)) * T;
   for (const b of L.boats) { b.v = b.dir * b.s; b.x += b.v * dt; if (b.x > b.b) b.dir = -1; if (b.x < b.a) b.dir = 1; if (d.flood && !b.tuin) b.y = L.water - .9 * T; }
   for (const a of L.awnings) a.k *= 1 - 7 * dt;
-  for (const q of L.planks) if (q.t >= 0) { q.t += dt; if (q.t > .55) q.dy += (q.t - .55) * 900 * dt + 60 * dt; if (q.t > 3.2) { q.t = -1; q.dy = 0; } }
+  for (const q of L.planks) if (q.t >= 0) { q.t += dt; const h = q.hold ?? .55; if (q.t > h) q.dy += (q.t - h) * 900 * dt + 60 * dt; if (q.t > 3.2) { q.t = -1; q.dy = 0; } }
   for (const r of L.rings) if (r.kite) { const a = game.clock / r.time * PI * 2 + r.lag; r.x = r.x0 + sin(a) * r.dx; r.y = r.y0 + sin(a * 2) * r.dy; }
   for (const w of L.wheels) turn(w, dt);
+  moveGear(dt);
   for (const b of L.blocks) if (b.style === 'gate') gate(b, dt);
 }
 function gate(b, dt) {                           // shut until every animal before it is gone

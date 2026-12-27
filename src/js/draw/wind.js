@@ -2,12 +2,14 @@
 import { game } from '../state.js';
 import { x, line, ell, rnd } from './canvas.js';
 import { strength } from '../wind.js';
+import { steam } from './mill.js';
 const { sin } = Math;
 
 export function winds(see) {
   const t = game.clock;
   for (const w of game.level.winds) {
     const k = strength(w);
+    if (w.steam) { if (see(w.x, w.w)) steam(w, k); continue; }
     if (k <= 0 || !see(w.x, w.w)) continue;
     const n = Math.round(w.w * w.h / (w.up ? 2600 : 3400)), len = w.up ? w.h : w.w;
     for (let i = 0; i < n; i++) {

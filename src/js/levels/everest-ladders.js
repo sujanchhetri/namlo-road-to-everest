@@ -1,6 +1,59 @@
-// STUB: to be replaced by the real map.
+// Everest, stage 3: the broken ladders. From the South Col up the steep face to the Balcony, and along the ridge to the South Summit at first light. Pure data, in tiles.
 export default {
-  name: 'Everest', stage: 'The broken ladders', about: 'Soon.', intro: 'Soon.',
-  width: 60, water: 13.2, finish: 40, chasm: { from: -10, depth: 15 }, solids: [[-6, 70, 11]], camps: [[1.5, 11], [20, 11]],
-  foes: [], marigolds: [[5, 10.3, 4], [24, 10.3, 5]], pickups: [], tips: [], scenery: [], summitFlag: { x: 41, y: 11 },
+  name: 'Everest', stage: 'The broken ladders', about: 'A steep climb by lamplight, over what the storm has left.', intro: 'From the South Col to the South Summit, before the sun gets there.',
+  brief: ['What the storm left', '"We tied ladders over every crack, all the way to the Balcony," says the sherpa. "I counted them before the storm. I would not count on them now." He checks your knots twice. "If one moves, you move too."'],
+  after: [['The South Summit', '8,749 metres. The stars go out one after another, and a thin gold line runs along the edge of the world. In front of you there is one more ridge, one more step of rock, and nothing higher.', ['khada', 'flag']]],
+  people: [['sherpa', 5, 4]],
+  look: { hours: [.7, .9] },
+  music: { step: .165, root: 220, notes: [0, , , 7, , 3, , , 5, , , 10, , 7, , , 8, , , 12, , 7, , , 5, , 3, 2, , , , , 0, , , 7, , 3, , 12, , 10, , 7, , 5, 3, , 2, , , 5, , 7, , , 0, , , , , , , ,] },
+  width: 274, water: 13.2, finish: 252,
+  chasm: [{ from: 11, depth: 11 }, { from: 58, depth: 7 }, { from: 76, depth: -4 }, { from: 124, depth: -1 }, { from: 141, depth: -8 }, { from: 167, depth: -19 }, { from: 212, depth: -33 }],
+  solids: [
+    [-6, 18, 4, 'snow'], [16.4, 5, 4, 'ice'], [26, 6.8, 3, 'snow'], [52, 6, 0, 'rock'], [58, 5, -4.4, 'rock'], [63, 4, -8.4, 'rock'], [67, 9, -11.4, 'snow'], [94, 8, -12.4, 'snow'], [102, 22, -8, 'snow'],
+    [128, 3.6, -10.4, 'rock'], [141.6, 8.4, -16, 'rock'], [156, 11, -27, 'snow'], [193.4, 5.6, -29.4, 'rock'], [199, 4.4, -33.4, 'rock'], [203.4, 4.4, -37.4, 'rock'], [207.8, 7, -41, 'snow'], [219.6, 3, -42.6, 'ice'], [227.4, 5, -45, 'snow'], [236.4, 38, -47.4, 'snow'],
+  ],
+  blocks: [ // overhangs of ice that ladders hang from, seracs, and the crusted snow above a tunnel under the ice
+    [34, -9, 17.4, 2.6, 'roof'], [73.4, -19.8, 1.3, 8.4, 'serac'], [102, -12.4, 1.6, 1.4, 'packed'], [103.6, -12.4, 2, 1.4, 'crust'], [105.6, -25, 12, 14, 'roof'],
+    [168.6, -39, 23.4, 2.6, 'roof'], [212, -49.4, 1.3, 8.4, 'serac'],
+  ],
+  icecaves: [[102, -11, 15.6, 3]],
+  drops: [[12.2, 4, 4], [21.8, 3.6, 4], [124.2, -8.4, 3.6], [132.4, -12, 3.6], [137, -14.2, 3.6], [215.2, -41.8, 4], [223, -43.8, 4], [232.6, -46.4, 3.6]],       // ladders with one bad anchor: x, y, width
+  swings: [[38.6, -6.4, 3, 8, .42, 4.6], [46.2, -6.4, 3, 7.2, .42, 4.6, 3.14], [172.8, -36.4, 3, 8.6, .4, 4.6], [180.4, -36.4, 3, 8, .4, 4.6, 3.14], [188, -36.4, 3, 7.4, .4, 4.6]],   // x, y of the knots, width, rope, how far, seconds, lag
+  icicles: [[109, -11], [112.4, -11], [115.4, -11]],
+  rings: [[80.8, -16.4], [86.6, -16.6], [91.6, -16.4]],
+  poles: [[75.4, -11.4, 6.6], [94.6, -12.4, 6.6]],
+  ropes: [[57.6, -.6, 62.6, -5], [62.6, -5, 66.8, -9], [141.4, -14.4, 131, -11, 20], [193.8, -30.4, 199.2, -34.2, 6], [199.2, -34.2, 203.6, -38.2, 6], [203.6, -38.2, 208.4, -42, 6], [231.6, -46, 237, -48.4, 14]],
+  winds: [[58.6, -14, 8, 9.6, 'west', 2, 2], [150.4, -36, 4.4, 24, 'up'], [193.6, -46, 13.4, 15, 'west', 1.8, 2.2], [215, -50, 12, 10, 'west', 1.6, 2.6]],
+  camps: [[1.5, 4], [27.2, 3], [53.4, 0], [68.2, -11.4], [95.4, -12.4], [119.4, -8], [143, -16], [157.4, -27], [194.6, -29.4], [209, -41], [238, -47.4]],
+  foes: [],
+  marigolds: [
+    [4.4, 3.3, 4], [12.8, 3.2, 4], [17.2, 3.3, 4], [22.4, 2.8, 4], [28.8, 2.3, 4], [37.4, .4, 3], [45, -.4, 3], [40.8, -1.4, 4, .8], [54.6, -.7, 3], [59, -5.1, 4], [64, -9.1, 3], [69.8, -12.1, 3], [78.8, -14.4, 5, -1], [84.6, -14.6, 5, -1], [89.8, -14.4, 4, -1],
+    [97.4, -13.1, 4], [106.4, -8.7, 11], [120.6, -8.7, 3], [124.8, -9.2, 3], [128.6, -11.1, 3], [132.8, -12.8, 3], [137.4, -15, 3], [144.4, -16.7, 4], [159, -27.7, 7], [171.8, -29, 3], [179.4, -29.6, 3], [187, -30.2, 3], [195.8, -30.1, 3], [199.8, -34.1, 3], [204.2, -38.1, 3],
+    [208.6, -41.7, 3], [216, -42.6, 3], [220, -43.3, 2], [223.6, -44.6, 3], [228.2, -45.7, 3], [239.4, -48.1, 3], [243, -48.1, 7],
+  ],
+  marigoldColumns: [[152.5, -17, 9]],
+  pickups: [['momo', 31.4, 2.3], ['chiya', 56.6, -.7], ['momo', 71.6, -12.1], ['momo', 100.6, -13.1], ['momo', 122.6, -8.7], ['momo', 148.6, -16.7], ['momo', 165.4, -27.7], ['chiya', 197.6, -30.1], ['momo', 210.4, -41.7], ['momo', 230.6, -45.7], ['momo', 241.4, -48.1]],
+  tips: [
+    [0, 6, 'Two in the morning. One lamp, one rope, and no wind yet.'],
+    [10, 13, 'The far end of this ladder is hardly tied. Cross without stopping.'],
+    [27, 34, 'These ladders hang from the ice and swing. Wait for one to come to you, then ride it.'],
+    [54, 58, 'Gusts! Climb while the wind drops, and hold the wall while it blows.'],
+    [71, 73.4, 'A wall of ice. Charge!'],
+    [75, 80, 'Fixed ropes over the gap. Hook on.'],
+    [100, 105.6, 'The ice here is too smooth to climb, but the snow sounds hollow. Jump, then {dive}!'],
+    [105.6, 110, 'Icicles shake before they fall.'],
+    [122, 126, 'Three loose ladders. Keep going up and do not look down.'],
+    [147, 151, 'The wind comes straight up the face. Ride it.'],
+    [156, 163, 'The Balcony, about 8,400 metres. Everybody stops here, changes oxygen and has a drink. So can you.'],
+    [167, 172, 'Three more ladders, with a great deal of nothing under them.'],
+    [195, 199, 'Steep slabs in the wind. Short steps, from one shelter to the next.'],
+    [213.4, 219, 'The last ladders. Go when the gust ends.'],
+    [237, 246, 'Look behind you. There is a line of light.'],
+  ],
+  scenery: [ // kind, x, ground, scale
+    ['tent', -3.4, 4, 1], ['tent', 8.4, 4, .85], ['darchog', 10.6, 4, .9], ['cairnTall', 30.4, 3, .7], ['cairnTall', 72, -11.4, .7], ['cairnTall', 99.4, -12.4, .6], ['cairnTall', 146.6, -16, .7],
+    ['tent', 161.4, -27, .7], ['cairnTall', 164, -27, .9], ['cairnTall', 230, -45, .5], ['cairnTall', 241.4, -47.4, .8], ['darchog', 247, -47.4, 1], ['cairnTall', 258, -47.4, 1],
+  ],
+  prayerFlags: [[75.4, -18, 94.6, -19, 22], [247.4, -51, 253, -50, 12]],
+  summitFlag: { x: 253, y: -47.4 },
 };

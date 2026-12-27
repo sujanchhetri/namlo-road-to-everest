@@ -7,6 +7,7 @@ import { sfx } from './audio.js';
 import { count } from './badges.js';
 import { hurt } from './player.js';
 import { rules } from './difficulty.js';
+import { nap } from './gear.js';
 const { abs, sign, sin } = Math;
 
 const brains = {
@@ -88,7 +89,7 @@ Object.assign(brains, {
   bat: (f, p, dt) => brains.pigeon(f, p, dt),
   haans: (f, p, dt) => brains.pigeon(f, p, dt),
   kasturi: (f, p, dt) => brains.naur(f, p, dt),
-  bhalu: (f, p, dt) => charger(f, p, dt, 255, .75),
+  bhalu: (f, p, dt) => nap(f, p) || charger(f, p, dt, 255, .75),
   bagh(f, p, dt) {                                // tiger: two eyes in the grass, then one long pounce, then a rest
     f.home ??= f.y;
     const dx = p.x + 11 - f.x - f.w / 2;

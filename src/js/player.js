@@ -154,6 +154,7 @@ function collide(p, mv, dt) {
     if (s.awning) { p.y = y - p.h; p.vy = -M.bounce; p.leap = 1; p.dive = 0; p.cut = p.coy = 0; p.hook = p.last = null; p.a.sq = -.3; s.k = 1; sfx('bounce'); continue; }
     land(y);
     if (s.boat || s.belt) p.ride = s;
+    if (s.gear) p.ride = s;
     if (s.plank && s.t < 0) s.t = 0;
   }
   p.x = clamp(p.x, -4 * T, game.level.width - p.w);
