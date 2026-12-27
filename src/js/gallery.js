@@ -47,7 +47,10 @@ export const PLACES = {
     { id: 'lumbini', name: 'Lumbini', text: 'The birthplace of the Buddha, on the plains of southern Nepal.' },
   ],
   janakpur: [
-    { id: 'janaki', name: 'Janaki Mandir', text: 'The great white temple in the middle of Janakpur.' },
+    { id: 'janakpur-ponds', camp: 1, name: 'The city of ponds', text: 'Janakpur has more than seventy old ponds, with steps down to the water. Pilgrims come to bathe in the most sacred ones, Ganga Sagar and Dhanush Sagar.' },
+    { id: 'janakpur-railway', camp: 5, name: 'The Janakpur railway', text: 'Small narrow-gauge trains ran here from 1937 until 2014. Then the line to Jaynagar in India was rebuilt wider, and passengers have been riding on it again since 2022.' },
+    { id: 'mithila', name: 'Mithila painting', text: 'For generations the women of Mithila have painted the mud walls of their homes for weddings and festivals, and mothers teach their daughters. Fish, peacocks and elephants bring good fortune.' },
+    { id: 'janaki', name: 'Janaki Mandir', text: 'A queen of Tikamgarh in India had this white temple built, and it was finished in 1910. It has three storeys and sixty rooms. Each year, in November or December, the wedding festival of Vivah Panchami fills the city.' },
   ],
   everest: [
     { id: 'base-camp', camp: 3, name: 'Everest Base Camp', text: 'A village of tents on the Khumbu Glacier, about 5,364 metres up. It is put up every spring and taken away again.' },

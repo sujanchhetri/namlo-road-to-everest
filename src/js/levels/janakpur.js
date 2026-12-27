@@ -18,7 +18,7 @@ export default {
     [255.4, 12, 5, 'ghat'], [275, 53, 11],
   ],
   blocks: [[74.4, 7.8, 1.6, 3.2, 'matka'], [156.2, 2.6, 1.6, 2.8, 'crate']],
-  secret: { areas: [[182.6, -6.8, 4, 3.2]] },                      // too high for two jumps
+  secret: { areas: [[182.6, -6.8, 4, 2.4]] },                      // too high for two jumps
   ledges: [ // 'ghar' is the roof of a painted house, 'dabba' of a railway carriage
     [57, 7.8, 4.4, 3.2, 'ghar'], [63, 7, 4.4, 4, 'ghar'], [69, 7.8, 4, 3.2, 'ghar'],
     [125.6, 8.4, 3, 0, 'bough'], [130.4, 6, 3, 0, 'bough'], [126, 3.6, 3, 0, 'bough'], [131.6, 2.4, 3, 0, 'bough'],
@@ -36,7 +36,7 @@ export default {
     { kind: 'boka', x: 13, a: 9, b: 17, y: 11 }, { kind: 'hans', x: 60, a: 55.4, b: 66, y: 11 }, { kind: 'mayur', x: 71, a: 67, b: 74, y: 11 }, { kind: 'pigeon', x: 66, a: 61, b: 69, y: 4.6 },
     { kind: 'pigeon', x: 102, a: 99, b: 108, y: 7.6 }, { kind: 'boka', x: 131, a: 128, b: 136, y: 11 }, { kind: 'monkey', x: 132.6, a: 131.6, b: 134.4, y: 2.4, throws: true },
     { kind: 'boka', x: 150, a: 147, b: 154, y: 2.6 }, { kind: 'mayur', x: 151, a: 145, b: 155.6, y: 5.4 }, { kind: 'monkey', x: 178, a: 175, b: 181.4, y: 2.6 }, { kind: 'hans', x: 180, a: 176, b: 190.6, y: 5.4 },
-    { kind: 'boka', x: 242, a: 237.6, b: 249, y: 11 }, { kind: 'pigeon', x: 243, a: 241, b: 248, y: 2.4 }, { kind: 'mayur', x: 263, a: 260.6, b: 267, y: 5 },
+    { kind: 'boka', x: 242, a: 237.6, b: 249, y: 11 }, { kind: 'pigeon', x: 243, a: 241, b: 248, y: 2.4 }, { kind: 'mayur', x: 264, a: 261.4, b: 267, y: 5 },
     { kind: 'hans', x: 285, a: 281, b: 291, y: 11 }, { kind: 'mayur', x: 294, a: 291.4, b: 298, y: 11 },
   ],
   marigolds: [
