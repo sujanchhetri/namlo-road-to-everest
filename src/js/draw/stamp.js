@@ -17,7 +17,7 @@ function grain(c) {                              // specks that keep a flat colo
 // The picture for a key. box: [left, top, width, height] around the origin, in the sprite's own units. o.shade: how strong the light and dark sides are, o.grain: 0 for none.
 export function sprite(key, box, paint, s = 1, { shade = .3, grain: rough = 1, side = sunny() } = {}) {
   const base = view.dpr * view.K; if (base !== sharp) { shelf.clear(); used = 0; sharp = base; }
-  const name = `${key}|${s}|${side}`; let p = shelf.get(name);
+  const name = `${key}|${s}|${side}|${game.level?.data.look.backdrop}`; let p = shelf.get(name);
   if (p) { shelf.delete(name); shelf.set(name, p); return p; }                   // the ones used last stay longest
   const [l, t, w, h] = box, k = min(base * s, sqrt(BIG / (w * h))), ox = floor(l * k), oy = floor(t * k), c = canvas(max(1, ceil((l + w) * k) - ox), max(1, ceil((t + h) * k) - oy)), g = c.getContext('2d');
   g.setTransform(k, 0, 0, k, -ox, -oy); onto(g, paint);
@@ -44,7 +44,8 @@ export function strip(p, w, l, r, y) {
 }
 // A pattern that repeats both ways, held in place in the world.
 const walls = new Map(); let fine = 0;
-export function wall(key, w, h, paint, rough = 1) {
+export function wall(name, w, h, paint, rough = 1) {
+  const key = `${name}|${game.level?.data.look.backdrop}`;                       // two worlds may use the same name
   const z = min(view.dpr * view.K, 2); if (z !== fine) { walls.clear(); fine = z; }      // the screen's own pixels, which fill fastest, unless they are very small
   if (!walls.has(key)) {
     const c = canvas(round(w * z), round(h * z)), g = c.getContext('2d'); g.scale(c.width / w, c.height / h); onto(g, paint); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = rough; if (rough) { g.fillStyle = grain(g); g.fillRect(0, 0, c.width, c.height); }

@@ -11,6 +11,7 @@ import { chituwa, mark } from './bosses/chituwa.js';
 import { habre } from './bosses/habre.js';
 import { danphe, shadow } from './bosses/danphe.js';
 import { saras, spot, mud } from './bosses/saras.js';
+import { hatti, pools } from './bosses/hatti.js';
 const { sin, abs } = Math;
 const figures = { bandar, gaida, lakhey, chituwa, habre, danphe };
 
@@ -22,6 +23,7 @@ const about = b => ({ bandar: b.s === 'crouch' || (b.s === 'throw' && b.shots > 
   saras: ['crouch', 'fan', 'draw', 'pose'].includes(b.s) })[b.kind];
 const OVER = { bandar: [6, 84], gaida: [58, 92], lakhey: [4, 94], chituwa: [46, 62], habre: [6, 88], danphe: [26, 112] };
 OVER.saras = [36, 196];
+figures.hatti = hatti; ROOM.hatti = [128, 156, 20]; OVER.hatti = [44, 112];
 function warn(b) {
   const [q, h] = OVER[b.kind], a = b.x + b.w / 2 + b.d * (b.kind === 'habre' && b.s === 'perch' ? 27 : q), y = b.y + b.h - (b.kind === 'habre' && b.s === 'perch' ? 66 : b.s === 'rear' ? 112 : h), k = calm ? 1 : 1 + sin(game.clock * 20) * .18;
   for (const [c, w] of [['#4a1024', 6.4], ['#ffd23e', 3.4]]) { x.strokeStyle = c; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); for (const [u, l] of [[-.95, 7], [-.32, 9], [.32, 9], [.95, 7]]) { const n = Math.cos(u); x.moveTo(a + sin(u) * 19, y + 12 - n * 19); x.lineTo(a + sin(u) * (19 + l * k), y + 12 - n * (19 + l * k)); } x.stroke(); }
@@ -48,6 +50,7 @@ export function boss(see) {
   for (const g of [b.lo - 10, b.hi + 10]) if (see(g)) gate(g, b.ground);
   if (!b.on || !see(b.x, b.w)) return;
   for (const w of b.waves) wave(w);
+  if (b.pools) pools(b);
   if (b.mask) loose(b);
   if (b.kind === 'chituwa') mark(b); else if (b.kind === 'danphe') shadow(b);
   if (b.kind === 'saras') { spot(b); mud(b); }
@@ -62,4 +65,5 @@ export function boss(see) {
   figures[b.kind](b); x.restore();
   });
   if (about(b) && !b.beaten && !b.hidden) warn(b);
+  if (b.tell && !b.beaten) warn(b);
 }

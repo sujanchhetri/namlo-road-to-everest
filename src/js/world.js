@@ -8,6 +8,7 @@ import { growIcicles, setSlide } from './hazards.js';
 import { logs } from './drift.js';
 import { makeGear, makeDrops } from './gear.js';
 import { growRides, growLamps, restPlain } from './plain.js';
+import { makeRides } from './rides.js';
 const many = v => (v === undefined ? [] : [].concat(v));          // one, several or none
 
 const FOE_SIZE = { monkey: { w: 28, h: 30 }, buffalo: { w: 62, h: 40 }, boar: { w: 46, h: 30 }, croc: { w: 34, h: 66 }, pigeon: { w: 28, h: 22 }, tempo: { w: 72, h: 50 },
@@ -21,6 +22,7 @@ const SLICK = ['garden', 'cave', 'ice', 'serac', 'roof', 'moss', 'door', 'gate',
 SMASH.push('rubble'); CRUST.push('clay'); SLICK.push('ruin', 'lampdoor');
 const BOSS_SIZE = { bandar: { w: 64, h: 62 }, gaida: { w: 108, h: 68 }, lakhey: { w: 58, h: 70 }, chituwa: { w: 88, h: 46 }, habre: { w: 60, h: 46 }, danphe: { w: 88, h: 62 } };
 Object.assign(BOSS_SIZE, { saras: { w: 78, h: 92 } });
+Object.assign(FOE_SIZE, { mayur: { w: 38, h: 40 }, hans: { w: 36, h: 32 }, boka: { w: 42, h: 32 }, rohu: { w: 40, h: 52 } }); BOSS_SIZE.hatti = { w: 112, h: 84 }; SMASH.push('matka');   // Janakpur
 
 // Every part of a level below solids and camps is optional.
 export function loadLevel(d) {
@@ -49,6 +51,7 @@ export function loadLevel(d) {
   L.rides = growRides(d); L.lamps = growLamps(d);
   L.oneWay = [...L.ledges, ...L.awnings, ...L.boats, ...L.belts, ...L.planks, ...L.rides];
   L.oneWay.push(...L.gear);
+  L.fair = makeRides(d); L.oneWay.push(...L.fair);
   game.level = L;
 }
 export const bridgeY = (b, i) => b.y * T + Math.sin((i / b.planks) * Math.PI) * (b.flat ? 0 : 22);

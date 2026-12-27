@@ -9,6 +9,7 @@ import { hurt } from './player.js';
 import { plain } from './plain-foes.js';
 import { rules } from './difficulty.js';
 import { nap } from './gear.js';
+import { janakpur, stubborn } from './foes-janakpur.js';
 const { abs, sign, sin } = Math;
 
 const brains = {
@@ -125,6 +126,7 @@ Object.assign(brains, {
 });
 const TOUGH = ['buffalo', 'tempo', 'kukur', 'yak', 'bagh', 'bhalu'];               // stunned by a stomp, never knocked out
 Object.assign(brains, plain); TOUGH.push('nilgai');
+Object.assign(brains, janakpur); TOUGH.push(...stubborn);
 function charger(f, p, dt, speed, warn) {          // grazes, warns, then charges along its patch
   const mid = f.w / 2, near = abs(p.x - f.x - mid) < 230 && abs(p.y + p.h - f.y - f.h) < 90;
   if (f.s === 'graze' && near && f.t < 0) { f.s = 'warn'; f.t = warn; f.d = sign(p.x + 11 - f.x - mid) || 1; }
@@ -176,7 +178,7 @@ export function updateFoes(dt) {
   for (const f of game.fruit) {
     f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 900 * dt;
     if (hit(p, f)) { f.dead = 1; hurt(0, sign(f.vx)); }
-    if (game.level.solids.some(s => hit(f, s))) { f.dead = 1; burst(f.x, f.y, f.feather ? '#2fb0a0' : '#9cc04a', 6, 90); }
+    if (game.level.solids.some(s => hit(f, s))) { f.dead = 1; burst(f.x, f.y, f.paint ?? (f.feather ? '#2fb0a0' : '#9cc04a'), 6, 90); }
   }
   game.fruit = game.fruit.filter(f => !f.dead && f.y < game.level.water);
   updateRocks(p, dt);
