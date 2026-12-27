@@ -117,7 +117,7 @@ export const falls = (a, b) => at(a, b, 1, () => { // white water pouring into a
   for (let i = 0; i < 26; i++) { const d = i % 2 ? 1 : -1, y = -14 - i * 12, w = 24 + rnd(i) * 26, q = d * (66 + rnd(i + 3) * 40); poly(['#8f747a', '#6d565f', '#a88c88'][i % 3], q - w / 2, y, q - w * .3, y - 14, q + w * .34, y - 17, q + w / 2, y - 3, q + w * .2, y + 7); line('#2a1c2888', 1.8, q - w / 2, y, q + w * .2, y + 7, q + w / 2, y - 3); line('#f0d8cc50', 1.2, q - w * .3, y - 14, q + w * .34, y - 17); }
   for (const q of [-58, 48]) rect(grad(q, 0, q + 12, 0, '#1c0f1c00', '#1c0f1c90', '#1c0f1c00'), q, -h, 12, h);
   for (let i = 0; i < 10; i++) { const q = -122 + i * 27, y = -h + 28 - sin((i + .6) / 10 * Math.PI) * 46, c = crown('fall' + i % 3, [[-10, 0, 20, 12], [10, -2, 20, 12], [0, -8, 18, 10]], ['#1c4a3c', '#3a7a4a', '#9cc458']); x.drawImage(c, q + c.ox, y + c.oy, c.w, c.h); }
-  x.fillStyle = grad(-56, 0, 58, 0, '#8fc6d6', '#e6f8fa', '#b4e0e8'); x.beginPath(); x.moveTo(-56, 0); x.lineTo(-44, -h); x.lineTo(42, -h); x.lineTo(58, 0); x.fill(); }); x.globalAlpha = .75;
+  x.fillStyle = grad(-56, 0, 58, 0, '#8fc6d6', '#e6f8fa', '#b4e0e8'); x.beginPath(); x.moveTo(-56, 0); x.lineTo(-44, -h); x.lineTo(42, -h); x.lineTo(58, 0); x.fill(); }, { grain: .3 }); x.globalAlpha = .75;
   for (let i = 0; i < 26; i++) { const q = -44 + rnd(i) * 88, u = (t * (1.1 + rnd(i + 5) * .5) + rnd(i + 9)) % 1, y = -h + u * h; line(i % 3 ? '#ffffff' : '#8fc6d6', 3 + rnd(i) * 3, q, y, q * 1.1, Math.min(-2, y + 46)); }
   for (let i = 0; i < 9; i++) { x.globalAlpha = .5; mist(-70 + i * 18, -4 + sin(t * 5 + i) * 4, 30); } x.globalAlpha = 1;
 });

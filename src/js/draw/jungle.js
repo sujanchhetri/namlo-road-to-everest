@@ -38,9 +38,9 @@ export const sal = (a, b, s = 1) => at(a, b, s, () => {
   stamp('salwood', 0, 0, 1, [-24, -112, 50, 114], () => { trunk(104, 6); line('#4f372c', 5, 0, -70, -20, -100); line('#6b4c3c', 5, 1, -78, 22, -106); line('#a07a62', 1.2, 3, -81, 22, -108); }, { shade: .12 });
   leaves(x, crown('sal', [[-26, -100, 28, 18], [28, -106, 30, 19], [0, -128, 37, 26], [-14, -142, 22, 14], [20, -120, 20, 14]], ['#12352a', '#33693f', '#9dbb50']), sin(game.clock * .8 + a) * .016);
 });
-export const reeds = (a, b, s = 1) => {           // elephant grass, in three clumps that lean one after another
-  const n = Math.floor(rnd(a) * 3); for (let k = 0; k < 3; k++) sway(`reeds${n}${k}`, a, b, s, [-52, -94, 104, 96], () => {
-    for (let i = k; i < 16; i += 3) { const q = -36 + i * 4.8, h = 42 + rnd(n * 40 + i) * 34, w = (i - 7.5) * 1.5; x.lineCap = 'round'; x.strokeStyle = ['#5f7a2c', '#7f9a3c', '#b0b856'][(i + k) % 3]; x.lineWidth = 2.6; x.beginPath(); x.moveTo(q, 1); x.quadraticCurveTo(q, -h * .6, q + w, -h); x.moveTo(q, -h * .2); x.quadraticCurveTo(q + 7, -h * .6, q + 14, -h * .5); x.stroke(); if (i % 2) { ell('#a8925c', q + w + .8, -h - 4, 3, 8.4, w * .04); ell('#f3e6bc', q + w, -h - 5, 2.2, 8, w * .04); } }
+export const reeds = (a, b, s = 1) => {           // elephant grass, in two clumps that lean one after another
+  const n = Math.floor(rnd(a) * 3); for (let k = 0; k < 2; k++) sway(`reeds${n}${k}`, a, b, s, [-50, -88, 102, 90], () => {
+    for (let i = k; i < 16; i += 2) { const q = -36 + i * 4.8, h = 42 + rnd(n * 40 + i) * 34, w = (i - 7.5) * 1.5; x.lineCap = 'round'; x.strokeStyle = ['#5f7a2c', '#7f9a3c', '#b0b856'][(i + k) % 3]; x.lineWidth = 2.6; x.beginPath(); x.moveTo(q, 1); x.quadraticCurveTo(q, -h * .6, q + w, -h); x.moveTo(q, -h * .2); x.quadraticCurveTo(q + 7, -h * .6, q + 14, -h * .5); x.stroke(); if (i % 4 < 2) { ell('#a8925c', q + w + .8, -h - 4, 3, 8.4, w * .04); ell('#f3e6bc', q + w, -h - 5, 2.2, 8, w * .04); } }
   }, sin(game.clock * 1.4 + a + k * .7) * .06, { shade: .14, grain: 0 });
 };
 export const machan = (a, b, s = 1) => stamp('machan', a, b, s, [-76, -238, 152, 240], () => { // the forest watchtower, lashed together out of sal poles and bamboo
@@ -70,9 +70,9 @@ export function elephant(b, bob) {               // wild elephant wading; her ba
   const leg = (c, q, p) => { const s = sin(step + p) * 7; line(c, 20, q, 40, q + s, w0 + 14 - y); };
   leg(D, -38, 0); leg(D, 40, PI);
   line(D, 3.4, -64, 20, -74, 42 + sin(t * 2) * 5); ell(D, -74, 46 + sin(t * 2) * 5, 3.4, 6);
-  rr(G, -66, 0, 132, 66, 30); ell(L, -4, 9, 52, 7);
+  rr(grad(0, 0, 0, 66, '#c4bec8', '#8a8590', '#544f60'), -66, 0, 132, 66, 30); for (let i = 0; i < 9; i++) line('#544f6055', 1, -44 + i * 11, 16 + i % 3 * 9, -40 + i * 11, 26 + i % 3 * 9);
   leg(G, -46, PI); leg(G, 32, 0);
-  ell(G, 74, 20, 27, 25); ell(L, 78, 8, 15, 8);
+  ell(grad(0, -5, 0, 45, '#b8b2bd', '#8a8590', '#6d6875'), 74, 20, 27, 25); ell(L, 78, 8, 15, 8);
   const tr = sin(t * 1.6) * 8; x.strokeStyle = G; x.lineCap = 'round'; x.lineWidth = 14; x.beginPath(); x.moveTo(94, 28); x.quadraticCurveTo(114, 46, 104 + tr * .5, 62); x.stroke(); x.lineWidth = 9; x.beginPath(); x.moveTo(105 + tr * .5, 58); x.quadraticCurveTo(104, 76, 116 + tr, 74); x.stroke();
   const ear = sin(t * 2.4) * 4; ell(D, 56 - ear * .4, 24, 17 + ear, 23, .15); ell('#b08f98', 57 - ear * .4, 26, 11 + ear, 16, .15);
   ell('#fff', 86, 15, 3.2); ell('#1a0d14', 87, 15.4, 1.8); line(D, 2, 82, 10.4, 90, 11);

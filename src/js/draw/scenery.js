@@ -11,6 +11,7 @@ import { earth, crown, leaves } from './nature.js';
 import { paving } from './city.js';
 import { little } from './little.js';
 import { strata } from './mustang.js';
+import { warm } from './warm.js';
 const { sin, abs } = Math;
 
 const SNOWY = c => parseInt(c.slice(1, 3), 16) > 0xe8;           // white grass is snow
@@ -39,7 +40,7 @@ const edge = (look, side, lit) => sprite(`edge${look.ground}${look.grass[0]}${si
   const [, a, b, c, d] = look.ground, [g1, g2] = look.grass, snow = SNOWY(g2); x.scale(side, 1); if (side < 0) x.translate(-17, 0);       // drawn for a left side, turned for a right one
   x.save(); x.beginPath(); x.rect(0, 0, 24, EDGE + 1); x.clip(); rect(lit ? grad(0, 0, 22, 0, '#ffe8c08c', '#ffe8c038', '#ffe8c000') : grad(0, 0, 22, 0, '#140a1ab0', '#140a1a50', '#140a1a00'), 0, 0, 22, EDGE + 1); x.restore();
   const bite = (y, h, o, c) => { x.fillStyle = c; x.beginPath(); x.moveTo(7, y); x.lineTo(1, y); x.quadraticCurveTo(-o, y + h * .15, -o, y + h * .5); x.quadraticCurveTo(-o * .8, y + h, 1, y + h); x.lineTo(6, y + h * .9); x.fill(); };
-  if (!look.paved) for (let i = 0; i < 6; i++) { const y = 6 + i * 40 + rnd(i) * 14, h = 9 + rnd(i + 4) * 15, o = 1.4 + rnd(i + 2) * 1.8, k = [a, b, c, d][i % 4]; bite(y + 1.6, h, o + .4, '#140a1a80'); bite(y, h - 1, o, k); bite(y + .6, h * .34, o * .8, lit ? '#fff0d050' : '#fff0d022'); }   // rough rock standing out a little
+  if (!look.paved && !look.strata) for (let i = 0; i < 6; i++) { const y = 6 + i * 40 + rnd(i) * 14, h = 9 + rnd(i + 4) * 15, o = 1 + rnd(i + 2) * 1.4, k = [a, d][i % 2]; bite(y + 1.6, h, o + .4, '#140a1a80'); bite(y, h - 1, o, k); bite(y, h, o + .2, '#140a1a48'); if (lit) bite(y + .6, h * .34, o * .8, '#fff0d048'); }   // rough rock standing out a little
   x.lineCap = 'round'; if (!look.strata && !look.paved) for (let i = 0; i < 4; i++) { const y = 24 + i * 58 + rnd(i + 8) * 20; for (const [c, w] of [['#2a1820', 2.4], ['#7a5640', 1.1]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.moveTo(12, y - 3); x.quadraticCurveTo(-1, y, 0, y + 10); x.quadraticCurveTo(0, y + 18, 3, y + 24 + rnd(i) * 8); x.stroke(); } }
   if (!look.strata && !look.paved) for (let i = 0; i < 4; i++) { const y = 8 + i * 62 + rnd(i + 20) * 24; if (snow) { ell('#dfeaf4', 1.4, y, 4.4, 2.2); continue; } for (let k = 0; k < 6; k++) { x.strokeStyle = k % 2 ? g1 : g2; x.lineWidth = 1.5; x.beginPath(); x.moveTo(4 - k * .5, y); x.quadraticCurveTo(-1 - k * .3, y + 2, -1.6 + k * .5, y + 7 + rnd(i * 7 + k) * 6); x.stroke(); } }
 }, 1, { shade: 0, side: 1 });
@@ -51,7 +52,7 @@ function sides(s, b) {
     for (let y = from; y < to; y += EDGE) { const h = Math.min(EDGE, to - y); if (y + h > cam.y) x.drawImage(p.c, 0, 0, p.c.width, h * p.k, q + p.ox / p.k, y, p.c.width / p.k, h); }
   }
 }
-const sink = (s, b) => { const g = x.createLinearGradient(0, s.y, 0, s.y + 340); g.addColorStop(0, '#140a1a00'); g.addColorStop(1, '#140a1aa8'); x.fillStyle = g; x.fillRect(s.x, s.y, s.w, b - s.y); };
+const sink = (s, b) => { const t = s.y + 60; if (b <= t) return; x.fillStyle = grad(0, t, 0, s.y + 340, '#140a1a00', '#140a1aa8'); x.fillRect(s.x, t, s.w, b - t); };   // darker further down
 const brickwork = ([mortar, ...tone]) => wall('brick' + mortar, 312, 208, () => {     // thin Newar bricks, no two quite alike
   rect(mortar, 0, 0, 312, 208);
   for (let r = 0; r < 16; r++) for (let i = -1; i < 12; i++) for (const o of i < 0 ? [0, 312] : [0]) { const q = i * 26 + r % 2 * 13 + o, n = rnd((i < 0 ? 11 : i) * 7 + r * 13), w = 24.4 - n, y = r * 13; if (q < -13 && !o && !(r % 2)) continue;
@@ -216,6 +217,7 @@ function mast(a, foot, top, thick, tall) {       // the poles that hold cables, 
   });
 }
 export function lake(){
+  warm();
   const {W,H}=view,{cam,clock:t}=game,y0=game.level.water;if(cam.y+H<=y0)return;
   const g=x.createLinearGradient(0,y0,0,y0+150);const [c0,c1,c2,w1,w2,glint]=game.level.data.look.water;g.addColorStop(0,c0);g.addColorStop(.25,c1);g.addColorStop(1,c2);
   const wave=(c,dy,a,k,s)=>{x.fillStyle=c;x.beginPath();x.moveTo(cam.x,cam.y+H);for(let i=0;i<=W+10;i+=10){const w=cam.x+i;x.lineTo(w,y0+dy+sin(w/k+t*s)*a)}x.lineTo(cam.x+W+10,cam.y+H);x.fill()};

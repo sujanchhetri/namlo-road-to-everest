@@ -35,7 +35,8 @@ export function building(s) {                    // a Newar house: brick, carved
   const base = (game.level.data.look.base ?? 11) * T, { x: a, y: b, w } = s, h = base - b + 4, { cam } = game;
   const l = Math.max(a, cam.x - 10), r = Math.min(a + w, cam.x + view.W + 10), up = cam.y - 60, low = Math.min(b + h, cam.y + view.H + 10); if (r <= l || low <= b) return;
   x.fillStyle = brick(); x.fillRect(l, b, r - l, low - b);
-  x.fillStyle = grad(a, 0, a + w, 0, '#1c0a2a90', '#1c0a2a20', '#ffd8a81c'); x.fillRect(l, b, r - l, low - b);                      // moonlight comes from the right
+  const side = Math.min(70, w / 3); if (l < a + side) { x.fillStyle = grad(a, 0, a + side, 0, '#1c0a2a90', '#1c0a2a00'); x.fillRect(l, b, a + side - l, low - b); }   // moonlight comes from the right
+  if (r > a + w - 30) { x.fillStyle = grad(a + w - 30, 0, a + w, 0, '#ffd8a800', '#ffd8a830'); x.fillRect(a + w - 30, b, r - a - w + 30, low - b); }
   for (const q of [a, a + w - 7]) if (q > l - 8 && q < r) { x.fillStyle = q === a ? '#5a2424' : '#c4745a'; x.fillRect(q, b, 7, low - b); x.fillStyle = '#2a101c60'; x.beginPath(); for (let y = b + 34; y < low; y += 12) x.rect(q, y, 7, 1.4); x.fill(); }
   const n = Math.max(2, Math.floor(w / 72)), gap = w / n;
   for (let y = b + 40, f = 0; y < base - 50; y += 66, f++) if (y > up && y < low) { if (f) { rect('#4a2422', l, y - 17, r - l, 3.4); rect('#d98a6440', l, y - 18, r - l, 1.2); } for (let i = 0; i < n; i++) { const q = a + gap * (i + .5); if (q > l - 40 && q < r + 40) window(q, y, (i + f + Math.round(a)) % 3 !== 0, f === 0); } }
