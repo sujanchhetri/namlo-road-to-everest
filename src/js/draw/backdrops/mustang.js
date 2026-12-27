@@ -2,44 +2,38 @@
 import { clamp } from '../../config.js';
 import { game } from '../../state.js';
 import { x, view, poly, rect, ell, rr, line, rnd } from '../canvas.js';
-import { range, tile, sun, clouds } from '../nature.js';
-const { sin, cos, floor } = Math;
+import { at, range, tile, sun, clouds } from '../nature.js';
+import { hills, cliffs } from '../land.js';
+const { sin, cos } = Math;
 const NOON = ['#ffffff', '#a9c0de', '#a89a92', '#55617f', '#c9d6da'];
 
-// One row of eroded cliffs, the same at the same place every time.
-function cliffs(o, y, gap, size, [base, band, shade, lip], caves) {
-  const { W, H } = view;
-  rect(base, 0, y - 2, W, H - y + 2);
-  for (let i = floor(o / gap) - 1; i < (o + W) / gap + 1; i++) {
-    const s = i * gap - o, w = gap * 1.08, h = size * (.55 + rnd(i + 3) * .75), l = s + w * .1, r = s + w * (.78 + rnd(i) * .1), t = y - h;
-    poly(base, s - w * .06, y, l, t + h * .1, l + w * .1, t, r - w * .06, t + h * .04, r, t + h * .16, s + w * 1.06, y);
-    poly(lip, l, t + h * .1, l + w * .1, t, r - w * .06, t + h * .04, r, t + h * .16, r - w * .1, t + h * .15, l + w * .12, t + h * .13);
-    poly(band, l - w * .04, t + h * .42, r + w * .06, t + h * .46, r + w * .1, t + h * .6, l - w * .08, t + h * .56);
-    for (let k = 0; k < 7; k++) { const q = l + (r - l) * (k + .5) / 7, z = t + h * (.16 + rnd(i * 7 + k) * .14); poly(shade, q - 2, z, q + 2, z, q + 6 + k - 3, y, q - 5 + k - 3, y); }
-    if (caves) for (let k = 0; k < 6; k++) if (rnd(i * 5 + k) > .25) rr('#5a2c2c', l + w * .09 + k * (r - l - w * .16) / 6, t + h * (k % 2 ? .24 : .32), 6, 9, 3);
+function caves(tops) {                           // sky caves, cut in rows high on the cliff
+  for (let i = 0; i < 16; i++) {
+    const a = 30 + i * 76 + rnd(i) * 30, y = Math.max(tops[a | 0], tops[a + 40 | 0]) + 16 + rnd(i + 4) * 12; if (y > 100) continue;
+    for (let k = 0; k < 7; k++) if (rnd(i * 5 + k) > .3) { const q = a + (k % 4) * 11 + rnd(k + i) * 4, b = y + (k > 3 ? 13 : 0) + rnd(k * 3 + i) * 3; rr('#7a4238', q, b, 5, 7, 2.4); rr('#5a2f30', q + 1, b + 1.4, 4, 5.6, 2); }
   }
 }
-function fields(o, y) {                          // buckwheat, barley and a white village
-  const { W, H } = view, f = v => y - sin(v / 120) * 9 - sin(v / 47) * 3;
-  x.fillStyle = '#b98a58'; x.beginPath(); x.moveTo(0, H); for (let i = 0; i <= W + 12; i += 12) x.lineTo(i, f(i + o)); x.lineTo(W + 12, H); x.fill();
-  for (let i = floor(o / 260) - 1; i < (o + W) / 260 + 1; i++) {
-    const s = i * 260 + rnd(i) * 60, p = s - o, b = f(s + 60);
-    [['#d98a94', 0], ['#8fae4c', 46], ['#c9c65a', 92]].forEach(([c, d]) => poly(c, p + d, b + 26, p + d + 10, b + 14, p + d + 52, b + 14, p + d + 44, b + 26));
-    for (let k = 0; k < 4; k++) { const q = p + 6 + k * 27, h = 16 + rnd(i * 4 + k) * 12, g = f(q + o) + 6; rect(k === 2 ? '#a84a34' : '#f3e6d0', q, g - h, 23, h); rect('#7d5238', q - 1.5, g - h - 3, 26, 3.4); rect('#4a3034', q + 4, g - h + 6, 5, 6); rect('#4a3034', q + 14, g - h + 6, 5, 6); }
-    for (let k = 0; k < 3; k++) ell('#7f9a44', p + 122 + k * 9, f(s + 122) - 9, 4, 14);
+function village(g, top, w) {                    // a white village with poplars, and its fields of buckwheat and barley
+  for (let i = 0; i < 5; i++) {
+    const p = 20 + i * w / 5 + rnd(i) * 50, f = a => top(a, 0) + 8;
+    [['#c98a90', 0, 0], ['#92a458', 40, 1], ['#c4b45c', 84, 0], ['#a8ac60', 18, 2], ['#cf9a94', 68, 2]].forEach(([c, d, r]) => { const b = f(p + d + 20) + 8 + r * 7, u = 36 + rnd(d + i) * 10; poly(c, p + d, b + 8, p + d + 6, b, p + d + u, b - 1, p + d + u - 4, b + 7); line('#8a6a4866', 1.2, p + d, b + 8.6, p + d + u - 4, b + 7.6); });
+    for (let k = 0; k < 6; k++) { const q = p + 6 + k * 19 + rnd(k + i) * 5, h = 13 + rnd(i * 4 + k) * 12, u = 17 + rnd(k + 8) * 6, b = f(q) + (k % 2) * 4 - 1, red = k === 2;
+      rect(red ? '#a85a44' : '#eadcc6', q, b - h, u, h); rect(red ? '#8c4638' : '#c4b2a0', q + u * .7, b - h, u * .3, h); rect('#7d5a44', q - 1, b - h - 2.6, u + 2, 3); rect('#a8845f', q - 1, b - h - 2.6, u + 2, 1); for (const m of [.2, .55]) rect('#5a4040', q + u * m, b - h * .62, 3.4, 4.4); ell('#6d4c3844', q + u * .6, b + .6, u * .6, 1.6); }
+    for (let k = 0; k < 5; k++) { const a = p + 124 + k * 7.6, b = f(a), h = 11 + rnd(k + i) * 6; ell('#5f7a40', a, b - h, 3.1, h); ell('#9aac58', a - .9, b - h * 1.1, 1.5, h * .74); }
   }
 }
 export function mustang() {
-  const { W, H } = view, { cam, clock: t } = game, o = cam.x;
-  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1c5aa6'); g.addColorStop(.36, '#5aa3d8'); g.addColorStop(.62, '#cfe4e4'); g.addColorStop(1, '#f2dcb4'); rect(g, 0, 0, W, H);
+  const { W, H } = view, { cam, clock: t } = game, o = cam.x; at('mustang');
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1c5aa6'); g.addColorStop(.36, '#5aa3d8'); g.addColorStop(.62, '#cfe4e4'); g.addColorStop(1, '#f2dcb4');
   const hz = H * .66 - clamp((cam.y + 40) * .06, -30, 16);
+  rect(g, 0, 0, W, hz + 56);   // the hills cover the rest
   sun(x, W * .2, hz - 212, 25, '#fffbe6', '#e8f4ff', 6);
   tile(x, range('nilgiri', { h: 220, peaks: [[90, 150, 190], [280, 118, 150], [450, 172, 200], [640, 130, 160], [800, 158, 190], [980, 124, 160], [1160, 166, 200]], snow: .22, seed: 6 }, NOON), o * .02, hz + 26, W);
   x.drawImage(range('dhaulagiri', { w: 640, h: 280, res: 1.5, peaks: [[330, 262, 260], [150, 120, 160], [510, 140, 160]], snow: .18, seed: 13, rough: 8 }, NOON), W * .66 - 240 - o * .03, hz + 34 - 280, 640, 280);
   clouds(x, t, o, hz - 60, W, '#ffffff', '#a9c4de');
-  cliffs(o * .08, hz + 14, 210, 74, ['#c9a99a', '#dcc0a8', '#b5928c33', '#e6d0b8']);
-  cliffs(o * .17, hz + 52, 260, 128, ['#cf8f70', '#e2b48c', '#a0584a2a', '#ecc9a0'], 1);
-  fields(o * .32, hz + 66);
+  tile(x, cliffs('cliff1', { h: 132, tall: 84, base: 46, cut: 40, seed: 3, grain: 17, fog: .46, haze: '#dcd4cc', bands: ['#c8a484', '#c08a78', '#d4b498', '#b48c88', '#cfa078'] }), o * .08, hz + 34, W);
+  tile(x, cliffs('cliff2', { h: 218, tall: 128, base: 74, cut: 52, seed: 8, grain: 32, fog: .24, haze: '#e0c4ac', bands: ['#c89a70', '#b8644a', '#c47a58', '#d8a878', '#b8644a', '#a88078', '#e0bc90', '#c06a4e'] }, caves), o * .17, hz + 76, W);
+  tile(x, hills('fields', { h: 92, sun: -1, haze: '#d0ac84', deep: true, sharp: true, rows: [{ y: 46, s: 9, n: 5, k: 3, size: 20, kind: 'snow', fog: .12, foot: .14, pal: ['#94704e', '#b98e60', '#d8b480'] }] }, village), o * .32, hz + 104, W);
   for (let i = 0; i < 3; i++) {                  // vultures on a thermal
     const a = t * .35 + i * 2.1, q = W * .45 + cos(a) * 130, y = hz - 150 + sin(a) * 26 + i * 12, w = 3 + sin(t * 1.3 + i) * 2;
     line('#4a3440', 2, q - 12, y - w, q - 4, y - 1, q, y, q + 4, y - 1, q + 12, y - w);
