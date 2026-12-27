@@ -6,6 +6,7 @@ import { burst, dust, label } from './effects.js';
 import { sfx } from './audio.js';
 import { count } from './badges.js';
 import { hurt } from './player.js';
+import { plain } from './plain-foes.js';
 import { rules } from './difficulty.js';
 const { abs, sign, sin } = Math;
 
@@ -122,6 +123,7 @@ Object.assign(brains, {
   },
 });
 const TOUGH = ['buffalo', 'tempo', 'kukur', 'yak', 'bagh', 'bhalu'];               // stunned by a stomp, never knocked out
+Object.assign(brains, plain); TOUGH.push('nilgai');
 function charger(f, p, dt, speed, warn) {          // grazes, warns, then charges along its patch
   const mid = f.w / 2, near = abs(p.x - f.x - mid) < 230 && abs(p.y + p.h - f.y - f.h) < 90;
   if (f.s === 'graze' && near && f.t < 0) { f.s = 'warn'; f.t = warn; f.d = sign(p.x + 11 - f.x - mid) || 1; }
@@ -168,7 +170,7 @@ export function updateFoes(dt) {
     f.t -= dt * pace;
     brains[f.kind](f, p, dt * pace);
     if (f.s === 'dizzy' || !hit({ x: p.x + 2, y: p.y, w: p.w - 4, h: p.h }, { x: f.x + 4, y: f.y + 4, w: f.w - 8, h: f.h - 4 })) continue;
-    if (p.dash > 0) ram(f, p); else if (p.vy > 40 && p.y + p.h - f.y < 22) stomp(f, p); else hurt(0, sign(p.x + 11 - f.x - f.w / 2) || -1);
+    if (p.dash > 0) ram(f, p); else if (p.vy > 40 && p.y + p.h - f.y < 22 && f.s !== 'quills') stomp(f, p); else hurt(0, sign(p.x + 11 - f.x - f.w / 2) || -1);
   }
   for (const f of game.fruit) {
     f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 900 * dt;

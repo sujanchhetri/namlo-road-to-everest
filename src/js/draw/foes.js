@@ -3,6 +3,7 @@ import { TAU, ease } from '../config.js';
 import { game } from '../state.js';
 import { feather, snowball } from './rara.js';
 import { x, view, poly, ell, rect, line, limb, stride } from './canvas.js';
+import { plain } from './plain-foes.js';
 import { blob, hairs, curve, eye, stars, shaded } from './figure.js';
 const { sin, cos } = Math;
 const seldom = (t, every, last) => { const q = t % every; return q < last ? sin(q / last * Math.PI) : 0; };       // 0, and now and then up to 1 and back: a flick of an ear, a look round
@@ -278,6 +279,7 @@ function haans(f) {                               // a bar-headed goose, which c
 }
 const ROOM = { pigeon: 24, bat: 24, juka: 24, haans: 32, naur: 30, kasturi: 26, monkey: 32, salak: 26, boar: 30, bagh: 30, giddha: 40, bhalu: 34, yak: 36 };   // how far each one reaches past its box
 const draws = { bhalu, kasturi, haans, bagh, bat, yak, monkey, buffalo, boar, croc, pigeon, tempo, naur, giddha, kukur, juka, salak };
+Object.assign(draws, plain); Object.assign(ROOM, { nilgai: 44, matikore: 34, dumsi: 34 });
 export function foes(see) {
   for (const f of game.foes) if (f.on && see(f.x)) { if (f.kind === 'croc' || f.kind === 'kukur') draws[f.kind](f); else { const m = ROOM[f.kind] ?? 44, up = f.kind === 'bhalu' && f.s === 'warn' ? 56 : Math.min(46, m + 8); shaded(f.x - m, f.y - up, f.w + m * 2, f.h + up + 16, () => draws[f.kind](f)); } }
   for (const f of game.fruit) { if (f.feather) { feather(f); continue; } ell('#7da33a', f.x + 6, f.y + 6, 7); ell('#b5d45e', f.x + 4, f.y + 4, 3); }

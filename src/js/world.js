@@ -5,15 +5,19 @@ import { hud } from './ui.js';
 import { hearts } from './wares.js';
 import { rules, start } from './difficulty.js';
 import { growIcicles, setSlide } from './hazards.js';
+import { growRides, growLamps, restPlain } from './plain.js';
 const many = v => (v === undefined ? [] : [].concat(v));          // one, several or none
 
 const FOE_SIZE = { monkey: { w: 28, h: 30 }, buffalo: { w: 62, h: 40 }, boar: { w: 46, h: 30 }, croc: { w: 34, h: 66 }, pigeon: { w: 28, h: 22 }, tempo: { w: 72, h: 50 },
   naur: { w: 38, h: 34 }, giddha: { w: 46, h: 24 }, kukur: { w: 50, h: 34 }, yak: { w: 68, h: 46 }, juka: { w: 30, h: 14 }, salak: { w: 46, h: 28 }, bagh: { w: 64, h: 36 }, bat: { w: 26, h: 18 },
   kasturi: { w: 34, h: 32 }, bhalu: { w: 58, h: 38 }, haans: { w: 34, h: 24 } };
+Object.assign(FOE_SIZE, { nilgai: { w: 58, h: 54 }, matikore: { w: 28, h: 20 }, dumsi: { w: 44, h: 26 } });
 const SMASH = ['boulder', 'crate', 'serac'];
 const CRUST = ['crust'];                          // and the ones that a dive breaks              // blocks the rhino charge breaks
 const SLICK = ['garden', 'cave', 'ice', 'serac', 'roof', 'moss', 'door', 'gate'];                // too smooth to climb
+SMASH.push('rubble'); CRUST.push('clay'); SLICK.push('ruin', 'lampdoor');
 const BOSS_SIZE = { bandar: { w: 64, h: 62 }, gaida: { w: 108, h: 68 }, lakhey: { w: 58, h: 70 }, chituwa: { w: 88, h: 46 }, habre: { w: 60, h: 46 }, danphe: { w: 88, h: 62 } };
+Object.assign(BOSS_SIZE, { saras: { w: 78, h: 92 } });
 
 // Every part of a level below solids and camps is optional.
 export function loadLevel(d) {
@@ -35,7 +39,8 @@ export function loadLevel(d) {
   };
   L.ground = L.solids;                           // blocks join the solids on reset, and leave them when smashed
   L.secret = d.secret && { cave: d.secret.cave, style: d.secret.style, seen: 0, areas: d.secret.areas.map(([x, y, w, h]) => ({ x: x * T, y: y * T, w: w * T, h: h * T })) };
-  L.oneWay = [...L.ledges, ...L.awnings, ...L.boats, ...L.belts, ...L.planks];
+  L.rides = growRides(d); L.lamps = growLamps(d);
+  L.oneWay = [...L.ledges, ...L.awnings, ...L.boats, ...L.belts, ...L.planks, ...L.rides];
   game.level = L;
 }
 export const bridgeY = (b, i) => b.y * T + Math.sin((i / b.planks) * Math.PI) * (b.flat ? 0 : 22);
@@ -78,6 +83,7 @@ export function reset(run) {                     // run: a saved run to carry on
   const L = game.level;
   L.ice = growIcicles(d); L.solids = [...L.ground, ...L.blocks]; for (const b of L.blocks) { b.gone = b.k = 0; b.y = b.y0; } for (const w of L.wheels) w.t = 0;
   L.water = d.water * T; game.sky = 0;
+  restPlain();
   if (L.secret) L.secret.seen = 0;
   for (const q of L.planks) { q.t = -1; q.dy = 0; }
   if (run) {

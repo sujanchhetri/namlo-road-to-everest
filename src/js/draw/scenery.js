@@ -18,6 +18,7 @@ const SNOWY = c => parseInt(c.slice(1, 3), 16) > 0xe8;           // white grass 
 // Which parts of a block of ground are in the open, and what stands on it. Worked out once.
 const FOOT = { house: [-4, 100], tree: [-15, 15], pagoda: [-122, 122], hut: [-2, 106], simal: [-15, 17], sal: [-14, 14], machan: [-58, 58], reeds: [-38, 38], temple: [-110, 110], shikhara: [-46, 46], swayambhu: [-102, 102], chaitya: [-22, 22], lamps: [-4, 100], stall: [-10, 72], dharahara: [-94, 94],
   loHouse: [0, 112], chorten: [-44, 44], mani: [-2, 152], poplar: [-9, 9], darchog: [-16, 18], gompa: [-108, 108], gate: [-64, 64], crag: [-64, 64], tent: [-46, 46], cairn: [-26, 26], cairnTall: [-28, 28], tea: [-36, 36], rhodo: [-13, 13], bamboo: [-32, 32], stalk: [-9, 9], pylon: [-32, 32], antu: [-34, 132], cabin: [-4, 116], temple2: [-52, 52], pine: [-16, 16], torch: [-7, 7], butter: [-28, 28], caves: [-190, 184] };
+Object.assign(FOOT, { pipal: [-84, 88], mango: [-15, 16], palm: [-11, 12], haystack: [-36, 36], scarecrow: [-6, 6], parked: [-34, 34], jars: [-40, 44], votive: [-56, 56], oldwall: [-78, 78], pier: [-23, 23], wellring: [-44, 44], digsite: [-72, 70], mayadevi: [-130, 130], ashoka: [-46, 46], shanti: [-132, 132], garland: [-60, 60], reedhut: [-46, 46] });
 export function facts(s) {
   if (s.f) return s.f;
   const L = game.level, d = L.data, f = s.f = { l: 1e9, r: 1e9, end: s.y + s.h, feet: [] };

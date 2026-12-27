@@ -18,6 +18,8 @@ import * as I from './ilam.js';
 import { ilam } from './backdrops/ilam.js';
 import * as R from './rara.js';
 import { rara } from './backdrops/rara.js';
+import * as U from './lumbini.js';
+import { lumbini } from './backdrops/lumbini.js';
 import * as X from './extras.js';
 import { behind, weather } from './weather.js';
 import { pointer } from './little.js';
@@ -39,6 +41,8 @@ const props = { house: S.house, tree: S.tree, pagoda: S.pagoda, hut: J.hut, sima
   pine: R.pine, pineTall: R.pineTall, cabin: R.cabin, temple2: R.temple2, nest: R.nest };
 const planks = { bough: B.bough, balcony: B.balcony, ladder: E.ladder, span: E.span, shed: X.shed, pine: R.bough, mirror: R.mirrored };
 const terrain = { snow: E.snow, ice: E.ice, rock: E.rock, frozen: R.frozen };   // ledges with a look of their own
+backdrops.lumbini = lumbini; terrain.ruin = U.ruin; planks.corbel = U.corbel;
+for (const k of ['pipal', 'mango', 'palm', 'mustard', 'rice', 'haystack', 'scarecrow', 'lotuses', 'parked', 'jars', 'cranes', 'heron', 'votive', 'oldwall', 'pier', 'wellring', 'digsite', 'mayadevi', 'ashoka', 'pond', 'shanti', 'garland', 'poles', 'reedhut']) props[k] = U[k];
 
 function summit(f, up) {                         // the flag at the end of every world; on Everest the khada goes up with it
   const a = f.x * T, b = f.y * T, t = game.clock;
@@ -54,6 +58,7 @@ export function draw() {
   const see = (a, w = 0) => a + w > cam.x - 180 && a < cam.x + view.W + 180;
 
   S.lake(); R.mirror(see); X.halls(see);
+  U.chambers(see);
   for (const [kind, a, g, k] of d.scenery) if (see(a * T)) props[kind](a * T, g * T, k);
   for (const [a, g, h] of d.poles ?? []) line('#5b3a35', 4, a * T, g * T, a * T, (g - h) * T);
   const c = d.cable;
@@ -64,15 +69,16 @@ export function draw() {
   L.camps.forEach((q, i) => see(q.x) && S.campsite(q, i, props[d.look.campTree]));
   if (see(d.summitFlag.x * T)) { const u = clamp(game.winT / 1.8, 0, 1); summit(d.summitFlag, u * u * (3 - 2 * u)); }
   L.rings.forEach((h, i) => { if (h.kite && see(h.x)) X.kite(h, i); }); S.rings(); X.wheels(see);
-  for (const b of L.bridges) if (see(b.x * T, b.planks * T)) S.bridge(b);
+  for (const b of L.bridges) if (see(b.x * T, b.planks * T)) (b.brick ? U.tilefloor : S.bridge)(b);
   B.hollow();
   for (const g of L.solids) if (g.style === 'newar' && see(g.x, g.w)) C.building(g); else if (g.style === 'lo' && see(g.x, g.w)) M.house(g); else if (g.style === 'mill' && see(g.x, g.w)) I.mill(g);
   for (const g of L.solids) if ((!g.style || terrain[g.style]) && !g.block && see(g.x, g.w)) (terrain[g.style] ?? S.ground)(g);
   B.blocks(see, false);
-  for (const a of L.awnings) if (see(a.x, a.w)) (d.look.spring ? I.spring : C.awning)(a);
+  for (const a of L.awnings) if (see(a.x, a.w)) (d.look.hay ? U.hay : d.look.spring ? I.spring : C.awning)(a);
   for (const b of L.belts) if (see(b.x, b.w)) (b.style === 'mud' ? X.mud : I.belt)(b);
   for (const l of L.ledges) if (see(l.x, l.w)) (planks[l.style] ?? S.ledge)(l);
   R.phantoms(see);
+  U.lamps(see); U.rides(see); U.fog();
   for (const b of L.boats) if (see(b.x, b.w)) b.tuin ? M.tuin(b, S.bobAt(b)) : b.rath ? C.rath(b) : b.elephant ? J.elephant(b, S.bobAt(b)) : S.boat(b);
   for (const i of game.items) if (i.on && see(i.x)) S.item(i);
   B.cover(); B.blocks(see, true); B.bees(see);

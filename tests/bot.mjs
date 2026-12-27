@@ -19,7 +19,7 @@ const data = lesson ?? (rush ? arena(W) : job ? mapOf(job) : worlds[W].stages[S]
 game.world = W; game.stage = S; loadLevel(data); reset(); game.mode = 'play';
 game.items = game.items.filter(i => i.k !== 'gold');
 const L = game.level, SCALARS = ['camp', 'saved', 'hearts', 'shield', 'crane', 'time', 'falls', 'clock', 'rockT', 'shake', 'sky', 'boss', 'p', 'slide'];
-const live = () => [game.p, game.p.a, ...game.foes, ...game.items, ...L.boats, ...L.awnings, ...L.planks, ...L.rings, ...L.blocks, ...L.wheels, ...L.ice, ...L.winds, ...(game.boss ? [game.boss] : []), ...(game.slide ? [game.slide] : [])];
+const live = () => [game.p, game.p.a, ...game.foes, ...game.items, ...L.boats, ...L.awnings, ...L.planks, ...L.rings, ...L.blocks, ...L.wheels, ...L.ice, ...L.winds, ...L.rides, ...L.lamps, ...(game.boss ? [game.boss] : []), ...(game.slide ? [game.slide] : [])];
 function save() {
   return { g: Object.fromEntries(SCALARS.map(k => [k, game[k]])), o: live().map(r => [r, { ...r }]), rocks: game.rocks.map(r => ({ ...r })), fruit: game.fruit.map(r => ({ ...r })), waves: game.boss?.waves.map(w => ({ ...w })), solids: L.solids, water: L.water, seen: L.secret?.seen };
 }
@@ -29,11 +29,11 @@ function load(s) {
   L.solids = s.solids; L.water = s.water; game.bits = []; game.pops = [];
 }
 const POWERS = { charge: has('charge') };
-const MOVES = [[0, 1, 0, 0, 0], [0, 1, 1, 0, 0], [0, 0, 0, 0, 0], [0, 0, 1, 0, 0], [1, 0, 0, 0, 0], [1, 0, 1, 0, 0], [0, 1, 0, 1, 0], [0, 0, 0, 1, 0], [1, 0, 0, 1, 0], ...(POWERS.charge ? [[0, 1, 0, 0, 1], [1, 0, 0, 0, 1]] : [])];
+const MOVES = [[0, 1, 0, 0, 0], [0, 1, 1, 0, 0], [0, 0, 0, 0, 0], [0, 0, 1, 0, 0], [1, 0, 0, 0, 0], [1, 0, 1, 0, 0], [0, 1, 0, 1, 0], [0, 0, 0, 1, 0], [1, 0, 0, 1, 0], ...(POWERS.charge ? [[0, 1, 0, 0, 1], [1, 0, 0, 0, 1]] : []), ...(has('dive') && !data.secret && L.blocks.some(b => b.crust) ? [[0, 0, 0, 0, 0, 1]] : [])];   // it dives only where the way leads through a cracked slab
 const N = Math.round(11 * TICK / STEP);                                    // steps in one move, about a tenth of a second
 function run(m, held) {                          // returns 'dead' after a fall
-  const [l, r, j, h, c] = m, falls = game.falls, p = game.p;
-  Object.assign(key, { l, r, j, h, c }); edge.j = j && !held ? 1 : 0; edge.c = c;
+  const [l, r, j, h, c, d = 0] = m, falls = game.falls, p = game.p;
+  Object.assign(key, { l, r, j, h, c }); edge.j = j && !held ? 1 : 0; edge.c = c; edge.d = d;
   for (let i = 0; i < N; i++) { move(STEP); act(STEP); if (game.p !== p || game.falls > falls) return 'dead'; }
 }
 const R = Math.round, full = game.hearts;
@@ -47,7 +47,8 @@ const DUST = .5;
 function search(goal, dist, limit, hurtCost = 4) {
   const heap = [], seen = new Set(), push = n => { heap.push(n); let i = heap.length - 1; while (i) { const q = (i - 1) >> 1; if (heap[q].f <= n.f) break; heap[i] = heap[q]; i = q; } heap[i] = n; };
   const pop = () => { const top = heap[0], n = heap.pop(); if (heap.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1].f < heap[c].f) c++; if (heap[c].f >= n.f) break; heap[i] = heap[c]; i = c; } heap[i] = n; } return top; };
-  const t0 = game.time, h0 = game.hearts, cost = () => game.time - t0 + (h0 - game.hearts) * hurtCost + (game.shield ? 0 : hurtCost / 2) + dist() * 1.6;
+  const dark = () => L.lamps.filter(l => l.id && !(l.t > 0) && Math.abs(l.x - game.p.x) < 640).length * .7;   // an oil lamp still to light is a way still to go
+  const t0 = game.time, h0 = game.hearts, cost = () => dark() + game.time - t0 + (h0 - game.hearts) * hurtCost + (game.shield ? 0 : hurtCost / 2) + dist() * 1.6;
   push({ s: save(), f: 0, held: 0, path: null }); let n = 0, far = 0;
   while (heap.length && n < limit) {
     const node = pop(); n++;
