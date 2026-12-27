@@ -1,12 +1,12 @@
 #!/bin/bash
-# Installs smoke.apk on the running emulator, opens it twice, and fails if it does not stay open.
+# Installs smoke.apk on the running emulator, opens it twelve times, and fails if it does not stay open.
 app=com.najusdigital.namlo
 adb wait-for-device
 for t in 1 2 3; do adb install -r smoke.apk && break; sleep 10; adb wait-for-device; done
-for n in 1 2 3 4 5; do
+for n in $(seq 1 12); do
   adb logcat -c
   adb shell monkey -p $app -c android.intent.category.LAUNCHER 1 > /dev/null
-  sleep 18
+  sleep 10
   adb logcat -d > smoke-log-$n.txt
   adb exec-out screencap -p > smoke-screen-$n.png
   adb shell dumpsys activity activities | grep -m1 -E "topResumedActivity|ResumedActivity"
@@ -15,7 +15,7 @@ for n in 1 2 3 4 5; do
     grep -A45 "FATAL EXCEPTION\|Fatal signal\|RustStdoutStderr" smoke-log-$n.txt | head -120
     exit 1
   fi
-  adb shell am force-stop $app
+  adb shell am force-stop $app; sleep 4         # Android goes on stopping it for a moment, and would take a new start down with it
 done
 echo "It opens and stays open"
 
@@ -27,7 +27,7 @@ tap() {                                          # taps the thing on screen with
     if [ -n "$at" ]; then set -- $at; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)); sleep 3; return 0; fi
     sleep 3
   done
-  echo "WHY"; adb shell pidof $app || echo "the app is not running"; adb logcat -d | grep -E "FATAL|Fatal signal|AndroidRuntime|am_crash|has died|Force finishing|Process .*namlo|chromium.*(rror|FATAL)|lowmemory|ANR in|F DEBUG|killing|Killing" | tail -40
+  echo "WHY"; adb shell pidof $app || echo "the app is not running"; adb logcat -d | grep -E "ActivityManager.*namlo|ActivityTaskManager.*namlo|Force stopping|FATAL|Fatal signal|AndroidRuntime|am_crash|has died|Force finishing|Process .*namlo|chromium.*(rror|FATAL)|lowmemory|ANR in|F DEBUG|killing|Killing" | tail -40
   echo "::error::Could not find $1 on the screen"; adb exec-out screencap -p > smoke-screen-lost.png; adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -oE '(text|content-desc)="[^"]+"' | head -60
   echo "PICTURE"; convert smoke-screen-lost.png -resize 300x600 -quality 60 lost.jpg && base64 -w 0 lost.jpg; echo; return 1
 }
