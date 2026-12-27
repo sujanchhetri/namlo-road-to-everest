@@ -16,8 +16,9 @@ function shafts(g, top, w) {                      // morning light falling betwe
 }
 export function chitwan() {
   const { W, H } = view, { cam, clock: t } = game, o = cam.x; at('chitwan');
-  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3d8a94'); g.addColorStop(.32, '#9fcfae'); g.addColorStop(.58, '#f6e7a2'); g.addColorStop(1, '#f3cf86'); rect(g, 0, 0, W, H);
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3d8a94'); g.addColorStop(.32, '#9fcfae'); g.addColorStop(.58, '#f6e7a2'); g.addColorStop(1, '#f3cf86');
   const hz = H * .66 - clamp((cam.y - 300) * .06, -30, 16);
+  rect(g, 0, 0, W, hz + 24);   // the hills cover the rest
   sun(x, W * .28, hz - 128, 38, '#fffbe2', '#fff2b0');
   tile(x, range('farnorth', { h: 150, peaks: [[120, 92, 150], [300, 70, 130], [480, 104, 150], [660, 78, 140], [850, 110, 160], [1040, 74, 140], [1200, 90, 130]], snow: .3, seed: 7, rough: 6, haze: .95 }, ['#fbf6e2', '#b4c8c4', '#a9bfb6', '#7fa09e', '#cfdcb4']), o * .02, hz - 6, W);
   tile(x, hills('chi1', { h: 80, sun: -1, haze: '#d6dcaa', rows: [{ y: 40, s: 20, k: 3, size: 4.5, fog: .72, foot: .24, pal: ['#4a7a6c', '#7aa486', '#d6d89c'] }] }), o * .07, hz + 38, W); mist(hz + 10, 30, .5);

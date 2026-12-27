@@ -28,8 +28,9 @@ const pine = (a, b, h, dark, lit, snow) => {     // one snowy pine, the sun on i
 export function rara() {
   const { W, H } = view, { cam, clock: t } = game, o = cam.x, still = !!game.level.data.look.still, pal = still ? ROSE : COLD;
   at('rara' + still); const s = still ? ['#5a74b8', '#c8a8cc', '#ffd8c4', '#ffeedd'] : ['#2468b4', '#6fb4e4', '#cfe8f4', '#f4f8f4'];
-  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, s[0]); g.addColorStop(.34, s[1]); g.addColorStop(.6, s[2]); g.addColorStop(1, s[3]); rect(g, 0, 0, W, H);
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, s[0]); g.addColorStop(.34, s[1]); g.addColorStop(.6, s[2]); g.addColorStop(1, s[3]);
   const hz = H * .62 - clamp((cam.y - 60) * .05, -30, 16);
+  rect(g, 0, 0, W, hz + 40);   // the hills cover the rest
   sun(x, W * .18, hz - 160, 27, '#fffbe6', still ? '#ffd8a8' : '#eaf6ff', 6);
   tile(x, range('sisne', { h: 200, peaks: [[110, 138, 180], [300, 104, 150], [480, 156, 190], [670, 118, 160], [840, 146, 180], [1010, 108, 150], [1180, 140, 180]], snow: .16, seed: 27 }, pal), o * .02, hz + 14, W);
   clouds(x, t, o, hz - 30, W, '#ffffff', still ? '#d8b0c4' : '#a9c4de');
