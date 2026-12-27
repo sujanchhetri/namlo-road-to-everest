@@ -6,6 +6,7 @@ import { sfx } from './audio.js';
 import { hurt } from './player.js';
 import { rules } from './difficulty.js';
 import { left } from './jobs.js';
+import { dusty } from './drift.js';
 const { abs } = Math;
 
 export const growIcicles = d => (d.icicles ?? []).map(([x, y]) => ({ x: x * T, y: y * T, y0: y * T, w: 18, h: 46, vy: 0, s: 'hang', t: 0 }));
@@ -58,4 +59,4 @@ function countdown() {                           // a delivery against the clock
   const s = Math.ceil(left(j));
   if (s !== j.tick && s <= 10 && s > 0) sfx('hook'); j.tick = s;
 }
-export function updateHazards(dt) { countdown(); icicles(game.p, dt); avalanche(game.p, dt); weather(game.p, dt); }
+export function updateHazards(dt) { countdown(); icicles(game.p, dt); avalanche(game.p, dt); weather(game.p, dt); dusty(game.p, dt); }

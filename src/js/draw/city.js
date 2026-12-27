@@ -127,11 +127,11 @@ export const pokhari = still('pokhari', [-78, -132, 156, 200], () => { // the wh
   };
   x.save(); x.scale(1, -.5); x.globalAlpha = .22; body(); x.restore(); body();
 });
-export function awning(l) {                      // striped market awning; sinks and springs back
+export function awning(l, tint = ['#2f8f8a', '#fff3dc']) {                      // striped market awning; sinks and springs back
   const k = l.k, y = l.y + k * 12, n = Math.round(l.w / 13), q = l.w / n, foot = 11 * T - l.y;
   for (const a of [5, l.w - 5]) stamp('pole' + foot, l.x + a, l.y, 1, [-4, 4, 8, Math.max(10, foot - 4)], () => post(0, 8, Math.max(12, foot), 4.6));
   const d = u => sin(u / n * Math.PI) * (4 + k * 14), band = (c, from, to, odd) => { x.fillStyle = c; x.beginPath(); for (let i = odd; i < n; i += 2) { const a = l.x + i * q; x.moveTo(a, y + d(i) + from); x.lineTo(a + q, y + d(i + 1) + from); x.lineTo(a + q, y + d(i + 1) + to); if (to === 11) x.quadraticCurveTo(a + q / 2, y + d(i + .5) + 20, a, y + d(i) + to); else x.lineTo(a, y + d(i) + to); } x.fill(); };
-  band('#fff3dc', 0, 11, 1); band('#2f8f8a', 0, 11, 0); for (const o of [0, 1]) { band('#ffffff50', 0, 2.4, o); band('#1c0a2030', 7, 10, o); }
+  band(tint[1], 0, 11, 1); band(tint[0], 0, 11, 0); for (const o of [0, 1]) { band('#ffffff50', 0, 2.4, o); band('#1c0a2030', 7, 10, o); }
 }
 export function lights(c) {                      // festival lights on two poles, with the swing rings hung below
   const l = c.x1 * T, r = c.x2 * T, y = c.y * T, sag = u => y + sin(u * Math.PI) * 16;

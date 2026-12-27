@@ -1,7 +1,7 @@
 // Mustang, stage 3: a short hard run along the windy ridge to the snow leopard. Pure data, in tiles.
 export default {
   name: 'Mustang', stage: 'The leopard\'s ridge', about: 'A short, hard run to Hiun Chituwa, the snow leopard.', intro: 'Over the ridge, back to the gate of Lo Manthang.',
-  brief: ['The ridge', 'The quick way back to the city runs along the ridge. There are paw prints in the dust, very large and very fresh.'],
+  brief: ['The ridge', 'The short way to the city runs along the ridge, and here the air is clear. There are paw prints in the dust, very large and very fresh.'],
   people: [['pasang', 121.6, -1.4]],
   width: 138, water: 13.2, finish: 119, chasm: [{ from: 9, depth: 10 }, { from: 38, depth: 7 }],
   look: { street: -1.4 },

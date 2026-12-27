@@ -5,6 +5,7 @@ import { hud } from './ui.js';
 import { hearts } from './wares.js';
 import { rules, start } from './difficulty.js';
 import { growIcicles, setSlide } from './hazards.js';
+import { logs } from './drift.js';
 const many = v => (v === undefined ? [] : [].concat(v));          // one, several or none
 
 const FOE_SIZE = { monkey: { w: 28, h: 30 }, buffalo: { w: 62, h: 40 }, boar: { w: 46, h: 30 }, croc: { w: 34, h: 66 }, pigeon: { w: 28, h: 22 }, tempo: { w: 72, h: 50 },
@@ -12,7 +13,7 @@ const FOE_SIZE = { monkey: { w: 28, h: 30 }, buffalo: { w: 62, h: 40 }, boar: { 
   kasturi: { w: 34, h: 32 }, bhalu: { w: 58, h: 38 }, haans: { w: 34, h: 24 } };
 const SMASH = ['boulder', 'crate', 'serac'];
 const CRUST = ['crust'];                          // and the ones that a dive breaks              // blocks the rhino charge breaks
-const SLICK = ['garden', 'cave', 'ice', 'serac', 'roof', 'moss', 'door', 'gate'];                // too smooth to climb
+const SLICK = ['garden', 'cave', 'ice', 'serac', 'roof', 'moss', 'door', 'gate', 'shutter', 'upper'];                // too smooth to climb
 const BOSS_SIZE = { bandar: { w: 64, h: 62 }, gaida: { w: 108, h: 68 }, lakhey: { w: 58, h: 70 }, chituwa: { w: 88, h: 46 }, habre: { w: 60, h: 46 }, danphe: { w: 88, h: 62 } };
 
 // Every part of a level below solids and camps is optional.
@@ -23,7 +24,7 @@ export function loadLevel(d) {
     blocks: (d.blocks ?? []).map(([x, y, w, h, style, id]) => ({ block: 1, style, id, k: 0, y0: y * T, smash: SMASH.includes(style), crust: CRUST.includes(style), slick: SLICK.includes(style), x: x * T, y: y * T, w: w * T, h: h * T })),
     bees: (d.bees ?? []).map(([x, y, w, h]) => ({ x: x * T, y: y * T, w: w * T, h: h * T })),
     ledges: (d.ledges ?? []).map(([x, y, w, legs, style]) => ({ style, x: x * T, y: y * T, w: w * T, h: 12, legs: legs * T || (y > 11 ? 80 : 96) })),
-    awnings: (d.awnings ?? []).map(([x, y, w]) => ({ awning: 1, x: x * T, y: y * T, w: w * T, h: 12, k: 0 })),
+    awnings: (d.awnings ?? []).map(([x, y, w, open, shut, lag]) => ({ beat: open && [open, shut, lag], awning: 1, x: x * T, y: y * T, w: w * T, h: 12, k: 0 })),
     boats: (d.boats ?? []).map(([a, b, s, color, y]) => ({ boat: 1, elephant: color === 'elephant', rath: color === 'rath', tuin: color === 'tuin', x: a * T, y: (y ?? d.water - (color === 'elephant' ? 2.1 : .9)) * T, w: 3.3 * T, h: 14, a: a * T, b: b * T, s, dir: 1, v: 0, color })),
     belts: (d.belts ?? []).map(([x, y, w, v, style]) => ({ belt: 1, style, x: x * T, y: y * T, w: w * T, h: 12, v })),
     bridges: many(d.bridge),
@@ -33,6 +34,8 @@ export function loadLevel(d) {
     winds: (d.winds ?? []).map(([x, y, w, h, way, gust, lull]) => ({ x: x * T, y: y * T, w: w * T, h: h * T, up: way === 'up', west: way === 'west', gust, lull })),
     camps: d.camps.map(([x, y]) => ({ x: x * T, y: y * T })),
   };
+  for (const b of L.boats) b.yak = b.color === 'yak';
+  L.boats.push(...logs(d));
   L.ground = L.solids;                           // blocks join the solids on reset, and leave them when smashed
   L.secret = d.secret && { cave: d.secret.cave, style: d.secret.style, seen: 0, areas: d.secret.areas.map(([x, y, w, h]) => ({ x: x * T, y: y * T, w: w * T, h: h * T })) };
   L.oneWay = [...L.ledges, ...L.awnings, ...L.boats, ...L.belts, ...L.planks];

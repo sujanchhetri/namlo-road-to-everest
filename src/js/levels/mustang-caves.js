@@ -2,7 +2,7 @@
 export default {
   name: 'Mustang', stage: 'The sky caves', about: 'Spin the prayer wheels, then run before the doors close.', intro: 'Up inside the cliff, to the hermits of the sky caves.',
   brief: ['Inside the mountain', 'The caves are cut deep into the cliff, one above another. Nobody has swept the floors for a hundred years. Some of them are not really floors any more.'],
-  after: [['Tea with the hermits', 'They cook your rice, pour you butter tea and laugh at your face when you taste it. "Pasang pulled that same face," says one. "He lives by the city gate now. But be careful on the ridge. Somebody else lives there."']],
+  after: [['Tea with the hermits', 'They cook your rice, pour you butter tea and laugh at your face when you taste it. "Pasang pulled that same face," says one. "He lives by the city gate now. But look at that sky. The wind is bringing the whole valley with it."']],
   look: { cave: true, campTree: 'cairn', dark: { r: 235, a: .5 } },
   music: { step: .19, root: 196, notes: [0, , , , , 7, , , , 5, , , 7, , , 10, , , 7, , , , , , 12, , , 10, , , 7, , , 5, , , 3, , , 5, , , 0, , , , , ,] },
   width: 190, water: 13.2, finish: 175,

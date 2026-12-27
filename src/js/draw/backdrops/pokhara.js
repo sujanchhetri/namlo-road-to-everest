@@ -5,23 +5,25 @@ import { x, view, poly, rect, ell, line, rnd } from '../canvas.js';
 import { at, range, tile, sun, clouds, glow } from '../nature.js';
 import { hills } from '../land.js';
 const { sin, abs } = Math;
+const CLEAR=['#ffffff','#a9c0e2','#9a9cae','#566688','#c6dcec'];         // a morning washed by the rain
 const DAWN=['#ffe9d6','#9d86b4','#e09a86','#5c4f7c','#e8a79c'];
 
 export function pokhara(){
-  const {W,H}=view,{cam}=game;at('pokhara');
-  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3f5fa8');g.addColorStop(.35,'#e58f9a');g.addColorStop(.62,'#ffd08a');g.addColorStop(1,'#ffe6b4');
+  const {W,H}=view,{cam}=game,clear=game.level.data.look.clear,PAL=clear?CLEAR:DAWN,air=(c,d)=>clear?d:c;at('pokhara'+!!clear);
+  const g=x.createLinearGradient(0,0,0,H);(clear?['#1f6fc8','#7cc0ec','#d4ecf6','#fdf6dc']:['#3f5fa8','#e58f9a','#ffd08a','#ffe6b4']).forEach((c,i)=>g.addColorStop([0,.35,.62,1][i],c));
   const hz=H*.66-clamp((cam.y-60)*.06,-30,16), o=cam.x;
   rect(g, 0, 0, W, hz + 60);   // the hills cover the rest
   if(!game.level.data.look.rain)sun(x,W*.82,hz-120,31,'#fff6d8','#ffe2a0');
-  tile(x,range('annapurna',{peaks:[[90,150,210],[270,118,150],[420,168,190],[610,132,170],[790,176,200],[960,128,160],[1130,160,200]],snow:.3,seed:4},DAWN),o*.022,hz+34,W);
-  const m=range('fishtail',{w:560,h:310,res:1.5,peaks:[[262,292,230],[292,276,120],[110,110,150],[450,120,150]],snow:.26,seed:11,rough:7,haze:.8},DAWN);   // Machhapuchhre, the fishtail
+  tile(x,range('annapurna',{peaks:[[90,150,210],[270,118,150],[420,168,190],[610,132,170],[790,176,200],[960,128,160],[1130,160,200]],snow:.3,seed:4},PAL),o*.022,hz+34,W);
+  const m=range('fishtail',{w:560,h:310,res:1.5,peaks:[[262,292,230],[292,276,120],[110,110,150],[450,120,150]],snow:.26,seed:11,rough:7,haze:.8},PAL);   // Machhapuchhre, the fishtail
   x.drawImage(m,Math.min(W*.42,330)-262-o*.034,hz+40-310,560,310);
-  clouds(x,game.clock,o,hz-20,W,'#fff0dc','#d58fa0');
+  clouds(x,game.clock,o,hz-20,W,...(clear?['#ffffff','#b4d0e8']:['#fff0dc','#d58fa0']));
   const FIELDS=['#5d7a4c','#a59a58','#d8c27c'];
-  tile(x,hills('pok1',{h:122,haze:'#d0a0a6',rows:[{y:44,s:26,n:4,k:2,size:5,fog:.6,foot:.3,pal:['#3f4a6e','#6a6d92','#c49a9c']},{y:84,s:22,n:5,k:5,size:5.5,fog:.44,foot:.4,pal:['#3a4a68','#66708c','#c09c94'],alt:['#6a7080','#a09484','#d2b494'],patch:.42}]}),o*.1,hz+86,W);
-  if(!game.level.data.look.rain)glow(x,W*.82,hz+16,280,84,.45);
-  tile(x,hills('pok2',{h:102,haze:'#b0949e',rows:[{y:52,s:26,n:4,k:7,size:6.5,fog:.34,foot:.34,pal:['#2c4a55','#50756a','#b8a67e'],alt:FIELDS,patch:.5}]}),o*.18,hz+94,W);
-  tile(x,hills('pok3',{h:190,haze:'#8c908c',deep:true,rows:[{y:54,s:22,n:3,k:9,size:9.5,fog:.22,foot:.3,gap:80,pal:['#1f4a3c','#3f7a4a','#a4b45c'],alt:['#4c7a40','#94a850','#d2c268'],patch:.5},{y:118,s:16,n:4,k:4,size:12,fog:.13,foot:.16,pal:['#1a4236','#357044','#90a850']}]},village),o*.32,hz+196,W);
+  tile(x,hills('pok1',{h:122,haze:air('#d0a0a6','#bcd4e4'),rows:[{y:44,s:26,n:4,k:2,size:5,fog:.6,foot:.3,pal:air(['#3f4a6e','#6a6d92','#c49a9c'],['#3c6a78','#6a9c98','#b4ccac'])},{y:84,s:22,n:5,k:5,size:5.5,fog:.44,foot:.4,pal:air(['#3a4a68','#66708c','#c09c94'],['#2f6468','#5c9484','#b4cc94']),alt:['#6a7080','#a09484','#d2b494'],patch:.42}]}),o*.1,hz+86,W);
+  if(!game.level.data.look.rain&&!clear)glow(x,W*.82,hz+16,280,84,.45);
+  tile(x,hills('pok2',{h:102,haze:air('#b0949e','#a8c8d8'),rows:[{y:52,s:26,n:4,k:7,size:6.5,fog:.34,foot:.34,pal:['#2c4a55','#50756a','#b8a67e'],alt:FIELDS,patch:.5}]}),o*.18,hz+94,W);
+  if(clear){const w=W*1.1,l=((-(o*.2)%(w+760))+w+760)%(w+760)-360;ell('#e8f6fc',l,hz+63,212,15);ell('#5aa8d4',l,hz+64,208,13);ell('#8fd0ec',l+30,hz+60,120,4);ell('#4f8a5a',l-60,hz+62,11,3)}   // Phewa Lake, far below
+  tile(x,hills('pok3',{h:190,haze:air('#8c908c','#98bcb8'),deep:true,rows:[{y:54,s:22,n:3,k:9,size:9.5,fog:.22,foot:.3,gap:80,pal:['#1f4a3c','#3f7a4a','#a4b45c'],alt:['#4c7a40','#94a850','#d2c268'],patch:.5},{y:118,s:16,n:4,k:4,size:12,fog:.13,foot:.16,pal:['#1a4236','#357044','#90a850']}]},village),o*.32,hz+196,W);
   if(!game.level.data.look.rain)flyers(o,hz);
 }
 export function village(g,top,w){                 // brick and whitewashed farmhouses among the trees, painted onto the nearest hills

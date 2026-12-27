@@ -2,6 +2,7 @@
 import { TAU, ease } from '../config.js';
 import { game } from '../state.js';
 import { feather, snowball } from './rara.js';
+import { tumble } from './west.js';
 import { x, view, poly, ell, rect, line, limb, stride } from './canvas.js';
 import { blob, hairs, curve, eye, stars, shaded } from './figure.js';
 const { sin, cos } = Math;
@@ -175,7 +176,7 @@ function kukur(f) {
   ell('#c98a4c', 2.4, -6.4, 2.4, 1.5); eye(2.6, -2.2, 2.5, { c: o ? '#ffcf4a' : '#fff', cross: off && '#fff3dc', blink: !o && (t + f.a) % 3.4 < .13, brow: o && '#17121c' }); if (off) stars(0, -18, 16);
   x.restore();
 }
-function yak(f) {                                 // a shaggy load carrier with a red blanket and a bell
+export function yak(f) {                                 // a shaggy load carrier with a red blanket and a bell
   const t = game.clock, ch = f.s === 'charge', off = f.s === 'dizzy', up = f.s === 'warn', g = f.gait / 92, b = ch ? -Math.abs(sin(g * TAU)) * 3 : sin(t * 1.8) * .5, low = f.s === 'graze' ? 8 + sin(t * 1.6) : up ? 9 + sin(t * 26) : 6, paw = up ? Math.max(0, sin(t * 16)) : 0;
   x.save(); x.translate(f.x + 34, f.y + 46); ell('#3a103033', 0, 1, 37, 3.6); x.scale(f.d, 1);
   const leg = (q, ph, p = 0) => { const s = ch ? stride(ph, 12, 8) : [-p * 8, -p * 5]; line('#1c151c', 8, q, -14 + b, q + s[0], s[1] - 4); };
@@ -281,5 +282,6 @@ const draws = { bhalu, kasturi, haans, bagh, bat, yak, monkey, buffalo, boar, cr
 export function foes(see) {
   for (const f of game.foes) if (f.on && see(f.x)) { if (f.kind === 'croc' || f.kind === 'kukur') draws[f.kind](f); else { const m = ROOM[f.kind] ?? 44, up = f.kind === 'bhalu' && f.s === 'warn' ? 56 : Math.min(46, m + 8); shaded(f.x - m, f.y - up, f.w + m * 2, f.h + up + 16, () => draws[f.kind](f)); } }
   for (const f of game.fruit) { if (f.feather) { feather(f); continue; } ell('#7da33a', f.x + 6, f.y + 6, 7); ell('#b5d45e', f.x + 4, f.y + 4, 3); }
+  if (game.level.data.rockfall?.thorn) return game.rocks.forEach(tumble);
   for (const r of game.rocks) { if (game.level.data.rockfall.snow) { snowball(r); continue; } x.save(); x.translate(r.x + 15, r.y + 15); x.rotate(r.a); poly('#8d8078', -16, -4, -9, -14, 5, -16, 15, -7, 15, 6, 6, 15, -8, 14, -16, 6); poly('#b3a59a', -12, -4, -7, -12, 4, -13, 2, -4); line('#6a5e58', 2, 3, 2, 9, 8); x.restore(); }
 }

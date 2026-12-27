@@ -2,7 +2,7 @@
 export default {
   name: 'Chitwan', stage: 'Night walk', about: 'Carry a lamp through the dark. Eyes in the grass are tigers.', intro: 'One box of medicine, one small lamp and a very dark jungle.',
   brief: ['Night walk', 'Your lamp lights only a few steps ahead. Watch for eyes in the grass. If you see two together, do not stand still.'],
-  after: [['The fever breaks', 'By the time the sky turns grey the child is asleep, and cool. Her father walks you back as far as the grassland and then stops. "He is there again," he whispers. "On the path."']],
+  after: [['The fever breaks', 'By the time the sky turns grey the child is asleep, and cool. Her mother fills your doko with rice and pumpkins for the rangers. You do not say how heavy it is. She knows.']],
   look: { dark: { r: 185, a: .8 }, grass: ['#3f6a34', '#7f9a44', '#a8b45c'], water: ['#5f7f8a', '#2a5560', '#0f2a38', '#3f7a6a3d', '#16404040', '#c8e0d8'] },
   music: { step: .175, root: 220, notes: [0, , , 3, , , 7, , , 5, , 3, 0, , , -2, , , 0, , , , , , 7, , , 10, , , 7, , 5, 3, , , 5, , 3, 0, , , -2, , 0, , , ,] },
   width: 224, water: 13.2, finish: 211,
