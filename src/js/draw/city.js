@@ -14,14 +14,20 @@ export function paving(s) {                      // stone slabs along the top of
 }
 export function building(s) {                    // a Newar house: brick, carved windows, tiled eave, flat roof
   const base = (game.level.data.look.base ?? 11) * T, { x: a, y: b, w } = s, h = base - b + 4;
+  const { cam } = game, l = cam.x - 50, r = cam.x + view.W + 50, up = cam.y - 80, low = Math.min(base, cam.y + view.H + 50);   // only what can be seen is drawn
+  const from = (start, each) => start + Math.max(0, Math.floor((l - start) / each)) * each;
   rect(BRICK, a, b, w, h);
-  for (let y = b + 22, r = 0; y < base; y += 11, r++) for (let q = a + (r % 2) * 13; q < a + w - 6; q += 26) rect(r % 3 ? BRICK2 : '#b55b45', q + 1, y, Math.min(22, a + w - q - 3), 2);
+  for (const pale of [false, true]) {            // all the bricks of one colour in one go
+    x.fillStyle = pale ? '#b55b45' : BRICK2; x.beginPath();
+    for (let k = Math.max(0, Math.floor((up - b - 22) / 11)), y = b + 22 + k * 11; y < low; y += 11, k++) if (!(k % 3) === pale) for (let q = from(a + (k % 2) * 13, 26); q < Math.min(a + w - 6, r); q += 26) x.rect(q + 1, y, Math.min(22, a + w - q - 3), 2);
+    x.fill();
+  }
   const n = Math.max(2, Math.floor(w / 72)), gap = w / n;
-  for (let y = b + 40, f = 0; y < base - 50; y += 66, f++) for (let i = 0; i < n; i++) window(a + gap * (i + .5), y, (i + f + Math.round(a)) % 3 !== 0, f === 0);
+  for (let y = b + 40, f = 0; y < base - 50; y += 66, f++) for (let i = 0; i < n; i++) if (y > up && y < low && a + gap * (i + .5) > l && a + gap * (i + .5) < r) window(a + gap * (i + .5), y, (i + f + Math.round(a)) % 3 !== 0, f === 0);
   for (let i = 0; i < n; i++) { const q = a + gap * (i + .5); rect(WOOD, q - 15, base - 42, 30, 44); rect('#2b1418', q - 11, base - 37, 22, 39); }
-  for (let q = a + 8; q < a + w; q += 22) line(WOOD2, 3, q, b + 26, q - 3, b + 14);
+  for (let q = from(a + 8, 22); q < Math.min(a + w, r); q += 22) line(WOOD2, 3, q, b + 26, q - 3, b + 14);
   poly('#5a2a3a', a - 0, b + 9, a + w, b + 9, a + w + 9, b + 22, a - 9, b + 22);
-  for (let q = a - 4; q < a + w + 6; q += 9) line('#7d3f48', 2, q + 3, b + 10, q, b + 20);
+  for (let q = from(a - 4, 9); q < Math.min(a + w + 6, r); q += 9) line('#7d3f48', 2, q + 3, b + 10, q, b + 20);
   rect('#c98a6a', a, b, w, 10); rect('#e6b48c', a, b, w, 4);
 }
 function window(a, y, lit, big) {                // tikijhya, the carved lattice window
