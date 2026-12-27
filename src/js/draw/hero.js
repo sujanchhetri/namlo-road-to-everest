@@ -59,7 +59,8 @@ function doko(p, a, b) {                         // a woven basket hung from the
   x.save(); x.translate(-7, -46 + b); x.rotate(a.sway - .05);
   const lift = clamp(-a.sway * 15, 0, 5);
   taper('#7d2430', -15, -4 - lift, 0, -5 - lift, 4.6, 4.6); hairs('#e9c06a', 1, -12, -8.6 - lift, -12, -.6 - lift, -7, -8.6 - lift, -7, -.6 - lift, -2, -8.6 - lift, -2, -.6 - lift); line('#b8485a', 1.3, -14.6, -7.4 - lift, -.6, -8.2 - lift);   // a rolled blanket
-  for (const [q, r, c] of [[-13, 0, '#c4600c'], [-8.5, -1.4, '#f0960f'], [-4, -.4, '#d9780c'], [.6, -1, '#f5a81c']]) { ell(c, q, r - lift * .5, 3.4, 3); ell('#ffd76a88', q + .8, r - 1 - lift * .5, 1.5, 1.1); }
+  for (const [q, r, c] of [[-13, 0, '#c4600c'], [-8.5, -1.4, '#f0960f'], [-4, -.4, '#d9780c'], [.6, -1, '#f5a81c']]) { ell(c, q, r - lift * .5, 3.4, 3); }
+  hairs('#ffd76a88', 2.2, -12.6, -1 - lift * .5, -11.8, -1 - lift * .5, -8.1, -2.4 - lift * .5, -7.3, -2.4 - lift * .5, -3.6, -1.4 - lift * .5, -2.8, -1.4 - lift * .5, 1, -2 - lift * .5, 1.8, -2 - lift * .5);
   if (p.load) passenger(-lift);
   if (game.saved && !look) riders(game.level.data.who, Math.min(3, game.saved), lift);
   poly(grad(-20, 0, 5, 0, '#5e3a14', '#a8742f', '#c8934a'), -19.5, 0, 3.4, 1, .6, 28, -11.4, 28);
@@ -96,10 +97,9 @@ function edge(sx, sy, b, lean, q) {
   for (const [hx, f] of [[1.4, q.feet[0]], [-1, q.feet[1]]]) legs.push([hx, ...joint(hx, hips, f[0] * 1.3, f[1] * FOOT - 3.4, 12, 12.2, 1)]);
   const nx = 1.4 + sin(lean) * 18, ny = SHO - 9 + b;
   x.lineCap = x.lineJoin = 'round';
-  for (const [c, ox, oy] of [['#2a143a', .6, .4], ['#fff2cf', -.7, -.8]]) {
-    x.strokeStyle = c; x.lineWidth = ox > 0 ? 7.6 : 8.4; x.beginPath(); for (const [hx, kx, ky] of legs) { x.moveTo(hx + ox, hips + oy); x.lineTo(kx + ox, ky + oy); } x.stroke();
-    x.lineWidth = ox > 0 ? 5 : 5.8; x.beginPath(); for (const [, kx, ky, ex, ey] of legs) { x.moveTo(kx + ox, ky + oy); x.lineTo(ex + ox, ey + oy); } x.stroke();
-  }
+  x.strokeStyle = '#2a143a'; x.lineWidth = 5.6; x.beginPath(); for (const [hx, kx, ky, ex, ey] of legs) { x.moveTo(hx + 1.6, hips); x.lineTo(kx + 1.5, ky + .5); x.lineTo(ex + .6, ey + .4); } x.stroke();
+  x.strokeStyle = '#fff2cf'; x.lineWidth = 8.2; x.beginPath(); for (const [hx, kx, ky] of legs) { x.moveTo(hx - .7, hips - .8); x.lineTo(kx - .7, ky - .8); } x.stroke();
+  x.lineWidth = 5.8; x.beginPath(); for (const [, kx, ky, ex, ey] of legs) { x.moveTo(kx - .7, ky - .8); x.lineTo(ex - .7, ey - .8); } x.stroke();
   x.lineWidth = 13; x.beginPath(); x.moveTo(-.7, HIP - .8 + b); x.lineTo(sx - 1.7, sy + 2.2); x.stroke(); ell('#fff2cf', nx - .7, ny - .8, 7.2, 7.8);
 }
 
