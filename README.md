@@ -27,13 +27,15 @@ Each world is a job that pays towards the climb, and each boss teaches you a pow
 | Mustang | Rice for Lo Manthang | Snow leopard coat: glide |
 | Ilam | The first tea of the season | Red panda grip: cling to walls, even wet moss |
 | Rara | Letters for the snowed-in villages | Danphe dive: plunge from the air through crusted snow |
+| Lumbini | Lamp oil for the quiet garden | Crane's wings: she catches one fall per checkpoint |
+| Janakpur | Colours for the wedding walls | Painted step: a third jump in the air |
 | Everest | The khada and the flag, to the summit | None. The mountain is the test |
 
-Everest opens when the other jobs are done and the fund reaches Rs 80,000. Your most marigolds in each stage pay into it.
+Everest opens when the other jobs are done and the fund reaches Rs 110,000. Your most marigolds in each stage pay into it.
 
-Every world has three stages: the journey, a second map with a twist of its own, and a short, hard run to the boss. On Everest the last one is the summit push.
+Every world has four stages: the journey, two more maps with a twist of their own, and a short, hard run to the boss. That makes 36. On Everest the last one is the summit push.
 
-The **Gallery** on the world map collects 27 real places in Nepal, each with a picture and a few facts. They open as the story reaches them, and you can read the notebook again there.
+The **Gallery** on the world map collects 35 real places in Nepal, each with a picture and a few facts. They open as the story reaches them, and you can read the notebook again there.
 
 There is more to do once a world is finished:
 
@@ -41,7 +43,7 @@ There is more to do once a world is finished:
 - **Village shop:** spend marigolds on topis and hats, daura suruwals, Nepali-made shoes, scarves, capes, trails, doko designs and small upgrades. Spending never touches the Everest fund, and there is no real money in the game. In the Google Play app you can also choose to watch an ad for marigolds, an extra heart or a second chance.
 - **Daily gift:** a few marigolds, once a day.
 - **Badges:** 24 to earn.
-- **Boss rush:** all six bosses in a row on one set of hearts, once you have beaten each of them.
+- **Boss rush:** all eight bosses in a row on one set of hearts, once you have beaten each of them.
 
 Pick Easy (five hearts and a slower game), Normal (three) or Hard (two, with a faster game and longer boss fights) on the title screen or the map. Best times are kept for each.
 
@@ -64,17 +66,19 @@ Windows and macOS warn the first time you open it, because the apps are not sign
 
 Each world opens when the one before it is finished, and so does each stage. Your last checkpoint in each stage is saved, so you can leave and carry on later. To start a stage again, pause and pick Restart stage. The world map keeps your best times and most marigolds.
 
-Every world also hides a path. In the first six you cannot take it on your first visit. Come back with a power from later on: a boulder that sounds hollow, bees that hate bare faces, a view that is worth a jump, a wind that goes higher than it needs to, a mossy rock that only a red panda could climb, and snow with nothing under it.
+Every world also hides a path. In most of them you cannot take it on your first visit. Come back with a power from later on: a boulder that sounds hollow, bees that hate bare faces, a view that is worth a jump, a wind that goes higher than it needs to, a mossy rock that only a red panda could climb, and snow with nothing under it.
 
-| World | The journey | The twist | The last stage |
-| --- | --- | --- | --- |
-| Pokhara | The lake road | Monsoon: the lake rises and falls, and mud slides | Bandar's cliff |
-| Chitwan | The river way | Night walk: one lamp, and tigers in the grass | Gaida's grass |
-| Kathmandu | Festival night | Kite day: swing from kites that drift | The last dance |
-| Mustang | The windy valley | The sky caves: prayer wheels open the doors for a moment | The leopard's ridge |
-| Ilam | The tea road | Hailstorm: get from roof to roof | Habre's grove |
-| Rara | The frozen shore | The mirror: the way across shows only in the lake | The danphe's ridge |
-| Everest | To the South Col | Whiteout: find a lost climber and carry him back | Summit push |
+| World | The journey | The second stage | The third stage | The last stage |
+| --- | --- | --- | --- | --- |
+| Pokhara | The lake road | Monsoon: the lake rises and falls, and mud slides | Riding the warm air: columns of rising air and rings under paragliders | Bandar's cliff |
+| Chitwan | The river way | Night walk: one lamp, and tigers in the grass | The river crossing: drifting logs, canoes and wading elephants | Gaida's grass |
+| Kathmandu | Festival night | Kite day: swing from kites that drift | The market below: awnings that roll in and out, and crates to charge | The last dance |
+| Mustang | The windy valley | The sky caves: prayer wheels open the doors for a moment | The dust storm: walk from shelter to shelter | The leopard's ridge |
+| Ilam | The tea road | Hailstorm: get from roof to roof | The night shift: belts, drums and steam in the tea factory | Habre's grove |
+| Rara | The frozen shore | The mirror: the way across shows only in the lake | Lanterns on the ice: thin ice, and two bears asleep | The danphe's ridge |
+| Lumbini | The road across the plain | The crane marsh: ride cranes through the fog | The old bricks: light the oil lamps to open the doors | The crane's dance |
+| Janakpur | The road of ponds | The wedding fair: a big wheel, swing boats and balloons | Inside the painting: a Mithila wall comes to life | The elephant who walked away |
+| Everest | To the South Col | Whiteout: find a lost climber and carry him back | The broken ladders: from the South Col up to the South Summit | Summit push |
 
 | 1. Pokhara | 2. Chitwan |
 | :---: | :---: |

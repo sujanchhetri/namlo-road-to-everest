@@ -16,25 +16,27 @@ Your grandfather carried loads to Everest Base Camp all his life, but he never s
 
 He gives you his namlo, the head strap porters use to carry a basket, along with a khada and the flag of Nepal. Take them to the top for him, and find out what happened up there.
 
-SEVEN WORLDS, 21 STAGES
+NINE WORLDS, 36 STAGES
 • Pokhara: lake boats, rockfalls and a hilltop pagoda
 • Chitwan: misty jungle, crocodiles and an elephant ride
 • Kathmandu: rooftops and awnings on Indra Jatra night
 • Mustang: high winds, sky caves and the walled city of Lo Manthang
 • Ilam: tea gardens, ropeways and bamboo that throws you into the air
 • Rara: snow, tall pines and a lake like a mirror
+• Lumbini: lotus ponds, old brick ruins and cranes that carry you
+• Janakpur: a wedding fair, a big wheel and a stage inside a Mithila painting
 • Everest: the Khumbu Icefall, an avalanche, the South Col and the summit
 
-Every world has three stages, each with a twist: monsoon floods in Pokhara, tigers in the dark in Chitwan, kites over Kathmandu, prayer wheels that open the sky caves, hail on the tea hills and a path that shows only in the water.
+Every world has four stages, each with a twist: warm air that lifts you among paragliders, tigers in the dark, kites over Kathmandu, a dust storm in Mustang, a tea factory at night, lanterns on a frozen lake and a path that shows only in the water.
 
-SIX BOSSES, SIX POWERS
-Learn something from each boss: a second jump in the air, a rhino charge, a mask that takes a hit for you, a snow leopard coat for gliding, a red panda's grip and a danphe's dive. Then take on all six again in the boss rush.
+EIGHT BOSSES, EIGHT POWERS
+Learn something from each boss: a second jump in the air, a rhino charge, a mask that takes a hit for you, a snow leopard coat for gliding, a red panda's grip, a danphe's dive, a crane that catches you and a painted step in the air. Then take on all eight again in the boss rush.
 
 A STORY TO PIECE TOGETHER
 Every job brings back a page of the notebook, and a little more of the truth about two young porters and one clear day on the mountain.
 
 BEAUTIFUL NEPAL
-Unlock a gallery of 27 real places, from Phewa Lake to the Khumbu Icefall, each with a few facts.
+Unlock a gallery of 35 real places, from Phewa Lake to the Khumbu Icefall, each with a few facts.
 
 MADE TO BE EXPLORED
 • Run, wall jump, and swing from ring to ring
@@ -57,11 +59,11 @@ Made by Sujan Chhetri.
 ## Release notes (500)
 
 The first release on Google Play.
-• Seven worlds and 21 stages, from Pokhara to the summit of Everest
-• Six bosses, a power to learn from each, and a boss rush
+• Nine worlds and 36 stages, from Pokhara to the summit of Everest
+• Eight bosses, a power to learn from each, and a boss rush
 • Hajurba's notebook, a story told page by page
 • Side jobs, a village shop and 24 badges
-• A gallery of 27 real places in Nepal
+• A gallery of 35 real places in Nepal
 • Easy, Normal and Hard, hidden paths and saved checkpoints
 
 ## Details
