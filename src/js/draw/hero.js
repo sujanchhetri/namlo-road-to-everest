@@ -1,12 +1,12 @@
 // The porter: a jointed figure posed from the player's movement. He stands taller than the box that he collides with.
-import { MOVE, clamp, ease, lerp } from '../config.js';
+import { MOVE, clamp, ease, lerp, calm } from '../config.js';
 import { game } from '../state.js';
 import { dust } from '../effects.js';
 import { has } from '../journey.js';
 import { wearing } from '../wares.js';
 import { HATS, DOKOS, SCARVES, TRAILS, SUITS, SHOES, cape } from './wares.js';
-import { x, poly, ell, line, stride, taper, joint, grad } from './canvas.js';
-import { shoe, face } from './figure.js';
+import { x, view, poly, ell, line, stride, taper, joint, grad } from './canvas.js';
+import { shoe, face, hairs } from './figure.js';
 import { passenger } from './extras.js';
 import { riders } from './little.js';
 const { sin, cos, abs, PI } = Math;
@@ -21,6 +21,7 @@ export function animateHero(p, dt) {
   a.skid += (skid - a.skid) * ease(dt, 20);
   a.lean += ((p.g ? clamp(p.vx * p.f / MOVE.run, -1, 1.3) * .16 : clamp(p.vy / 900, -.12, .2)) - a.skid * .4 - a.lean) * ease(dt, 12);
   a.hurt = Math.max(0, a.hurt - dt);
+  if (p.g && abs(p.vx) > 120 && !calm && Math.floor(p.run / STRIDE * 2 + .3) !== a.step) { a.step = Math.floor(p.run / STRIDE * 2 + .3); dust(p.x + 11 - p.f * 4, p.y + 38, -p.f * .5); }   // a little puff at every footfall
   // the doko lags behind the body on a spring
   const want = clamp(-p.vy * .0007 - accel * p.f * .00006, -.32, .32);
   a.swayV += ((want - a.sway) * 260 - a.swayV * 13) * dt; a.sway += a.swayV * dt;
@@ -38,13 +39,13 @@ function pose(p) { // foot and hand targets, relative to feet at 0,0, facing rig
     const k = clamp(p.vy / 420, -1, 1), u = (k + 1) / 2, fl = sin(t * 24) * 2.5 * Math.max(0, k);
     return { bob: 0, feet: [[lerp(-11, 6, u), lerp(-3, -5, u), lerp(.9, -.1, u)], [lerp(8, -5, u), lerp(-10, -1, u), lerp(.1, .4, u)]], hands: [[lerp(-6, -13, u), lerp(-18, -32, u) + fl], [lerp(12, 13, u), lerp(-37, -30, u) - fl]] };
   }
-  if (a.skid > .5) return { bob: 2, feet: [[12, 0, -.35], [3, 0, 0]], hands: [[-11, -26], [12, -27]] };
+  if (a.skid > .5) return { bob: 3.4, feet: [[13, 0, -.4], [2, 0, -.1]], hands: [[-10, -30], [11, -27]] };          // leans back and digs his heels in
   if (sp > 18) {
     const r = clamp(sp / MOVE.run, .5, 1.25), s = sin(ph * PI * 2), q = 11.5 * r, l = 10 * r;
-    return { bob: -abs(cos(ph * PI * 2)) * 2.6 * r, feet: [stride(ph + .5, q, l), stride(ph, q, l)], hands: [[s * 10 * r + 2, -20 - abs(s) * 4], [-s * 10 * r + 3, -20 - abs(s) * 4]] };
+    return { bob: 1.3 - abs(cos(ph * PI * 2 - .45)) * 3.6 * r, twist: s * 1.7 * r, feet: [stride(ph + .5, q, l), stride(ph, q, l)], hands: [[s * 8 * r + 2.6, -18 - s * 4.6], [-s * 8 * r + 2.6, -18 + s * 4.6]] };   // sinks as each foot lands, and the shoulders turn against the hips
   }
-  const b = sin(t * 2.4); // idle: breathing, one hand on the strap
-  return { bob: b * .7 + .4, feet: [[-4, 0, 0], [5, 0, 0]], hands: [[-3, -14 + b * .5], [9, -35 + b * .7]] };
+  const b = sin(t * 2.4), sink = Math.max(0, a.sq);            // idle: breathing, a thumb in the waistcoat. A landing bends his knees and throws his arms out
+  return { bob: b * .7 + .4 + sink * 13, feet: [[-4 - sink * 8, 0, 0], [5 + sink * 8, 0, 0]], hands: [[9 + sink * 14, -20 + b * .5 - sink * 20], [1 - sink * 34, -12.6 + b * .6 - sink * 26]] };
 }
 
 let look = null;
@@ -57,13 +58,13 @@ const HIP = -26, SHO = -44, FOOT = 1.42, REACH = 1.4;          // hip and should
 function doko(p, a, b) {                         // a woven basket hung from the namlo, with its load
   x.save(); x.translate(-7, -46 + b); x.rotate(a.sway - .05);
   const lift = clamp(-a.sway * 15, 0, 5);
-  taper('#7d2430', -15, -4 - lift, 0, -5 - lift, 4.6, 4.6); for (const q of [-12, -7, -2]) line('#e9c06a', 1, q, -8.6 - lift, q, -.6 - lift);   // a rolled blanket
+  taper('#7d2430', -15, -4 - lift, 0, -5 - lift, 4.6, 4.6); hairs('#e9c06a', 1, -12, -8.6 - lift, -12, -.6 - lift, -7, -8.6 - lift, -7, -.6 - lift, -2, -8.6 - lift, -2, -.6 - lift); line('#b8485a', 1.3, -14.6, -7.4 - lift, -.6, -8.2 - lift);   // a rolled blanket
   for (const [q, r, c] of [[-13, 0, '#c4600c'], [-8.5, -1.4, '#f0960f'], [-4, -.4, '#d9780c'], [.6, -1, '#f5a81c']]) { ell(c, q, r - lift * .5, 3.4, 3); ell('#ffd76a88', q + .8, r - 1 - lift * .5, 1.5, 1.1); }
   if (p.load) passenger(-lift);
   if (game.saved && !look) riders(game.level.data.who, Math.min(3, game.saved), lift);
   poly(grad(-20, 0, 5, 0, '#5e3a14', '#a8742f', '#c8934a'), -19.5, 0, 3.4, 1, .6, 28, -11.4, 28);
-  for (let i = 0; i < 9; i++) { const u = i / 9, l = -19.2 + u * 8, r = 3.2 - u * 2.8, y = 1.6 + u * 26; line(i % 2 ? '#e2b56acc' : '#6b431899', 1, l, y, (l + r) / 2, y + 1.3, r, y + .3); }
-  for (let i = 0; i < 6; i++) line('#4f2f1088', .8, -17 + i * 3.8, 1, -10.2 + i * 2, 27.6);
+  x.lineWidth = 1; for (const k of [0, 1]) { x.strokeStyle = k ? '#e2b56acc' : '#6b431899'; x.beginPath(); for (let i = k; i < 9; i += 2) { const u = i / 9, l = -19.2 + u * 8, r = 3.2 - u * 2.8, y = 1.6 + u * 26; x.moveTo(l, y); x.lineTo((l + r) / 2, y + 1.3); x.lineTo(r, y + .3); } x.stroke(); }
+  x.strokeStyle = '#4f2f1088'; x.lineWidth = .8; x.beginPath(); for (let i = 0; i < 6; i++) { x.moveTo(-17 + i * 3.8, 1); x.lineTo(-10.2 + i * 2, 27.6); } x.stroke();
   line('#e8bf78', 2.2, -20, 0, -8, 1.4, 3.8, 1);
   DOKOS[look?.doko ?? wearing('doko')]();
   if (own('cling')) for (let i = 0; i < 6; i++) ell(i % 2 ? '#e0a36a' : '#a8451c', -18.5 - Math.sin(i * .5) * 2, 6 + i * 3.2, 2.9 - i * .16, 2.2);   // a keepsake from the red panda
@@ -74,17 +75,32 @@ function doko(p, a, b) {                         // a woven basket hung from the
   }
   x.restore();
 }
-function leg(hx, foot, far) {
-  const fx = foot[0] * 1.3, fy = foot[1] * FOOT - 3.4, [kx, ky, ex, ey] = joint(hx, HIP + 1, fx, fy, 12, 12.2, 1);
+function leg(hx, foot, far, b) {
+  const top = HIP + 1 + b * .5, fx = foot[0] * 1.3, fy = foot[1] * FOOT - 3.4, [kx, ky, ex, ey] = joint(hx, top, fx, fy, 12, 12.2, 1);
   const c = far ? grad(kx - 5, ky, kx + 5, ky, ...suit.far) : grad(kx - 6, ky, kx + 6, ky, ...suit.near);
-  taper(c, kx, ky, ex, ey, 3.9, 2.5); taper(c, hx, HIP + 1, kx, ky, 5.4, 4);
-  if (!far) { x.globalAlpha = .5; line(suit.fold, .9, hx - 2, HIP + 6, kx - 2, ky - 1); x.globalAlpha = 1; if (suit.cuff) line(suit.cuff, 1.4, ex - 2.4, ey - 2.4, ex + 2.4, ey - 2.4); }
+  taper(c, kx, ky, ex, ey, 3.9, 2.5); taper(c, hx, top, kx, ky, 5.4, 4);
+  if (!far) { x.globalAlpha = .5; line(suit.fold, .9, hx - 2, top + 5, kx - 2, ky - 1); x.globalAlpha = 1; if (suit.cuff) line(suit.cuff, 1.4, ex - 2.4, ey - 2.4, ex + 2.4, ey - 2.4); }
   shoe(ex, ey + 1.4, foot[2] || 0, far, feet);
 }
 function arm(sx, sy, hand, lean, far) {
   const hx = sx + (hand[0] - 2) * REACH, hy = sy + (hand[1] + 25) * REACH, [ex, ey, wx, wy] = joint(sx, sy, hx, hy, 9.6, 9.8, -1);
   const skin = far ? '#a36a48' : grad(ex, ey - 3, ex, ey + 4, '#dda479', '#bd7f56'), sleeve = far ? suit.sleeveFar : grad(sx - 4, sy, sx + 4, sy, ...suit.sleeve);
-  taper(skin, ex, ey, wx, wy, 2.6, 1.8); taper(sleeve, sx, sy, ex, ey, 3.9, 3.1); ell(sleeve, ex, ey, 3.2); ell(far ? '#a36a48' : '#d99a6c', wx, wy, 2.5, 2.2);
+  taper(skin, ex, ey, wx, wy, 2.6, 1.8); taper(sleeve, sx, sy, ex, ey, 3.9, 3.1); ell(sleeve, ex, ey, 3.2); ell(far ? '#a36a48' : '#d99a6c', wx, wy, 2.6, 2.3);
+  if (far || view.plain) return;
+  const a = Math.atan2(wy - ey, wx - ex); line('#d99a6c', 1.5, wx, wy, wx + cos(a - 1.1) * 2.9, wy + sin(a - 1.1) * 2.9);        // a thumb, and the edge of the sleeve
+  x.globalAlpha = .55; line(suit.fold, .9, sx - 3.2, sy + 2.6, ex - 2.4, ey + 1.6); x.globalAlpha = 1;
+}
+// A thin light edge above and behind him and a dark one below, so that he stands out from snow, dusk and forest alike.
+function edge(sx, sy, b, lean, q) {
+  const legs = [], hips = HIP + 1 + b * .5;
+  for (const [hx, f] of [[1.4, q.feet[0]], [-1, q.feet[1]]]) legs.push([hx, ...joint(hx, hips, f[0] * 1.3, f[1] * FOOT - 3.4, 12, 12.2, 1)]);
+  const nx = 1.4 + sin(lean) * 18, ny = SHO - 9 + b;
+  x.lineCap = x.lineJoin = 'round';
+  for (const [c, ox, oy] of [['#2a143a', .6, .4], ['#fff2cf', -.7, -.8]]) {
+    x.strokeStyle = c; x.lineWidth = ox > 0 ? 7.6 : 8.4; x.beginPath(); for (const [hx, kx, ky] of legs) { x.moveTo(hx + ox, hips + oy); x.lineTo(kx + ox, ky + oy); } x.stroke();
+    x.lineWidth = ox > 0 ? 5 : 5.8; x.beginPath(); for (const [, kx, ky, ex, ey] of legs) { x.moveTo(kx + ox, ky + oy); x.lineTo(ex + ox, ey + oy); } x.stroke();
+  }
+  x.lineWidth = 13; x.beginPath(); x.moveTo(-.7, HIP - .8 + b); x.lineTo(sx - 1.7, sy + 2.2); x.stroke(); ell('#fff2cf', nx - .7, ny - .8, 7.2, 7.8);
 }
 
 export function hero() {
@@ -102,17 +118,19 @@ export function hero() {
 
   x.save(); x.translate(cx, by);
   const turn = abs(a.face) < .3 ? .3 * (Math.sign(a.face) || 1) : a.face;
-  x.scale(turn * (1 + a.sq * .5), 1 - a.sq * .5);
+  x.scale(turn * (1 + a.sq * .42), 1 - a.sq * .5);
   if (p.hook) { x.translate(0, -44); x.rotate(clamp(p.vx / 800, -.55, .55) * p.f); x.translate(0, 44); }
   if (a.hurt) x.rotate(-.35 * (a.hurt / .45));
   const lean = a.lean * .85, top = sin(lean) * 18, sx = 1.6 + top, sy = SHO + 2.6 + b;
 
-  arm(sx + 1.6, sy, q.hands[0], lean, true);
-  leg(1.4, q.feet[0], true);
+  if (!view.plain) edge(sx, sy, b, lean, q);
+  const tw = q.twist ?? 0;
+  arm(sx + 1.6 + tw, sy, q.hands[0], lean, true);
+  leg(1.4 - tw * .8, q.feet[0], true, b);
   const torso = f => { x.save(); x.translate(0, HIP); x.rotate(lean); x.translate(0, -HIP); f(); x.restore(); };
   if (worn('scarf') === 'cape') torso(() => tie(cape));
   torso(() => doko(p, a, b));
-  leg(-1, q.feet[1], false);
+  leg(-1 + tw * .8, q.feet[1], false, b);
   torso(() => {
     const flare = clamp(p.vx * p.f * .014, -1, 3.6), flap = sin(t * 9) * (abs(p.vx) > 40 ? .9 : .2);
     x.fillStyle = grad(-8, 0, 9, 0, ...suit.tunic); x.beginPath();                                 // daura: a long cotton tunic
@@ -128,10 +146,12 @@ export function hero() {
     if (own('charge')) { x.fillStyle = '#cfc6bd'; x.beginPath(); x.moveTo(3.4, HIP - 1 + b); x.quadraticCurveTo(8, HIP + 1 + b, 8.4, HIP + 8 + b); x.quadraticCurveTo(4.4, HIP + 5 + b, 3.4, HIP - 1 + b); x.fill(); }          // a horn from Chitwan
     if (own('leap')) for (let i = 0; i < 7; i++) { const u = i / 6; ell(i % 2 ? '#d9690c' : '#ffb21e', -4.4 + u * 10, SHO + 1 + b + sin(u * PI) * 9, 1.7); }                                                    // Pokhara's garland
     tie(SCARVES[worn('scarf')]);
-    x.save(); x.translate(1.4, SHO - 1 + b * 1.05); x.rotate(-lean * .7 + (p.g ? 0 : clamp(p.vy / 2600, -.16, .2)));
+    if (!view.plain) { x.globalAlpha = .3; line('#fff', 1.3, -6.4, SHO + 6 + b, -4.4, SHO + 1.2 + b, .6, SHO + .6 + b); x.globalAlpha = 1; }                // light on his shoulder
+    x.save(); x.translate(1.4, SHO - 1 + b * 1.05); x.rotate(-lean * .7 + a.sway * .16 + (p.g ? 0 : clamp(p.vy / 2600, -.16, .2)));
+    const loose = -a.sway * 9, sw = sin(t * 8) * pace * 1.2; line('#c9b078', 1.3, -6.4, -3.4, -8.6 - pace * 3, .4 - loose * .5, -9.6 - pace * 6, 4.4 - loose - pace * 3 + sw);     // the loose end of the strap follows late
     taper('#b0724c', -.4, 1.6, .4, -3, 2.7, 2.5);
     if (own('coat')) { ell('#cfcad8', -1, 1.4, 6.6, 3.2); ell('#efecf4', .4, .6, 5.4, 2.3); for (const i of [-4, 0, 3.4]) ell('#6f6985', i, .8, .9, .7); }        // fur collar
-    face(0, -8, { skin: ['#a8683f', '#d3936a', '#eab58c'], blink: t % 3.4 < .11 || a.hurt, mouth: win || p.hook ? 'open' : !p.g && p.vy > 200 ? 'oh' : '', hair: '#1d1416' });
+    face(0, -8, { skin: ['#a8683f', '#d3936a', '#eab58c'], blink: t % 3.4 < .11 || a.hurt, mouth: win || p.hook || (!p.g && p.vy < -250) ? 'open' : !p.g && p.vy > 200 ? 'oh' : '', hair: '#1d1416' });
     line('#8a6a3c', 3, -6.8, -2.6, -5.6, -9.6, -.6, -13, 5, -12.4); line('#ead6a6', 2, -6.8, -2.8, -5.6, -9.6, -.6, -13, 5, -12.4);                              // namlo strap
     HATS[look?.topi ?? wearing('topi')]();
     if (own('dive')) { ell('#1f5fa8', -5, -21, 2.6, 7, -.5); ell('#2fb0a0', -5.2, -21, 1.3, 5, -.5); ell('#ffb21e', -7.6, -26, 1.8); }                              // a feather from Rara
@@ -144,6 +164,6 @@ export function hero() {
     line('#c0283a', 1.6, -29, -38 + f, -17, -47, -9, -49.4); line('#c0283a', 1.6, 29, -38 - f, 17, -47, 9, -49.4);
     for (const [u, v] of [[-19, -51], [-10, -59], [0, -55], [1, -63], [11, -58], [20, -50]]) { ell('#6f6985', u, v, 2.3, 1.8); ell('#e9e6ee', u, v, 1.1, .8); } x.restore();
   }
-  arm(sx - .6, sy + .4, q.hands[1], lean, false);
+  arm(sx - .6 - tw, sy + .4, q.hands[1], lean, false);
   x.restore();
 }

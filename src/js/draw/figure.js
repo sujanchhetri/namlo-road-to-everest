@@ -1,5 +1,7 @@
 // Parts shared by everyone with two legs: shoes, a face in profile and the Dhaka topi. All face right.
-import { x, poly, ell, line, grad } from './canvas.js';
+// Below them, the brushes for animals: one smooth outline, many hairs in one stroke, eyes and dizzy stars.
+import { game } from '../state.js';
+import { x, view, poly, ell, line, lit, grad } from './canvas.js';
 
 const LEATHER = { top: ['#6b4030', '#2c1712'], far: '#23130f', sole: '#1a0d0a' };
 // kind: see SHOES in wares.js. boot: how far it goes up the leg. deco: painted on the near one.
@@ -11,16 +13,19 @@ export function shoe(a, b, turn, far, { top, far: dark, sole, boot = 0, deco } =
 // a, b: the middle of the head. skin: shade, tone and light.
 export function face(a, b, { skin: [shade, tone, light], blink, mouth = '', hair = '#1d1416', old = false, brow = hair }) {
   x.save(); x.translate(a, b);
-  x.fillStyle = hair; x.beginPath(); x.ellipse(-1.4, -1, 6.6, 7.2, -.1, 0, Math.PI * 2); x.fill();
-  x.fillStyle = grad(-6, 2, 7, -2, shade, tone, light); x.beginPath();               // brow, nose, lips, chin and jaw
-  x.moveTo(-1.6, -7); x.quadraticCurveTo(4.6, -7.6, 5.7, -3.4); x.lineTo(5.8, -1.8); x.quadraticCurveTo(7.4, .4, 7.7, 1.2); x.quadraticCurveTo(7.4, 2.1, 6.2, 2.1);
-  x.lineTo(6.6, 3.2); x.lineTo(6.1, 4); x.lineTo(6.4, 4.9); x.quadraticCurveTo(6.2, 7.2, 3.8, 7.4); x.quadraticCurveTo(-.6, 7, -3, 3.4); x.lineTo(-2.8, -2); x.closePath(); x.fill();
-  ell(shade, -2.6, .8, 1.7, 2.4, -.15); ell(tone, -2.3, .7, .9, 1.5, -.15);
-  ell('#e0705a2e', 3, 2.2, 2.2, 1.5);
-  if (blink) line('#3a1d18', 1, 3, -1.2, 5.2, -1); else { ell('#fffaf2', 4.1, -1.3, 1.5, 1.15); ell('#2a1512', 4.6, -1.2, .95, 1.1); ell('#fff', 4.9, -1.6, .3); line('#3a1d18', .8, 2.7, -2.1, 4.2, -2.6, 5.5, -2); }
-  line(brow, 1.1, 2.1, -3.9, 3.7, -5, 5.6, -5);
-  if (mouth === 'open') { ell('#7a2430', 5, 4.1, 1.7, 1.5); line('#fff', .8, 4.2, 3.4, 6, 3.4); } else if (mouth === 'oh') ell('#7a2430', 5.5, 4.2, .9, 1.2); else line('#8a4438', 1, 3.5, 3.1, 4.4, 4.3, 6.3, 4.1);
-  if (old) { line('#8a5a3c88', .6, 2, .4, 3.6, .9); line('#8a5a3c88', .6, 1.4, -6, 4, -5.8); line('#8a5a3c88', .6, 2.6, 2.4, 3.4, 4.6); }
+  ell(hair, -1.5, -.9, 6.7, 7.2, -.1);
+  x.fillStyle = grad(-5, 6, 6, -5, shade, tone, light); x.beginPath();               // round brow, small nose, soft cheek and chin
+  x.moveTo(-1.8, -7); x.quadraticCurveTo(4.8, -7.8, 6, -3); x.quadraticCurveTo(6, -1.4, 6.3, -.8); x.quadraticCurveTo(8, .6, 7.6, 1.5); x.quadraticCurveTo(7.2, 2.2, 6.3, 2.2);
+  x.quadraticCurveTo(6.8, 5.2, 5.4, 6.4); x.quadraticCurveTo(3.4, 7.8, .4, 6.3); x.quadraticCurveTo(-2.2, 4.8, -3, 2.6); x.lineTo(-2.8, -2); x.closePath(); x.fill();
+  ell(shade, -2.7, .7, 1.8, 2.4, -.15); ell(tone, -2.4, .6, 1, 1.5, -.15);
+  ell('#e8604a40', 2.5, 2.7, 1.9, 1.3);
+  if (blink) { x.strokeStyle = '#3a1d18'; x.lineWidth = 1; x.beginPath(); x.moveTo(2.2, -.9); x.quadraticCurveTo(3.7, .3, 5.4, -.8); x.stroke(); }
+  else { ell('#fffaf2', 4, -1, 1.75, 1.9); ell('#2a1512', 4.6, -.9, 1.15, 1.55); ell('#fff', 5, -1.6, .5); line('#3a1d18', .9, 2.1, -2.2, 3.7, -3, 5.5, -2.5); }
+  line(brow, 1.1, 1.9, -4.3, 3.6, -5.2, 5.5, -4.8);
+  if (mouth === 'open') { x.fillStyle = '#7a2430'; x.beginPath(); x.moveTo(3, 3.3); x.lineTo(6.5, 3.1); x.quadraticCurveTo(6, 6, 4.4, 5.8); x.quadraticCurveTo(3.2, 5.4, 3, 3.3); x.fill(); line('#fff', .8, 3.7, 3.6, 6, 3.5); }
+  else if (mouth === 'oh') ell('#7a2430', 5.3, 4.1, 1, 1.3);
+  else { x.strokeStyle = '#8a4038'; x.lineWidth = 1; x.beginPath(); x.moveTo(3, 3.3); x.quadraticCurveTo(4.4, 5.1, 6.3, 3.6); x.stroke(); }
+  if (old) { x.strokeStyle = '#8a5a3c88'; x.lineWidth = .6; x.beginPath(); x.moveTo(1.4, .8); x.lineTo(3, 1.4); x.moveTo(1.4, -6); x.lineTo(4, -5.9); x.moveTo(2.2, 2.4); x.lineTo(2.6, 4.4); x.stroke(); }
   x.restore();
 }
 export function topi(a, b, [shade, tone, light], pattern) {
@@ -29,3 +34,28 @@ export function topi(a, b, [shade, tone, light], pattern) {
   if (pattern) for (const [q, r, c] of [[-4.6, -8.4, '#fbeed0'], [-1, -9.6, '#ffb21e'], [2.8, -9.2, '#fbeed0'], [-2.8, -11, '#26406e'], [1.4, -11.6, '#26406e'], [4.8, -8, '#ffb21e']]) poly(c, q - 1.3, r, q, r - 1.6, q + 1.3, r, q, r + 1.6);
   line(shade, 1, -7.4, -5, 0, -7.2, 6.2, -5.6); x.restore();
 }
+
+const TAU = Math.PI * 2, { sin, cos } = Math;
+export function blob(c, ...p) {                  // a smooth closed shape that is pulled towards each point
+  const n = p.length; x.fillStyle = c; x.beginPath(); x.moveTo((p[n - 2] + p[0]) / 2, (p[n - 1] + p[1]) / 2);
+  for (let i = 0; i < n; i += 2) x.quadraticCurveTo(p[i], p[i + 1], (p[i] + p[(i + 2) % n]) / 2, (p[i + 1] + p[(i + 3) % n]) / 2);
+  x.fill();
+}
+export function hairs(c, w, ...p) {              // short separate strokes, four numbers each, drawn all at once
+  if (view.plain) return;
+  x.strokeStyle = c; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); for (let i = 0; i < p.length; i += 4) { x.moveTo(p[i], p[i + 1]); x.lineTo(p[i + 2], p[i + 3]); } x.stroke();
+}
+export function curve(c, w, a, b, ...p) { x.strokeStyle = c; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); x.moveTo(a, b); if (p.length > 4) x.bezierCurveTo(...p); else x.quadraticCurveTo(...p); x.stroke(); }
+export function eye(a, b, r, { c = '#fff', cross, blink, brow, ink = '#1a0d14' } = {}) {   // looks ahead; a brow makes it cross
+  if (cross) { x.strokeStyle = cross; x.lineWidth = r * .62; x.lineCap = 'round'; x.beginPath(); x.moveTo(a - r * .8, b - r * .8); x.lineTo(a + r * .8, b + r * .8); x.moveTo(a + r * .8, b - r * .8); x.lineTo(a - r * .8, b + r * .8); return x.stroke(); }
+  if (blink) return curve(ink, r * .5, a - r, b, a, b + r * .7, a + r, b);
+  ell(c, a, b, r, r * 1.04); ell(ink, a + r * .28, b + r * .06, r * .56, r * .68); ell('#fff', a + r * .5, b - r * .32, r * .22);
+  if (brow) line(brow, r * .7, a - r * 1.2, b - r * 1.6, a + r * 1.2, b - r * .9);
+}
+export function stars(a, b, w, r = 3.4, n = 3) {   // little marigold stars that circle a dizzy head
+  const t = game.clock; x.fillStyle = '#ffb21e'; x.beginPath();
+  for (let i = 0; i < n; i++) { const u = t * 5 + i * TAU / n, p = a + cos(u) * w, q = b + sin(u) * w * .27, s = r * (1.1 + sin(u) * .25); for (let k = 0; k < 10; k++) { const v = k / 10 * TAU + t, z = k % 2 ? s * .6 : s * 1.25; if (k) x.lineTo(p + cos(v) * z, q + sin(v) * z); else x.moveTo(p + cos(v) * z, q + sin(v) * z); } x.closePath(); }
+  x.fill();
+}
+// lit() for boxes of any size: also wipes a strip past the edge, where a bigger sprite drawn before would show through as a faint line.
+export const shaded = (a, b, w, h, paint) => lit(a, b, w, h, () => { if (!view.plain) { x.clearRect(a + w - 1, b, 6, h + 6); x.clearRect(a, b + h - 1, w + 6, 6); } paint(); });

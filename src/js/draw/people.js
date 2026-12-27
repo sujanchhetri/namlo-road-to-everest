@@ -1,7 +1,7 @@
 // The people who give out jobs, and the family. Each is drawn facing right and then turned to face left, towards the player.
 import { T } from '../config.js';
 import { game } from '../state.js';
-import { x, poly, ell, rr, line, taper, joint, grad } from './canvas.js';
+import { x, view, poly, ell, rr, line, taper, joint, grad } from './canvas.js';
 import { shoe, face, topi } from './figure.js';
 const { sin } = Math;
 const SKIN = ['#9a5c38', '#c98a60', '#e3ad84'], BROWN = ['#80492c', '#ad7048', '#cb9268'];
@@ -10,17 +10,20 @@ function arm(sx, sy, hx, hy, sleeve, skin) {
   const [ex, ey, wx, wy] = joint(sx, sy, hx, hy, 10, 10, -1);
   taper(skin[1], ex, ey, wx, wy, 2.7, 1.9); taper(sleeve[1], sx, sy, ex, ey, 4, 3.2); taper(sleeve[1], ex, ey, ex + (wx - ex) * .6, ey + (wy - ey) * .6, 3.2, 2.8); ell(skin[1], wx, wy, 2.5, 2.2);
 }
+const HANDS = [[12, -34], [6, -24]];
 // coat, legs: [shade, tone, light]. skirt: how far down the coat reaches. extra: hats, sashes and what they carry.
-function standing(t, { coat, legs, sash, skin = SKIN, skirt = -19, wide = 0, hands = [[12, -34], [6, -24]], hair, old, under, front, hat }) {
-  const b = sin(t * 2) * .5;
+function standing(t, { coat, legs, sash, skin = SKIN, skirt = -19, wide = 0, hands = HANDS, hair, old, under, front, hat }) {
+  const b = sin(t * 2) * .5, q = t % 6.4, hi = hands === HANDS && q < 1.6 ? sin(q / 1.6 * Math.PI) : 0, nod = sin(t * .9) * .03 - hi * .06;       // now and then a wave to whoever comes by
+  if (hi) hands = [[12 + hi * 3 + sin(t * 14) * hi * 2, -34 - hi * 18], hands[1]];
   for (const [o, far] of [[3, 1], [-3, 0]]) { taper(far ? legs[0] : grad(o - 5, 0, o + 5, 0, ...legs), o, -27, o + (far ? 1 : -1), -4, 5, 3); shoe(o + (far ? 1 : -1), -2, 0, far); }
   arm(3, -45 + b, hands[0][0], hands[0][1] + b, [coat[0], coat[0]], skin);
   under?.(b);
   x.fillStyle = grad(-9, 0, 9, 0, ...coat); x.beginPath(); x.moveTo(-5.4, -48.6 + b); x.quadraticCurveTo(-9, -42, -7.4, -30 + b); x.quadraticCurveTo(-9 - wide, -24, -9.6 - wide, skirt); x.quadraticCurveTo(0, skirt + 2.4, 9.4 + wide, skirt - .4); x.quadraticCurveTo(8.4 + wide, -25, 6.6, -30 + b); x.quadraticCurveTo(8.6, -42, 5, -48.6 + b); x.closePath(); x.fill();
   line('#00000026', 1, 2, -47 + b, 3.6, -31 + b, 3, skirt + 1); line('#00000018', 1, -4, -29 + b, -6 - wide * .6, skirt);
+  if (!view.plain) line(coat[2], 1.3, -5.6, -42 + b, -4.2, -47 + b, .4, -48 + b);                 // light on the shoulder
   if (sash) { rr(sash, -7.8, -33 + b, 15, 4.6, 1.8); line('#0000002e', .8, -7, -30.6 + b, 7, -31 + b); }
   front?.(b);
-  x.save(); x.translate(1.2, -49.4 + b); taper(skin[0], -.4, 2, .4, -3, 2.8, 2.6); face(0, -8, { skin, blink: t % 3.9 < .12, hair: hair ?? '#1d1416', brow: old ? '#d8d2cc' : undefined, old }); hat?.(b); x.restore();
+  x.save(); x.translate(1.2, -49.4 + b); x.rotate(nod); taper(skin[0], -.4, 2, .4, -3, 2.8, 2.6); face(0, -8, { skin, blink: t % 3.9 < .12, hair: hair ?? '#1d1416', brow: old ? '#d8d2cc' : undefined, old }); hat?.(b); x.restore();
   arm(-1.6, -45 + b, hands[1][0], hands[1][1] + b, coat, skin);
 }
 const bun = c => { ell(c, -7.4, -10.4, 3.6); ell(c, -2, -13.4, 6, 3.4); };
