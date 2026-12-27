@@ -9,7 +9,7 @@
 .atlas #bars{display:flex;gap:8px 14px;justify-content:center;align-items:stretch;flex-wrap:wrap;z-index:3}
 .atlas #fund{margin:0;background:#3a1030e0;flex:0 1 640px}.atlas #diff{margin:0;background:#3a1030e0}.atlas #rank{display:none}
 
-#map{flex:1;min-height:330px}#map.tall{min-height:720px}
+#map{flex:1;min-height:330px}#map.tall{min-height:980px}
 #map>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #map path{fill:none;stroke-linecap:round}
 #map .bed{stroke:#3a103070;stroke-width:22}#map .dots{stroke:#fff3dc;stroke-width:7;stroke-dasharray:.1 17;opacity:.75}

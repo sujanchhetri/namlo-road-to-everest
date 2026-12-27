@@ -12,9 +12,9 @@ did('sure'); assert(badges.includes('sure')); for (let i = 0; i < 25; i++) count
 worlds.forEach((w, i) => w.stages.forEach((_, s) => finish(i, s, 100, 9999))); check(true); for (const id of ['summit', 'every', 'petal']) assert(badges.includes(id), id);
 assert.deepEqual(JSON.parse(kept['namlo.save']).badges, badges); console.log(`PASS ${BADGES.length} badges`);
 const { RIVALS, arena, settleRush, rushOpen } = await import('../src/js/rush.js'), { loadLevel, reset } = await import('../src/js/world.js'), { fund } = await import('../src/js/journey.js');
-assert(rushOpen()); assert.equal(RIVALS.length, 6); const before = fund();
+assert(rushOpen()); assert.equal(RIVALS.length, 8); const before = fund();
 RIVALS.forEach((_, k) => { loadLevel(arena(k)); reset(); assert(game.boss && game.p.x < game.boss.lo + 50 && game.level.camps.length === 1, `arena ${k}`); });
-assert.equal(settleRush(2), 20); assert.equal(settleRush(6), 80); assert.equal(settleRush(6), 0); assert.equal(fund(), before); console.log('PASS the boss rush pays');
+assert.equal(settleRush(2), 20); assert.equal(settleRush(8), 100); assert.equal(settleRush(8), 0); assert.equal(fund(), before); console.log('PASS the boss rush pays');
 // The daily gift comes once a day, and an extra heart from an ad is never taken away by a momo or a checkpoint.
 const { take, giftReady } = await import('../src/js/gift.js'), { purse } = await import('../src/js/wares.js'), { adsOn, giftsLeft } = await import('../src/js/ads.js');
 let had = purse(); assert(giftReady() && take(10) && !giftReady() && !take(30)); assert.equal(purse(), had + 10); assert(!adsOn() && giftsLeft() === 0); console.log('PASS the daily gift, and no ads outside the Play app');

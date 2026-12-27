@@ -1,8 +1,8 @@
-// World 7: Everest, stage 1: from Lukla to the tents on the South Col. Pure data, in tiles.
+// World 9: Everest, stage 1: from Lukla to the tents on the South Col. Pure data, in tiles.
 export default {
   id: 'everest', name: 'Everest', needsFund: true, intro: 'Base Camp, the Khumbu Icefall, the South Col, and Hajurba\'s summit.', stage: 'To the South Col', about: 'Lukla, Base Camp, the Icefall and an avalanche.',
   after: [['The South Col', 'Four small tents, and more stars than you have ever seen. Tomorrow night, says the sherpa. Sleep now. Then the wind begins to howl.', ['sketch-basecamp']]],
-  brief: ['Job 7: Everest', 'The fund is full and nobody is paying you this time. Take the khada and the flag of Nepal to the top, for Hajurba and for Pasang.', ['khada', 'flag']],
+  brief: ['Job 9: Everest', 'The fund is full and nobody is paying you this time. Take the khada and the flag of Nepal to the top, for Hajurba and for Pasang.', ['khada', 'flag']],
   people: [['sherpa', 4.4, 11], ['pasang', 80.6, 3]],
   look: {
     backdrop: 'everest', campTree: 'cairn',

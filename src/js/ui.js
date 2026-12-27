@@ -23,6 +23,7 @@ const heart = f => `<svg viewBox="0 0 24 24"><path d="M12 21C3 14 1 10 3 6c2-4 7
 export function hud() {
   $('hearts').innerHTML = Array.from({ length: Math.max(hearts(), game.hearts) }, (_, i) => heart(i < game.hearts)).join('');
   if (has('mask')) { const m = picture('mask'); m.classList.toggle('used', !game.shield); $('hearts').append(m); }
+  if (has('wings')) { const m = picture('wings'); m.classList.toggle('used', !game.crane); $('hearts').append(m); }
   const d = game.level.data, j = game.job;
   $('gold').textContent = j?.kind === 'rush' ? `Boss ${j.k + 1} of ${j.all}` : d.lost ? `Found ${game.saved} of ${d.lost.length}` : `${num(game.gold)}/${num(totalGold())}`;
   $('hud').classList.toggle('rescue', !!d.lost); $('hud').classList.toggle('dash', j?.kind === 'delivery'); $('hud').classList.toggle('rush', j?.kind === 'rush');

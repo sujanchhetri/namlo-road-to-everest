@@ -87,3 +87,16 @@ export function lost(see) {                      // the climber in the snow, unt
 export function passenger(b) {                   // looks out over the edge of the doko
   rr('#c9500c', -17, -12 + b, 17, 16, 7); ell('#d3936a', -7, -17 + b, 5.6); x.fillStyle = '#c9500c'; x.beginPath(); x.arc(-8, -18 + b, 7.6, PI * .7, PI * 2); x.fill(); ell('#fff6e8', -11, -21 + b, 3.2, 1.6); line('#1a0d14', 1.2, -5, -17 + b, -3, -17 + b);
 }
+
+export function painted() {                       // the fish of the painted step, fading under his feet
+  const f = game.fish; if (!f || f.t <= 0) return;
+  x.save(); x.globalAlpha = Math.min(1, f.t * 2.4); x.translate(f.x, f.y); x.scale(f.d, 1);
+  poly('#1d1416', -31, 0, -19, -9, 5, -11, 19, -2, 32, -11, 32, 11, 19, 2, 5, 11, -19, 9); poly('#d2303c', -28, 0, -18, -7, 4, -9, 18, 0, 4, 9, -18, 7); poly('#ffb21e', 18, 0, 30, -8, 30, 8);
+  ell('#ffb21e', -4, 0, 11, 5); for (const q of [-9, -3, 3]) line('#1f8a9c', 2, q, -5, q + 2, 5); ell('#fff', -20, -1.5, 2.6); ell('#1d1416', -20.6, -1.5, 1.2); x.restore();
+}
+export function catcher() {                       // the crane that caught him, flying up and away
+  const k = game.craneT; if (!(k > 0)) return;
+  const p = game.p, u = 1.4 - k, w = sin(game.clock * 16) * 13; x.save(); x.globalAlpha = Math.min(1, k * 2); x.translate(p.x + 11 + u * 90, p.y - 34 - u * 130);
+  line('#8a4a44', 2, -14, 4, -34, 9); poly('#cfd6e0', -4, 0, -16, -8 - w, -34, -12 - w * 1.6, -14, 4); ell('#e4e8ee', 0, 2, 17, 6.4, -.1); line('#dfe4ea', 4, 13, 0, 30, -7); ell('#d2303c', 32, -8, 4.4, 3.6); poly('#8a8f7a', 35, -9.4, 46, -7, 35, -6);
+  poly('#ffffff', 6, -1, -4, -14 - w * 1.3, -20, -24 - w * 2, -9, 3); x.restore();
+}

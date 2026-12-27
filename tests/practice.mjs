@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { kept } from './stubs.mjs';
 const { worlds } = await import('../src/js/levels/index.js'), ids = worlds.map(w => w.id);
-kept['namlo.save'] = JSON.stringify({ layout: 7, done: ids.slice(0, 6), stages: ids.slice(0, 6) });
+kept['namlo.save'] = JSON.stringify({ layout: 7, done: ids.slice(0, 8), stages: ids.slice(0, 8) });
 const { LESSONS } = await import('../src/js/levels/lessons.js'), { game } = await import('../src/js/state.js'), { loadLevel, reset } = await import('../src/js/world.js');
 const { key, edge } = await import('../src/js/input.js'), { move, act } = await import('../src/js/sim.js'), { buttonsIn } = await import('../src/js/buttons.js');
 const steps = (n, f) => { for (let i = 0; i < n; i++) { f?.(i); move(1 / 120); act(1 / 120); } };
@@ -15,4 +15,6 @@ game.foes[0].out = 1; steps(120); assert(gate.gone && p.x > gate.x, 'and opens')
 p = enter(4); const c = game.level.blocks.find(b => b.crust); p.x = c.x + c.w / 2 - 11; p.y = c.y - 38; steps(20);
 edge.j = key.j = 1; steps(30); edge.d = 1; steps(90); key.j = 0; assert(c.gone, 'through the crust'); key.r = 1; steps(600, () => { if (p.x > game.level.finish) key.r = 0; }); assert(p.x > game.level.finish && p.g, 'and out along the tunnel');
 assert.deepEqual(buttonsIn('Jump, then hold Hook near a ring.'), ['bH']); assert.deepEqual(buttonsIn('Tea chests. Charge!'), ['bC']); assert.deepEqual(buttonsIn('Buffalo charge when you get close. Jump them.'), []); assert.deepEqual(buttonsIn('{jump} at the wall, hold {right}'), ['bR', 'bJ']);
+p = enter(5); p.x = 6 * 40; p.y = 11 * 40 - 38; steps(20); let top = p.y; for (let k = 0; k < 3; k++) { edge.j = key.j = 1; steps(34, () => { top = Math.min(top, p.y); }); key.j = 0; } steps(30, () => { top = Math.min(top, p.y); }); assert(top < 11 * 40 - 38 - 250, 'three jumps go higher than two: ' + top);
+loadLevel(worlds[0].stages[0]); game.world = 0; game.stage = 0; reset(); p = game.p; p.inv = 0; steps(30); const h = game.hearts, x0 = p.x; p.x += 25 * 40; p.y = 900; steps(3); assert.equal(game.hearts, h, 'the crane catches the first fall'); assert(Math.abs(p.x - x0) < 80); p.y = 900; steps(3); assert.equal(game.hearts, h - 1, 'and rests after it');
 console.log('PASS the practice village and the lessons');

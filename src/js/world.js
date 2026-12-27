@@ -68,13 +68,13 @@ export function spawn() {
     load: +(c.x > game.level.data.carry?.x * T),    // someone in the doko
     x: c.x + 30, y: c.y - 38, w: 22, h: 38, vx: 0, vy: 0, f: 1, g: 0, ride: null,
     coy: 0, buf: 0, wall: 0, wd: 0, wt: 0, lock: 0, inv: 1, tea: 0, cut: 0, run: 0,
-    hook: null, L: 0, last: null, lt: 0, leap: 1, dash: 0, rest: 0, glide: 0, dive: 0, icy: 0,
+    hook: null, L: 0, last: null, lt: 0, leap: 1, dash: 0, rest: 0, glide: 0, dive: 0, icy: 0, paint: 1, last0: null, x0: 0,
     a: { face: 1, lean: 0, sq: 0, sway: 0, swayV: 0, air: 0, skid: 0, hurt: 0, speed: 0, dust: 0 }, // animation only
   };
 }
 export function reset(run) {                     // run: a saved run to carry on with, see save.js
   const d = game.level.data; start(run);
-  Object.assign(game, { boss: null, items: makeItems(d), foes: makeFoes(d), camp: 0, raised: d.camps.map(() => 0), time: 0, gold: 0, saved: 0, falls: 0, more: 0, lostTo: 0, hurts: run ? run.hurts ?? 1 : 0, hearts: hearts(), shield: 1, rocks: [], fruit: [], bits: [], pops: [], winT: 0 });
+  Object.assign(game, { boss: null, items: makeItems(d), foes: makeFoes(d), camp: 0, raised: d.camps.map(() => 0), time: 0, gold: 0, saved: 0, falls: 0, more: 0, lostTo: 0, hurts: run ? run.hurts ?? 1 : 0, hearts: hearts(), shield: 1, crane: 1, craneT: 0, fish: null, rocks: [], fruit: [], bits: [], pops: [], winT: 0 });
   const L = game.level;
   L.ice = growIcicles(d); L.solids = [...L.ground, ...L.blocks]; for (const b of L.blocks) { b.gone = b.k = 0; b.y = b.y0; } for (const w of L.wheels) w.t = 0;
   L.water = d.water * T; game.sky = 0;

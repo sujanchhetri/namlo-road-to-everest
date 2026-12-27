@@ -2,7 +2,7 @@
 import { worlds } from './levels/index.js';
 import { num } from './text.js';
 import { isDone, worldGold, wasSeen } from './save.js';
-export const GOAL = 80000, PER_MARIGOLD = 30;    // rupees
+export const GOAL = 110000, PER_MARIGOLD = 30;    // rupees
 export const rupees = n => `Rs ${num(n)}`;
 export const earned = i => (isDone(i) && worlds[i].job ? worlds[i].job.pay + worldGold(i) * PER_MARIGOLD : 0);
 export const fund = () => worlds.reduce((n, w, i) => n + earned(i), 0);

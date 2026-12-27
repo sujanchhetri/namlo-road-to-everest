@@ -6,5 +6,5 @@ import { updatePlayer } from './player.js';
 import { updateFoes } from './foes.js';
 import { updateBoss } from './boss.js';
 import { updateHazards } from './hazards.js';
-export const move = dt => { game.clock += dt; movePlatforms(dt); };
+export const move = dt => { game.clock += dt; if (game.craneT > 0) game.craneT -= dt; if (game.fish) game.fish.t -= dt; movePlatforms(dt); };
 export const act = dt => { game.time += dt; updateWind(); updatePlayer(dt); updateFoes(dt); updateBoss(dt); updateHazards(dt); };

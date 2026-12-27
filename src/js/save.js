@@ -19,11 +19,11 @@ let last = saved?.last;                          // id of the stage played most 
 const store = () => write(KEY, { layout: LAYOUT, done, stages, best, gold, runs, seen, last, owned, wear, extra, badges, tally });
 export const keep = store;
 
-export const LAST = 2;                           // the stage with the boss, or the summit
+export const LAST = 3;                           // the stage with the boss, or the summit
 export const idOf = (i, s) => worlds[i].stages[s].id;      // the first stage has the id of its world
 export const isDone = i => done.includes(worlds[i].id);
 export const stageDone = (i, s) => stages.includes(idOf(i, s));
-export const stageOpen = (i, s) => s === 0 || isDone(i) || stageDone(i, s - 1);
+export const stageOpen = (i, s) => s === 0 || isDone(i) || stageDone(i, s) || stageDone(i, s - 1) || !!runOf(i, s);   // a run begun before a stage was added in front of it can go on
 export const nextStage = i => worlds[i].stages.findIndex((_, s) => !stageDone(i, s));   // -1 when all are finished
 export const bestTime = (i, s, rank = choice()) => best[timeKey(idOf(i, s), rank)];   // undefined until the stage is finished on its present layout
 export const rushTime = (rank = choice()) => best[timeKey('rush', rank)];

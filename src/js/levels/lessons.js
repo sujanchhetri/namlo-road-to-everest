@@ -30,4 +30,10 @@ export const LESSONS = [practice,
     tips: [[0, 13, 'Someone is calling from under the snow. Find the cracked part'], [13, 20.4, 'Press {jump} above the cracks, then {dive} in the air'], [20.4, 30, 'You found him. Lead the way out!']],
     scenery: [['pine', 3, 5, .9], ['pine', 27, 11, 1], ['cabin', 41, 11, 1]], people: [['friend', 19, 11]], summitFlag: { x: 35.1, y: 11 },
   }),
+  lesson('janakpur', 'paint', ['Up on a fish!', 'One more step in the air, whenever you need it. It comes back when you land, and when you catch a ring.'], {
+    width: 64, finish: 44, solids: [[-6, 18, 11], [16.6, 9, 6.4], [36, 34, 8]], camps: [[1.5, 11], [17.8, 6.4]],
+    marigolds: [[13.4, 6, 3, .8], [27, 2.4, 9, 1.6]],
+    tips: [[0, 16.6, 'A high wall. Press {jump}, {jump} again, and {jump} a third time'], [16.6, 36, 'And across the pond: {jump} {jump} {jump}']],
+    scenery: [['tree', 4, 11, 1], ['tree', 21, 6.4, .8], ['tree', 40, 8, 1], ['tree', 52, 8, .9]], summitFlag: { x: 45.1, y: 8 },
+  }),
 ];

@@ -5,7 +5,7 @@ const { worlds } = await import('../src/js/levels/index.js'), ids = worlds.map(w
 kept['namlo.save'] = JSON.stringify({ layout: 7, done: ids, stages: ids });
 const { game } = await import('../src/js/state.js'), { loadLevel, reset } = await import('../src/js/world.js'), { key, edge } = await import('../src/js/input.js'), { move, act } = await import('../src/js/sim.js');
 const steps = (n, f) => { for (let i = 0; i < n; i++) { f?.(i); move(1 / 120); act(1 / 120); } };
-for (const w of [5, 6]) {
+for (const w of [ids.indexOf('rara'), ids.indexOf('everest')]) {
   game.world = w; game.stage = 0; loadLevel(worlds[w]); reset(); game.mode = 'play'; game.foes = [];
   const p = game.p, c = game.level.blocks.find(b => b.crust), floor = game.level.solids.filter(s => !s.block && s.x <= c.x && s.x + s.w > c.x)[0].y;
   p.x = c.x + c.w / 2 - 11; p.y = c.y - 38; steps(20); assert(p.g, 'stands on the crust');

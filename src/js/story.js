@@ -3,7 +3,7 @@ export const INTRO = [
   ['Hajurba\'s dream', 'Your grandfather carried loads to Everest Base Camp all his life, but he never stood on the summit.', ['sketch-basecamp']],
   ['The notebook', '"Why did you never go up?" you ask. He hands you an old notebook. Most of its pages are gone. "I left them along the way," he says.', ['notebook']],
   ['A promise', 'He gives you his namlo, a khada and the flag of Nepal. "Leave these two at the top for me."', ['doko', 'khada', 'flag']],
-  ['The long way up', 'Everest takes money, gear and strength. So you will carry loads across Nepal, save Rs 80,000 and look for the missing pages.', ['purse']],
+  ['The long way up', 'Everest takes money, gear and strength. So you will carry loads across Nepal, save Rs 110,000 and look for the missing pages.', ['purse']],
 ];
 // Hajurba's notebook: one chapter for each world, found when its job is done.
 export const PAGES = {
@@ -34,6 +34,16 @@ export const PAGES = {
     ['The mountain in the water', '"One morning the lake was so still that a whole white mountain stood in it, upside down. He walked into the shallows until his boots were on the summit. There, he said. Now we have been to the top."'],
     ['What he did not say', '"He laughed, and I pretended to believe him. He looked at that mountain in the water for a long time. So take him the real one. Your friend, Pasang."', ['khada', 'flag']],
   ],
+  lumbini: [
+    ['A page that smells of lamp oil', '"After the Icefall I could not sleep. I heard the ice every night. So I walked south until there were no mountains left, and I came to a garden where nobody raises his voice."', ['sketch-garden']],
+    ['The question', '"I sat by the pond and asked myself if I was sorry. I had carried the wrong load down, people said: a friend, and not a flag. A crane walked past me through the water. It did not look sorry about anything."'],
+    ['The answer', '"No. I would carry him again. That night I slept. In the morning somebody had put a marigold on my doko."', ['doko']],
+  ],
+  janakpur: [
+    ['A page with coloured edges', '"We were married here, at the festival, with half of the plains looking on. She came all the way from the tea hills. I came with one clean shirt, and Pasang."', ['sketch-wedding']],
+    ['The painted wall', '"The women painted us on a wall: two peacocks, two fish, and a small man with a very big basket. Behind him she had them paint a mountain. She said: so that he does not have to go and look for it."'],
+    ['The last load', '"I walked past that mountain every day for a week and never said a word. She knew. If somebody ever goes up in my place, let them come this way first, and touch the wall for luck."', ['khada', 'flag']],
+  ],
 };
 export const POWERS = {
   leap: { name: 'Monkey leap', from: 'Thulo Bandar shows you his trick.', how: 'Press Jump again in the air to jump twice.' },
@@ -42,6 +52,8 @@ export const POWERS = {
   coat: { name: 'Snow leopard coat', from: 'Hiun Chituwa leaves you a warm winter coat.', how: 'Hold Jump while falling to glide. It will keep out the cold on Everest too.' },
   cling: { name: 'Red panda grip', from: 'Habre shows you how he sleeps in the treetops.', how: 'Hold towards a wall to cling to it without slipping. You can even hold on to wet moss.' },
   dive: { name: 'Danphe dive', from: 'Danphe Raja drops one shining feather for you.', how: 'Press Dive in the air to plunge. It breaks crusted snow and knocks over animals close by.' },
+  wings: { name: 'Crane\'s wings', from: 'The great crane bows to you, and one of the flock will follow you from now on.', how: 'If you fall, the crane catches you and sets you down where you last stood. She rests until the next checkpoint.' },
+  paint: { name: 'Painted step', from: 'The painted elephant dips her trunk in the colours and marks your feet.', how: 'After a double jump, press Jump once more: a painted fish appears under your feet for one more step.' },
 };
 export const SUMMIT = [
   ['The top of the world', 'You raise the flag of Nepal, 8,848.86 metres above the sea. Then you tie the khada with two knots: one for Hajurba, and one for Pasang.', ['khada', 'flag']],

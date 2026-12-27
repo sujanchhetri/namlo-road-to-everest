@@ -1,4 +1,4 @@
-// The boss rush: all six bosses one after another, on one set of hearts. Opens when each has been beaten once.
+// The boss rush: all the bosses one after another, on one set of hearts. Opens when each has been beaten once.
 import { game } from './state.js';
 import { worlds } from './levels/index.js';
 import { LAST, isDone, extra, keep } from './save.js';

@@ -43,6 +43,12 @@ export const PLACES = {
     { id: 'danphe', name: 'The danphe', text: 'The Himalayan monal, national bird of Nepal. Only the male shines in all these colours. With its strong curved beak it digs for roots, even through snow.' },
     { id: 'murma', name: 'Murma Top', text: 'A viewpoint about 3,630 metres up. From here the whole lake lies below you, blue in the middle of its forest.' },
   ],
+  lumbini: [
+    { id: 'lumbini', name: 'Lumbini', text: 'The birthplace of the Buddha, on the plains of southern Nepal.' },
+  ],
+  janakpur: [
+    { id: 'janaki', name: 'Janaki Mandir', text: 'The great white temple in the middle of Janakpur.' },
+  ],
   everest: [
     { id: 'base-camp', camp: 3, name: 'Everest Base Camp', text: 'A village of tents on the Khumbu Glacier, about 5,364 metres up. It is put up every spring and taken away again.' },
     { id: 'icefall', camp: 4, name: 'The Khumbu Icefall', text: 'A frozen river that never stops moving. Sherpa teams known as the Icefall Doctors fix the ladders and ropes through it each season.' },

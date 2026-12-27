@@ -139,7 +139,7 @@ function endJob(late) {
 // The boss rush: one arena after another, keeping the hearts and the clock.
 function openRush() {
   startAudio(); enter(rushJob(0)); game.mode = 'story'; clearHud(); const best = rushTime();
-  panel('Boss rush', `All six are back, and they want a rematch. One set of hearts, and one heart back after each win.${best ? ` Best ${fmt(best)}.` : ''}`, ['Go', playRush], ['World map', openMap]);
+  panel('Boss rush', `All of them are back, and they want a rematch. One set of hearts, and one heart back after each win.${best ? ` Best ${fmt(best)}.` : ''}`, ['Go', playRush], ['World map', openMap]);
 }
 function enter(j, time = 0, left = hearts()) { game.job = j; game.world = j.world; game.stage = j.stage; loadLevel(arena(j.k)); clearKeys(); reset(); game.time = time; game.hearts = Math.min(hearts(), left); hud(); }
 function playRush() { startAudio(); helped = false; enter(rushJob(0)); closePanel(); game.mode = 'play'; $('c').classList.remove('dim'); }
@@ -162,7 +162,7 @@ function endRush(beaten) {
   const all = beaten === RIVALS.length, time = game.time, best = all && !helped && keepRush(time), kept = rushTime(game.rank), more = settleRush(beaten), again = ['Try again', playRush], map = ['World map', openMap];
   clearKeys(); game.pops = []; game.p.vx = 0; game.mode = 'win'; game.winT = all ? 0 : -99; $('c').classList.remove('dim'); $('boss').hidden = true; check(); sfx(all ? 'win' : 'hurt');
   const what = all ? `Time ${fmt(time)}${best ? ', your best yet' : helped ? '. With a second chance it does not count as a best time' : `, best ${fmt(kept)}`}. They shake your hand, the ones that have hands.` : `You beat ${beaten} of ${RIVALS.length}. They will be here when you are ready.`;
-  panel(all ? 'All six!' : 'So close!', `${what} ${more ? `+${more} marigolds for the shop.` : ''}`, ...(all ? [map, again] : [again, ...(adsOn() && !helped ? [['Watch an ad to carry on', () => secondChance(beaten, time)]] : []), map]));
+  panel(all ? 'All of them!' : 'So close!', `${what} ${more ? `+${more} marigolds for the shop.` : ''}`, ...(all ? [map, again] : [again, ...(adsOn() && !helped ? [['Watch an ad to carry on', () => secondChance(beaten, time)]] : []), map]));
 }
 function restart() { if (game.job) return game.job.kind === 'rush' ? playRush() : playJob(game.job); clearRun(game.world, game.stage); play(game.world, game.stage); }
 function resume() { startAudio(); closePanel(game.world < 0 && !onward); game.mode = 'play'; }
@@ -211,7 +211,7 @@ function win() {
     `${result} ${saved}`, ...onward.slice(0, 1), ...doubled(), ...onward.slice(1), map)), next ? 2600 : 5200);
 }
 function help() {
-  const more = [has('leap') && '{jump} again in the air.', has('charge') && '{charge} to dash.', has('coat') && 'Hold Jump to glide.', has('cling') && 'Hold towards a wall to cling.', has('dive') && '{dive} in the air to plunge.'];
+  const more = [has('leap') && '{jump} again in the air.', has('charge') && '{charge} to dash.', has('coat') && 'Hold Jump to glide.', has('cling') && 'Hold towards a wall to cling.', has('dive') && '{dive} in the air to plunge.', has('paint') && 'And {jump} a third time for a painted step.'];
   return [coarse ? '{left} {right} to run, {jump} to jump, and hold {hook} near a ring to swing.' : 'Arrow keys or A/D to run, Space to jump, X or Shift to hook.', ...more].filter(Boolean).join(' ');
 }
 function pausePanel(text = `${help()} ${game.world < 0 || game.job ? '' : game.camp ? 'Your checkpoint is saved, so you can leave and carry on later.' : 'Reach a checkpoint to save your place.'}`) {

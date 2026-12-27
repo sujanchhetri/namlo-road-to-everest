@@ -79,6 +79,7 @@ export function draw() {
   people(see); X.lost(see); boss(see); foes(see); if (d.look.cave) X.drips(); else E.icicles(see); winds(see);
   x.save(); if (p.ride?.boat) x.translate(0, S.bobAt(p.ride)); hero(); x.restore();
   E.avalanche(); I.mists(see); if (d.look.backdrop === 'everest' || d.look.snow && !d.look.still) E.flakes();
+  X.painted(); X.catcher();
   weather();
   if (d.lost) pointer(view, cam);
 

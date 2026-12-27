@@ -1,4 +1,4 @@
-// The three stages of a world, on a sheet over the map.
+// The four stages of a world, on a sheet over the map.
 import { goldIn } from './world.js';
 import { el, marigolds } from './map.js';
 import { fmt } from './text.js';
@@ -28,7 +28,7 @@ export function sheet(world, pick, from) {       // pick(k): plays stage k
       const b = el('button', j.paid ? 'job won' : 'job'), small = el('small'); small.append(j.kind === 'delivery' ? 'Timed delivery' : 'Rescue', marigolds(j.paid, j.most)); b.append(el('b', '', j.name), small); b.title = j.about; b.onclick = () => { $('sheet').hidden = true; j.go(); }; row.append(b);
     }
     box.append(el('h3', '', 'Side jobs'), row);
-  } else box.append(el('p', 'soon', 'Finish all three to open two side jobs.'));
+  } else box.append(el('p', 'soon', 'Finish all four to open two side jobs.'));
   box.append(close); $('sheet').replaceChildren(box); $('sheet').hidden = false;
   $('sheet').onclick = e => { if (e.target === $('sheet')) closeSheet(); };
   (list.querySelector('.now') ?? list.querySelector('.stage')).focus({ preventScroll: true });

@@ -15,8 +15,13 @@ import { owns, hearts } from './wares.js';
 import { count, did } from './badges.js';
 import { fighting } from './boss.js';
 const { abs, sign, hypot } = Math;
-const can = k => has(k) && !(game.p.load && (k === 'leap' || k === 'coat' || k === 'dive'));   // no tricks with someone in the doko
+const can = k => has(k) && !(game.p.load && ['leap', 'coat', 'dive', 'paint'].includes(k));   // no tricks with someone in the doko
 
+function rescued(p) {                             // the crane catches the first fall after each checkpoint
+  const s = p.last0; if (!has('wings') || !game.crane || !s || s.gone || s.y > game.level.water - 8) return false;
+  Object.assign(p, { x: clamp(p.x0, s.x + Math.min(10, s.w / 4), s.x + s.w - p.w - Math.min(10, s.w / 4)), y: s.y - p.h, vx: 0, vy: 0, hook: null, dash: 0, dive: 0, inv: 1.6, leap: 1, paint: 1 });
+  game.crane = 0; game.craneT = 1.4; sfx('leap'); burst(p.x + 11, p.y + 10, '#ffffff', 16, 200, 1); label(p.x + 11, p.y - 26, 'The crane caught you!', 1.6); hud(); return true;
+}
 export function hurt(fell, dir = 0) {
   const p = game.p;
   if (!fell && p.inv > 0) return;
@@ -24,8 +29,9 @@ export function hurt(fell, dir = 0) {
     game.shield = 0; p.inv = 1.4; p.vx = dir * 180; p.lock = .15; p.hook = null;
     sfx('hook'); burst(p.x + 11, p.y + 8, '#c8283c', 14, 220); label(p.x + 11, p.y - 14, 'The mask took it!'); return hud();
   }
+  if (fell && rescued(game.p)) return;
   game.hearts--; game.hurts++; shake(.25); sfx('hurt');
-  if (game.hearts <= 0) { game.lostTo = +fighting(game.boss); game.falls++; game.hearts = hearts(); game.shield = 1; fell = 1; }
+  if (game.hearts <= 0) { game.lostTo = +fighting(game.boss); game.falls++; game.hearts = hearts(); game.shield = game.crane = 1; fell = 1; }
   if (fell) { spawn(); game.p.inv = 1.6; game.rocks = []; game.fruit = []; if (game.hearts === hearts()) label(game.p.x, game.p.y - 60, 'Rested at the last stop', 1.6); }
   else { p.inv = 1.4; p.vy = -320; p.vx = dir * 240; p.lock = .2; p.hook = null; p.dive = 0; p.a.hurt = .45; }
   hud();
@@ -44,7 +50,7 @@ function tryHook(p) {
     const s = d - dx * p.f * .6;
     if (s < score) { score = s; best = h; }
   }
-  if (best) { p.hook = best; p.leap = 1; p.dash = p.dive = 0; p.L = hypot(best.x - p.x - 11, best.y - p.y); sfx('hook'); count('hook'); }
+  if (best) { p.hook = best; p.leap = p.paint = 1; p.dash = p.dive = 0; p.L = hypot(best.x - p.x - 11, best.y - p.y); sfx('hook'); count('hook'); }
 }
 function swing(p, mv, dt) {
   p.vy += M.gravity * .75 * dt; p.vx += mv * 620 * dt;
@@ -107,6 +113,10 @@ function jump(p) {
   } else if (p.leap && can('leap')) {
     p.vy = -M.leap; p.leap = p.buf = p.dash = p.dive = 0; p.cut = 1; p.a.sq = -.24;
     burst(p.x + 11, p.y + 38, '#ffb21e', 8, 130, 1); sfx('leap');
+  } else if (p.paint && can('leap') && can('paint')) {
+    p.vy = -M.paint; p.paint = p.buf = p.dash = p.dive = 0; p.cut = 1; p.a.sq = -.24;
+    game.fish = { x: p.x + 11, y: p.y + 40, d: p.f, t: .7 };
+    ['#d2303c', '#ffb21e', '#1f8a9c'].forEach(c => burst(p.x + 11, p.y + 38, c, 4, 150, 1)); sfx('leap');
   }
 }
 function smash(s) {                               // a block broken by the rhino charge
@@ -135,9 +145,9 @@ function collide(p, mv, dt) {
     p.y = y - p.h;
     if (!wasG && vy > 250) { p.a.sq = clamp(vy / 2400, .12, .3); for (const d of [-1, 1, -1, 1]) dust(p.x + 11 + d * 6, y, d); }
     if (p.dive) { p.dive = 0; p.a.sq = .34; sfx('slam'); shake(.16); shockwave(p); for (const d of [-1, 1, -1, 1]) dust(p.x + 11 + d * 16, y, d); }
-    p.vy = 0; p.g = p.leap = 1; p.coy = M.coyote; p.hook = p.last = null;
+    p.vy = 0; p.g = p.leap = p.paint = 1; p.coy = M.coyote; p.hook = p.last = null;
   };
-  for (const s of solids) if (!s.gone && hit(p, s)) { if (vy >= 0 && s.crust && p.dive) { crash(s); continue; } if (vy >= 0) { land(s.y); p.icy = +(s.style === 'frozen'); } else { p.y = s.y + s.h; p.vy = 0; } }
+  for (const s of solids) if (!s.gone && hit(p, s)) { if (vy >= 0 && s.crust && p.dive) { crash(s); continue; } if (vy >= 0) { land(s.y); p.icy = +(s.style === 'frozen'); if (!s.smash) { p.last0 = s; p.x0 = p.x; } } else { p.y = s.y + s.h; p.vy = 0; } }
   if (vy >= 0) for (const s of oneWay) {
     const y = s.y + (s.dy || 0);
     if (s.dy > 4 || p.x + p.w <= s.x + 2 || p.x >= s.x + s.w - 2 || was > y + 4 || p.y + p.h < y) continue;
@@ -163,7 +173,7 @@ function zones(p) {                               // wild bees, and the hidden p
 const more = n => Math.max(game.hearts, Math.min(hearts(), game.hearts + n));   // never takes away an extra heart
 function pickups(p) {
   game.level.camps.forEach((c, i) => {
-    if (i > game.camp && abs(p.x - c.x) < 40 && abs(p.y + 38 - c.y) < 60) { game.camp = i; game.shield = 1; game.hearts = more(1); hud(); sfx('camp'); label(c.x, c.y - 110, 'Checkpoint'); const seen = discover(game.world, i); if (seen) label(c.x, c.y - 136, `New picture: ${seen}`, 2.2); saveRun(); }
+    if (i > game.camp && abs(p.x - c.x) < 40 && abs(p.y + 38 - c.y) < 60) { game.camp = i; game.shield = game.crane = 1; game.hearts = more(1); hud(); sfx('camp'); label(c.x, c.y - 110, 'Checkpoint'); const seen = discover(game.world, i); if (seen) label(c.x, c.y - 136, `New picture: ${seen}`, 2.2); saveRun(); }
   });
   const net = owns('net') ? 16 : 0;
   for (const i of game.items) {

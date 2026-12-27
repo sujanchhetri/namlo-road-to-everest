@@ -11,6 +11,7 @@ assert.equal(save.nextStage(0), 1); assert(save.stageOpen(0, 2)); assert(!save.s
 assert.deepEqual(save.lastRun(), [2, 0]); assert.equal(save.runOf(2, 0).camp, 4);
 assert.equal(fund(), 18000 + 140 * 30);
 const ids = worlds.flatMap(w => w.stages.map(s => s.id)); assert.equal(new Set(ids).size, ids.length);
+for (const w of worlds) assert.deepEqual(w.stages.map(q => q.id), [w.id, w.id + '-2', w.id + '-4', w.id + '-3'], 'a stage added later must not take over the id of an old one');
 console.log('PASS old saves');
 // The shop: the purse is every best count less what was bought, and buying never touches the fund.
 const { buy, purse, owns, wearing, hearts, WARES } = await import('../src/js/wares.js');
