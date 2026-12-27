@@ -4,10 +4,10 @@
 import { kept } from './stubs.mjs';
 const [wi, si, rank = 'normal', from = 0, only] = process.argv.slice(2), { worlds } = await import('../src/js/levels/index.js'), { JOBS } = await import('../src/js/levels/jobs.js');
 const { LESSONS } = await import('../src/js/levels/lessons.js'), lesson = wi === 'practice' ? LESSONS[+si] : null;
-const job = wi === 'job' ? JOBS[+si] : null, rush = wi === 'rush', W = lesson ? worlds.findIndex(w => w.power === lesson.power && lesson.power) : rush ? +si : job ? job.world : +wi, S = rush ? 2 : lesson ? 0 : job ? job.stage : +si;      // node tests/bot.mjs practice 0 plays the practice village, job 3 plays a side job, and rush 3 an arena of the boss rush
+const job = wi === 'job' ? JOBS[+si] : null, rush = wi === 'rush', W = lesson ? worlds.findIndex(w => w.power === lesson.power && lesson.power) : rush ? +si : job ? job.world : +wi, S = rush ? 3 : lesson ? 0 : job ? job.stage : +si;      // node tests/bot.mjs practice 0 plays the practice village, job 3 plays a side job, and rush 3 an arena of the boss rush
 kept['namlo.difficulty'] = String(['easy', 'normal', 'hard'].indexOf(rank));
 const ids = worlds.map(w => w.id);
-kept['namlo.save'] = JSON.stringify({ layout: 7, done: ids.slice(0, rush ? 6 : W + !!(job || lesson)), stages: ids.slice(0, rush ? 6 : W + !!(job || lesson)), seen: [], best: {}, gold: {}, runs: {} });
+kept['namlo.save'] = JSON.stringify({ layout: 7, done: ids.slice(0, rush ? ids.length - 1 : W + !!(job || lesson)), stages: ids.slice(0, rush ? ids.length - 1 : W + !!(job || lesson)), seen: [], best: {}, gold: {}, runs: {} });
 const { game } = await import('../src/js/state.js');
 const { loadLevel, reset, spawn } = await import('../src/js/world.js');
 const { key, edge } = await import('../src/js/input.js');
@@ -18,7 +18,7 @@ const { has } = await import('../src/js/journey.js'), { mapOf, limit, quick } = 
 const data = lesson ?? (rush ? arena(W) : job ? mapOf(job) : worlds[W].stages[S]), name = lesson ? `Practice ${lesson.power ?? 'village'}` : rush ? `Boss rush ${W + 1}` : job ? job.name : `${worlds[W].name} ${S + 1}`;
 game.world = W; game.stage = S; loadLevel(data); reset(); game.mode = 'play';
 game.items = game.items.filter(i => i.k !== 'gold');
-const L = game.level, SCALARS = ['camp', 'saved', 'hearts', 'shield', 'time', 'falls', 'clock', 'rockT', 'shake', 'sky', 'boss', 'p', 'slide'];
+const L = game.level, SCALARS = ['camp', 'saved', 'hearts', 'shield', 'crane', 'time', 'falls', 'clock', 'rockT', 'shake', 'sky', 'boss', 'p', 'slide'];
 const live = () => [game.p, game.p.a, ...game.foes, ...game.items, ...L.boats, ...L.awnings, ...L.planks, ...L.rings, ...L.blocks, ...L.wheels, ...L.ice, ...L.winds, ...(game.boss ? [game.boss] : []), ...(game.slide ? [game.slide] : [])];
 function save() {
   return { g: Object.fromEntries(SCALARS.map(k => [k, game[k]])), o: live().map(r => [r, { ...r }]), rocks: game.rocks.map(r => ({ ...r })), fruit: game.fruit.map(r => ({ ...r })), waves: game.boss?.waves.map(w => ({ ...w })), solids: L.solids, water: L.water, seen: L.secret?.seen };
