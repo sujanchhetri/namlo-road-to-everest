@@ -1,11 +1,15 @@
-// Mountains, wooded hills, earth and leaves, painted once from noise and then reused as pictures.
+// Mountains, earth, clouds and leaves, painted once from noise and then reused as pictures.
 import { rnd } from './canvas.js';
 const { floor, max, min, abs, sin, cos, PI, sqrt } = Math, cache = {};
 const once = (key, make) => (cache[key] ??= make());
-const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
-const clamp = v => (v < 0 ? 0 : v > 1 ? 1 : v), rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+let far = {}, place;                             // the big pictures of the distance, kept for one world only
+export const keep = (key, make) => (far[key] ??= make());
+export function at(name) { if (name !== place) { place = name; far = {}; } }
+export const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+export const clamp = v => (v < 0 ? 0 : v > 1 ? 1 : v);
+export const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 
-const TABLE = Float32Array.from({ length: 4096 }, (_, i) => rnd(i + .37));
+export const TABLE = Float32Array.from({ length: 4096 }, (_, i) => rnd(i + .37));
 const cell = (i, j) => TABLE[(i * 131 + j * 977 + (i ^ j) * 17) & 4095];
 function noise(a, b, wrap) {                     // smooth value noise, 0 to 1. wrap: how many cells until it repeats sideways
   const i = floor(a), j = floor(b), u = a - i, v = b - j, p = u * u * (3 - 2 * u), q = v * v * (3 - 2 * v);
@@ -16,18 +20,18 @@ function noise(a, b, wrap) {                     // smooth value noise, 0 to 1. 
 
 // Draws a layer over and over from left to right. o: how far it has scrolled, y: its bottom edge.
 export function tile(x, layer, o, y, W, k = 1) {
-  const w = layer.width / layer.res * k, h = layer.height / layer.res * k;
+  const lap = x.globalAlpha < 1 ? 0 : 1, w = layer.width / layer.res * k, h = layer.height / layer.res * k;
   for (let a = -(((o % w) + w) % w); a < W; a += w) {   // only the part that is on screen
-    const l = max(0, a), r = min(W, a + w + 1); if (r - l < 1) continue;
-    x.drawImage(layer, (l - a) / (w + 1) * layer.width, 0, (r - l) / (w + 1) * layer.width, layer.height, l, y - h, r - l, h);
+    const l = max(0, a), r = min(W, a + w + lap); if (r - l < .05) continue;
+    x.drawImage(layer, (l - a) / (w + lap) * layer.width, 0, (r - l) / (w + lap) * layer.width, layer.height, l, y - h, r - l, h);
   }
-  if (layer.foot) { x.fillStyle = layer.foot; x.fillRect(0, y - 1, W, 60); }   // nothing shows between a range and the hills before it
+  if (layer.foot) { x.fillStyle = layer.foot; x.fillRect(0, y - lap, W, layer.deep ? 900 : layer.under ?? 30); }   // nothing shows between a range and the hills before it
 }
 
 // A range of rock and snow. peaks: [middle, height, half width]. pal: [lit snow, shaded snow, lit rock, shaded rock, haze].
-export function range(key, { w = 1300, h = 280, res = 1, peaks, snow = .35, seed = 1, rough = 9, haze = .75, sun = 1 }, pal) {
-  const form = once('form:' + key, () => {
-    const W = w * res, H = h * res, light = new Uint8Array(W * H), white = new Uint8Array(W * H), alpha = new Uint8Array(W * H);
+export function range(key, { w = 1300, h = 280, res = 1, peaks, snow = .35, seed = 1, rough = 9, haze = .75, sun = 1, under }, pal) {
+  const form = keep('form:' + key, () => {
+    const W = w * res, H = h * res, light = new Uint8Array(W * H), white = new Uint8Array(W * H), alpha = new Uint8Array(W * H), tall = max(...peaks.map(p => p[1]));
     for (let i = 0; i < W; i++) {
       const a = i / res; let top = 0, own = peaks[0], off = 0, low = -1, other = peaks[0], away = 0;
       for (const p of peaks) for (const s of [-w, 0, w]) {
@@ -47,50 +51,29 @@ export function range(key, { w = 1300, h = 280, res = 1, peaks, snow = .35, seed
         let [side, spur, fine] = face(own, off);
         if (share > .01) { const q = face(other, away); side += (q[0] - side) * share; spur += (q[1] - spur) * share; fine += (q[2] - fine) * share; }
         light[n] = 255 * clamp(.5 + sun * (clamp(abs(side) * 3) * (side > 0 ? .3 : -.3) - spur * .85 - fine * .5) + grain * .13);
-        white[n] = 255 * clamp((up / max(...peaks.map(p => p[1])) - snow + (noise(a / 13, up / 9 + 40) - .5) * .5 - abs(fine) * .9 + spur * .3) * 5);
+        white[n] = 255 * clamp((up / tall - snow + (noise(a / 13, up / 9 + 40) - .5) * .5 - abs(fine) * .9 + spur * .3) * 5);
         alpha[n] = 255 * clamp(line - up + .5);
       }
     }
     return { W, H, light, white, alpha };
   });
-  return once(`${key}:${pal}`, () => {
+  return keep(`${key}:${pal}`, () => {
     const { W, H, light, white, alpha } = form, c = canvas(W, H), g = c.getContext('2d'), d = g.createImageData(W, H), [sl, ss, rl, rs, hz] = pal.map(rgb);
+    const foot = [0, 1, 2].map(k => rs[k] + (hz[k] - rs[k]) * haze);
     for (let n = 0, j = 0; j < H; j++) {
-      const fog = haze * clamp(j / H * 1.12 - .12) ** 1.5;
+      const low = clamp((j / H - .84) / .14), fog = haze * clamp(j / H * 1.12 - .12) ** 1.5;
       for (let i = 0; i < W; i++, n++) {
         if (!alpha[n]) continue;
         const l = light[n] / 255, s = white[n] / 255;
-        for (let k = 0; k < 3; k++) { const snowy = ss[k] + (sl[k] - ss[k]) * l, rocky = rs[k] + (rl[k] - rs[k]) * l, v = rocky + (snowy - rocky) * s; d.data[n * 4 + k] = v + (hz[k] - v) * fog; }
+        for (let k = 0; k < 3; k++) { const snowy = ss[k] + (sl[k] - ss[k]) * l, rocky = rs[k] + (rl[k] - rs[k]) * l, m = rocky + (snowy - rocky) * s, v = m + (hz[k] - m) * fog; d.data[n * 4 + k] = v + (foot[k] - v) * low; }
         d.data[n * 4 + 3] = alpha[n];
       }
     }
-    g.putImageData(d, 0, 0); c.res = res; c.foot = shade(pal[3], pal[4], haze); return c;
+    g.putImageData(d, 0, 0); c.res = res; c.under = under; c.foot = shade(pal[3], pal[4], haze); return c;
   });
 }
 
 const shade = (a, b, k) => { const p = rgb(a), q = rgb(b); return `rgb(${p.map((v, i) => Math.round(v + (q[i] - v) * k))})`; };
-// Hills under trees, or under rows of tea. pal: [dark, middle, light, haze]. size: how big one crown is.
-export function woods(key, { w = 1200, h = 170, swell = 34, size = 9, seed = 1, haze = .5, rows = false, palms = 0 }, pal) {
-  return once(`wood:${key}`, () => {
-    const res = 1.5, c = canvas(w * res, h * res), g = c.getContext('2d'), [dark, mid, light, hz] = pal; c.res = res; g.scale(res, res);
-    const n1 = Math.round(w / 260), top = a => h - 40 - swell - size * 2 + sin(a / w * 2 * PI * n1 + seed) * swell * .7 + sin(a / w * 2 * PI * (n1 * 2 + 1) + seed * 2) * swell * .35;
-    g.fillStyle = shade(dark, hz, haze * .4); g.beginPath(); g.moveTo(0, h); for (let a = 0; a <= w; a += 4) g.lineTo(a, top(a) + size * .5); g.lineTo(w, h); g.fill();
-    const blob = (col, a, b, r, s) => { g.fillStyle = col; for (const o of [0, -w, w]) if (a + o > -r * 2 && a + o < w + r * 2) { g.beginPath(); g.ellipse(a + o, b, r, s, 0, 0, PI * 2); g.fill(); } };
-    let k = seed * 991;
-    for (let dy = 0; dy < h; dy += size * (rows ? 1.05 : .8)) {
-      const far = clamp(dy / (h * .8)), fog = haze * (1 - far * .75) * (rows ? .8 : 1), step = size * (rows ? .62 : .95);
-      for (let a = 0; a < w; a += step) {
-        const q = a + (rows ? 0 : (rnd(k++) - .5) * size), b = top(q) + dy + (rows ? sin(q / 60 + dy) * 1.6 : (rnd(k++) - .5) * size * .7), r = size * (rows ? .52 : .6 + rnd(k++) * .5), v = rnd(k++) * .35;
-        if (b > h + size) continue;
-        blob(shade(shade(dark, mid, v), hz, fog), q, b + r * .35, r, r * (rows ? .75 : .95));
-        blob(shade(shade(mid, light, v), hz, fog), q + r * .22, b - r * .1, r * .72, r * (rows ? .4 : .62));
-        blob(shade(shade(mid, light, .6 + v), hz, fog), q + r * .34, b - r * .34, r * .36, r * .26);
-      }
-    }
-    return c;
-  });
-}
-
 // Earth with bedded stones, as a repeating pattern. ground: the look.ground colours of a level.
 export function earth(x, ground) {
   const c = once('earth:' + ground, () => {
@@ -132,6 +115,11 @@ export function leaves(x, c, sway = 0) { x.save(); x.transform(1, 0, -sway, 1, 0
 export function sun(x, a, b, r, inner, outer, reach = 5.5) { // a disc in a soft glow. outer: a six-digit colour
   const g = x.createRadialGradient(a, b, r * .5, a, b, r * reach); g.addColorStop(0, outer + 'cc'); g.addColorStop(.2, outer + '66'); g.addColorStop(.5, outer + '22'); g.addColorStop(1, outer + '00');
   x.fillStyle = g; x.fillRect(a - r * reach, b - r * reach, r * reach * 2, r * reach * 2); x.fillStyle = inner; x.beginPath(); x.arc(a, b, r, 0, PI * 2); x.fill();
+}
+let halo;
+export function glow(x, a, b, w, h, k) {         // warm light lying over the hills below a low sun
+  halo ??= (() => { const c = canvas(64, 64), g = c.getContext('2d'), e = g.createRadialGradient(32, 32, 0, 32, 32, 32); e.addColorStop(0, '#ffe9b8'); e.addColorStop(.4, '#ffe0a870'); e.addColorStop(1, '#ffd89800'); g.fillStyle = e; g.fillRect(0, 0, 64, 64); return c; })();
+  x.globalAlpha = k; x.drawImage(halo, a - w, b - h, w * 2, h * 2); x.globalAlpha = 1;
 }
 export const cloud = (i, light, under) => once(`cloud:${i}:${light}`, () => {
   const c = canvas(420, 150), g = c.getContext('2d'); c.res = 1;
