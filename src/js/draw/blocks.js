@@ -10,6 +10,7 @@ import { roof, serac, snow } from './everest.js';
 import { moss } from './ilam.js';
 import { door } from './extras.js';
 import { crust } from './rara.js';
+import { matka } from './janakpur.js';
 const { sin, cos } = Math;
 
 function boulder({ x: a, y: b, w, h }) {         // cracked, to show that it can be broken
@@ -63,6 +64,7 @@ function gate({ x: a, y: b, w, h, k }) {          // a plank gate between two po
   for (const q of [a - 11, a + w - 3]) stamp('gatepost' + h, q + p / 2, b, 1, [-14, -12, 28, h + 14], () => { post(0, 0, h, 13); ell('#8a5a38', 0, .6, 6.4, 2.6); for (let i = 0; i < 6; i++) ell(i % 2 ? '#ffb21e' : '#f08a12', cos(i) * 6, -3 + sin(i) * 3, 3.6); ell('#e8730c', 0, -3, 3.8); tuft(-5, h, 6, 9); });
 }
 const looks = { stone, cave: stone, wall: s => rock(s), boulder, crate, garden, roof, serac, moss, door, crust, packed: snow, gate };
+looks.matka = matka;
 export function blocks(see, front) {             // front: the breakable ones, which stand before the rock that hides a cave
   for (const b of game.level.blocks) if ((!b.gone || b.style === 'gate') && b.smash === front && see(b.x, b.w)) looks[b.style](b);
 }

@@ -14,9 +14,11 @@ import lakhey from './bosses/lakhey.js';
 import chituwa from './bosses/chituwa.js';
 import habre from './bosses/habre.js';
 import danphe from './bosses/danphe.js';
+import hatti from './bosses/hatti.js';
 const { sign } = Math;
 
 const kinds = { bandar, gaida, lakhey, chituwa, habre, danphe };
+kinds.hatti = hatti;
 const WAVE = 215;                                // shockwave speed
 export const fighting = b => !!b && b.s !== 'wait' && !b.beaten;
 
@@ -58,6 +60,7 @@ export function updateBoss(dt) {
   const kind = kinds[b.kind];
   b.t -= dt; b.sq *= 1 - 8 * dt;
   (kind.states[b.s] ?? shared[b.s])(b, p, dt, kind);
+  kind.always?.(b, p);
   if (b.beaten) return;
   if (fighting(b)) { const x = clamp(p.x, b.lo, b.hi - p.w); if (x !== p.x) { p.x = x; p.vx = 0; } }  // gates are shut
   if (!b.hidden && hit({ x: p.x + 3, y: p.y, w: p.w - 6, h: p.h }, { x: b.x + 8, y: b.y + 4, w: b.w - 16, h: b.h - 4 })) {
