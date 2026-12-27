@@ -2,7 +2,7 @@
 export default {
   name: 'Pokhara', stage: 'Monsoon', about: 'The lake floods the low stones, and mud slides under your feet.', intro: 'Follow the muddy prints around the flooded lake.',
   brief: ['Muddy prints', 'Big paws, a long tail, and here and there a marigold petal. Follow them round the lake before the rain washes them away.'],
-  after: [['The prints go up', 'They leave the water and climb straight up the cliffs behind the old lookout. Somewhere above you, somebody very pleased with himself is eating guavas.']],
+  after: [['The prints go up', 'They leave the water and climb the ridge above the lake. All the way along there are guava skins, still fresh. Somebody is very pleased with himself.']],
   look: { rain: true, water: ['#a9a89a', '#5f7f86', '#24414f', '#6a86803d', '#24414f50', '#e8f0ee'], grass: ['#2f7a3f', '#6dbb4a', '#9adf62'] },
   music: { step: .16, root: 277.18, notes: [0, , 4, 7, , , 9, , 7, 4, , 2, 0, , 2, 4, , , 7, , , , , , 12, , 11, 9, , 7, 4, , 7, 9, , , 7, , 4, 2, , 4, 0, , , , , ,] },
   width: 232, water: 13.2, finish: 218, flood: { top: 11, time: [3.4, 1.4, 2, 1.4] },   // seconds low, rising, high and sinking

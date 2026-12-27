@@ -1,7 +1,7 @@
 // Pokhara, stage 3: a short hard climb to Thulo Bandar. Pure data, in tiles.
 export default {
   name: 'Pokhara', stage: 'Bandar\'s cliff', about: 'A short, hard climb to Thulo Bandar.', intro: 'Up the cliff to win back the garland.',
-  brief: ['Up there', 'He is sitting on the top of the cliff with the garland round his neck, throwing guava skins at the clouds. The rain has stopped. Go and get it back.'],
+  brief: ['Up there', 'He is sitting on the top of the cliff with the garland round his neck, throwing guava skins at the paragliders. No warm air will carry you up here. Climb, and get it back.'],
   width: 136, water: 13.2, finish: 123.5, chasm: { from: 25, depth: 11 },
   solids: [
     [-6, 16, 12], [13.2, 3, 10.8], [19.6, 4, 9.4], [26.8, 5, 7.6], [31.8, 9, 2], [58.8, 6, 2], [73.8, 5, 2],

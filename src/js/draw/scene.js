@@ -19,6 +19,7 @@ import { ilam } from './backdrops/ilam.js';
 import * as R from './rara.js';
 import { rara } from './backdrops/rara.js';
 import * as X from './extras.js';
+import * as W from './west.js';
 import { behind, weather } from './weather.js';
 import { pointer } from './little.js';
 import { winds } from './wind.js';
@@ -37,6 +38,7 @@ const props = { house: S.house, tree: S.tree, pagoda: S.pagoda, hut: J.hut, sima
   tea: I.tea, rhodo: I.rhodo, bamboo: I.bamboo, stalk: I.stalk, pylon: I.pylon, antu: I.antu,
   torch: X.torch, fireflies: X.fireflies, butter: X.butter,
   pine: R.pine, pineTall: R.pineTall, cabin: R.cabin, temple2: R.temple2, nest: R.nest };
+Object.assign(props, { windsock: W.windsock, spread: W.spread, skytower: W.skytower, canoe: W.canoe, snag: W.snag, cloths: W.cloths, clothline: W.clothline, brass: W.brass, sacks: W.sacks, hiti: W.hiti, pond: W.pond, thorn: W.thorn, blacktent: W.blacktent, alcove: W.alcove });
 const planks = { bough: B.bough, balcony: B.balcony, ladder: E.ladder, span: E.span, shed: X.shed, pine: R.bough, mirror: R.mirrored };
 const terrain = { snow: E.snow, ice: E.ice, rock: E.rock, frozen: R.frozen };   // ledges with a look of their own
 
@@ -53,7 +55,7 @@ export function draw() {
   x.translate(-Math.round((cam.x + jolt) * s) / s, -Math.round(cam.y * s) / s);
   const see = (a, w = 0) => a + w > cam.x - 180 && a < cam.x + view.W + 180;
 
-  S.lake(); R.mirror(see); X.halls(see);
+  S.lake(); W.mists(); R.mirror(see); X.halls(see);
   for (const [kind, a, g, k] of d.scenery) if (see(a * T)) props[kind](a * T, g * T, k);
   for (const [a, g, h] of d.poles ?? []) line('#5b3a35', 4, a * T, g * T, a * T, (g - h) * T);
   const c = d.cable;
@@ -63,23 +65,25 @@ export function draw() {
   for (const [a, b, e, f, sag] of d.prayerFlags ?? []) if (see(a * T, (e - a) * T)) S.prayerFlags(a * T, b * T, e * T, f * T, sag);
   L.camps.forEach((q, i) => see(q.x) && S.campsite(q, i, props[d.look.campTree]));
   if (see(d.summitFlag.x * T)) { const u = clamp(game.winT / 1.8, 0, 1); summit(d.summitFlag, u * u * (3 - 2 * u)); }
-  L.rings.forEach((h, i) => { if (h.kite && see(h.x)) X.kite(h, i); }); S.rings(); X.wheels(see);
+  W.thermals(see);
+  L.rings.forEach((h, i) => { if (h.kite && see(h.x)) (d.gliders ? W.glider : X.kite)(h, i); }); S.rings(); X.wheels(see);
   for (const b of L.bridges) if (see(b.x * T, b.planks * T)) S.bridge(b);
   B.hollow();
   for (const g of L.solids) if (g.style === 'newar' && see(g.x, g.w)) C.building(g); else if (g.style === 'lo' && see(g.x, g.w)) M.house(g); else if (g.style === 'mill' && see(g.x, g.w)) I.mill(g);
   for (const g of L.solids) if ((!g.style || terrain[g.style]) && !g.block && see(g.x, g.w)) (terrain[g.style] ?? S.ground)(g);
   B.blocks(see, false);
-  for (const a of L.awnings) if (see(a.x, a.w)) (d.look.spring ? I.spring : C.awning)(a);
+  for (const a of L.awnings) if (see(a.x, a.w)) a.beat ? W.rolled(a, C.awning) : (d.look.spring ? I.spring : C.awning)(a);
   for (const b of L.belts) if (see(b.x, b.w)) (b.style === 'mud' ? X.mud : I.belt)(b);
   for (const l of L.ledges) if (see(l.x, l.w)) (planks[l.style] ?? S.ledge)(l);
   R.phantoms(see);
-  for (const b of L.boats) if (see(b.x, b.w)) b.tuin ? M.tuin(b, S.bobAt(b)) : b.rath ? C.rath(b) : b.elephant ? J.elephant(b, S.bobAt(b)) : S.boat(b);
+  for (const b of L.boats) if (see(b.x, b.w)) b.log ? W.log(b, S.bobAt(b)) : b.yak ? W.caravan(b, S.bobAt(b)) : b.tuin ? M.tuin(b, S.bobAt(b)) : b.rath ? C.rath(b) : b.elephant ? J.elephant(b, S.bobAt(b)) : S.boat(b);
   for (const i of game.items) if (i.on && see(i.x)) S.item(i);
   B.cover(); B.blocks(see, true); B.bees(see);
   people(see); X.lost(see); boss(see); foes(see); if (d.look.cave) X.drips(); else E.icicles(see); winds(see);
   x.save(); if (p.ride?.boat) x.translate(0, S.bobAt(p.ride)); hero(); x.restore();
   E.avalanche(); I.mists(see); if (d.look.backdrop === 'everest' || d.look.snow && !d.look.still) E.flakes();
   X.painted(); X.catcher();
+  W.storm();
   weather();
   if (d.lost) pointer(view, cam);
 

@@ -61,11 +61,12 @@ function kites(o, hz, t) {                       // the far ones, too small to h
   const { W } = view, c = ['#d2303c', '#2f6fc4', '#ffb21e', '#3c9a50', '#8a4a9c'];
   for (let i = 0; i < 12; i++) { const m = W + 200, px = (((rnd(i) * m * 3 - o * (.05 + rnd(i + 2) * .06) + sin(t * .7 + i) * 16) % m) + m) % m - 60, py = 40 + rnd(i + 7) * (hz - 150) + sin(t * 1.1 + i * 2) * 7, r = 5 + rnd(i + 4) * 7; line('#4a4a6a44', .8, px, py + r, px - 30 - r * 3, hz + 40); poly(c[i % 5], px, py - r, px + r, py, px, py + r, px - r, py); }
 }
+const GOLD = { ...DAY, sky: ['#5a78b8', '#e0b49c', '#ffd08a', '#ffe8b8'], range: ['#fff0d4', '#c4a4b8', '#c8a08c', '#8a6a86', '#f0c8a4'], far: ['#6a7454', '#a4985c', '#e4c078'], air: '#e8bc90', town: [{ ...DAY.town[0], wall: ['#d09a74', '#dcae88', '#c48a6c', '#d4a078'], lit: '#ffdca4', rim: '#ffe4b0', air: '#e4b088' }, { ...DAY.town[1], wall: ['#b8704c', '#c88860', '#ac6048', '#c07a54'], lit: '#ffc888', rim: '#ffd498', air: '#b87a58' }] };   // late sun
 export function kathmandu() {
-  const { W, H } = view, { cam, clock: t } = game, o = cam.x, day = game.level.data.look.day, C = day ? DAY : NIGHT; at('kathmandu' + !!day);
+  const { W, H } = view, { cam, clock: t } = game, o = cam.x, day = game.level.data.look.day, late = game.level.data.look.gold, C = late ? GOLD : day ? DAY : NIGHT; at('kathmandu' + !!day + !!late);
   const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, C.sky[0]); g.addColorStop(.3, C.sky[1]); g.addColorStop(.52, C.sky[2]); g.addColorStop(.68, C.sky[3]); g.addColorStop(1, C.sky[3]); rect(g, 0, 0, W, H);
   const hz = H * .66 - clamp((cam.y + 40) * .06, -30, 16);
-  if (day) sun(x, W * .8, hz - 220, 25, '#fffbe6', '#fff0c0', 6);
+  if (late) sun(x, W * .8, hz - 96, 34, '#fffbe0', '#ffd488', 6); else if (day) sun(x, W * .8, hz - 220, 25, '#fffbe6', '#fff0c0', 6);
   else {
   for (let i = 0; i < 34; i++) { x.globalAlpha = .35 + .5 * sin(t * 1.4 + i * 2.1) ** 2; ell('#fff3dc', rnd(i) * W, rnd(i + 50) * hz * .5, .8 + rnd(i + 80)); } x.globalAlpha = 1;
   sun(x, W * .76, hz - 196, 30, '#fff4dc', '#e9c6d8', 4.5);
@@ -76,7 +77,7 @@ export function kathmandu() {
   dharahara(W * .62 - o * .05 + 170, hz + 40);
   tile(x, town('town1', 58, 36, 21, C.town[0], day), o * .18, hz + 86, W);
   tile(x, town('town2', 92, 56, 14, C.town[1], day), o * .32, hz + 158, W);
-  if (day) kites(o, hz, t);
+  if (day && !late) kites(o, hz, t);
   for (let i = 0; i < 9; i++) {                  // pigeons wheeling over the roofs
     const a = t * .7 + i * .42, px = W * .34 + sin(a) * 120 + i * 5, py = hz - 78 + sin(a * 2) * 24 + abs(i - 4) * 5, w = sin(t * 9 + i) * 4;
     line(C.bird, 1.8, px - 6, py - w, px, py, px + 6, py - w);
