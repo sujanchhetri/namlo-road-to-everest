@@ -57,7 +57,7 @@ const LAKE = 420, clear = () => wall('lakeice', LAKE, 330, () => {   // clear la
 }, 0);
 export function frozen(s) {
   const f = facts(s), { cam } = game, b = min(cam.y + view.H + 4, s.y + s.h), l = max(s.x, cam.x - 6), r = min(s.x + s.w, cam.x + view.W + 6), e = sunny(); if (b <= s.y || r <= l) return;
-  x.save(); x.translate(0, s.y); x.fillStyle = clear(); x.fillRect(l, 0, r - l, min(b - s.y, 330)); if (b - s.y > 330) rect('#17508c', l, 330, r - l, b - s.y - 330); x.restore();
+  x.save(); const k = view.dpr * view.K; x.translate(0, Math.round(s.y * k) / k); x.fillStyle = clear(); x.fillRect(l, 0, r - l, min(b - s.y, 330)); if (b - s.y > 330) rect('#17508c', l, 330, r - l, b - s.y - 330); x.restore();
   for (const d of [-1, 1]) { const at = d < 0 ? s.x : s.x + s.w, to = min(b, d < 0 ? f.l : f.r), c = d === e ? '#effbffb0' : '#0f3f7890'; if (to > s.y && at > cam.x - 30 && at < cam.x + view.W + 30) rect(grad(at, 0, at - d * 20, 0, c, c.slice(0, 7) + '00'), d < 0 ? at : at - 20, s.y, 20, to - s.y); }
   rect('#d9effa', l, s.y + 3, r - l, 6); rect('#ffffff', l, s.y, r - l, 3.4); rect('#ffffff50', l, s.y + 9, r - l, 5); feet(s, 3);
   x.strokeStyle = '#ffffffb0'; x.lineWidth = 2; x.lineCap = 'round'; x.beginPath(); for (let q = floor(l / 130) * 130; q < r; q += 130) if (q > s.x + 6 && q + 66 < s.x + s.w) { x.moveTo(q + rnd(q) * 30, s.y + 13); x.lineTo(q + 34 + rnd(q) * 30, s.y + 13); } x.stroke();

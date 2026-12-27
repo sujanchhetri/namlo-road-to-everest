@@ -40,7 +40,7 @@ const glacier = () => wall('glacier', LONG, LONG, () => {   // deep ice: light t
 }, 0);
 export function ice(s) {
   mass(s, glacier(), ['#effbffc0', '#1b4a80a0', '#123a72']); const { cam } = game, l = Math.max(s.x, cam.x - 6), r = Math.min(s.x + s.w, cam.x + view.W + 6);
-  if (r > l) { rect(grad(0, s.y, 0, s.y + 70, '#e6faff90', '#e6faff00'), l, s.y, r - l, 70); }
+  if (r > l) { rect(grad(0, s.y, 0, s.y + 40, '#e6faff90', '#e6faff00'), l, s.y, r - l, 40); }
   drift(s, s.block || s.slick === 1 ? { l: 0, r: 0 } : null);
 }
 const crag = (key, base, tones, crack, glint) => wall(key, LONG, LONG, () => {      // broken rock: slabs lit on top and dark beneath

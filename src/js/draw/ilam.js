@@ -59,8 +59,12 @@ export function belt(s) {                        // carries fresh leaves, and yo
   for (let q = a + 30; q < a + w - 14; q += 60) { const d = v < 0 ? -1 : 1; line('#ffcf4a', 2.4, q - 5 * d, b + 21, q + 3 * d, b + 25, q - 5 * d, b + 29); }
 }
 export function moss(s) {                        // too slippery for anyone without a red panda's grip
-  rock(s); const g = grad(s.x, 0, s.x + s.w, 0, '#2c5a2e', '#5f9a3c', '#3a6e32'); x.globalAlpha = .8; rect(g, s.x, s.y, s.w, s.h); x.globalAlpha = 1;
-  for (let i = 0; i < s.h / 7; i++) { const l = i % 2, q = l ? s.x + s.w : s.x, y = s.y + i * 7; ell(['#2f6a30', '#6fae40', '#a8d458'][i % 3], q, y, 6 + rnd(i) * 4, 5); } for (let i = 0; i < 9; i++) ell(['#4f8f38', '#9ccc50'][i % 2], s.x + i * s.w / 8, s.y, 8, 5.4);
+  rock(s); stamp(`moss${s.w}:${s.h}`, s.x, s.y, 1, [-9, -7, s.w + 18, s.h + 18], () => {
+    const { w, h } = s, C = ['#234f28', '#3a7030', '#5f9a3c', '#8fbf4c']; rect(grad(0, 0, w, 0, '#1f4a26e0', '#4f8a38c0', '#2f6430e0'), 0, 0, w, h);
+    for (let i = 0; i < w * h / 70; i++) { const q = rnd(i) * w, y = rnd(i + 7) * h, r = 3 + rnd(i + 3) * 6; ell('#163a1c50', q, y + 2, r, r * .6); ell(C[1 + i % 3] + 'b0', q, y, r, r * .6); }
+    for (const d of [0, 1]) for (let i = 0; i < h / 5; i++) ell(C[floor(rnd(i + d * 9) * 4)], d ? w - 1 : 1, i * 5 + rnd(i) * 4, 3 + rnd(i + 2) * 3.4, 3.4 + rnd(i + 5) * 2);       // soft edges
+    x.lineCap = 'round'; for (let i = 0; i < w / 5; i++) { x.strokeStyle = C[i % 4]; x.lineWidth = 2.4; x.beginPath(); x.moveTo(3 + i * 5, h - 4); x.lineTo(3 + i * 5, h + 2 + rnd(i) * 7); x.stroke(); ell(C[2 + i % 2], 3 + i * 5, 0, 5, 3.4); }
+  }, { shade: .2, grain: .6 });
   for (let i = 0; i < 4; i++) { const k = (game.clock * .5 + rnd(i)) % 1; x.globalAlpha = .8 * (1 - k); ell('#e8f8ff', s.x + (i % 2 ? s.w + 2 : -2), s.y + k * s.h, 1.8, 3.4); x.globalAlpha = 1; }
 }
 export const pylon = (a, b, s = 1) => stamp('pylon' + s, a, b, 1, [-34, -s * T - 18, 68, s * T + 20], () => { // holds the ropeway. s: height in tiles

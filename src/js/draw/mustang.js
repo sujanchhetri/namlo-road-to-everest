@@ -14,11 +14,12 @@ const WHITE = '#f8eedc', DIM = '#d9c8b4', RED = '#a83e2c', DEEP = '#7d2c24', OCH
 const FLAGS = ['#2f6fc4', '#fdf6e8', '#d2303c', '#3c9a50', '#f6c433'];
 
 const hole = (a, b, w, h) => { rr('#ffe0b050', a - 3, b - 1, w + 6, h + 5, 6); rr('#3a1c2050', a - 2, b - 3, w + 4, h + 3, 7); x.fillStyle = grad(0, b, 0, b + h, '#1c0e16', '#5a342c'); x.beginPath(); x.roundRect(a, b, w, h, [w / 2.4, w / 2.4, 2, 2]); x.fill(); rect('#f0c88a66', a, b + h, w, 2.4); };
+const BANDS = [1, 1, 0, 3, 1, 1, 2, -1, 1, 1, 0, 1, 1, 3, 2, 1, 1, 0, -1, 3];       // which colour each layer has: red (1) is the strongest
 const layers = ([face, ...rock]) => wall('strata' + face, 720, 480, () => {   // twenty layers of rock, each with its own grain and a shadow under its lip
   rect(face, 0, 0, 720, 480); const turn = q => q / 720 * TAU, edge = (i, q) => i * 24 + sin(turn(q) * 2 + i * 1.7) * 5 + sin(turn(q) * 5 + i * 2.3) * 2.4 + sin(turn(q) * 17 + i) * .9;
   for (let i = -1; i < 21; i++) {
     const n = (i + 20) % 20, path = (a, b) => { x.beginPath(); for (let q = 0; q <= 720; q += 8) x.lineTo(q, edge(n, q) + (i - n) * 24 + a); for (let q = 720; q >= 0; q -= 8) x.lineTo(q, edge((n + 1) % 20, q) + (i + 1 - (n + 1) % 20) * 24 + b); x.closePath(); };
-    x.fillStyle = n % 5 ? rock[Math.floor(rnd(n + 60) * 4)] : face; path(0, .5); x.fill(); x.save(); x.clip();
+    x.fillStyle = BANDS[n] < 0 ? face : rock[BANDS[n]]; path(0, .5); x.fill(); x.save(); x.clip();
     for (let k = 1; k < 4; k++) { x.strokeStyle = k % 2 ? '#5a2a2426' : '#ffe8bc30'; x.lineWidth = k % 2 ? 1.6 : 1.2; x.beginPath(); for (let q = 0; q <= 720; q += 8) x.lineTo(q, edge(n, q) + (i - n) * 24 + k * 5.6 + sin(turn(q) * 7 + k) * 1.2); x.stroke(); }
     for (let k = 0; k < 16; k++) { const q = 10 + rnd(n * 20 + k) * 700, y = i * 24 + 5 + rnd(n * 9 + k) * 15; ell('#4a1f2430', q + .6, y + 1.2, 3 + rnd(k + n) * 4, 1.8); ell('#ffe0b04a', q, y, 2.6 + rnd(k + n) * 4, 1.3); }
     x.restore(); x.lineCap = 'butt'; for (const [c, w, o] of [['#4a1f2450', 3, 1.4], ['#ffe9bc55', 1.4, -.8]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); for (let q = 0; q <= 720; q += 8) x.lineTo(q, edge(n, q) + (i - n) * 24 + o); x.stroke(); }
@@ -101,7 +102,7 @@ export const gate = still('gate', [-154, -196, 566, 198], () => { // the wall an
 });
 export function tuin(b, bob) {                   // basket on a wire. Its floor is the platform
   const y = b.y + bob, top = b.y - 84, l = b.a - 24, r = b.b + b.w + 24, g = b.y + 24, c = b.x + b.w / 2, sag = q => top + sin((q - l) / (r - l) * Math.PI) * 10;
-  const H = g - top + 8; for (const q of [l, r]) { const d = q === l ? -26 : 26; stamp(`tuin${H}:${d}`, q, g, 1, [-34, -H - 6, 68, H + 8], () => { post(d / 2, -H + 10, 0, 6, 'sal', d); post(0, -H, 0, 10); lash(0, -H + 6, 10); ell('#a87a54', 0, -H, 5, 2.4); }); }
+  const H = g - top + 8; for (const q of [l, r]) { const d = q === l ? -26 : 26; stamp(`tuin${H}:${d}`, q, g, 1, [-34, -H - 6, 68, H + 8], () => { post(0, -H + 14, 0, 6, 'sal', d); post(0, -H, 0, 10); lash(0, -H + 6, 10); lash(d * .06, -H + 17, 11); ell('#a87a54', 0, -H, 5, 2.4); }); }
   x.strokeStyle = '#4a4450'; x.lineWidth = 3; x.beginPath(); for (let i = 0; i <= 20; i++) { const q = l + (r - l) * i / 20; x.lineTo(q, sag(q)); } x.stroke();
   for (const q of [c - 22, c + 22]) { const v = sag(q); ell('#4a4450', q, v - 3, 7); ell('#b9b0a8', q, v - 3, 3); const a = b.x / 7; line('#4a4450', 1.6, q - 3 * cos(a), v - 3 - 3 * sin(a), q + 3 * cos(a), v - 3 + 3 * sin(a)); }
   for (const d of [-1, 1]) line('#c9a878', 2.4, c + d * 22, sag(c) + 4, c + d * (b.w / 2 - 3), y - 18, c + d * (b.w / 2 - 3), y + 2);

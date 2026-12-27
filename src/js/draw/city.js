@@ -22,8 +22,8 @@ export function paving(s) {                      // worn stone slabs along the t
   feet(s, 2);
 }
 const brick = () => wall('town', 144, 96, () => {       // fine brick with pale courses, and a few that are worn or burnt darker
-  rect('#74302a', 0, 0, 144, 96);
-  for (let r = 0; r < 16; r++) for (let i = -1; i < 9; i++) { const q = i * 16 + r % 2 * 8, k = rnd((i + 9) % 9 * 5 + r * 17); if (q < 0 && r % 2 === 0) continue; rect(['#a34b38', '#ad5440', '#96432f', '#b7604a', '#8a3a30'][Math.floor(k * 5)], q, r * 6, 15.2, 5.2); rect('#ffc09a2c', q, r * 6, 15.2, 1); }
+  rect('#843a30', 0, 0, 144, 96);
+  for (let r = 0; r < 16; r++) for (let i = -1; i < 9; i++) { const q = i * 16 + r % 2 * 8, k = rnd((i + 9) % 9 * 5 + r * 17); if (q < 0 && r % 2 === 0) continue; rect(['#b85640', '#c2614a', '#aa4d38', '#cc6e54', '#9c4436'][Math.floor(k * 5)], q, r * 6, 15.2, 5.2); rect('#ffc09a2c', q, r * 6, 15.2, 1); }
   for (const y of [42, 90]) rect('#d9836030', 0, y, 144, 6);
 });
 const eave = () => sprite('eave', [0, 0, 130, 34], () => {   // tiles, and the struts below them
@@ -35,7 +35,7 @@ export function building(s) {                    // a Newar house: brick, carved
   const base = (game.level.data.look.base ?? 11) * T, { x: a, y: b, w } = s, h = base - b + 4, { cam } = game;
   const l = Math.max(a, cam.x - 10), r = Math.min(a + w, cam.x + view.W + 10), up = cam.y - 60, low = Math.min(b + h, cam.y + view.H + 10); if (r <= l || low <= b) return;
   x.fillStyle = brick(); x.fillRect(l, b, r - l, low - b);
-  const side = Math.min(70, w / 3); if (l < a + side) { x.fillStyle = grad(a, 0, a + side, 0, '#1c0a2a90', '#1c0a2a00'); x.fillRect(l, b, a + side - l, low - b); }   // moonlight comes from the right
+  const side = Math.min(70, w / 3); if (l < a + side) { x.fillStyle = grad(a, 0, a + side, 0, '#1c0a2a68', '#1c0a2a00'); x.fillRect(l, b, a + side - l, low - b); }   // moonlight comes from the right
   if (r > a + w - 30) { x.fillStyle = grad(a + w - 30, 0, a + w, 0, '#ffd8a800', '#ffd8a830'); x.fillRect(a + w - 30, b, r - a - w + 30, low - b); }
   for (const q of [a, a + w - 7]) if (q > l - 8 && q < r) { x.fillStyle = q === a ? '#5a2424' : '#c4745a'; x.fillRect(q, b, 7, low - b); x.fillStyle = '#2a101c60'; x.beginPath(); for (let y = b + 34; y < low; y += 12) x.rect(q, y, 7, 1.4); x.fill(); }
   const n = Math.max(2, Math.floor(w / 72)), gap = w / n;
@@ -50,15 +50,15 @@ export function building(s) {                    // a Newar house: brick, carved
 function window(a, y, lit, big) {                // tikijhya, the carved lattice window
   const w = big ? 21 : 16, h = big ? 34 : 28;
   stamp(`tiki${lit}${big}`, a, y, 1, [-w - 18, -13, w * 2 + 36, h + 32], () => {
-    if (lit) { x.save(); x.translate(0, h / 2); x.scale(1, .8); const g = x.createRadialGradient(0, 0, 6, 0, 0, w + 17); g.addColorStop(0, '#ffcf6b80'); g.addColorStop(1, '#ffcf6b00'); rect(g, -w - 18, -w - 18, w * 2 + 36, w * 2 + 36); x.restore(); }
+    if (lit) { x.save(); x.translate(0, h / 2); x.scale(1, .8); const g = x.createRadialGradient(0, 0, 8, 0, 0, w + 17); g.addColorStop(0, '#ffd070d0'); g.addColorStop(.55, '#ffc45a66'); g.addColorStop(1, '#ffcf6b00'); rect(g, -w - 18, -w - 18, w * 2 + 36, w * 2 + 36); x.restore(); }
     rect('#1c0a2050', -w - 3, h + 5, w * 2 + 10, 5); const D = '#341618', M = '#6d3a2c', E = '#a86a4a';
     poly(D, -w, -1, -w - 10, -3, -w - 5, 9, -w, 16); poly(D, w, -1, w + 10, -3, w + 5, 9, w, 16); for (const d of [-1, 1]) { line(E, 1.1, d * (w + 8), -1, d * (w + 4), 8, d * w, 14); ell(E, d * (w + 4.4), 2, 1.4); }
     rect(D, -w - 5, -6, w * 2 + 10, 6); rect(E, -w - 5, -6, w * 2 + 10, 1.4); for (let q = -w - 2; q < w + 3; q += 4) ell(E, q, -1.8, 1);
     rect(D, -w, 0, w * 2, h); rect(M, -w + 1.4, 1, w * 2 - 2.8, h - 2); rect(D, -w + 3.4, 3, w * 2 - 6.8, h - 6);
-    rect(lit ? grad(0, 4, 0, h - 4, '#fff0b8', '#ffb950') : grad(0, 4, 0, h - 4, '#3a2a4a', '#7a5a78'), -w + 4.4, 4, w * 2 - 8.8, h - 8);
-    x.save(); x.beginPath(); x.rect(-w + 4.4, 4, w * 2 - 8.8, h - 8); x.clip(); for (const [c, t, o] of [['#4a221e', lit ? 1.5 : 1.9, 0], ['#b0704a', .6, -.6]]) { x.strokeStyle = c; x.lineWidth = t; x.beginPath(); for (let q = -h - w; q < w + h; q += 6) { x.moveTo(q + o, 0); x.lineTo(q + h + o, h); x.moveTo(q + o, h); x.lineTo(q + h + o, 0); } x.stroke(); } x.restore();
+    rect(lit ? grad(0, 4, 0, h - 4, '#fff0a8', '#ffcb52') : grad(0, 4, 0, h - 4, '#3a2a4a', '#7a5a78'), -w + 4.4, 4, w * 2 - 8.8, h - 8);
+    x.save(); x.beginPath(); x.rect(-w + 4.4, 4, w * 2 - 8.8, h - 8); x.clip(); for (const [c, t, o] of lit ? [['#8a4a1c', 1.1, 0]] : [['#4a221e', 1.9, 0], ['#b0704a', .6, -.6]]) { x.strokeStyle = c; x.lineWidth = t; x.beginPath(); for (let q = -h - w; q < w + h; q += lit ? 7.5 : 6) { x.moveTo(q + o, 0); x.lineTo(q + h + o, h); x.moveTo(q + o, h); x.lineTo(q + h + o, 0); } x.stroke(); } x.restore();
     line(D, 2.4, 0, 3, 0, h - 3); rect(D, -w - 8, h, w * 2 + 16, 5); rect(E, -w - 8, h, w * 2 + 16, 1.4); for (const q of [-w, w]) poly(D, q - 3, h + 5, q + 3, h + 5, q, h + 10);
-  }, { shade: .12, grain: .7 });
+  }, { shade: lit ? 0 : .12, grain: lit ? 0 : .7 });
 }
 export const temple = still('temple', [-112, -262, 224, 264], () => { // three-tier pagoda on a stepped plinth, after Taleju
   for (let i = 0; i < 3; i++) { const l = -106 + i * 15, w = 212 - i * 30, y = -16 * (i + 1); stones(l, y, w, 16, ['#8a4438', '#9a5542', '#7a3a32', '#a86048'], i, 11); rect('#c98a6a', l - 1, y, w + 2, 3.5); rect('#f0c09a', l - 1, y, w + 2, 1.2); rect('#1c0a2050', l, y + 3.5, w, 3); }
