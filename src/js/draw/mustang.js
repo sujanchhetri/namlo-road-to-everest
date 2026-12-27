@@ -1,29 +1,30 @@
 // Mustang's scenery: layered cliffs, sky caves, chortens, mani walls, Lo houses, the city gate and the wire basket.
 import { T, TAU } from '../config.js';
 import { game } from '../state.js';
-import { x, view, poly, rect, ell, rr, line, rnd } from './canvas.js';
+import { x, view, poly, rect, ell, rr, line, rnd, grad } from './canvas.js';
+import { stamp, sway, wall, halo } from './stamp.js';
+import { post, lash, stones, tuft } from './timber.js';
 import { breeze } from '../wind.js';
 const { sin, cos } = Math;
 const at = (a, b, s, f) => { x.save(); x.translate(a, b); x.scale(s, s); f(); x.restore(); };
 const WHITE = '#f8eedc', DIM = '#d9c8b4', RED = '#a83e2c', DEEP = '#7d2c24', OCHRE = '#e0a03c', GREY = '#7d8494', DARK = '#33222a', GOLD = '#f8c94a', WOOD = '#6d4a34';
 const FLAGS = ['#2f6fc4', '#fdf6e8', '#d2303c', '#3c9a50', '#f6c433'];
 
-const hole = (a, b, w, h) => { rr('#00000022', a - 3, b - 3, w + 6, h + 7, 6); x.fillStyle = '#4a2a28'; x.beginPath(); x.roundRect(a, b, w, h, [w / 2.4, w / 2.4, 2, 2]); x.fill(); rect('#f0c88a66', a, b + h, w, 2.4); };
-export function strata(s) {                      // rock layers line up from one cliff to the next
-  const { cam } = game, [face, ...rock] = game.level.data.look.ground, l = Math.max(s.x, cam.x - 4), r = Math.min(s.x + s.w, cam.x + view.W + 4), b = Math.min(cam.y + view.H + 4, s.y + s.h);
-  x.save(); x.beginPath(); x.rect(l, s.y, r - l, b - s.y); x.clip(); rect(face, l, s.y, r - l, b - s.y);
-  const edge = (i, q) => i * 24 + sin(q / 90 + i * 1.7) * 5 + sin(q / 37 + i) * 2;
-  for (let i = Math.floor(s.y / 24) - 1; i * 24 < b + 10; i++) {
-    if (i % 5 === 0) continue;
-    x.fillStyle = rock[Math.floor(rnd(i + 60) * 4)]; x.beginPath();
-    for (let q = l - l % 20 - 20; q <= r + 20; q += 20) x.lineTo(q, edge(i, q));
-    for (let q = r - r % 20 + 20; q >= l - 20; q -= 20) x.lineTo(q, edge(i + 1, q) - 1.5);
-    x.fill();
+const hole = (a, b, w, h) => { rr('#ffe0b050', a - 3, b - 1, w + 6, h + 5, 6); rr('#3a1c2050', a - 2, b - 3, w + 4, h + 3, 7); x.fillStyle = grad(0, b, 0, b + h, '#1c0e16', '#5a342c'); x.beginPath(); x.roundRect(a, b, w, h, [w / 2.4, w / 2.4, 2, 2]); x.fill(); rect('#f0c88a66', a, b + h, w, 2.4); };
+const layers = ([face, ...rock]) => wall('strata' + face, 720, 480, () => {   // twenty layers of rock, each with its own grain and a shadow under its lip
+  rect(face, 0, 0, 720, 480); const turn = q => q / 720 * TAU, edge = (i, q) => i * 24 + sin(turn(q) * 2 + i * 1.7) * 5 + sin(turn(q) * 5 + i * 2.3) * 2.4 + sin(turn(q) * 17 + i) * .9;
+  for (let i = -1; i < 21; i++) {
+    const n = (i + 20) % 20, path = (a, b) => { x.beginPath(); for (let q = 0; q <= 720; q += 8) x.lineTo(q, edge(n, q) + (i - n) * 24 + a); for (let q = 720; q >= 0; q -= 8) x.lineTo(q, edge((n + 1) % 20, q) + (i + 1 - (n + 1) % 20) * 24 + b); x.closePath(); };
+    x.fillStyle = n % 5 ? rock[Math.floor(rnd(n + 60) * 4)] : face; path(0, .5); x.fill(); x.save(); x.clip();
+    for (let k = 1; k < 4; k++) { x.strokeStyle = k % 2 ? '#5a2a2426' : '#ffe8bc30'; x.lineWidth = k % 2 ? 1.6 : 1.2; x.beginPath(); for (let q = 0; q <= 720; q += 8) x.lineTo(q, edge(n, q) + (i - n) * 24 + k * 5.6 + sin(turn(q) * 7 + k) * 1.2); x.stroke(); }
+    for (let k = 0; k < 16; k++) { const q = 10 + rnd(n * 20 + k) * 700, y = i * 24 + 5 + rnd(n * 9 + k) * 15; ell('#4a1f2430', q + .6, y + 1.2, 3 + rnd(k + n) * 4, 1.8); ell('#ffe0b04a', q, y, 2.6 + rnd(k + n) * 4, 1.3); }
+    x.restore(); x.lineCap = 'butt'; for (const [c, w, o] of [['#4a1f2450', 3, 1.4], ['#ffe9bc55', 1.4, -.8]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); for (let q = 0; q <= 720; q += 8) x.lineTo(q, edge(n, q) + (i - n) * 24 + o); x.stroke(); }
   }
-  for (let q = Math.floor(l / 46) * 46; q < r; q += 46) { const a = q + rnd(q) * 30; line('#6d302614', 9, a, s.y + 24 + rnd(q + 1) * 40, a - 4, b); line('#ffe9bc1c', 4, a + 10, s.y + 20, a + 8, b); }  // rain gullies
-  for (let q = Math.floor(s.x / 92) * 92; q < r; q += 92) { const a = q + rnd(q + 3) * 44, c = s.y + 78 + rnd(q + 5) * 60; if (a > s.x + 14 && a + 24 < s.x + s.w - 10 && rnd(q + 7) > .35) hole(a, c, 15 + rnd(q) * 6, 20); }
-  rect('#ffe9bc40', s.x, s.y, 4, b - s.y); rect('#4a1f2430', s.x + s.w - 7, s.y, 7, b - s.y);
-  x.restore();
+  for (let i = 0; i < 15; i++) { const q = 14 + i * 47 + rnd(i) * 20; rect(grad(q, 0, q + 12, 0, '#5a262400', '#5a262424', '#5a262400'), q, 0, 12, 480); rect(grad(q + 12, 0, q + 20, 0, '#ffe9bc00', '#ffe9bc26', '#ffe9bc00'), q + 12, 0, 8, 480); }   // rain gullies
+});
+export function strata(s, l, r, b) {             // rock layers line up from one cliff to the next
+  x.fillStyle = layers(game.level.data.look.ground); x.fillRect(l, s.y, r - l, b - s.y);
+  for (let q = Math.floor(s.x / 92) * 92; q < r; q += 92) { const a = q + rnd(q + 3) * 44, c = s.y + 78 + rnd(q + 5) * 60; if (a > l - 30 && c < b - 26 && a > s.x + 14 && a + 24 < s.x + s.w - 10 && rnd(q + 7) > .35) stamp('hole', a, c, 1, [-4, -4, 28, 32], () => hole(0, 0, 17, 20), { shade: 0 }); }
 }
 function pane(a, y, w = 24, h = 26) {            // black-framed Tibetan window under a small red eave
   poly(DARK, a - w / 2 - 2, y, a + w / 2 + 2, y, a + w / 2 + 6, y + h + 5, a - w / 2 - 6, y + h + 5);
