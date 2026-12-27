@@ -2,6 +2,8 @@
 import { T, clamp } from '../config.js';
 import { game } from '../state.js';
 import { x, view, poly, rect, ell, rr, line, rnd, grad } from './canvas.js';
+import { stamp, halo } from './stamp.js';
+import { post, lash, plank, rope } from './timber.js';
 const { sin, cos, PI, floor, max, min } = Math;
 const at = (a, b, s, f) => { x.save(); x.translate(a, b); x.scale(s, s); f(); x.restore(); };
 
@@ -10,7 +12,7 @@ function flame(a, b, s) {
   for (const [c, h, r] of [['#e8590c', 22, 7], ['#ffb21e', 16, 5], ['#fff0b0', 9, 2.8]]) { x.fillStyle = c; x.beginPath(); x.moveTo(a - r * s, b); x.quadraticCurveTo(a - r * s, b - h * .5 * s, a + w, b - h * s); x.quadraticCurveTo(a + r * s, b - h * .5 * s, a + r * s, b); x.quadraticCurveTo(a, b + r * .7 * s, a - r * s, b); x.fill(); }
 }
 export const torch = (a, b, s = 1) => at(a, b, s, () => {
-  line('#3a2418', 6, 0, 0, 0, -48); line('#6b4a30', 3, -1, 0, -1, -48); poly('#4a3020', -7, -56, 7, -56, 4, -42, -4, -42); ell('#ffb21e22', 0, -62, 30); flame(0, -56, 1.15);
+  stamp('torch', 0, 0, 1, [-10, -60, 20, 62], () => { post(0, -50, 1, 6); poly('#2a1810', -8, -57, 8, -57, 4.6, -41, -4.6, -41); poly('#6b4630', 0, -56, 6.6, -56, 3.8, -42, 0, -42); lash(0, -47, 6); }); halo(0, -62, 40 + sin(game.clock * 11 + a) * 2, .9); flame(0, -56, 1.15);
   for (let i = 0; i < 3; i++) { const q = (game.clock * .7 + i / 3) % 1; x.globalAlpha = 1 - q; ell('#ffcf4a', sin(q * 8 + i) * 7, -72 - q * 34, 1.5); } x.globalAlpha = 1;
 });
 export const fireflies = (a, b, s = 1) => at(a, b, s, () => {
@@ -66,9 +68,13 @@ export function drips() {                        // loose stones in place of ici
   for (const i of game.level.ice) if (i.s !== 'gone') { const q = i.x + 9 + (i.s === 'shake' ? sin(game.clock * 70) * 2.6 : 0); poly('#5a3a30', q - 12, i.y - 2, q + 12, i.y - 2, q + 5, i.y + i.h * .7, q, i.y + i.h, q - 7, i.y + i.h * .6); poly('#a87a5c', q - 10, i.y - 2, q, i.y - 2, q - 2, i.y + i.h * .8, q - 7, i.y + i.h * .5); }
 }
 export function shed(l) {                        // a tin roof on poles, for pickers and for porters
-  const a = l.x, b = l.y, w = l.w, g = b + l.legs, wet = game.sky > .5;
-  rect('#2a1c1838', a + 6, b + 8, w - 12, l.legs - 8); for (const q of [a + 9, a + w - 9]) line('#6b4a30', 6, q, b + 8, q, g); rr('#8a6038', a + 16, g - 20, w - 32, 6, 2); for (const q of [a + 24, a + w - 24]) line('#6b4a30', 4, q, g - 16, q, g);
-  poly(grad(0, b - 4, 0, b + 14, '#c9d2d8', '#7d8a94'), a - 7, b + 12, a + 4, b - 3, a + w - 4, b - 3, a + w + 7, b + 12); for (let q = a + 2; q < a + w; q += 11) line('#5a667066', 1.6, q, b - 2, q - 2, b + 11); line('#eef4f8', 2, a + 5, b - 2, a + w - 5, b - 2);
+  const a = l.x, b = l.y, w = l.w, wet = game.sky > .5;
+  stamp(`shed${w}:${l.legs}`, a, b, 1, [-10, -5, w + 20, l.legs + 7], () => {
+    const g = l.legs; rect('#2a1c1820', 6, 8, w - 12, g - 8); for (const q of [20, w - 20]) post(q, 8, g, 4); plank(12, g - 21, w - 24, 7); for (const q of [22, w - 22]) post(q, g - 15, g, 4.6);
+    rope('#94683f', 2.6, 9, g * .5, 26, 14); rope('#94683f', 2.6, w - 9, g * .5, w - 26, 14); for (const q of [9, w - 9]) { post(q, 8, g + 1, 7); lash(q, 15, 7); }
+    poly('#3f4a54', -8, 13, 4, -3, w - 4, -3, w + 8, 13); for (let q = -6, n = Math.round((w + 12) / 7), i = 0; i < n; i++) { const u = i / n, v = (i + .5) / n, z = (i + 1) / n, t0 = c => 4 + (w - 8) * c, f0 = c => q + (w + 12) * c; poly('#d3dce2', t0(u), -3, t0(v), -3, f0(v), 12, f0(u), 12); poly('#7f8d98', t0(v), -3, t0(z), -3, f0(z), 12, f0(v), 12); }
+    for (let i = 0; i < 6; i++) ell('#9a5a3a66', 6 + rnd(i) * (w - 12), 4 + rnd(i + 4) * 7, 3 + rnd(i) * 4, 1.6); rect('#f4f9fc', 4, -3, w - 8, 2); rect('#1c0a2050', 2, 13, w - 4, 3);
+  }, { shade: .16 });
   if (wet) for (let i = 0; i < 7; i++) { const k = (game.clock * 3 + rnd(i + a)) % 1; ell('#ffffff', a + rnd(i + a + floor(game.clock * 3 + rnd(i + a))) * w, b - 4 - sin(k * PI) * 13, 2.4); }
 }
 export function lost(see) {                      // the climber in the snow, until he is in the doko

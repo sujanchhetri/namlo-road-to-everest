@@ -48,12 +48,15 @@ function sprite(w) {
   if (!cache.has(w)) { const c = document.createElement('canvas'), z = 4; c.width = Math.ceil(w * z); c.height = Math.ceil(w * FLAG_RATIO * z); paintFlag(c.getContext('2d'), c.width); cache.set(w, c); }
   return cache.get(w);
 }
+let veil;                                         // the flag's outline in plain shade, laid thinly over the folds that turn from the light
+function shade() { if (!veil) { const f = sprite(34); veil = document.createElement('canvas'); veil.width = f.width; veil.height = f.height; const g = veil.getContext('2d'); g.drawImage(f, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#1a0620'; g.fillRect(0, 0, veil.width, veil.height); } return veil; }
 // Flag on a pole. up 0 to 1 raises it; the cloth ripples from the hoist outwards.
 export function flagpole(px, ground, poleH, w, up, t) {
-  const h = w * FLAG_RATIO, img = sprite(w), top = ground - poleH + 5 + (1 - up) * (poleH - h - 24), n = 24, sw = img.width / n;
-  line('#4a2d2a', 4, px, ground, px, ground - poleH); line('#8a5a42', 1.4, px - .8, ground - 2, px - .8, ground - poleH + 1); ell('#f8c94a', px, ground - poleH - 2, 3.4);
+  const h = w * FLAG_RATIO, img = sprite(w), dim = shade(), top = ground - poleH + 5 + (1 - up) * (poleH - h - 24), n = w > 50 ? 24 : 17, sw = img.width / n, dw = dim.width / n;
+  line('#3a1f1e', 4.4, px, ground, px, ground - poleH); line('#8a5a42', 2, px - .4, ground - 2, px - .4, ground - poleH + 1); line('#d9a878', .8, px - .9, ground - 2, px - .9, ground - poleH + 1); ell('#a8741a', px, ground - poleH - 2, 3.8); ell('#ffd968', px - .5, ground - poleH - 2.6, 2.7);
   for (let i = 0; i < n; i++) {
-    const f = i / n, y = calm ? 0 : Math.sin(f * 5.5 - t * 5) * f * w * .055;
+    const f = i / n, a = f * 5.5 - t * 5, y = calm ? 0 : Math.sin(a) * f * w * .055, k = calm ? 0 : Math.cos(a) * (.25 + f * .75) * .3;
     x.drawImage(img, i * sw, 0, sw, img.height, px + 2 + f * w, top + y, w / n + .35, h);
+    if (k > .06) { x.globalAlpha = k; x.drawImage(dim, i * dw, 0, dw, dim.height, px + 2 + f * w, top + y, w / n, h); x.globalAlpha = 1; }
   }
 }
