@@ -5,6 +5,7 @@ import { feather, snowball } from './rara.js';
 import { tumble } from './west.js';
 import { x, view, poly, ell, rect, line, limb, stride } from './canvas.js';
 import { blob, hairs, curve, eye, stars, shaded } from './figure.js';
+import { dozing } from './night.js';
 const { sin, cos } = Math;
 const seldom = (t, every, last) => { const q = t % every; return q < last ? sin(q / last * Math.PI) : 0; };       // 0, and now and then up to 1 and back: a flick of an ear, a look round
 
@@ -244,6 +245,7 @@ function bat(f) {
   ell('#7d5468', 0, 1, 5, 6.4); ell('#a07a8c', 1, 2.4, 2.8, 3.6); ell('#8d6276', 2, -5, 4.8); poly('#7d5468', -1, -8, 0, -14, 2.4, -8.6); poly('#7d5468', 3, -8.6, 6, -13, 6, -7); for (const e of [1.4, 5]) eye(e, -5.4, 1.5, { c: '#ffd07a', cross: f.out && '#1a0d14' }); poly('#fff', 2.4, -2.4, 4, -2.4, 3.2, -.6); x.restore();
 }
 function bhalu(f) {                               // a Himalayan black bear, with a pale crescent on its chest
+  if (f.s === 'nap') return dozing(f);
   const t = game.clock, ch = f.s === 'charge', up = f.s === 'warn' ? 1 : 0, g = f.gait / 80, b = ch ? -Math.abs(sin(g * TAU)) * 3 : sin(t * 2) * .5, K = '#1c1a22', D = '#34313c';
   x.save(); x.translate(f.x + 29, f.y + 38); ell('#1d0a2838', 0, 1, 31, 3.6); x.scale(f.d, 1);
   if (up) {                                      // stands and roars

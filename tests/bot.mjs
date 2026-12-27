@@ -30,10 +30,11 @@ function load(s) {
 }
 const POWERS = { charge: has('charge') };
 const MOVES = [[0, 1, 0, 0, 0], [0, 1, 1, 0, 0], [0, 0, 0, 0, 0], [0, 0, 1, 0, 0], [1, 0, 0, 0, 0], [1, 0, 1, 0, 0], [0, 1, 0, 1, 0], [0, 0, 0, 1, 0], [1, 0, 0, 1, 0], ...(POWERS.charge ? [[0, 1, 0, 0, 1], [1, 0, 0, 0, 1]] : [])];
+if (has('dive') && !data.secret && data.blocks?.some(b => b[4] === 'crust')) MOVES.push([0, 0, 0, 0, 0, 1]);   // only where the way on leads through crusted snow
 const N = Math.round(11 * TICK / STEP);                                    // steps in one move, about a tenth of a second
 function run(m, held) {                          // returns 'dead' after a fall
   const [l, r, j, h, c] = m, falls = game.falls, p = game.p;
-  Object.assign(key, { l, r, j, h, c }); edge.j = j && !held ? 1 : 0; edge.c = c;
+  Object.assign(key, { l, r, j, h, c }); edge.j = j && !held ? 1 : 0; edge.c = c; edge.d = m[5] ?? 0;
   for (let i = 0; i < N; i++) { move(STEP); act(STEP); if (game.p !== p || game.falls > falls) return 'dead'; }
 }
 const R = Math.round, full = game.hearts;

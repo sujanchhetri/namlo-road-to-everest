@@ -6,6 +6,7 @@ import { hearts } from './wares.js';
 import { rules, start } from './difficulty.js';
 import { growIcicles, setSlide } from './hazards.js';
 import { logs } from './drift.js';
+import { makeGear, makeDrops } from './gear.js';
 const many = v => (v === undefined ? [] : [].concat(v));          // one, several or none
 
 const FOE_SIZE = { monkey: { w: 28, h: 30 }, buffalo: { w: 62, h: 40 }, boar: { w: 46, h: 30 }, croc: { w: 34, h: 66 }, pigeon: { w: 28, h: 22 }, tempo: { w: 72, h: 50 },
@@ -13,6 +14,7 @@ const FOE_SIZE = { monkey: { w: 28, h: 30 }, buffalo: { w: 62, h: 40 }, boar: { 
   kasturi: { w: 34, h: 32 }, bhalu: { w: 58, h: 38 }, haans: { w: 34, h: 24 } };
 const SMASH = ['boulder', 'crate', 'serac'];
 const CRUST = ['crust'];                          // and the ones that a dive breaks              // blocks the rhino charge breaks
+SMASH.push('chest');
 const SLICK = ['garden', 'cave', 'ice', 'serac', 'roof', 'moss', 'door', 'gate', 'shutter', 'upper'];                // too smooth to climb
 const BOSS_SIZE = { bandar: { w: 64, h: 62 }, gaida: { w: 108, h: 68 }, lakhey: { w: 58, h: 70 }, chituwa: { w: 88, h: 46 }, habre: { w: 60, h: 46 }, danphe: { w: 88, h: 62 } };
 
@@ -25,20 +27,23 @@ export function loadLevel(d) {
     bees: (d.bees ?? []).map(([x, y, w, h]) => ({ x: x * T, y: y * T, w: w * T, h: h * T })),
     ledges: (d.ledges ?? []).map(([x, y, w, legs, style]) => ({ style, x: x * T, y: y * T, w: w * T, h: 12, legs: legs * T || (y > 11 ? 80 : 96) })),
     awnings: (d.awnings ?? []).map(([x, y, w, open, shut, lag]) => ({ beat: open && [open, shut, lag], awning: 1, x: x * T, y: y * T, w: w * T, h: 12, k: 0 })),
-    boats: (d.boats ?? []).map(([a, b, s, color, y]) => ({ boat: 1, elephant: color === 'elephant', rath: color === 'rath', tuin: color === 'tuin', x: a * T, y: (y ?? d.water - (color === 'elephant' ? 2.1 : .9)) * T, w: 3.3 * T, h: 14, a: a * T, b: b * T, s, dir: 1, v: 0, color })),
+    boats: (d.boats ?? []).map(([a, b, s, color, y]) => ({ boat: 1, elephant: color === 'elephant', rath: color === 'rath', tuin: color === 'tuin', floe: color === 'floe', x: a * T, y: (y ?? d.water - (color === 'elephant' ? 2.1 : .9)) * T, w: 3.3 * T, h: 14, a: a * T, b: b * T, s, dir: 1, v: 0, color })),
     belts: (d.belts ?? []).map(([x, y, w, v, style]) => ({ belt: 1, style, x: x * T, y: y * T, w: w * T, h: 12, v })),
     bridges: many(d.bridge),
     planks: many(d.bridge).flatMap(q => Array.from({ length: q.planks }, (_, i) => ({ plank: 1, x: (q.x + i) * T, y: bridgeY(q, i + .5), w: T, h: 10, t: -1, dy: 0 }))),
     rings: (d.rings ?? []).map(([x, y, dx = 0, dy = 0, time = 4, lag = 0]) => ({ x: x * T, y: y * T, x0: x * T, y0: y * T, dx: dx * T, dy: dy * T, time, lag, kite: !!(dx || dy) })),   // one that moves hangs from a kite
     wheels: (d.wheels ?? []).map(([x, y, id, time]) => ({ x: x * T, y: y * T, id, time, t: 0, a: 0 })),
-    winds: (d.winds ?? []).map(([x, y, w, h, way, gust, lull]) => ({ x: x * T, y: y * T, w: w * T, h: h * T, up: way === 'up', west: way === 'west', gust, lull })),
+    winds: (d.winds ?? []).map(([x, y, w, h, way, gust, lull]) => ({ x: x * T, y: y * T, w: w * T, h: h * T, up: way === 'up' || way === 'steam', steam: way === 'steam', west: way === 'west', gust, lull })),
     camps: d.camps.map(([x, y]) => ({ x: x * T, y: y * T })),
   };
   for (const b of L.boats) b.yak = b.color === 'yak';
   L.boats.push(...logs(d));
+  L.gear = makeGear(d); L.planks.push(...makeDrops(d));
+  L.lanterns = (d.lanterns ?? []).map(([x, y]) => ({ x: x * T, y: y * T, on: 0 }));
   L.ground = L.solids;                           // blocks join the solids on reset, and leave them when smashed
   L.secret = d.secret && { cave: d.secret.cave, style: d.secret.style, seen: 0, areas: d.secret.areas.map(([x, y, w, h]) => ({ x: x * T, y: y * T, w: w * T, h: h * T })) };
   L.oneWay = [...L.ledges, ...L.awnings, ...L.boats, ...L.belts, ...L.planks];
+  L.oneWay.push(...L.gear);
   game.level = L;
 }
 export const bridgeY = (b, i) => b.y * T + Math.sin((i / b.planks) * Math.PI) * (b.flat ? 0 : 22);
@@ -82,6 +87,7 @@ export function reset(run) {                     // run: a saved run to carry on
   L.ice = growIcicles(d); L.solids = [...L.ground, ...L.blocks]; for (const b of L.blocks) { b.gone = b.k = 0; b.y = b.y0; } for (const w of L.wheels) w.t = 0;
   L.water = d.water * T; game.sky = 0;
   if (L.secret) L.secret.seen = 0;
+  for (const l of L.lanterns) l.on = +(!!run && l.x < d.camps[clamp(run.camp, 0, d.camps.length - 1)][0] * T);
   for (const q of L.planks) { q.t = -1; q.dy = 0; }
   if (run) {
     const camp = clamp(run.camp, 0, d.camps.length - 1);

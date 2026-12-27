@@ -18,12 +18,13 @@ function cover(colour, alpha, lights) {          // lights: [x, y, radius, stren
 }
 export const LAMPS = { torch: [0, -58, 150], butter: [0, -26, 120], fireflies: [0, -10, 95], hut: [52, -30, 90] };       // scenery that gives light: offset and reach
 
+Object.assign(LAMPS, { hanglamp: [0, 26, 215], cabin: [54, -40, 130] });
 export function behind() {                       // straight after the backdrop: turns day into night, or into a storm
   const { W, H } = view, l = game.level.data.look, t = game.clock;
   if (l.rain) rect('#3b4c5ecc', 0, 0, W, H);
   if (l.gloom) rect('#4a566c66', 0, 0, W, H);
-  if (l.dark && !l.cave) {
-    rect('#0a1236d4', 0, 0, W, H);
+  if (l.dark && !l.cave && !l.dark.sky) {   // sky: the backdrop is a night already
+    rect(l.dark.tint ?? '#0a1236d4', 0, 0, W, H);
     for (let i = 0; i < 60; i++) { x.globalAlpha = .3 + .6 * sin(t * 1.1 + i * 2) ** 2; ell('#fffbe8', rnd(i) * W, rnd(i + 90) * H * .46, .6 + rnd(i + 9)); }
     x.globalAlpha = .16; ell('#dfe6ff', W * .74, H * .2, 58); x.globalAlpha = 1; ell('#f4f1de', W * .74, H * .2, 23); ell('#dcd8c4', W * .74 - 6, H * .2 - 4, 5); ell('#dcd8c4', W * .74 + 8, H * .2 + 6, 4);
   }
@@ -69,6 +70,7 @@ export function weather() {                      // over everything but the word
     for (const w of game.level.wheels) lights.push([w.x, w.y - 40, w.t > 0 ? 120 : 70]);
     for (const i of game.items) if (i.on) lights.push([i.x, i.y, i.k === 'gold' ? 30 : i.k === 'lost' ? 70 : 48, .8]);
     for (const h of game.level.rings) lights.push([h.x, h.y, 46, .85]);
+    for (const q of game.level.lanterns) if (q.on) lights.push([q.x, q.y - 48, 165 + sin(t * 8 + q.x) * 4]);
     if (game.boss?.on) lights.push([game.boss.x + game.boss.w / 2, game.boss.y + 20, 150]);
     for (const q of game.foes) if (q.on && q.kind === 'bagh' && q.s !== 'graze') lights.push([q.x + 32, q.y + 14, 90]);
     cover(l.cave ? '#1a0c1c' : '#050a22', l.dark.a, lights);
