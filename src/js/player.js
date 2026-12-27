@@ -77,7 +77,7 @@ function dive(p) {                                // the danphe's dive: straight
   if (!can('dive') || p.g || p.hook || p.dive || p.lock > 0) return;
   p.dive = 1; p.dash = 0; p.vx *= .3; p.vy = M.dive; p.cut = 0; sfx('dash');
 }
-function crash(s) { s.gone = 1; game.level.solids = game.level.solids.filter(q => q !== s); sfx('slam'); shake(.2); for (let i = 0; i < 3; i++) burst(s.x + s.w * (i + .5) / 3, s.y + 10, '#ffffff', 10, 240); }
+function crash(s) { s.gone = 1; game.level.solids = game.level.solids.filter(q => q !== s); sfx('slam'); shake(.2); for (let i = 0; i < 3; i++) burst(s.x + s.w * (i + .5) / 3, s.y + 10, s.style === 'clay' ? '#b0583a' : '#ffffff', 10, 240); }
 const grip = () => (owns('shoes') ? 2 : 1);
 const smooth = s => s.slick && !(s.style === 'moss' && has('cling'));   // the red panda's grip holds on moss, but not on ice
 function run(p, mv, dt) {
@@ -122,7 +122,7 @@ function jump(p) {
 function smash(s) {                               // a block broken by the rhino charge
   s.gone = 1; game.level.solids = game.level.solids.filter(q => q !== s);
   sfx('slam'); shake(.15);
-  for (let i = 0; i < 4; i++) burst(s.x + s.w / 2, s.y + s.h * (i + .5) / 4, { crate: '#b57a45', serac: '#cfeefa' }[s.style] ?? '#8d8078', 9, 260);
+  for (let i = 0; i < 4; i++) burst(s.x + s.w / 2, s.y + s.h * (i + .5) / 4, { rubble: '#b0583a', crate: '#b57a45', serac: '#cfeefa' }[s.style] ?? '#8d8078', 9, 260);
 }
 function collide(p, mv, dt) {
   const { solids, oneWay } = game.level;

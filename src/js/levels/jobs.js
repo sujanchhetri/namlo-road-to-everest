@@ -13,6 +13,8 @@ export const JOBS = [
   { id: 'cubs', world: 4, kind: 'rescue', who: 'panda', name: 'Habre\'s cubs', about: 'Three small red pandas are hiding on the shed roofs. They have not heard about the hail.', stage: 1, legs: [0, 5], lost: [[27, 5], [62.6, .6], [87, -6.4]] },
   { id: 'fever', world: 5, kind: 'delivery', name: 'Medicine over the ridge', about: 'The health post has run out, and the snow is getting deeper.', stage: 3, legs: [0, 4], time: 56, fast: 36 },
   { id: 'calves', world: 5, kind: 'rescue', who: 'calf', name: 'Yaks on ice', about: 'Three yak calves went out on the lake to play. Now they are not sure about it.', stage: 0, legs: [4, 7], lost: [[115.6, 12], [144.8, 9], [157, 10]] },
+  { id: 'buds', world: 6, kind: 'delivery', name: 'Forty lotus buds', about: 'They are for the pond in the quiet garden, and they open at sunrise whether you are there or not.', stage: 0, legs: [4, 7], time: 66, fast: 44 },
+  { id: 'chicks', world: 6, kind: 'rescue', who: 'chick', name: 'Three long-legged chicks', about: 'Three crane chicks went for a walk without telling anyone, and then the fog came.', stage: 1, legs: [2, 6], lost: [[72.9, 7.2], [97.6, 11], [162.6, 1.2]] },
   { id: 'oxygen', world: 8, kind: 'delivery', name: 'Oxygen for Camp 2', about: 'Four bottles, up through the Icefall, before the ice starts to move.', stage: 0, legs: [3, 6], time: 66, fast: 42 },
   { id: 'climbers', world: 8, kind: 'rescue', who: 'climber', name: 'Stuck on the Col', about: 'Three climbers cannot find their way down in the storm. Nobody is left behind.', stage: 1, legs: [0, 4], lost: [[44, -20.4], [51, -22.4], [90.6, -29]] },
 ];

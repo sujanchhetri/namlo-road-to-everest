@@ -12,6 +12,7 @@ import { door } from './extras.js';
 import { crust } from './rara.js';
 import { upper, shutter, drystone } from './west.js';
 import { chest } from './mill.js';
+import { ruin, rubble, clay, lampdoor } from './lumbini.js';
 const { sin, cos } = Math;
 
 function boulder({ x: a, y: b, w, h }) {         // cracked, to show that it can be broken
@@ -67,6 +68,7 @@ function gate({ x: a, y: b, w, h, k }) {          // a plank gate between two po
 const looks = { stone, cave: stone, wall: s => rock(s), boulder, crate, garden, roof, serac, moss, door, crust, packed: snow, gate };
 Object.assign(looks, { upper, shutter, drystone });
 looks.chest = chest;
+Object.assign(looks, { ruin, rubble, clay, lampdoor });
 export function blocks(see, front) {             // front: the breakable ones, which stand before the rock that hides a cave
   for (const b of game.level.blocks) if ((!b.gone || b.style === 'gate') && b.smash === front && see(b.x, b.w)) looks[b.style](b);
 }
