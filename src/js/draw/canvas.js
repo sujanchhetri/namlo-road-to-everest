@@ -15,7 +15,7 @@ let slow = 1 / 60;
 export function keepUp(dt) {
   if (dt > .1) return;                           // the page was in the background
   slow += (dt - slow) * .02;
-  if (slow < .027 || view.plain) return;
+  if (slow < .0215 || view.plain) return;        // under about 46 frames a second
   slow = 1 / 60;
   if (view.dpr > 1) { view.cap = Math.max(1, view.dpr - .5); resize(); } else view.plain = true;
 }

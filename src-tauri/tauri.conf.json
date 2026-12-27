@@ -3,7 +3,7 @@
   "productName": "Namlo",
   "version": "1.1.4",
   "identifier": "com.najusdigital.namlo",
-  "build": { "frontendDist": "../src" },
+  "build": { "beforeBuildCommand": "npm run bundle", "frontendDist": "../dist" },
   "app": {
     "withGlobalTauri": true,
     "windows": [{ "title": "Namlo: Road to Everest", "width": 1100, "height": 640, "minWidth": 360, "minHeight": 400 }],

@@ -233,11 +233,11 @@ function pause() {
   else if (game.mode === 'story') skip?.();
 }
 
-let last = 0, acc = 0;
+let last = 0;
 function frame(t) {
   const took = (t - last) / 1000 || 0, dt = Math.min(took, .05); last = t;
   if (game.mode === 'play') keepUp(took);
-  if (game.mode !== 'pause') { acc += dt; while (acc >= STEP) { step(STEP * rules().speed); acc -= STEP; } moveCamera(dt); }
+  if (game.mode !== 'pause') { const n = Math.max(1, Math.round(dt / STEP)); if (dt) for (let i = 0; i < n; i++) step(dt / n * rules().speed); moveCamera(dt); }   // whole steps fill each frame exactly, so that motion is even at 60, 90, 120 or 144 frames a second
   draw(); updateUi();
   requestAnimationFrame(frame);
 }

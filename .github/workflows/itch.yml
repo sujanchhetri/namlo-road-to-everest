@@ -55,7 +55,8 @@ jobs:
           }
           one() { find "files/$1" -type f -name "$2" | head -1; }
           if find files -name '*.aab' | grep -q .; then echo "::error::The Play bundle must not go to itch.io"; exit 1; fi
-          send src web
+          npm ci && npm run bundle
+          send dist web
           send "$(one windows '*.exe')" windows
           send "$(one macos '*.dmg')" mac
           send "$(one linux '*.AppImage')" linux-appimage

@@ -1,7 +1,7 @@
 // Shared constants. Change the movement values to alter how the game feels.
 export const T = 40;               // one tile in pixels
 export const TAU = Math.PI * 2;
-export const STEP = 1 / 120;       // simulation step in seconds
+export const STEP = 1 / 120;       // simulation step in seconds, about: a frame is cut into equal steps near this
 
 export const MOVE = {
   iceAccel: 420, iceStop: 150,
