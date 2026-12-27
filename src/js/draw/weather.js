@@ -2,6 +2,7 @@
 import { T, TAU, clamp, calm, coarse } from '../config.js';
 import { game } from '../state.js';
 import { x, view, rect, ell, rnd } from './canvas.js';
+import { disc } from './backdrops/lumbini.js';
 const { sin, floor, max, min } = Math;
 const pic = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 
@@ -67,6 +68,7 @@ export function weather() {                      // over everything but the word
     for (const [kind, a, g, s] of d.scenery) if (LAMPS[kind]) { const [q, y, r] = LAMPS[kind]; lights.push([a * T + q * s, g * T + y * s, r * s * (1 + sin(t * 9 + a) * .03)]); }
     game.level.camps.forEach((c, i) => { if (i <= game.camp) lights.push([c.x + 10, c.y - 40, 130]); });
     for (const w of game.level.wheels) lights.push([w.x, w.y - 40, w.t > 0 ? 120 : 70]);
+    if (l.light === 'moon') { const [a, b] = disc(); lights.push([game.cam.x + a, game.cam.y + b, 105]); }
     for (const l of game.level.lamps) lights.push([l.x, l.y - 34, l.t > 0 ? 170 : 46, l.t > 0 ? 1 : .7]);
     for (const i of game.items) if (i.on) lights.push([i.x, i.y, i.k === 'gold' ? 30 : i.k === 'lost' ? 70 : 48, .8]);
     for (const h of game.level.rings) lights.push([h.x, h.y, 46, .85]);

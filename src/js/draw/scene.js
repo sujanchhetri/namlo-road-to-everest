@@ -41,7 +41,7 @@ const props = { house: S.house, tree: S.tree, pagoda: S.pagoda, hut: J.hut, sima
   pine: R.pine, pineTall: R.pineTall, cabin: R.cabin, temple2: R.temple2, nest: R.nest };
 const planks = { bough: B.bough, balcony: B.balcony, ladder: E.ladder, span: E.span, shed: X.shed, pine: R.bough, mirror: R.mirrored };
 const terrain = { snow: E.snow, ice: E.ice, rock: E.rock, frozen: R.frozen };   // ledges with a look of their own
-backdrops.lumbini = lumbini; terrain.ruin = U.ruin; planks.corbel = U.corbel;
+backdrops.lumbini = lumbini; terrain.ruin = U.ruin; terrain.marsh = U.marsh; planks.corbel = U.corbel;
 for (const k of ['pipal', 'mango', 'palm', 'mustard', 'rice', 'haystack', 'scarecrow', 'lotuses', 'parked', 'jars', 'cranes', 'heron', 'votive', 'oldwall', 'pier', 'wellring', 'digsite', 'mayadevi', 'ashoka', 'pond', 'shanti', 'garland', 'poles', 'reedhut']) props[k] = U[k];
 
 function summit(f, up) {                         // the flag at the end of every world; on Everest the khada goes up with it

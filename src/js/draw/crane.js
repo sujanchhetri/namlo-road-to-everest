@@ -11,7 +11,6 @@ function feathers(open, up, far) {               // one wing, hinged at 0,0. ope
     const u = i / n, a = base - (up > 0 ? .05 : .5) + (u - .25) * -1.25 * open + (1 - up) * -.42 * (1 - u * .6), l = mix(34, 84 - u * 26, open);
     const c = cos(a), s = sin(a), w = 6.4;
     x.fillStyle = far ? '#7f8896' : i < 4 ? '#5c6472' : i % 2 ? '#aab2bf' : '#bcc4cf'; x.beginPath(); x.ellipse(c * l * .56, s * l * .56, l * .5, w, a, 0, TAU); x.fill();
-    if (!far) { x.strokeStyle = '#6d758455'; x.lineWidth = 1; x.beginPath(); x.moveTo(c * l * .2, s * l * .2); x.lineTo(c * l * .98, s * l * .98); x.stroke(); }
   }
   for (let i = 5; i >= 0; i--) { const u = i / 5, a = base - (up > 0 ? .05 : .4) - u * 1.15 * open + (1 - up) * -.36, l = mix(22, 46 - u * 10, open); x.fillStyle = far ? '#98a1ae' : i % 2 ? '#d3d9e1' : '#e4e8ed'; x.beginPath(); x.ellipse(cos(a) * l * .5, sin(a) * l * .5, l * .52, 7.4, a, 0, TAU); x.fill(); }
 }
@@ -19,7 +18,7 @@ const wing = (t, open, up, far) => { x.save(); x.translate(far ? 6 : 2, -76); if
 
 /* pose: { neck: 'up', 'long' (in flight), 'back', 'down' (in the mud), 'bow' or 'call', open: how far the wings are spread, flap: seconds for the beat or a fixed height, legs: 'stand', 'walk', 'bent', 'fly' or 'one', gait, off: dizzy } */
 const NECKS = {                                  // [bend x, y, bend x, y, head x, y, turn of the head]
-  up: [42, -92, 20, -112, 33, -128, .06], long: [44, -84, 58, -88, 78, -92, .04], back: [44, -98, -8, -112, 8, -130, -.12], down: [58, -92, 74, -50, 78, -20, 1.25], bow: [52, -84, 60, -62, 58, -40, .95], call: [34, -98, 30, -118, 34, -138, -1.05], feed: [50, -80, 60, -44, 62, -16, 1.1],
+  up: [42, -92, 20, -112, 33, -128, .06], long: [44, -84, 58, -88, 78, -92, .04], back: [44, -98, -8, -112, 8, -130, -.12], down: [56, -94, 74, -62, 74, -36, 1.2], bow: [52, -84, 60, -62, 58, -40, .95], call: [34, -98, 30, -118, 34, -138, -1.05], feed: [50, -80, 60, -44, 62, -16, 1.1],
 };
 export function crane(t, { neck = 'up', open = 0, flap = .5, legs = 'stand', gait = 0, off, tilt = 0, seat } = {}) {
   const br = sin(t * 2.2) * .7, q = typeof neck === 'string' ? NECKS[neck] : neck, LEG = ['#8a3f46', '#d0757a'];
@@ -41,8 +40,8 @@ export function crane(t, { neck = 'up', open = 0, flap = .5, legs = 'stand', gai
     for (let i = 0; i < 4; i++) { x.strokeStyle = '#8a93a190'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(12 - i * 9, -72 + i * 2); x.quadraticCurveTo(-6 - i * 9, -68 + i * 3, -20 - i * 7, -58 + i * 2.4); x.stroke(); }
   }
   // the neck: grey, then a pale collar, then bare red skin up to the crown
-  const N = 16, [ax, ay, bx, by, hx, hy, turn] = q, pt = u => { const v = 1 - u; return [v * v * v * 22 + 3 * v * v * u * ax + 3 * v * u * u * bx + u * u * u * hx, v * v * v * -72 + 3 * v * v * u * ay + 3 * v * u * u * by + u * u * u * hy]; };
-  const run = (a, b, c, w0, w1) => { let p = pt(a); for (let i = 1; i <= N; i++) { const e = pt(a + (b - a) * i / N); line(c, mix(w0, w1, i / N), p[0], p[1], e[0], e[1]); p = e; } };
+  const N = 8, [ax, ay, bx, by, hx, hy, turn] = q, pt = u => { const v = 1 - u; return [v * v * v * 22 + 3 * v * v * u * ax + 3 * v * u * u * bx + u * u * u * hx, v * v * v * -72 + 3 * v * v * u * ay + 3 * v * u * u * by + u * u * u * hy]; };
+  const run = (a, b, c, w0, w1) => { let p = pt(a); const n = b - a > .5 ? N : 4; for (let i = 1; i <= n; i++) { const e = pt(a + (b - a) * i / n); line(c, mix(w0, w1, i / n), p[0], p[1], e[0], e[1]); p = e; } };
   run(0, .62, '#8f98a6', 15, 8.4); run(0, .62, '#cfd6de', 12.6, 6.6); run(.56, .68, '#f4f6f8', 7.6, 7); run(.66, 1, '#8c1f2c', 7.8, 7.4); run(.66, 1, '#d2303c', 6, 5.8);
   x.save(); x.translate(hx, hy); x.rotate(turn);
   const open_ = neck === 'call' ? 2.6 : 0;

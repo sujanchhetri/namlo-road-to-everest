@@ -2,16 +2,16 @@
 import { T, clamp } from '../config.js';
 import { game } from '../state.js';
 import { x, view, poly, rect, ell, rr, line, rnd, grad, limb, stride } from './canvas.js';
-import { stamp, sway, sprite, wall, shadow, halo, strip } from './stamp.js';
-import { post, plank, tuft, rope, lash } from './timber.js';
+import { stamp, sway, sprite, wall, shadow, halo } from './stamp.js';
+import { post, plank, tuft, rope } from './timber.js';
 import { crown, leaves } from './nature.js';
 import { hairs, blob, eye } from './figure.js';
-import { trunk, bobAt, facts, feet } from './scenery.js';
+import { trunk, ground, facts, feet } from './scenery.js';
 import { crane } from './crane.js';
 import { fogAt } from '../plain.js';
 const { sin, cos, max, min, floor, PI, abs } = Math, TAU = PI * 2;
 const at = (a, b, s, f) => { x.save(); x.translate(a, b); x.scale(s, s); f(); x.restore(); };
-const still = (key, box, paint, more) => (a, b, s = 1) => { stamp(key, a, b, s, box, paint); if (more) at(a, b, s, more); };
+const still = (key, box, paint, more, o) => (a, b, s = 1) => { stamp(key, a, b, s, box, paint, o); if (more) at(a, b, s, more); };
 
 // Trees
 const LEAF = ['#1d3f2a', '#4a7c3c', '#c2c95a'];
@@ -81,6 +81,8 @@ export const parked = (a, b, s = 1) => at(a, b, s, () => { x.translate(0, -47); 
 const jar = (a, b) => { ell('#5a2c1c', a, b - 11, 14, 12); ell('#a8583a', a + .6, b - 12, 12.4, 10.6); ell('#d98a5c', a + 4, b - 15, 5, 4.6); rr('#5a2c1c', a - 7, b - 26, 14, 6, 2); rr('#c9704a', a - 6, b - 26, 12, 3, 1.4); rect('#fdf0d0', a - 5, b - 29, 10, 4); };
 export const jars = still('jars', [-46, -56, 92, 60], () => { jar(-26, 0); jar(4, 0); jar(30, 0); jar(-10, -21); });
 
+const puddle = still('puddle', [-116, -10, 232, 26], () => { ell('#2f4a40', 0, 3, 114, 9.4); ell(grad(-110, 0, 110, 0, '#8fb0c8', '#ffe2cc', '#e8c4c8', '#8fb0c8'), 0, 3, 110, 7.6); for (const [q, y, w] of [[-50, 2, 34], [22, 6, 48], [62, .4, 24]]) ell('#ffffffa0', q, y, w, .9); pad(-68, 3, 12, 1); pad(48, 5, 14, 2); pad(70, 2, 9, 0); flower(50, 5, .75); }, null, { grain: .2, shade: .06 });
+export function marsh(s) { ground(s); for (let q = s.x + 150, i = 0; q < s.x + s.w - 110; q += 262, i++) if (q > game.cam.x - 130 && q < game.cam.x + view.W + 130) { puddle(q, s.y + 5, 1); x.globalAlpha = .5; for (let k = 0; k < 3; k++) { const u = (game.clock * .3 + k / 3 + i * .2) % 1; x.globalAlpha = .5 * (1 - u); x.strokeStyle = '#ffffff'; x.lineWidth = 1.2; x.beginPath(); x.ellipse(q - 6 + i % 2 * 24, s.y + 8, 6 + u * 34, 1 + u * 5, 0, 0, TAU); x.stroke(); } x.globalAlpha = 1; } }   // a flooded field, a finger deep
 // Cranes
 function carry(r) {
   const t = game.clock, fly = r.s === 'fly' || r.s === 'back' || r.u > .02; x.save(); x.translate(r.x + r.w / 2 + (r.dir < 0 ? 2 : -2), r.y + 77); x.scale(r.dir, 1);
@@ -131,7 +133,7 @@ export function chambers(see) {                  // rooms: the far wall, with ni
   for (const [a, b, w, h] of game.level.data.chambers ?? []) if (see(a * T, w * T)) {
     const l = max(a * T, game.cam.x - 10), r = min((a + w) * T, game.cam.x + view.W + 10), y = max(b * T, game.cam.y - 10), e = min((b + h) * T, game.cam.y + view.H + 10); if (r <= l || e <= y) continue;
     x.fillStyle = bricks(1); x.fillRect(l, y, r - l, e - y); rect(grad(0, b * T, 0, b * T + 60, '#120a16c0', '#120a1600'), l, y, r - l, max(0, b * T + 60 - y));
-    for (let q = floor(l / 190) * 190; q < r; q += 190) { const c = q + 70 + rnd(q) * 40, v = (b + h) * T - 96; if (c - 24 < a * T || c + 24 > (a + w) * T || h < 3) continue; stamp('niche', c, v, 1, [-26, -44, 52, 66], () => { x.fillStyle = '#7a4a38'; x.beginPath(); x.moveTo(-22, 20); x.lineTo(-22, -18); x.quadraticCurveTo(-20, -40, 0, -42); x.quadraticCurveTo(20, -40, 22, -18); x.lineTo(22, 20); x.fill(); x.fillStyle = '#1c1018'; x.beginPath(); x.moveTo(-16, 16); x.lineTo(-16, -16); x.quadraticCurveTo(-14, -34, 0, -36); x.quadraticCurveTo(14, -34, 16, -16); x.lineTo(16, 16); x.fill(); rect('#a8684a', -26, 16, 52, 6); }); }
+    for (let q = floor(l / 190) * 190; q < r; q += 190) { const c = q + 70 + rnd(q) * 40, v = (b + h) * T - (h < 4.5 ? 72 : 96); if (c - 24 < a * T || c + 24 > (a + w) * T || h < 3) continue; stamp('niche', c, v, 1, [-26, -44, 52, 66], () => { x.fillStyle = '#7a4a38'; x.beginPath(); x.moveTo(-22, 20); x.lineTo(-22, -18); x.quadraticCurveTo(-20, -40, 0, -42); x.quadraticCurveTo(20, -40, 22, -18); x.lineTo(22, 20); x.fill(); x.fillStyle = '#1c1018'; x.beginPath(); x.moveTo(-16, 16); x.lineTo(-16, -16); x.quadraticCurveTo(-14, -34, 0, -36); x.quadraticCurveTo(14, -34, 16, -16); x.lineTo(16, 16); x.fill(); rect('#a8684a', -26, 16, 52, 6); }); }
   }
 }
 export function lamps(see) {                     // clay lamps on low brick stands
@@ -154,17 +156,17 @@ export const digsite = still('digsite', [-86, -96, 172, 100], () => { for (const
 export const mayadevi = still('mayadevi', [-134, -168, 268, 172], () => { // the plain white house that protects the oldest bricks
   rect(grad(-130, 0, 130, 0, '#c9c0c4', '#efe8e2', '#fffaf2'), -130, -14, 260, 14); rect('#ffffff', -130, -14, 260, 2.4); rect(grad(-112, 0, 112, 0, '#cfc6cc', '#f6efe8', '#fffdf8'), -112, -92, 224, 78); for (let q = -92; q < 100; q += 37) { rr('#a89ca8', q - 9, -72, 20, 40, [10, 10, 0, 0]); rr('#5a4a5c', q - 6, -69, 14, 37, [7, 7, 0, 0]); } rr('#a89ca8', -19, -66, 38, 52, [3, 3, 0, 0]); rr('#4a3440', -14, -61, 28, 47, [2, 2, 0, 0]); rect('#ffcf7a50', -14, -61, 28, 47);
   rect('#b9aeb8', -118, -98, 236, 7); rect('#ffffff', -118, -99, 236, 2.6); rect(grad(-52, 0, 52, 0, '#cfc6cc', '#fffdf8'), -52, -120, 104, 22); rect('#b9aeb8', -56, -124, 112, 5); rect(grad(-30, 0, 30, 0, '#cfc6cc', '#fffdf8'), -30, -138, 60, 14); poly('#c98a1c', -8, -138, 8, -138, 0, -164); poly('#ffdc78', 0, -138, 7, -138, 0, -162);
-});
+}, null, { grain: .25 });
 export const ashoka = still('ashoka', [-52, -168, 104, 172], () => { // the old sandstone pillar in its railing. The writing on it is not copied here
   rr('#b9aca4', -40, -8, 80, 8, 1); rect('#e8ddd0', -40, -8, 80, 2); x.fillStyle = grad(-11, 0, 12, 0, '#8a6a5c', '#cfa98c', '#efd0ae', '#c49a7c'); x.beginPath(); x.moveTo(-11, -6); x.lineTo(-8.6, -156); x.quadraticCurveTo(-3, -162, 3, -158); x.lineTo(8.6, -161); x.lineTo(11, -6); x.fill(); line('#5a3a34', 1.8, -5, -157, -1, -120, -5, -84, 0, -50); line('#ffe8cc80', 1, -3.4, -157, .6, -120, -3.4, -84); for (const y of [-110, -78]) { rect('#8a7a78', -11, y, 22, 3); rect('#e0d8d4', -11, y, 22, 1); }
   for (const q of [-44, -22, 22, 44]) { rect('#6d757e', q - 1.6, -26, 3.2, 26); ell('#a8b0b8', q, -27, 2.6); } for (const y of [-22, -10]) rect('#8d959e', -46, y, 92, 2.4);
-});
+}, null, { grain: .4 });
 export const pond = (a, b, s = 1) => { const w = 300 * s; stamp('pond' + w, a, b, 1, [0, -30, w, 34], () => { for (let i = 0; i < 3; i++) { rect(['#a8604480', '#96523a', '#b8704a'][i], i * 9, -28 + i * 7, w - i * 18, 9); rect('#e6b88a', i * 9, -28 + i * 7, w - i * 18, 2); } rect(grad(0, -8, 0, 4, '#cfe0d0', '#7aa8a0'), 27, -8, w - 54, 12); }); for (let i = 0; i < 6; i++) { x.globalAlpha = .3 + .3 * sin(game.clock * 1.4 + i * 2); rect('#fff6d8', a + 40 + rnd(i) * (w - 100), b - 5 + (i % 3) * 3, 24, 1.4); } x.globalAlpha = 1; for (let i = 0; i < 4 * s; i++) { const q = a + 60 + i * 62; pad(q, b - 2, 13, i % 3); if (i % 2) flower(q + 3, b - 3, .75); } };   // the still pond with its brick steps
 export const shanti = still('shanti', [-136, -230, 272, 234], () => { // the World Peace Pagoda, from outside: white steps, white dome, gold on top
   for (const [w, y, h] of [[132, 22, 22], [114, 40, 18], [92, 56, 16]]) { rr(grad(-w, 0, w, 0, '#b4aebc', '#efe9e4', '#ffffff'), -w, -y, w * 2, h, 3); rect('#ffffff', -w + 2, -y, w * 2 - 4, 2.4); rect('#6d607840', -w + 2, -y + h - 4, w * 2 - 4, 4); } for (let q = -120; q < 124; q += 12) rect('#d3ccd4', q, -30, 3, 9);
   const e = x.createRadialGradient(28, -124, 6, 0, -92, 100); e.addColorStop(0, '#ffffff'); e.addColorStop(.5, '#f8f3ec'); e.addColorStop(1, '#a89fb4'); x.fillStyle = e; x.beginPath(); x.moveTo(-72, -56); x.bezierCurveTo(-80, -132, -38, -150, 0, -150); x.bezierCurveTo(38, -150, 80, -132, 72, -56); x.fill(); rect('#6d607840', -72, -62, 144, 6); for (const y of [-74, -80]) rect('#d9b25a', -73, y, 146, 2);
   rect(grad(-15, 0, 15, 0, '#a8741a', '#ffdc78', '#e2a21f'), -15, -163, 30, 14); for (let i = 0; i < 7; i++) rr(grad(-13, 0, 13, 0, '#a8741a', '#ffe08a', '#d9951a'), -13 + i * 1.6, -170 - i * 6.6, 26 - i * 3.2, 5.6, 2); poly('#f8c94a', -3, -214, 3, -214, 0, -228);
-});
+}, null, { grain: .2, shade: .2 });
 export const garland = (a, b, s = 1) => { stamp('gardengate', a, b, s, [-62, -120, 124, 124], () => { for (const q of [-46, 46]) { x.save(); x.translate(q, 0); heap([[26, -8, 8], [18, -92, 84], [26, -100, 8]], 2); x.restore(); ell('#f0a02c', q, -104, 5); } }); at(a, b, s, () => { for (let i = 0; i <= 16; i++) { const u = i / 16, q = -40 + u * 80, y = -88 + sin(u * PI) * 24 + sin(game.clock * 1.6 + i * .5) * .8; ell('#b85a08', q, y + .8, 4.4); ell(i % 2 ? '#ffb21e' : '#f08a12', q, y, 3.8); } }); };
 export const poles = (a, b, s = 1) => at(a, b, s, () => { for (const [q, c] of [[0, '#fdf6e8'], [34, '#ffb21e'], [68, '#d2303c']]) { stamp('flagpole3', q, 0, 1, [-4, -126, 8, 128], () => post(0, -124, 1, 4, 'bamboo')); x.fillStyle = c; x.beginPath(); x.moveTo(q + 2, -122); for (let k = 0; k <= 6; k++) x.lineTo(q + 15 + sin(game.clock * 2.6 + k * .8 + q) * 2.4, -122 + k * 14); for (let k = 6; k >= 0; k--) x.lineTo(q + 2, -122 + k * 14); x.fill(); } });
 export const reedhut = still('reedhut', [-60, -92, 120, 94], () => { for (const q of [-42, 40]) post(q, -58, 0, 5, 'bamboo'); rect('#a8904c', -40, -52, 78, 40); for (let q = -40; q < 38; q += 4) line(q % 8 ? '#7d6a34' : '#d9c47a', 2, q, -52, q, -12); rect('#3a2a1c', -10, -44, 24, 44); plank(-46, -14, 92, 7, 'bamboo'); for (let k = 2; k >= 0; k--) { x.fillStyle = ['#e0c878', '#c0a254', '#967a38'][k]; x.beginPath(); x.moveTo(-14, -88); x.lineTo(14, -88); const r = 30 + k * 14, y = -72 + k * 13; for (let q = r; q >= -r; q -= 5) x.lineTo(q, y + rnd(q + k) * 5); x.fill(); } });
@@ -173,6 +175,6 @@ const bank = () => sprite('fogbank', [-160, -60, 320, 120], () => { for (let i =
 export function fog() {
   const d = game.level.data, f = d.fog; if (!f) return; const { cam, clock: t } = game, k = .16 + .84 * fogAt(d), { W, H } = view, p = bank(), w0 = game.level.water;
   const near = clamp(1 - max(f.from * T - cam.x - W * .6, cam.x + W * .4 - f.to * T, 0) / 300, 0, 1) * k; if (near < .02) return;
-  const g = x.createLinearGradient(0, w0 - 330, 0, w0 + 30); g.addColorStop(0, 'rgba(244,238,230,0)'); g.addColorStop(.5, `rgba(244,238,230,${.5 * near})`); g.addColorStop(1, `rgba(244,238,230,${.8 * near})`); x.fillStyle = g; x.fillRect(cam.x, max(cam.y, w0 - 330), W, H);
-  x.globalAlpha = near; for (let i = 0; i < 9; i++) { const m = W + 520, q = cam.x + ((((i * 211 + t * (9 + i % 3 * 5) - cam.x * .3) % m) + m) % m) - 260, y = w0 - 24 - (i * 67 % 190) + sin(t * .4 + i) * 8, s = 1.2 + (i % 3) * .5; x.drawImage(p.c, q - 160 * s, y - 60 * s, 320 * s, 120 * s); } x.globalAlpha = 1;
+  const g = x.createLinearGradient(0, w0 - 330, 0, w0 + 30); g.addColorStop(0, 'rgba(244,238,230,0)'); g.addColorStop(.5, `rgba(244,238,230,${.4 * near})`); g.addColorStop(1, `rgba(244,238,230,${.6 * near})`); x.fillStyle = g; x.fillRect(cam.x, max(cam.y, w0 - 330), W, H);
+  x.globalAlpha = near * .8; for (let i = 0; i < 9; i++) { const m = W + 520, q = cam.x + ((((i * 211 + t * (9 + i % 3 * 5) - cam.x * .3) % m) + m) % m) - 260, y = w0 - 24 - (i * 67 % 190) + sin(t * .4 + i) * 8, s = 1.2 + (i % 3) * .5; x.drawImage(p.c, q - 160 * s, y - 60 * s, 320 * s, 120 * s); } x.globalAlpha = 1;
 }

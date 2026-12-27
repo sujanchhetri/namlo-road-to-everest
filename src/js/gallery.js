@@ -44,7 +44,10 @@ export const PLACES = {
     { id: 'murma', name: 'Murma Top', text: 'A viewpoint about 3,630 metres up. From here the whole lake lies below you, blue in the middle of its forest.' },
   ],
   lumbini: [
-    { id: 'lumbini', name: 'Lumbini', text: 'The birthplace of the Buddha, on the plains of southern Nepal.' },
+    { id: 'ashoka-pillar', camp: 4, name: 'The Ashoka pillar', text: 'Emperor Ashoka came here in the third century BC and had this sandstone pillar put up. The writing on it says that the Buddha was born in this place.' },
+    { id: 'lumbini-cranes', camp: 6, name: 'The sarus cranes', text: 'The tallest flying birds in the world. About nine in ten of Nepal\'s sarus cranes live on the plain around Lumbini, where farmers think that they bring luck and good harvests.' },
+    { id: 'lumbini', camp: 8, name: 'The Maya Devi Temple', text: 'It protects the spot where the Buddha is believed to have been born. Under its floor lie the bricks of much older temples, and beside it is the pond where his mother is said to have bathed.' },
+    { id: 'tilaurakot', name: 'Tilaurakot', text: 'The walls of an old city about 27 kilometres west of Lumbini. Many scholars believe that it was Kapilavastu, where Prince Siddhartha lived until he was 29, before he became the Buddha.' },
   ],
   janakpur: [
     { id: 'janaki', name: 'Janaki Mandir', text: 'The great white temple in the middle of Janakpur.' },

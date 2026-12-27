@@ -5,13 +5,13 @@ export default {
   after: [['Lights in the old streets', 'For one night there are lamps in the windows again. Nobody says anything for a while. Then someone passes the tea around.'], ['Somebody very tall', '"You came by the marsh?" they ask you. "Then you will meet Saras. He is taller than you, and he dances every morning. He does not let anyone through who will not dance with him."']],
   people: [['digger', 5, 11], ['digger', 244.6, 5]],
   look: {
-    light: 'moon', cave: true, campTree: 'mango', hay: false, dark: { r: 250, a: .46 },
+    light: 'moon', cave: true, campTree: 'pier', hay: false, dark: { r: 250, a: .46 },
     ground: ['#33283c', '#54424c', '#634e54', '#443440', '#75605e'], grass: ['#3a4a44', '#66745a', '#94986c'], water: ['#b88c9c', '#4a4678', '#1c2450', '#9a8cc43d', '#1c245050', '#f4e8f0'],
   },
   music: { step: .2, root: 220, notes: [0, , , , , 3, , , , 7, , , 5, , , 3, , , 0, , , , , , 7, , , 10, , , 12, , , 10, , , 7, , , 5, , , 3, , , 0, , ,] },
   width: 262, water: 20, finish: 248, chasm: { from: -10, depth: 15.8 },
   solids: [
-    [-6, 20, 11], [14, 20, 11, 'ruin'], [42, 5.4, 9.6, 'ruin'], [52.4, 26, 9.6, 'ruin'], [78.4, 27, 15, 'ruin'], [106.6, 12, 3, 'ruin'], [123.6, 2.6, 2.4, 'ruin'], [131.2, 2.6, 1.8, 'ruin'], [139.8, 8, 1.8, 'ruin'],
+    [-6, 20, 11], [14, 20, 11, 'ruin'], [42, 5.4, 9.6, 'ruin'], [52.4, 26, 9.6, 'ruin'], [78.4, 28.2, 15, 'ruin'], [106.6, 12, 3, 'ruin'], [123.6, 2.6, 2.4, 'ruin'], [131.2, 2.6, 1.8, 'ruin'], [139.8, 8, 1.8, 'ruin'],
     [151.8, 20, 1.8, 'ruin'], [171.8, 31, 11, 'ruin'], [202.8, 7, 11, 'ruin'], [209.8, 6, 9, 'ruin'], [215.8, 6, 7, 'ruin'], [227.8, 40, 5, 'ruin'],
   ],
   blocks: [
@@ -46,8 +46,8 @@ export default {
     [173, 177, 'The great court. Four lamps, high and low.'], [203.8, 209, 'The last street. Light it all.'], [240, 246, 'It was like this once, every evening.'],
   ],
   scenery: [
-    ['digsite', 9.4, 11, 1], ['votive', 15.4, 11, .7], ['pier', 30.8, 11, .8], ['oldwall', 44.6, 9.6, .8], ['pier', 54.8, 9.6, .9], ['votive', 76.8, 9.6, .75], ['wellring', 84.4, 9.6, 1.2], ['oldwall', 95, 9.6, .9], ['pier', 88.6, 9.6, .8], ['votive', 111.6, 3, .8], ['pier', 117, 3, .8], ['pier', 146.6, 1.8, .7],
-    ['oldwall', 169, 1.8, .7], ['oldwall', 188.6, 11, .9], ['votive', 194.6, 11, .8], ['mango', 206.6, 11, .8], ['votive', 212, 9, .8], ['oldwall', 219, 7, .8], ['pipal', 233, 5, 1], ['oldwall', 240.6, 5, 1], ['digsite', 251.8, 5, 1], ['votive', 257, 5, 1],
+    ['digsite', 9.4, 11, 1], ['votive', 15.4, 11, .7], ['votive', 31.4, 11, .7], ['oldwall', 44.6, 9.6, .8], ['oldwall', 77, 9.6, .6], ['wellring', 84.4, 9.6, 1.2], ['oldwall', 95, 9.6, .9], ['pier', 88.6, 9.6, .8], ['votive', 111.6, 3, .8], ['pier', 117, 3, .8], ['pier', 146.6, 1.8, .7],
+    ['oldwall', 169, 1.8, .7], ['oldwall', 188.6, 11, .9], ['votive', 194.6, 11, .8], ['votive', 212, 9, .8], ['oldwall', 219, 7, .8], ['pipal', 233, 5, 1], ['oldwall', 240.6, 5, 1], ['digsite', 251.8, 5, 1], ['votive', 257, 5, 1],
   ],
   summitFlag: { x: 249, y: 5 },
 };

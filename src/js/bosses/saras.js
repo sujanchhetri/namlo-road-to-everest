@@ -6,7 +6,7 @@ import { burst, dust, shake } from '../effects.js';
 import { sfx } from '../audio.js';
 import { hurt } from '../player.js';
 import { go, lost, face, tire, slam } from './common.js';
-const { sign, sin, abs } = Math, LEAP = .85, REACH = 118;
+const { sign, sin, abs } = Math, LEAP = .85, REACH = 92;
 
 const DANCES = [['leap', 'peck'], ['leap', 'gust', 'turn'], ['gust', 'leap', 'leap', 'peck'], ['leap', 'gust', 'leap', 'turn']];   // the last step is the one that leaves him open
 const tell = { leap: ['crouch', .6], gust: ['fan', .7], peck: ['draw', .75], turn: ['pose', .7] };

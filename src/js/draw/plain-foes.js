@@ -1,6 +1,6 @@
 // The nilgai, the kingfisher and the porcupine. Each stands with its feet at 0,0, facing right.
 import { game } from '../state.js';
-import { x, view, poly, ell, line, limb, stride, grad } from './canvas.js';
+import { x, view, poly, ell, line, limb, stride } from './canvas.js';
 import { blob, hairs, curve, eye, stars } from './figure.js';
 const { sin, cos, PI, max, min } = Math, TAU = PI * 2;
 const seldom = (t, every, last) => { const q = t % every; return q < last ? sin(q / last * PI) : 0; };
@@ -28,7 +28,8 @@ function dumsi(f) {                               // an Indian crested porcupine
   const t = game.clock, up = f.s === 'quills' ? 1 : f.s === 'warn' ? .55 + sin(t * 40) * .1 : f.s === 'tired' ? .08 : .2, g = f.gait / 16, b = f.s === 'tired' ? 2 + sin(t * 7) : sin(g * PI) * .8; x.save(); x.translate(f.x + 22, f.y + 26); if (f.out) { x.translate(0, -12); x.rotate(f.spin * f.d); x.translate(0, 12); } else ell('#1d0a2850', 0, 1, 25, 3); x.scale(f.d, 1);
   for (const [q, o] of [[-9, 0], [11, .5], [-3, .5], [15, 0]]) { const s = stride(g * .5 + o, 4, 2.6); line('#2a2026', 5.4, q, -8, q + s[0], -2 + s[1]); ell('#4a3a3c', q + s[0] + 2, -1 + s[1], 3.4, 1.8); }
   blob('#352a30', -20, -10 + b, -14, -20 + b, 0, -23 + b, 13, -19 + b, 19, -9 + b, 10, -3 + b, -12, -3 + b);
-  const n = view.plain ? 17 : 30; for (let i = 0; i < n; i++) { const u = i / (n - 1), a = PI * (1.06 - up * .06) + u * (.55 + up * .85), l = 17 + 15 * sin(u * PI * .8 + .5) * (.62 + up * .5), q = -13 + u * 22, y = -13 - sin(u * PI) * 6 + b, jig = up > .5 ? sin(t * 30 + i) * .03 : 0, c = cos(a + jig), s = sin(a + jig); line('#241a20', 2.8, q, y, q + c * l, y + s * l); line('#f6eedc', 2, q + c * l * .34, y + s * l * .34, q + c * l * .56, y + s * l * .56); line('#f6eedc', 1.7, q + c * l * .76, y + s * l * .76, q + c * l, y + s * l); }
+  const n = view.plain ? 17 : 30, dark = [], pale = []; for (let i = 0; i < n; i++) { const u = i / (n - 1), a = PI * (1.06 - up * .06) + u * (.55 + up * .85) + (up > .5 ? sin(t * 30 + i) * .03 : 0), l = 17 + 15 * sin(u * PI * .8 + .5) * (.62 + up * .5), q = -13 + u * 22, y = -13 - sin(u * PI) * 6 + b, c = cos(a), s = sin(a), at = k => [q + c * l * k, y + s * l * k]; dark.push(at(0), at(1)); pale.push(at(.34), at(.56), at(.76), at(1)); }
+  for (const [c, w, p] of [['#241a20', 2.8, dark], ['#f6eedc', 1.9, pale]]) { x.strokeStyle = c; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); p.forEach((v, i) => (i % 2 ? x.lineTo(...v) : x.moveTo(...v))); x.stroke(); }
   blob('#4a3b40', 9, -17 + b, 18, -18 + b, 26, -9 + b, 25, -5 + b, 14, -4 + b, 8, -9 + b); hairs('#d9cbb8', 1.3, 13, -16 + b, 9, -24 + b - up * 5, 16, -17 + b, 13, -25 + b - up * 5, 11, -14 + b, 6, -21 + b - up * 4); ell('#6d5a5c', 24.6, -8 + b, 3, 2.6); ell('#1a0d14', 26, -9 + b, 1.4); ell('#6d5a5c', 13, -13 + b, 2.6, 3); eye(19, -12 + b, 1.8, { cross: f.out && '#fff', blink: f.s === 'tired' && t % 1 < .5, brow: f.s === 'quills' && '#1a0d14' }); if (f.s === 'tired') { const k = t * 1.4 % 1; x.globalAlpha = 1 - k; ell('#cfeaf4', 22 + k * 6, -20 - k * 8, 2, 2.8); x.globalAlpha = 1; } x.restore();
 }
 export const plain = { nilgai, matikore, dumsi };
