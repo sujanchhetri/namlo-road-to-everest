@@ -13,4 +13,5 @@ for (const id of ['ilam', 'everest']) {          // a full turn, and a full swin
 { const p = enter('everest'), q = game.level.planks.find(d => d.drop); p.x = q.x + 20; p.y = q.y - 38; steps(110); assert(p.g, 'the ladder holds for a while'); steps(60); assert(!p.g || game.p !== p, 'and then it falls'); }
 { const p = enter('rara'), f = game.foes.find(b => b.nap); p.x = f.x - 6 * 40; p.y = f.y; steps(60); assert(f.nap && f.s === 'nap', 'sleeps'); p.x = f.x; p.y = f.y - 200; steps(20); assert(f.nap, 'does not mind who is above him'); p.x = f.x - 2.6 * 40; p.y = f.y; steps(30); assert(!f.nap, 'wakes'); }
 { const p = enter('rara'), l = game.level.lanterns[0]; assert(!l.on); p.x = l.x - 11; p.y = l.y - 38; steps(5); assert(l.on, 'lights up'); }
+for (const w of worlds) for (const s of w.stages) { loadLevel(s); const L = game.level; assert(!(L.gear.some(g => g.swing) && L.fair.some(q => q.kind === 'jhula')), `rope ladders or swing boats, not both: ${s.stage}`); }
 console.log('PASS drums, ladders, lanterns and the bear');

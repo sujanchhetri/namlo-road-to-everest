@@ -187,7 +187,7 @@ export function frames(see) {                    // what stands behind the rides
     for (let i = 0; i < half * 2; i++) { const e = i / half / 2 * TAU, on = (i + floor(t * 4)) % 3; ell(['#fff6c8', '#ffd23e', '#ff9a4c'][on], cos(e) * R, sin(e) * R, on ? 3 : 4); }
     x.restore(); P.rosette(cx, cy, 25, 10, YEL, RED, u); ell('#fff3dc', cx, cy, 4);
   }
-  for (const [a, b, long, , , w = 3] of d.swings ?? []) if (see((a - 4) * T, 8 * T)) { const foot = ((d.swingfoot ?? 11) - b) * T; stamp(`jhulaframe${foot}`, a * T, b * T, 1, [-86, -16, 172, foot + 20], () => { for (const e of [-1, 1]) post(0, 0, foot, 9, 'bamboo', e * 66); for (const e of [-1, 1]) line('#c9a868', 3, e * 34, foot * .52, e * 40, foot * .62); lash(0, -2, 12); P.rosette(0, 0, 13, 8, RED, YEL); }); void long; void w; }
+  for (const [a, b, long, , , w = 3] of d.swingboats ?? []) if (see((a - 4) * T, 8 * T)) { const foot = ((d.swingfoot ?? 11) - b) * T; stamp(`jhulaframe${foot}`, a * T, b * T, 1, [-86, -16, 172, foot + 20], () => { for (const e of [-1, 1]) post(0, 0, foot, 9, 'bamboo', e * 66); for (const e of [-1, 1]) line('#c9a868', 3, e * 34, foot * .52, e * 40, foot * .62); lash(0, -2, 12); P.rosette(0, 0, 13, 8, RED, YEL); }); void long; void w; }
 }
 const GOND = [['#e2443c', '#ff8a6c'], ['#f0a818', '#ffe08a'], ['#1f9a94', '#6ad8cc'], ['#d84a86', '#ffa0c4'], ['#3a7ac8', '#8cc0f4']];
 function gondola(q) {

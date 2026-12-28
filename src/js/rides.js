@@ -6,14 +6,14 @@ const { sin, cos } = Math;
 
 /* rides: [kind, x, y, width, { dx, dy, time, lag }]: once around in `time` seconds. A rickshaw or an elephant goes back and forth, a fish or a balloon rises and dips twice on its way.
    bigwheels: [x, y, radius, gondolas, time]. Turns clockwise. A minus sign before the time turns it the other way.
-   swings: [x, y, length, reach in radians, time, width, lag]: hangs from x, y.
+   swingboats: [x, y, length, reach in radians, time, width, lag]: hangs from x, y.
    blooms: [kind, x, y, width, seconds open, seconds shut, lag]: can only be stood on while it is open. */
 export function makeRides(d) {
   const ride = (kind, w, more) => ({ belt: 1, ride: 1, kind, w: w * T, h: 12, v: 0, dy: 0, ...more });
   return [
     ...(d.fair ?? []).map(([kind, x, y, w, { dx = 0, dy = 0, time = 8, lag = 0 }]) => ride(kind, w, { at: t => { const a = t / time * TAU + lag; return [x * T + sin(a) * dx * T, y * T + sin(a * 2) * dy * T]; } })),
     ...(d.bigwheels ?? []).flatMap(([x, y, r, n, time]) => Array.from({ length: n }, (_, i) => ride('gondola', 2.4, { i, at: t => { const a = (t / time + i / n) * TAU; return [(x - 1.2) * T + sin(a) * r * T, y * T - cos(a) * r * T + 34]; } }))),
-    ...(d.swings ?? []).map(([x, y, long, reach, time, w = 3, lag = 0]) => ride('jhula', w, { px: x * T, py: y * T, at: t => { const a = sin(t / time * TAU + lag) * reach; return [(x - w / 2) * T + sin(a) * long * T, y * T + cos(a) * long * T]; } })),
+    ...(d.swingboats ?? []).map(([x, y, long, reach, time, w = 3, lag = 0]) => ride('jhula', w, { px: x * T, py: y * T, at: t => { const a = sin(t / time * TAU + lag) * reach; return [(x - w / 2) * T + sin(a) * long * T, y * T + cos(a) * long * T]; } })),
     ...(d.blooms ?? []).map(([kind, x, y, w, open, shut, lag = 0]) => ride(kind, w, { bloom: 1, open, shut, lag, k: 1, at: () => [x * T, y * T] })),
   ].map(q => { [q.x, q.y] = q.at(0); return q; });
 }
