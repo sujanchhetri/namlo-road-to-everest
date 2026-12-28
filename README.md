@@ -6,6 +6,7 @@
 
 [![Play in the browser](https://img.shields.io/badge/Play_in_the_browser-c8283c?style=for-the-badge)](https://sujanchhetri.github.io/namlo-road-to-everest/)
 [![Download the game](https://img.shields.io/badge/Download_the_game-3a1030?style=for-the-badge)](https://github.com/sujanchhetri/namlo-road-to-everest/releases/latest)
+[![itch.io](https://img.shields.io/badge/itch.io-8a4a14?style=for-the-badge)](https://sujanchhetri.itch.io/namlo-road-to-everest)
 
 ![JavaScript](https://img.shields.io/badge/JavaScript-no_build_step-ffb21e?style=flat-square&labelColor=3a1030)
 ![Canvas](https://img.shields.io/badge/Canvas-no_game_library-ffb21e?style=flat-square&labelColor=3a1030)
@@ -51,7 +52,7 @@ A new game starts with a short errand in Hajurba's village that teaches one butt
 
 ## Download
 
-Get the newest version from the **[latest release](https://github.com/sujanchhetri/namlo-road-to-everest/releases/latest)**, or [play in the browser](https://sujanchhetri.github.io/namlo-road-to-everest/) with nothing to install.
+Get the newest version from the **[latest release](https://github.com/sujanchhetri/namlo-road-to-everest/releases/latest)**, or [play in the browser](https://sujanchhetri.github.io/namlo-road-to-everest/) with nothing to install. The game is also on [itch.io](https://sujanchhetri.itch.io/namlo-road-to-everest).
 
 | Your device | File to pick |
 | --- | --- |
@@ -88,19 +89,25 @@ Every world also hides a path. In most of them you cannot take it on your first 
 
 | 3. Kathmandu | 4. Mustang |
 | :---: | :---: |
-| <img src="docs/kathmandu.jpg" alt="Kathmandu: Durbar Square at dusk"> | <img src="docs/mustang.jpg" alt="Mustang: a snow leopard pounces from a crag below Dhaulagiri"> |
+| <img src="docs/kathmandu.jpg" alt="Kathmandu: Durbar Square at dusk"> | <img src="docs/mustang.jpg" alt="Mustang: a snow leopard at the gate below Dhaulagiri"> |
 | Bouncy awnings, rooftops, tempos and a chariot on Indra Jatra night | Wind that carries your jumps, sky caves, a wire basket and the walled city of Lo Manthang |
 | **Boss:** the Lakhey | **Boss:** Hiun Chituwa, the snow leopard |
 
 | 5. Ilam | 6. Rara |
 | :---: | :---: |
-| <img src="docs/ilam.jpg" alt="Ilam: the porter faces a red panda in his bamboo grove at sunrise"> | <img src="docs/rara.jpg" alt="Rara: a giant danphe guards its nest in the snow"> |
+| <img src="docs/ilam.jpg" alt="Ilam: the porter faces a red panda in his bamboo grove at sunrise"> | <img src="docs/rara.jpg" alt="Rara: a giant danphe dives over the lake"> |
 | Tea terraces, ropeways, bent bamboo, a tea factory and the misty Sandakpur ridge | Snowy pines, slippery lake ice, a bear or two and a lake like a mirror |
 | **Boss:** Habre, the red panda | **Boss:** Danphe Raja, the giant danphe |
 
-| 7. Everest | The village shop |
+| 7. Lumbini | 8. Janakpur |
 | :---: | :---: |
-| <img src="docs/everest.jpg" alt="Everest: yellow tents, prayer flags and a yak at Base Camp"> | <img src="docs/shop.jpg" alt="The village shop: the porter tries on a painted doko"> |
+| <img src="docs/lumbini.jpg" alt="Lumbini: Saras, the great crane, with his beak stuck in the marsh at sunrise"> | <img src="docs/janakpur.jpg" alt="Janakpur: a painted elephant outside the Mithila wall he walked out of"> |
+| Sinking lotus leaves, ox-carts, cranes that carry you and an old brick city by lamplight | Rickshaws, a wedding fair with big wheels and swing boats, and a painting you can walk into |
+| **Boss:** Saras, the dancing crane | **Boss:** Rangi Hatti, the painted elephant |
+
+| 9. Everest | The village shop |
+| :---: | :---: |
+| <img src="docs/everest.jpg" alt="Everest: tents, prayer flags and a yak at Base Camp"> | <img src="docs/shop.jpg" alt="The village shop, with topis and hats for sale"> |
 | Ladders over the Khumbu Icefall, an avalanche, a night on the South Col and sunrise on the summit | Topis, dokos and useful things, for marigolds |
 
 | Chitwan by night | Kathmandu on kite day |
@@ -154,6 +161,10 @@ This needs only Node. It checks that old saves still load, that the shop, side j
         foes.js          monkeys, buffalo, boar, crocodiles, pigeons, tempos, blue sheep, vultures, chained dogs, yaks, leeches, pangolins, tigers, bats, musk deer, bears, geese, fruit, rocks
         hazards.js       icicles, the avalanche, hail and whiteouts
         platforms.js     boats, belts, rings on kites, prayer wheels and rising water
+        drift.js         logs on the current, awnings that roll in and out, and dust
+        gear.js          tea drums, rope ladders, ladders that give way, and lanterns
+        plain.js         Lumbini: lotus leaves, ox-carts, cranes, oil lamps and fog; plain-foes.js holds its animals
+        rides.js         Janakpur: rickshaws, big wheels, swing boats, painted fish and flowers; foes-janakpur.js holds its animals
         journey.js       the Everest fund, open worlds, levels and powers
         story.js         the words of the story panels and the notebook
         gallery.js       the places of Nepal, their facts and the gallery page

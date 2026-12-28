@@ -84,4 +84,4 @@ All in `graphics/`, taken from the real game.
 | Phone screenshots, 1920 x 1080 | `phone-1` to `phone-8` |
 | 7-inch and 10-inch tablet screenshots, 2560 x 1440 | `tablet-1` to `tablet-8`, the same set in both |
 
-Feature graphic alt text: A porter leaps over a yak at Everest Base Camp, with the title Namlo: Road to Everest.
+Feature graphic alt text: A porter with a doko stands among tents, prayer flags and a yak at Everest Base Camp, with the title Namlo: Road to Everest.
