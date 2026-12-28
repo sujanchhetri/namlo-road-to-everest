@@ -188,6 +188,7 @@ This needs only Node. It checks that old saves still load, that the shop, side j
         buttons.ts       the pictures on the touch buttons and in the tips
         audio.ts         sound effects, music and their remembered volumes
         ui.ts            HUD and panels
+        tour.ts          the first tour of the picture buttons, on the title, in practice and on the map
         text.ts          numbers and times as text
         map.ts           the world map: round stops, the trail and how it lights up
         stages.ts        the sheet with a world's stages and side jobs

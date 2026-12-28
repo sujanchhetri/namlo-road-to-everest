@@ -13,7 +13,7 @@ import { move, act } from './sim.ts';
 import { fighting } from './boss.ts';
 import { updateEffects, burst, label } from './effects.ts';
 import { initInput, key, edge, clearKeys } from './input.ts';
-import { startAudio, sfx, sound, toggleSound, setVolume } from './audio.ts';
+import { startAudio, initAudio, sfx, sound, toggleSound, setVolume } from './audio.ts';
 import { hud, panel, art, showMix, showDiff, showMap, mapShown, showAbout, showReset, clearHud, closePanel, updateUi } from './ui.ts';
 import { num, fmt } from './text.ts';
 import { check } from './badges.ts';
@@ -23,6 +23,7 @@ import { hearts } from './wares.ts';
 import { adsOn, watchAd, watching, thank, NONE } from './ads.ts';
 import { giftReady, openGift } from './gift.ts';
 import { mapOf, settle, left, limit, quick, most, jobsOf, paid, jobOpen, EACH } from './jobs.ts';
+import { tour, touring, endTour } from './tour.ts';
 import { openShop, closeShop, shopShown } from './shop.ts';
 import type { Act } from './ui.ts';
 import type { Panel, Run, RushJob, SideJob, World } from './types.ts';
@@ -61,7 +62,10 @@ function load(i: number, s = 0) {
   if (game.world !== i || game.stage !== s || game.job) { game.job = null; game.world = i; game.stage = s; loadLevel(i < 0 ? LESSONS[s] : worlds[i].stages[s]); }
   game.mode = 'story'; clearKeys(); reset(i < 0 ? undefined : runOf(i, s));
 }
-function play(i: number, s = 0) { startAudio(); load(i, s); closePanel(i < 0 && !onward); game.mode = 'play'; }   // from its saved checkpoint if there is one
+function play(i: number, s = 0) {
+  startAudio(); load(i, s); closePanel(i < 0 && !onward); game.mode = 'play';
+  if (i < 0 && tour('hud', () => { game.mode = 'play'; })) game.mode = 'pause';   // the first practice waits while the two buttons at the top are shown
+}   // from its saved checkpoint if there is one
 
 // An offer to watch an ad, as a button for a panel. Nothing where there are no ads. give: runs when it was watched, and says what to write.
 const offer = (text: string, give: () => unknown): Act[] => (adsOn() ? [[text, async (e: MouseEvent) => {
@@ -175,6 +179,7 @@ function openMap() {
     stages: w.stages.map((d, s) => ({ data: d, name: d.stage, about: d.about, boss: d.boss?.name, open: stageOpen(i, s) && !lacks(i, s), needs: lacks(i, s) && `Needs the ${POWERS[d.needs!].name}. Finish ${lacks(i, s)!.name} first`, done: stageDone(i, s), next: s === nextStage(i), best: bestTime(i, s), gold: bestGold(i, s), camp: runOf(i, s)?.camp })),
     jobs: jobsOf(i).map(j => ({ name: j.name, about: j.about, kind: j.kind, open: jobOpen(j), paid: paid(j), most: most(j), go: () => startJob(j) })),
     locked: i && isDone(i - 1) ? `${rupees(short())} more to save` : `Finish ${worlds[i - 1]?.name ?? ''}` })), start, openTitle, openMap, () => openGallery((again: Panel[]) => story(again, () => { openMap(); openGallery((p: Panel[]) => story(p, openMap)); })), shop, light >= 0 && isDone(light) ? -1 : light, rushOpen() && openRush, giftReady() && (() => openGift(openMap)));
+  setTimeout(() => { if (mapShown() && !sheetShown() && !shopShown() && !galleryShown() && !badgesShown()) tour('map'); }, light > 0 ? 3000 : 0);   // after the trail has lit up
 }
 function shop() { openShop(openMap); }
 function upNext() {                              // [world, stage]: the run to carry on with, or the first unfinished one. Nothing once all are finished
@@ -191,6 +196,7 @@ function openTitle() {
     next && [runOf(...next) ? `Continue ${titleOf(...next)}` : next[0] || next[1] ? `Play ${titleOf(...next)}` : 'Start', () => start(...next)],
     ['World map', openMap, 'map'], ['How to play', () => practise(), 'help'], inApp && ['Quit', () => inApp.invoke('quit'), 'quit']);
   showDiff(); $('about').onclick = () => showAbout(openTitle); $('reset').hidden = !begun(); $('reset').onclick = () => showReset(startOver, openTitle);
+  tour('title');
 }
 function startOver() { wipe(); onward = null; load(0); openTitle(); }
 function win() {
@@ -226,6 +232,7 @@ function askRestart() {
 }
 function pause() {
   if (watching()) return;
+  if (touring()) return endTour();
   if (galleryShown()) return closeGallery();
   if (shopShown()) return closeShop();
   if (badgesShown()) return closeBadges();
@@ -269,7 +276,7 @@ $('effects').onchange = () => sfx('gold');       // a sample at the new volume
 showSound();
 check(true);                                     // older saves have earned some badges already
 document.addEventListener('visibilitychange', () => { if (document.hidden && game.mode === 'play') pause(); });
-initInput(pause);
+initInput(pause); initAudio(!!inApp);
 new ResizeObserver(resize).observe($('stage')); resize();
 
 const hot = window.claude?.hot;                  // keeps progress when the hosted page updates
