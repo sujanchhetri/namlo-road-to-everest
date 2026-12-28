@@ -69,7 +69,7 @@ export function weather() {                      // over everything but the word
   }
   if (l.dark) {
     const f = 1 + sin(t * 11) * .012 + sin(t * 7.3) * .014, lights: Light[] = [[px, py, l.dark.r * f], [px + p.f * 70, py + 6, l.dark.r * .8 * f]];
-    for (const [kind, a, g, s] of d.scenery) if (LAMPS[kind]) { const [q, y, r] = LAMPS[kind]; lights.push([a * T + q * s!, g * T + y * s!, r * s! * (1 + sin(t * 9 + a) * .03)]); }
+    for (const [kind, a, g, s = 1] of d.scenery) if (LAMPS[kind]) { const [q, y, r] = LAMPS[kind]; lights.push([a * T + q * s, g * T + y * s, r * s * (1 + sin(t * 9 + a) * .03)]); }
     game.level.camps.forEach((c, i) => { if (i <= game.camp) lights.push([c.x + 10, c.y - 40, 130]); });
     for (const w of game.level.wheels) lights.push([w.x, w.y - 40, w.t > 0 ? 120 : 70]);
     if (l.light === 'moon') { const [a, b] = disc(); lights.push([game.cam.x + a, game.cam.y + b, 105]); }
