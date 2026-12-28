@@ -1,4 +1,5 @@
 // Ground, buildings, checkpoints, boats, bridge and pickups.
+import type { Fill } from '../types.ts';
 import { T, TAU, calm } from '../config.ts';
 import { game } from '../state.ts';
 import { bridgeY } from '../world.ts';
@@ -28,7 +29,7 @@ export function facts(s) {
     if (o.x < s.x - 1 && o.x + o.w >= s.x - 1) f.l = Math.min(f.l, o.y); if (o.x <= s.x + s.w + 1 && o.x + o.w > s.x + s.w + 1) f.r = Math.min(f.r, o.y);
     if (!o.style && !s.style && o.y > s.y && o.x <= s.x + 1 && o.x + o.w >= s.x + s.w - 1) f.end = Math.min(f.end, o.y + 3);      // a step that stands on wider ground
   }
-  const put = (a, y, l, r) => { if (Math.abs(y - s.y) < 5 && a > s.x - 4 && a < s.x + s.w + 4) f.feet.push([a + (l + r) / 2, (r - l) * 1.16 + 6]); };
+  const put = (a: number, y: number, l: number, r: number) => { if (Math.abs(y - s.y) < 5 && a > s.x - 4 && a < s.x + s.w + 4) f.feet.push([a + (l + r) / 2, (r - l) * 1.16 + 6]); };
   for (const [k, a, g, z = 1] of d.scenery) if (FOOT[k]) put(a * T, g * T, FOOT[k][0] * (k === 'pylon' ? 1 : z), FOOT[k][1] * (k === 'pylon' ? 1 : z));
   for (const c of L.camps) put(c.x, c.y, -48, 56); for (const l of L.ledges) if (!l.style || l.style === 'shed') for (const o of [8, l.w - 8]) put(l.x + o, l.y + l.legs, -8, 8);
   for (const [a, g] of d.poles ?? []) put(a * T, g * T, -8, 8); if (d.cable && !d.cable.trees) for (const a of [d.cable.x1, d.cable.x2]) put(a * T, d.cable.ground * T, -12, 12);
@@ -39,15 +40,15 @@ export function facts(s) {
 export function feet(s, dy = 3) { for (const [a, w] of facts(s).feet) if (a + w > game.cam.x && a - w < game.cam.x + view.W) shadow(a, s.y + dy, w, 11); }
 
 const EDGE = 240;                                // the open side of a cliff: light or shade, roots, stones that stick out, moss
-const edge = (look, side, lit) => sprite(`edge${look.ground}${look.grass[0]}${side}${lit}`, [-5, 0, 27, EDGE + 1], () => {
+const edge = (look, side: number, lit) => sprite(`edge${look.ground}${look.grass[0]}${side}${lit}`, [-5, 0, 27, EDGE + 1], () => {
   const [, a, b, c, d] = look.ground, [g1, g2] = look.grass, snow = SNOWY(g2); x.scale(side, 1); if (side < 0) x.translate(-17, 0);       // drawn for a left side, turned for a right one
   x.save(); x.beginPath(); x.rect(0, 0, 24, EDGE + 1); x.clip(); rect(lit ? grad(0, 0, 22, 0, '#ffe8c08c', '#ffe8c038', '#ffe8c000') : grad(0, 0, 22, 0, '#140a1ab0', '#140a1a50', '#140a1a00'), 0, 0, 22, EDGE + 1); x.restore();
-  const bite = (y, h, o, c) => { x.fillStyle = c; x.beginPath(); x.moveTo(7, y); x.lineTo(1, y); x.quadraticCurveTo(-o, y + h * .15, -o, y + h * .5); x.quadraticCurveTo(-o * .8, y + h, 1, y + h); x.lineTo(6, y + h * .9); x.fill(); };
+  const bite = (y: number, h: number, o: number, c: Fill) => { x.fillStyle = c; x.beginPath(); x.moveTo(7, y); x.lineTo(1, y); x.quadraticCurveTo(-o, y + h * .15, -o, y + h * .5); x.quadraticCurveTo(-o * .8, y + h, 1, y + h); x.lineTo(6, y + h * .9); x.fill(); };
   if (!look.paved && !look.strata) for (let i = 0; i < 6; i++) { const y = 6 + i * 40 + rnd(i) * 14, h = 9 + rnd(i + 4) * 15, o = 1 + rnd(i + 2) * 1.4, k = [a, d][i % 2]; bite(y + 1.6, h, o + .4, '#140a1a80'); bite(y, h - 1, o, k); bite(y, h, o + .2, '#140a1a48'); if (lit) bite(y + .6, h * .34, o * .8, '#fff0d048'); }   // rough rock standing out a little
   x.lineCap = 'round'; if (!look.strata && !look.paved) for (let i = 0; i < 4; i++) { const y = 24 + i * 58 + rnd(i + 8) * 20; for (const [c, w] of [['#2a1820', 2.4], ['#7a5640', 1.1]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.moveTo(12, y - 3); x.quadraticCurveTo(-1, y, 0, y + 10); x.quadraticCurveTo(0, y + 18, 3, y + 24 + rnd(i) * 8); x.stroke(); } }
   if (!look.strata && !look.paved) for (let i = 0; i < 4; i++) { const y = 8 + i * 62 + rnd(i + 20) * 24; if (snow) { ell('#dfeaf4', 1.4, y, 4.4, 2.2); continue; } for (let k = 0; k < 6; k++) { x.strokeStyle = k % 2 ? g1 : g2; x.lineWidth = 1.5; x.beginPath(); x.moveTo(4 - k * .5, y); x.quadraticCurveTo(-1 - k * .3, y + 2, -1.6 + k * .5, y + 7 + rnd(i * 7 + k) * 6); x.stroke(); } }
 }, 1, { shade: 0, side: 1 });
-function sides(s, b) {
+function sides(s, b: number) {
   const f = facts(s), look = game.level.data.look, sun = sunny(), { cam } = game;
   for (const d of [-1, 1]) {
     const at = d < 0 ? s.x : s.x + s.w, to = Math.min(b, d < 0 ? f.l : f.r), from = s.y + 13; if (to <= from || at < cam.x - 24 || at > cam.x + view.W + 24) continue;
@@ -55,7 +56,7 @@ function sides(s, b) {
     for (let y = from; y < to; y += EDGE) { const h = Math.min(EDGE, to - y); if (y + h > cam.y) x.drawImage(p.c, 0, 0, p.c.width, h * p.k, q + p.ox / p.k, y, p.c.width / p.k, h); }
   }
 }
-const sink = (s, b) => { const t = s.y + 60; if (b <= t) return; x.fillStyle = grad(0, t, 0, s.y + 340, '#140a1a00', '#140a1aa8'); x.fillRect(s.x, t, s.w, b - t); };   // darker further down
+const sink = (s, b: number) => { const t = s.y + 60; if (b <= t) return; x.fillStyle = grad(0, t, 0, s.y + 340, '#140a1a00', '#140a1aa8'); x.fillRect(s.x, t, s.w, b - t); };   // darker further down
 const brickwork = ([mortar, ...tone]) => wall('brick' + mortar, 312, 208, () => {     // thin Newar bricks, no two quite alike
   rect(mortar, 0, 0, 312, 208);
   for (let r = 0; r < 16; r++) for (let i = -1; i < 12; i++) for (const o of i < 0 ? [0, 312] : [0]) { const q = i * 26 + r % 2 * 13 + o, n = rnd((i < 0 ? 11 : i) * 7 + r * 13), w = 24.4 - n, y = r * 13; if (q < -13 && !o && !(r % 2)) continue;
@@ -67,11 +68,11 @@ export function rock(s) {                        // earth and stone, rock layers
   if (L.strata) strata(s, l, r, b); else { x.fillStyle = L.paved ? brickwork(L.ground) : earth(x, L.ground); x.fillRect(l, s.y, r - l, b - s.y); }
   sink({ x: l, w: r - l, y: s.y }, b); if (s.f) sides(s, b);
 }
-const TURF = 320, wrap = i => rnd(((i % TURF) + TURF) % TURF);
+const TURF = 320, wrap = (i: number) => rnd(((i % TURF) + TURF) % TURF);
 const turf = look => sprite('turf' + look.grass, [0, -3, TURF + 2, 48], () => { // the top of the ground: turf or snow hanging over its own shadow, with small things growing in it
   const [dark, light, blade] = look.grass, snow = SNOWY(light), W = TURF + 2;
-  const fringe = (c, y, k, each) => { x.fillStyle = c; x.beginPath(); x.moveTo(0, 0); for (let i = 0; i <= TURF + each; i += each) x.lineTo(i, y + wrap(i) * k); x.lineTo(TURF + each, 0); x.fill(); };
-  const drape = (c, y, k) => { x.fillStyle = c; x.beginPath(); x.moveTo(0, 0); for (let i = 0; i <= W; i += 2) { const a = i / TURF * Math.PI * 2; x.lineTo(i, y + sin(a * 5) * k + sin(a * 13 + 1) * k * .5 + sin(a * 29) * k * .2); } x.lineTo(W, 0); x.fill(); };
+  const fringe = (c: Fill, y: number, k: number, each: number) => { x.fillStyle = c; x.beginPath(); x.moveTo(0, 0); for (let i = 0; i <= TURF + each; i += each) x.lineTo(i, y + wrap(i) * k); x.lineTo(TURF + each, 0); x.fill(); };
+  const drape = (c: Fill, y: number, k: number) => { x.fillStyle = c; x.beginPath(); x.moveTo(0, 0); for (let i = 0; i <= W; i += 2) { const a = i / TURF * Math.PI * 2; x.lineTo(i, y + sin(a * 5) * k + sin(a * 13 + 1) * k * .5 + sin(a * 29) * k * .2); } x.lineTo(W, 0); x.fill(); };
   if (snow) {
     drape('#140a1a50', 25, 5); drape('#8fabc6', 20, 5); drape('#c6d9e9', 17, 5); drape('#eaf2f9', 12, 4); drape('#ffffff', 6, 2);
     for (let i = 0; i < 16; i++) ell('#ffffffd0', wrap(i) * 300 + 8, 10 + wrap(i + 40) * 5, 8 + wrap(i + 9) * 8, 1.6); for (let i = 0; i < 26; i++) ell('#ffffff', wrap(i + 70) * TURF, 4 + wrap(i + 90) * 11, .8);
@@ -84,15 +85,15 @@ const turf = look => sprite('turf' + look.grass, [0, -3, TURF + 2, 48], () => { 
   for (let i = 0; i < 9; i++) { const a = 12 + i * 34 + wrap(i + 11) * 16, r = 2.4 + wrap(i + 3) * 2.6; ell('#140a1a50', a, 9.6, r + 1, r * .6); ell(look.ground[1 + i % 4], a, 8, r, r * .66); ell('#fff2dc80', a - r * .2, 7.4 - r * .2, r * .5, r * .24); }   // pebbles
   if (!look.strata) for (let i = 0; i < 12; i++) { const a = 9 + i * 26 + wrap(i + 31) * 14, y = 4 + wrap(i + 60) * 7; for (let k = 0; k < 4; k++) ell(i % 3 ? '#fbf6ea' : '#d9b6e4', a + Math.cos(k * 1.57) * 1.4, y + sin(k * 1.57) * 1.2, 1.1); ell('#e8c84a', a, y, .8); }   // small white flowers
 }, 1, { shade: 0, grain: .6, side: 1 });
-const SEG = 40, tussock = (look, n) => sprite(`blades${look.grass}${n}`, [-8, -20, SEG + 16, 26], () => {
+const SEG = 40, tussock = (look, n: number) => sprite(`blades${look.grass}${n}`, [-8, -20, SEG + 16, 26], () => {
   const [dark, light, blade] = look.grass, snow = SNOWY(light); x.lineCap = 'round';
   for (const [c, w, gap, tall, k] of snow ? [['#8a94a0', 1.3, 11, 9, 1], [light, 1.7, 9, 6, 3]] : [[dark, 2.4, 3.6, 10, 0], [light, 1.8, 3.4, 8, 1], [blade, 1.2, 6, 12, 2]]) {
     x.strokeStyle = c; x.lineWidth = w; x.beginPath(); for (let i = 0; i < SEG; i += gap) { const a = i + rnd(i + k * 50 + n * 13) * gap, h = 2 + rnd(i * 1.3 + k + n * 7) * tall, v = (rnd(i + k + n) - .5) * 7; if (snow && rnd(i + n * 5 + k) < .5) continue; x.moveTo(a, 3); x.quadraticCurveTo(a, -h * .5, a + v, -h); } x.stroke();
   }
 }, 1, { shade: 0, grain: 0, side: 1 });
-const lap = (look, side) => sprite(`lap${look.grass}${side}`, [-7, -2, 26, 40], () => { // where the turf or the snow folds over an open end
+const lap = (look, side: number) => sprite(`lap${look.grass}${side}`, [-7, -2, 26, 40], () => { // where the turf or the snow folds over an open end
   const [dark, light] = look.grass, snow = SNOWY(light); x.scale(side, 1); if (side < 0) x.translate(-12, 0);
-  const fold = (c, o, h) => { x.fillStyle = c; x.beginPath(); x.moveTo(16, 0); x.lineTo(1, 0); x.quadraticCurveTo(-o, 1, -o, h * .5); x.quadraticCurveTo(-o + .5, h, 2, h * .92); x.quadraticCurveTo(7, h * .6, 16, h * .5); x.fill(); };
+  const fold = (c: Fill, o: number, h: number) => { x.fillStyle = c; x.beginPath(); x.moveTo(16, 0); x.lineTo(1, 0); x.quadraticCurveTo(-o, 1, -o, h * .5); x.quadraticCurveTo(-o + .5, h, 2, h * .92); x.quadraticCurveTo(7, h * .6, 16, h * .5); x.fill(); };
   if (snow) { fold('#8fabc6', 4.5, 31); fold('#c6d9e9', 4.5, 27); fold('#f4f9fd', 4, 19); return; }
   fold('#140a1a50', 3, 34); fold(dark, 3.5, 28); fold(light + '88', 3, 13); x.strokeStyle = dark; x.lineWidth = 2; x.lineCap = 'round'; x.beginPath(); for (let i = 0; i < 6; i++) { x.moveTo(i * 2.4 - 1, 14); x.quadraticCurveTo(i * 2 - 3, 24, i * 2.6 - 3, 26 + rnd(i) * 11); } x.stroke();
 }, 1, { shade: 0, grain: .6, side: 1 });
@@ -111,8 +112,8 @@ export function ground(s) {
     x.save(); x.translate(from, top); x.transform(1, 0, -sin(t * 1.8 + n * 1.2) * .13 - e, 1 - abs(e) * .5, 0, 0); x.drawImage(q.c, (from - a0 + 8) * k, 0, (to - from) * k, q.c.height, 0, q.oy / k, to - from, q.c.height / k); x.restore();
   }
 }
-const puffs = (a, b, n, c, rate, rise, r0, r1, k) => { for (let i = 0; i < n; i++) { const q = (game.clock * rate + i / n) % 1; x.globalAlpha = k * (1 - q); ell(c, a + sin(q * 5 + a) * 6 + q * 16, b - q * rise, r0 + q * r1); } x.globalAlpha = 1; };
-export function house(a, b, s = 1) {             // a hill house: red mud below, whitewash above, slate roof, maize drying under the eave
+const puffs = (a: number, b: number, n: number, c: Fill, rate: number, rise: number, r0: number, r1: number, k: number) => { for (let i = 0; i < n; i++) { const q = (game.clock * rate + i / n) % 1; x.globalAlpha = k * (1 - q); ell(c, a + sin(q * 5 + a) * 6 + q * 16, b - q * rise, r0 + q * r1); } x.globalAlpha = 1; };
+export function house(a: number, b: number, s = 1) {             // a hill house: red mud below, whitewash above, slate roof, maize drying under the eave
   puffs(a + 74 * s, b - 122 * s, 4, '#fff4e6', .25, 52 * s, 4 * s, 9 * s, .45);
   stamp('house', a, b, s, [-22, -124, 142, 126], () => {
     stones(68, -122, 13, 22, ['#8a4a3a', '#a05a44', '#74392e'], 3, 6); rect('#4a2420', 66, -124, 17, 4);
@@ -125,25 +126,25 @@ export function house(a, b, s = 1) {             // a hill house: red mud below,
     tiles(14, 82, -112, -14, 110, -75, ['#1f1626', '#4d3a5a', '#6d5878'], 5.2); line('#7d6888', 3.4, 13, -112, 83, -112); line('#2a1a30', 2.4, -14, -74, 110, -74);
   });
 }
-export function trunk(h, w, c = ['#33211f', '#6b4a3c', '#94705a']) {
+export function trunk(h: number, w: number, c = ['#33211f', '#6b4a3c', '#94705a']) {
   const g = x.createLinearGradient(-w, 0, w, 0); c.forEach((v, i) => g.addColorStop(i / 2, v)); x.fillStyle = g; x.beginPath(); x.moveTo(-w * 2, 1); x.quadraticCurveTo(-w * .8, -h * .1, -w * .6, -h); x.lineTo(w * .6, -h); x.quadraticCurveTo(w * .8, -h * .1, w * 2.1, 1); x.quadraticCurveTo(w, -3, w * .5, 1); x.quadraticCurveTo(0, -4, -w * .6, 1); x.fill();
   for (let i = 0; i < 5; i++) line('#2a191a55', 1, (i - 2) * w * .34, -4 - i * 3, (i - 2) * w * .24 + 1, -h * .8); for (let i = 0; i < 6; i++) line('#ffe0b040', 1, w * .3, -8 - i * h / 7, w * .42, -13 - i * h / 7);
 }
-export function tree(a, b, s = 1) {
+export function tree(a: number, b: number, s = 1) {
   stamp('treewood', a, b, s, [-30, -88, 60, 90], () => { trunk(76, 7); line('#5a3d34', 6, 0, -46, -22, -78); line('#7a5746', 5, 2, -50, 24, -82); line('#a07a62', 1.2, 4, -53, 24, -84); ell('#241414', 1, -34, 2.6, 4); }, { shade: .15 });
   x.save(); x.translate(a, b); x.scale(s, s);
   leaves(x, crown('pipal', [[-28, -86, 30, 24], [28, -88, 31, 24], [0, -108, 38, 28], [-14, -120, 24, 16], [20, -112, 22, 18], [0, -84, 30, 18]], ['#173a30', '#3a7248', '#a5c45a']), sin(game.clock + a) * .014);
   for (let i = 0; i < 3; i++) { const q = (game.clock * .16 + i / 3 + a * .01) % 1; x.globalAlpha = 1 - q; ell('#a5c45a', -24 + i * 24 + sin(q * 9 + i) * 9, -70 + q * 68, 2.4, 1.3, q * 8); } x.globalAlpha = 1; x.restore();
 }
 const FL = ['#2f6fc4', '#fdf6e8', '#d2303c', '#3c9a50', '#f6c433'];
-export function prayerFlags(a, b, c, d, sag = 26) { // one path for each colour, then one for all the folds
-  const n = Math.max(5, Math.round((c - a) / 17)), l = game.cam.x - 30, r = game.cam.x + view.W + 30, f = t => [a + (c - a) * t, b + (d - b) * t + sin(t * Math.PI) * sag];
+export function prayerFlags(a: number, b: number, c: number, d: number, sag = 26) { // one path for each colour, then one for all the folds
+  const n = Math.max(5, Math.round((c - a) / 17)), l = game.cam.x - 30, r = game.cam.x + view.W + 30, f = (t: number) => [a + (c - a) * t, b + (d - b) * t + sin(t * Math.PI) * sag];
   for (const [col, w] of [['#3a2430', 2.4], ['#c9a890', .9]]) { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); for (let i = 0; i <= n; i++) x.lineTo(...f(i / n)); x.stroke(); }
-  const each = (k, draw) => { x.beginPath(); for (let i = k; i < n; i += k === undefined ? 1 : 5) { const [q, w] = f((i + .5) / n); if (q > l && q < r) draw(q, w, calm ? 0 : sin(game.clock * 4 + i * .8) * 3); } x.fill(); };
+  const each = (k: number, draw) => { x.beginPath(); for (let i = k; i < n; i += k === undefined ? 1 : 5) { const [q, w] = f((i + .5) / n); if (q > l && q < r) draw(q, w, calm ? 0 : sin(game.clock * 4 + i * .8) * 3); } x.fill(); };
   for (let k = 0; k < 5; k++) { x.fillStyle = FL[k]; each(k, (q, w, v) => { x.moveTo(q - 6.4, w); x.lineTo(q + 6.4, w); x.quadraticCurveTo(q + 6.4 + v * .2, w + 7, q + 6 + v, w + 13); x.quadraticCurveTo(q + v, w + 13 + v * .5, q - 6 + v, w + 13); x.quadraticCurveTo(q - 6.4 + v * .2, w + 7, q - 6.4, w); }); }
   x.fillStyle = '#1c0c2838'; for (let k = 0; k < 5; k++) each(k, (q, w, v) => { x.moveTo(q - 6.4, w); x.lineTo(q - 3 + v * .3, w); x.lineTo(q - 2.4 + v, w + 13); x.lineTo(q - 6 + v, w + 13); });
 }
-export function pagoda(a, b) {                   // the peace pagoda above the lake
+export function pagoda(a: number, b: number) {                   // the peace pagoda above the lake
   stamp('pagoda', a, b, 1, [-124, -236, 248, 238], () => {
     for (const [w, y, h] of [[120, 20, 20], [104, 36, 17], [86, 52, 17]]) { rr(grad(-w, 0, w, 0, '#b9a6b4', '#f3e8e0', '#fffaf0'), -w, -y, w * 2, h, 3); rect('#fff', -w + 2, -y, w * 2 - 4, 2.4); rect('#7a5a7855', -w + 2, -y + h - 4, w * 2 - 4, 4); for (let q = -w + 9; q < w - 6; q += 13) rect('#8a6a8430', q, -y + 5, 6, h - 10); }
     const e = x.createRadialGradient(24, -112, 6, 0, -86, 92); e.addColorStop(0, '#ffffff'); e.addColorStop(.5, '#fbf0e6'); e.addColorStop(1, '#a893ac'); x.fillStyle = e; x.beginPath(); x.moveTo(-66, -52); x.bezierCurveTo(-74, -128, -34, -142, 0, -142); x.bezierCurveTo(34, -142, 74, -128, 66, -52); x.fill(); rect('#7a5a7840', -66, -58, 132, 6);
@@ -151,7 +152,7 @@ export function pagoda(a, b) {                   // the peace pagoda above the l
     rect(grad(-14, 0, 14, 0, '#a8741a', '#ffdc78', '#e2a21f'), -14, -156, 28, 15); for (let i = 0; i < 7; i++) rr(grad(-13, 0, 13, 0, '#a8741a', '#ffe08a', '#d9951a'), -13 + i * 1.5, -163 - i * 7, 26 - i * 3, 6, 2); poly('#f8c94a', -3, -210, 3, -210, 0, -232);
   });
 }
-const cup = (a, y, t) => { for (let k = -1; k < 2; k += 2) line('#ffffffa0', 1.8, a + k * 3, y - 14, a + k * 3 + sin(t * 4 + k) * 2, y - 19, a + k * 3, y - 25); };
+const cup = (a: number, y: number, t: number) => { for (let k = -1; k < 2; k += 2) line('#ffffffa0', 1.8, a + k * 3, y - 14, a + k * 3 + sin(t * 4 + k) * 2, y - 19, a + k * 3, y - 25); };
 export function item(i) {
   const t = game.clock, y = i.y + sin(t * 3 + i.x * .02) * 3;
   if (i.k === 'lost') return little(game.level.data.who, i.x, i.y);
@@ -164,7 +165,7 @@ export function item(i) {
   }
   ell('#fff6d866', i.x, y, 21); halo(i.x, y, 28, .85 + sin(t * 3) * .15);
   if (i.k === 'momo') return stamp('momo', i.x, y, 1, [-18, -17, 36, 32], () => {
-    const fold = (c, k) => { x.fillStyle = c; x.beginPath(); x.moveTo(-15 * k, 7 * k); x.quadraticCurveTo(-13 * k, -9 * k, 0, -13 * k); x.quadraticCurveTo(13 * k, -9 * k, 15 * k, 7 * k); x.quadraticCurveTo(0, 14 * k, -15 * k, 7 * k); x.fill(); };
+    const fold = (c: Fill, k: number) => { x.fillStyle = c; x.beginPath(); x.moveTo(-15 * k, 7 * k); x.quadraticCurveTo(-13 * k, -9 * k, 0, -13 * k); x.quadraticCurveTo(13 * k, -9 * k, 15 * k, 7 * k); x.quadraticCurveTo(0, 14 * k, -15 * k, 7 * k); x.fill(); };
     fold('#8a5a3c', 1.1); const g = x.createRadialGradient(4, -5, 1, 0, 0, 17); g.addColorStop(0, '#ffffff'); g.addColorStop(.6, '#fdeed4'); g.addColorStop(1, '#d9b48c'); fold(g, 1);
     for (let k = -3; k < 4; k++) { x.strokeStyle = '#c49a70'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(k * .6, -11); x.quadraticCurveTo(k * 3.4, -7, k * 4.2, 1 - abs(k)); x.stroke(); x.strokeStyle = '#ffffffb0'; x.lineWidth = .9; x.beginPath(); x.moveTo(k * .6 + 1, -11); x.quadraticCurveTo(k * 3.4 + 1.3, -7, k * 4.2 + 1.3, 0 - abs(k)); x.stroke(); } ell('#fff8ea', 0, -11.6, 3, 2); ell('#c49a70', 0, -11.4, 1.1, .8);
   }, { shade: .12, grain: .4, side: 1 });
@@ -174,7 +175,7 @@ export function item(i) {
 }
 
 // Chautari: the stone rest seat under a tree that serves as a checkpoint.
-export function campsite(c, i, plant) {
+export function campsite(c, i: number, plant) {
   const snow = SNOWY(game.level.data.look.grass[1]) || game.level.data.look.backdrop === 'everest';
   plant(c.x + 4, c.y - 8, .9);
   stamp('chautari' + snow, c.x, c.y, 1, [-54, -26, 116, 28], () => {
@@ -189,7 +190,7 @@ export function boat(b) {                        // a wooden doonga with its boa
   line('#6b4326', 3.4, wx + 5 + st * 7, y - 24, wx - 9 - st * 9, y + 20); line('#b98452', 1.2, wx + 4.4 + st * 7, y - 24, wx - 9.6 - st * 9, y + 20); poly('#a8702c', wx - 13 - st * 9, y + 14, wx - 6 - st * 9, y + 13, wx - 9 - st * 11, y + 27, wx - 15 - st * 11, y + 26);
   rr('#28553f', wx - 6, y - 24, 13, 20, 5); rr('#3c7a5c', wx - 2, y - 24, 9, 19, 4); ell('#c98659', wx + 1 + st, y - 30, 6); poly('#b8944c', wx - 10 + st, y - 32, wx + 1 + st, y - 40, wx + 12 + st, y - 32); poly('#f0d8a0', wx - 1 + st, y - 33, wx + 1 + st, y - 40, wx + 12 + st, y - 32); line('#3c7a5c', 4, wx + 2, y - 19, wx + 5 + st * 7, y - 18);
   stamp(`boat${b.color}${b.w}`, b.x, y, 1, [-18, -5, b.w + 36, 34], () => {
-    const w = b.w, hull = k => { x.beginPath(); x.moveTo(-15, -3); x.lineTo(w + 15, -3); x.quadraticCurveTo(w + 8, 18 * k, w - 8, 24 * k); x.lineTo(8, 24 * k); x.quadraticCurveTo(-8, 18 * k, -15, -3); x.closePath(); };
+    const w = b.w, hull = (k: number) => { x.beginPath(); x.moveTo(-15, -3); x.lineTo(w + 15, -3); x.quadraticCurveTo(w + 8, 18 * k, w - 8, 24 * k); x.lineTo(8, 24 * k); x.quadraticCurveTo(-8, 18 * k, -15, -3); x.closePath(); };
     hull(1); x.fillStyle = b.color; x.fill(); x.save(); x.clip(); rect(grad(0, -3, 0, 25, '#fff0d030', '#fff0d000', '#1c0a1c90'), -18, -5, w + 36, 32);
     for (const q of [8, 14, 20]) { line('#2a121855', 1.4, -16, q - 2, 0, q, w, q, w + 16, q - 2); line('#fff0d030', 1, -16, q - .6, 0, q + 1.4, w, q + 1.4, w + 16, q - .6); } for (let q = 14; q < w; q += 24) line('#2a121840', 2.4, q, 5, q + 1, 25); x.restore();
     rect('#fff3dc', -11, 1.6, w + 22, 3.4); rect('#1c0a1c40', -10, 5, w + 20, 2.4); plank(-15, -4, w + 30, 6.6); for (const q of [-9, w + 9]) ell('#4a2c1c', q, -.6, 1.6);
@@ -212,7 +213,7 @@ export function ledge(l) {                       // a deck of planks on lashed p
     if (snow) { rr('#c6d9e9', -1, -1, w + 2, 5, 2.5); rr('#ffffff', 0, -1.6, w, 3.8, 1.9); }
   });
 }
-function mast(a, foot, top, thick, tall) {       // the poles that hold cables, flags and rings, with a heap of stones around the foot
+function mast(a: number, foot: number, top: number, thick: number, tall) {       // the poles that hold cables, flags and rings, with a heap of stones around the foot
   if (a < game.cam.x - 40 || a > game.cam.x + view.W + 40) return;
   const h = foot - top; stamp(`mast${h}:${thick}`, a, foot, 1, [-20, -h - 9, 40, h + 11], () => {
     post(0, -h, 0, thick); for (let y = 40; y < h - 20; y += 86) lash(0, -y - 14, thick); lash(0, -h + 5, thick); ell('#a8741a', 0, -h - 2, thick * .62, 3.4); ell('#f8c94a', .6, -h - 3, thick * .44, 2.2);
@@ -223,11 +224,11 @@ export function lake(){
   warm();
   const {W,H}=view,{cam,clock:t}=game,y0=game.level.water;if(cam.y+H<=y0)return;
   const g=x.createLinearGradient(0,y0,0,y0+150);const [c0,c1,c2,w1,w2,glint]=game.level.data.look.water;g.addColorStop(0,c0);g.addColorStop(.25,c1);g.addColorStop(1,c2);
-  const wave=(c,dy,a,k,s)=>{x.fillStyle=c;x.beginPath();x.moveTo(cam.x,cam.y+H);for(let i=0;i<=W+10;i+=10){const w=cam.x+i;x.lineTo(w,y0+dy+sin(w/k+t*s)*a)}x.lineTo(cam.x+W+10,cam.y+H);x.fill()};
+  const wave=(c: Fill,dy: number,a: number,k: number,s: number)=>{x.fillStyle=c;x.beginPath();x.moveTo(cam.x,cam.y+H);for(let i=0;i<=W+10;i+=10){const w=cam.x+i;x.lineTo(w,y0+dy+sin(w/k+t*s)*a)}x.lineTo(cam.x+W+10,cam.y+H);x.fill()};
   wave(g,0,1.6,26,1.6);wave(w1,16,2.4,38,-1.1);wave(w2,38,3,52,.8);
   for(let i=0;i<26;i++){const q=cam.x+((i*97-cam.x*.4+sin(t+i)*14)%(W+80)+W+80)%(W+80)-40;x.globalAlpha=.25+.3*sin(t*2+i*1.7)**2;rect(glint,q,y0+7+(i*13)%90,26-(i%5)*4,2);x.globalAlpha=1}
 }
-const hoop = near => sprite('hoop' + near, [-13, -13, 26, 26], () => { for (const [c, w, o] of near ? [['#8a3a08', 7, 0], ['#fff3dc', 4.6, 0]] : [['#7a3406', 7, 0], ['#ffb21e', 4.8, 0], ['#ffe08a', 1.4, -1.1]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.arc(0, 0, 8.5 + o, 0, TAU); x.stroke(); } }, 1, { shade: 0, grain: 0, side: 1 });
+const hoop = (near: number) => sprite('hoop' + near, [-13, -13, 26, 26], () => { for (const [c, w, o] of near ? [['#8a3a08', 7, 0], ['#fff3dc', 4.6, 0]] : [['#7a3406', 7, 0], ['#ffb21e', 4.8, 0], ['#ffe08a', 1.4, -1.1]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.arc(0, 0, 8.5 + o, 0, TAU); x.stroke(); } }, 1, { shade: 0, grain: 0, side: 1 });
 export function rings() {
   const p = game.p, d = game.level.data, { cam } = game, c = d.cable;
   if (c && !c.trees && !c.lights) for (const a of [c.x1, c.x2]) mast(a * T, c.ground * T, c.y * T - 3, 8.4, 1);
@@ -240,7 +241,7 @@ export function rings() {
   }
 }
 export function bridge(b) {                      // planks on rope, or on packed snow
-  const y = i => bridgeY(b, i), n = b.planks;
+  const y = (i: number) => bridgeY(b, i), n = b.planks;
   if (!b.snow) {
     for (const [c, w] of [['#3a2420', 4], ['#c9a878', 1.7]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); for (const o of [-34, -17, 0]) for (let i = 0; i <= n * 2; i++) x[i ? 'lineTo' : 'moveTo']((b.x + i / 2) * T, y(i / 2) + o); for (let i = 0; i <= n; i++) { x.moveTo((b.x + i) * T, y(i) - 34); x.lineTo((b.x + i) * T, y(i)); } x.stroke(); }
     for (const i of [0, n]) mast((b.x + i) * T, y(i) + 6, y(i) - 42, 7);

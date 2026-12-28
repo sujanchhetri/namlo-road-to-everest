@@ -6,7 +6,7 @@ import { hairs, curve, stars } from '../figure.ts';
 const { sin, cos, abs } = Math;
 const RED = '#d2303c', DEEP = '#8c1a34', MANE = '#e2542a', MANE2 = '#a82f22', GOLD = '#f8c94a', BLUE = '#2f5fae', CREAM = '#fff3dc';
 
-function mane(sp, y, t) {                        // loose strands; sp spreads them when he spins
+function mane(sp: number, y: number, t: number) {                        // loose strands; sp spreads them when he spins
   for (let i = 0; i < 15; i++) {
     const a = -2.95 + i * .2, q = cos(a) * 13, r = y - 3 + sin(a) * 12, f = sin(t * 4 + i * 1.3) * 3;
     x.strokeStyle = i % 2 ? MANE : MANE2; x.lineWidth = 6; x.lineCap = 'round';
@@ -38,7 +38,7 @@ export function lakhey(b) {
   const near = coil ? [20, -34] : s === 'roar' || out ? [-28, -62 + sin(t * 22 + 1) * 2] : whirl ? [-34, -44] : dizzy ? [-20, -12] : s === 'dance' ? [-27, -34 - stamp * 22] : [-22, -20];
   h = limb(BLUE, 9, -11, -40 + bob, near[0], near[1], 15, 15, -1); ell('#c98659', h[0], h[1], 4.8);
 }
-function dancer(y, t) {                         // the man behind the mask, out of breath
+function dancer(y: number, t) {                         // the man behind the mask, out of breath
   ell('#1f1416', 0, y - 3, 13, 12.5); ell('#c98659', 3, y, 11, 11.5); ell('#c98659', -7, y + 1, 2.6, 3.4);
   x.fillStyle = '#1f1416'; x.beginPath(); x.ellipse(1.5, y - 6, 12.5, 7.5, 0, Math.PI, TAU); x.fill(); rr(RED, -10, y - 7.4, 24, 4, 2);
   for (const e of [2, 10]) { x.strokeStyle = '#1f1416'; x.lineWidth = 1.8; x.beginPath(); x.arc(e, y + 1, 2.4, Math.PI, TAU); x.stroke(); }
@@ -50,7 +50,7 @@ export function loose(b) {                       // his mask, on its way down
   x.save(); x.translate(q, y); x.fillStyle = `rgba(255,214,120,${.26 + sin(t * 6) * .1})`; x.beginPath(); x.arc(0, 0, 31, 0, TAU); x.fill();
   x.rotate(sin(t * 5) * .3); x.scale(.82, .82); mane(.1, 0, t); face(b, 0); x.restore();
 }
-function face(b, y) {
+function face(b, y: number) {
   const roar = b.s === 'roar' || b.s === 'wind', gone = b.s === 'out';
   ell(DEEP, 2, y, 16.5, 16); ell(RED, 3, y - .5, 14.5, 14.5); ell('#ec5a60', 1, y - 6.4, 9, 3.6, -.15); ell('#ec5a60', -5, y + 4.4, 3.4, 2.6); ell('#ec5a60', 13, y + 4.4, 2.8, 2.4); curve(GOLD, 1.4, -8.6, y + 3, -9, y + 9, -3.4, y + 12.4);
   poly(DEEP, -11, y - 4, -19, y - 11, -10, y - 10); poly(DEEP, 16, y - 4, 23, y - 11, 14, y - 10);

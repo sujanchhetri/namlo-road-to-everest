@@ -1,4 +1,5 @@
 // The night shift in the tea factory: the halls and their floors, withering racks, rolling drums, steam, tea chests, warm lamps and machines.
+import type { See } from '../types.ts';
 import { T, TAU, clamp } from '../config.ts';
 import { game } from '../state.ts';
 import { x, view, poly, rect, ell, rr, line, rnd, grad } from './canvas.ts';
@@ -7,7 +8,7 @@ import { post, plank } from './timber.ts';
 import { angle } from '../gear.ts';
 import { facts, feet } from './scenery.ts';
 const { sin, cos, floor: down, max, min, PI } = Math;
-const at = (a, b, f) => { x.save(); x.translate(a, b); f(); x.restore(); };
+const at = (a: number, b: number, f) => { x.save(); x.translate(a, b); f(); x.restore(); };
 const LEAF = ['#2f6a34', '#4f9038', '#7fb044', '#a4cc50'];
 
 const boards = () => wall('millboards', 320, 320, () => {   // limewashed boards behind it all, with a beam now and then
@@ -15,12 +16,12 @@ const boards = () => wall('millboards', 320, 320, () => {   // limewashed boards
   for (let i = 0; i < 10; i++) { const q = i * 32; rect(['#97765c', '#8c6b54', '#9d7c60', '#906e56'][i % 4], q + .8, 0, 30.6, 320); rect('#a08c7e60', q + 1, 0, 1.6, 320); rect('#3a28305c', q + 30.4, 0, 1.8, 320); for (let k = 0; k < 7; k++) { const y = rnd(i * 9 + k) * 290; line('#4a343860', 1, q + 6 + rnd(k + i) * 18, y, q + 7 + rnd(k + i) * 18, y + 26); } ell('#4a343870', q + 8 + rnd(i) * 14, rnd(i + 5) * 300 + 10, 2.4, 3.6); }
   for (const y of [0, 160]) { rect('#4a3430', 0, y, 320, 15); rect('#6d5046', 0, y + 1, 320, 10); rect('#8a685a', 0, y + 1, 320, 2); rect('#2a182848', 0, y + 15, 320, 7); for (let q = 10; q < 320; q += 64) ell('#2f2226', q, y + 7, 1.6); }
 }, .7);
-const pane = (a, b) => stamp('millpane', a, b, 1, [-30, -36, 60, 78], () => { // a tall window with the moonlit hills outside
+const pane = (a: number, b: number) => stamp('millpane', a, b, 1, [-30, -36, 60, 78], () => { // a tall window with the moonlit hills outside
   rect('#3a2830', -27, -34, 54, 70); rect(grad(0, -31, 0, 30, '#26386e', '#4a6296', '#6f86ac'), -23, -30, 46, 60); poly('#2c4660', -23, 14, -10, 4, 2, 12, 12, 6, 23, 14, 23, 30, -23, 30); poly('#1f3548', -23, 22, -4, 14, 23, 24, 23, 30, -23, 30); for (const [q, y] of [[-14, -20], [4, -24], [14, -10], [-6, -8]]) ell('#fff6d8', q, y, .9);
   poly('#ffffff20', -23, -30, -6, -30, -20, 30, -23, 30); for (const q of [-8, 8]) rect('#5a4038', q - 1.4, -30, 2.8, 60); for (const y of [-10, 10]) rect('#5a4038', -23, y - 1.4, 46, 2.8); rect('#6d5046', -30, 34, 60, 6); rect('#94766a', -30, 34, 60, 2);
 }, { shade: 0, grain: .4 });
-const clear = (m, v) => !game.level.solids.some(s => !s.block && s.x < m + 34 && s.x + s.w > m - 34 && s.y < v + 46);
-export function rooms(see) {                     // the inside of a hall, with its tin roof above
+const clear = (m: number, v: number) => !game.level.solids.some(s => !s.block && s.x < m + 34 && s.x + s.w > m - 34 && s.y < v + 46);
+export function rooms(see: See) {                     // the inside of a hall, with its tin roof above
   for (const [a, b, w, h] of game.level.data.rooms ?? []) if (see(a * T, w * T)) {
     const { cam } = game, X0 = a * T, X1 = X0 + w * T, y = b * T, l = max(X0, cam.x - 10), r = min(X1, cam.x + view.W + 10), t = max(y, cam.y - 10), e = min(y + h * T, cam.y + view.H + 10); if (r <= l) continue;
     if (e > t) {
@@ -51,12 +52,12 @@ export function rack(l) {                        // a withering rack: wire shelv
     for (let i = 0; i < w / 4; i++) ell(LEAF[i % 4], 2 + rnd(i + 3) * (w - 4), -1 - rnd(i + 9) * 3.6, 5, 2, rnd(i) * 3);
   });
 }
-export const hanglamp = (a, b) => {              // an enamel shade on a long wire
+export const hanglamp = (a: number, b: number) => {              // an enamel shade on a long wire
   const w = sin(game.clock * .9 + a) * .03; line('#241820', 2, a, b - 190, a + w * 12, b - 12);
   sway('hanglamp', a, b, 1, [-26, -20, 52, 36], () => { rr('#241820', -4, -17, 8, 9, 2); poly(grad(-22, 0, 22, 0, '#1c4a42', '#3f8f7c', '#1c4a42'), -7, -10, 7, -10, 23, 5, -23, 5); rect('#e8f4ea', -23, 4, 46, 2.4); ell('#fff6d0', 0, 8, 7, 6); }, w, { shade: 0, grain: .3 });
   halo(a, b + 12, 62 + sin(game.clock * 7 + a) * 1.5, .95); x.globalAlpha = .1; poly('#ffdf9a', a - 20, b + 8, a + 20, b + 8, a + 92, b + 150, a - 92, b + 150); x.globalAlpha = 1;
 };
-export function drums(see) {                     // great wooden rolling drums, with trays that stay level as they go round
+export function drums(see: See) {                     // great wooden rolling drums, with trays that stay level as they go round
   (game.level.data.drums ?? []).forEach(([a, b, r, n, time], k) => {
     const X = a * T, Y = b * T, R = r * T; if (!see(X - R - T, R * 2 + 2 * T)) return; const trays = game.level.gear.filter(g => g.tray && g.drum === k), turn = angle(trays[0], game.clock);
     const foot = R + 330; for (const d of [-1, 1]) { line('#2a2028', 13, X, Y, X + d * R * .7, Y + foot); line('#6d5a5e', 7, X, Y, X + d * R * .7, Y + foot); line('#9a8588', 2, X - 2, Y, X + d * R * .7 - 2, Y + foot); }
@@ -70,7 +71,7 @@ export function drums(see) {                     // great wooden rolling drums, 
     const d = time < 0 ? -1 : 1, u = -PI / 2, z = R * .56; for (let i = 0; i < 3; i++) { const v = u + d * (i * .34 - .34); at(X + cos(v) * z, Y + sin(v) * z, () => { x.rotate(v + (d > 0 ? PI / 2 : -PI / 2)); line('#ffcf4a', 3, -5, -6, 3, 0, -5, 6); }); }   // which way it turns
   });
 }
-export function steam(w, k) {                    // from a valve in the floor. It hisses a little before it blows
+export function steam(w, k: number) {                    // from a valve in the floor. It hisses a little before it blows
   const t = game.clock, m = w.x + w.w / 2, b = w.y + w.h, q = w.lull ? t % (w.gust + w.lull) : 0, soon = w.lull && q > w.gust + w.lull - .6;
   stamp('valve' + w.w, m, b, 1, [-w.w / 2 - 8, -14, w.w + 16, 30], () => { const h = w.w / 2; rr('#2a2830', -h, -9, h * 2, 20, 5); rr(grad(0, -9, 0, 9, '#c8a060', '#7a4f2c'), -h + 1, -8, h * 2 - 2, 14, 4); rect('#ffe6b0', -h + 5, -7, h * 2 - 10, 1.8); for (let i = -h + 12; i < h - 8; i += 13) rr('#2a1a18', i, -11, 7, 6, 2); });
   if (k <= 0 && !soon) return; const n = view.plain ? 8 : 18, tall = soon && k <= 0 ? 40 : w.h * (.25 + .75 * k);
@@ -87,10 +88,10 @@ export function chest({ x: a, y: b, w, h }) {    // plywood tea chests with tin 
       at(o + w / 2, y + s / 2, () => { ell('#2f6a34', -6, -1, 9, 4, .7); ell('#2f6a34', 6, -1, 9, 4, -.7); ell('#2f6a34', 0, -7, 3.6, 8); line('#2f6a34', 2, 0, 0, 0, 11); }); rect('#1a0f1c40', o + 6, y + 6, w - 12, 3); }   // two leaves and a bud
   });
 }
-export const sacks = (a, b, s = 1) => stamp('sacks', a, b, s, [-46, -62, 92, 64], () => { for (const [q, y, r] of [[-22, -14, 0], [20, -14, 1], [-1, -40, 2]]) { rr('#4a3420', q - 21, y - 15, 42, 30, 11); rr(grad(q - 20, 0, q + 20, 0, '#94724a', '#d2b080', '#a88458'), q - 20, y - 14, 40, 27, 10); for (let i = 0; i < 5; i++) line('#7a5a3860', 1, q - 14 + i * 7, y - 11, q - 15 + i * 7, y + 10); line('#5a3f28', 2.4, q - 9, y - 14, q + 9, y - 13); ell('#4f9038', q, y, 5, 2.2, .6); ell('#4f9038', q + 5, y + 1, 5, 2.2, -.6); } });
-export const dryer = (a, b, s = 1) => { stamp('dryer', a, b, s, [-84, -132, 168, 134], () => {   // the oven where the leaf is fired: a brick box with a glowing door
+export const sacks = (a: number, b: number, s = 1) => stamp('sacks', a, b, s, [-46, -62, 92, 64], () => { for (const [q, y, r] of [[-22, -14, 0], [20, -14, 1], [-1, -40, 2]]) { rr('#4a3420', q - 21, y - 15, 42, 30, 11); rr(grad(q - 20, 0, q + 20, 0, '#94724a', '#d2b080', '#a88458'), q - 20, y - 14, 40, 27, 10); for (let i = 0; i < 5; i++) line('#7a5a3860', 1, q - 14 + i * 7, y - 11, q - 15 + i * 7, y + 10); line('#5a3f28', 2.4, q - 9, y - 14, q + 9, y - 13); ell('#4f9038', q, y, 5, 2.2, .6); ell('#4f9038', q + 5, y + 1, 5, 2.2, -.6); } });
+export const dryer = (a: number, b: number, s = 1) => { stamp('dryer', a, b, s, [-84, -132, 168, 134], () => {   // the oven where the leaf is fired: a brick box with a glowing door
   rect('#33202a', -78, -96, 156, 96); for (let r = 0; r < 8; r++) for (let i = 0; i < 7; i++) { const q = -76 + i * 22 + r % 2 * 11, w = min(20.6, 76 - q); if (w > 3) { rr(['#94584a', '#a8685a', '#8a5044'][down(rnd(i + r * 7) * 3)], q, -94 + r * 11.8, w, 10.6, 1.6); rect('#ffd8b03c', q + 1, -93.4 + r * 11.8, w - 2, 1.4); } }
   rr('#241820', -30, -66, 60, 48, 6); rr(grad(0, -62, 0, -22, '#ffe08a', '#f08a22', '#b8401a'), -25, -61, 50, 38, 4); for (const q of [-13, 0, 13]) rect('#241820', q - 1.6, -61, 3.2, 38); rect('#5a5a66', -84, -104, 168, 10); rect('#a0a0ae', -84, -104, 168, 2.4); rect('#4a4a56', 44, -132, 18, 30); rect('#8a8a98', 46, -132, 5, 30); ell('#e8e0d0', -56, -76, 9); ell('#4a3a40', -56, -76, 9, 9); ell('#f6eedc', -56, -76, 7.4); line('#c8283c', 1.6, -56, -76, -51, -80);
 }); halo(a, b - 42 * s, 84 * s, .55 + sin(game.clock * 6 + a) * .1); };
-export const roller = (a, b, s = 1) => { const u = game.clock * 1.4; stamp('rollbase', a, b, s, [-60, -44, 120, 46], () => { for (const q of [-44, 44]) post(q, -30, 0, 8, 'old'); ell('#2a2028', 0, -30, 58, 13); ell(grad(-58, 0, 58, 0, '#8a6440', '#d8b078', '#8a6440'), 0, -33, 57, 12); ell('#5a7a34', 0, -34, 44, 8); for (let i = 0; i < 30; i++) ell(LEAF[i % 4], (rnd(i) - .5) * 80, -34 + (rnd(i + 9) - .5) * 11, 5, 2, i); });
+export const roller = (a: number, b: number, s = 1) => { const u = game.clock * 1.4; stamp('rollbase', a, b, s, [-60, -44, 120, 46], () => { for (const q of [-44, 44]) post(q, -30, 0, 8, 'old'); ell('#2a2028', 0, -30, 58, 13); ell(grad(-58, 0, 58, 0, '#8a6440', '#d8b078', '#8a6440'), 0, -33, 57, 12); ell('#5a7a34', 0, -34, 44, 8); for (let i = 0; i < 30; i++) ell(LEAF[i % 4], (rnd(i) - .5) * 80, -34 + (rnd(i + 9) - .5) * 11, 5, 2, i); });
   at(a, b, () => { x.scale(s, s); const q = cos(u) * 13, y = sin(u) * 3; line('#5a5a66', 6, q, -56 + y, 0, -92); rr('#241820', q - 25, -62 + y, 50, 25, 5); rr(grad(q - 24, 0, q + 24, 0, '#7a6a3a', '#f0d080', '#8a7440'), q - 24, -61 + y, 48, 22, 4); ell('#fff0c0', q, -61 + y, 22, 4.4); ell('#5a5a66', q, -61 + y, 6, 2); }); };   // a rolling table, always circling

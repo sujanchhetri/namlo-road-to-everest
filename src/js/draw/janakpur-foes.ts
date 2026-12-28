@@ -1,4 +1,5 @@
 // The animals of Janakpur. On a wall they are flat, with double lines, and everywhere else they have feathers and fur.
+import type { Fill } from '../types.ts';
 import { TAU } from '../config.ts';
 import { game } from '../state.ts';
 import { x, ell, line, poly, limb, stride, grad } from './canvas.ts';
@@ -6,7 +7,7 @@ import { blob, hairs, curve, eye, stars } from './figure.ts';
 import * as P from './mithila.ts';
 const { sin, cos, abs, PI, min, max } = Math;
 const wall = () => game.level.data.look.painted;
-const start = (f, h) => { x.translate(f.x + f.w / 2, f.y + f.h); if (f.out) { x.translate(0, -h); x.rotate(f.spin * f.d); x.translate(0, h); } else if (f.kind !== 'rohu') ell('#1d0a2830', 0, 1, f.w * .5, 3); x.scale(f.d, 1); };
+const start = (f, h: number) => { x.translate(f.x + f.w / 2, f.y + f.h); if (f.out) { x.translate(0, -h); x.rotate(f.spin * f.d); x.translate(0, h); } else if (f.kind !== 'rohu') ell('#1d0a2830', 0, 1, f.w * .5, 3); x.scale(f.d, 1); };
 
 function mayur(f) {                              // a peacock: blue neck, green back, and a train that opens into a fan
   const t = game.clock, want = f.s === 'fan' ? 1 : 0; f.look += (want - f.look) * .16; const k = f.look, run = f.s === 'run', fly = f.s === 'flutter', g = f.gait / (run ? 62 : 34), b = run ? -abs(sin(g * TAU)) * 3 : sin(t * 2.4) * .6;
@@ -20,7 +21,7 @@ function mayur(f) {                              // a peacock: blue neck, green 
     line('#1c6a48', 3.4, -9, -20 + b, ex, ey); line('#58b060', 1.4, -9, -20 + b, ex, ey); ell('#c8a030', ex, ey, 6.4, 5, a); ell('#1f9aa4', ex + cos(a), ey + sin(a), 4.4, 3.6, a); ell('#1c2a80', ex + cos(a) * 1.8, ey + sin(a) * 1.8, 2.4, 2, a);
   }
   if (k > .3) { x.globalAlpha = k; for (let i = 0; i < 7; i++) { const u = i / 6 * 2 - 1, a = PI + 1.04 + u * 1.2; ell('#2f8a58', -9 + cos(a) * 20, -20 + sin(a) * 20, 7, 4, a); } x.globalAlpha = 1; }
-  const leg = (c, q, ph) => { const s = run ? stride(ph, 11, 8) : fly ? [-5, -4] : stride(ph, 5, 3), e = limb(c, 2.4, q, -11 + b, q + s[0], s[1] - 1, 6, 6, -1); line(c, 1.6, e[0] - 3, e[1] + .6, e[0] + 5, e[1] + .6); }; leg('#6a5a48', 3, g + .5);
+  const leg = (c: Fill, q: number, ph) => { const s = run ? stride(ph, 11, 8) : fly ? [-5, -4] : stride(ph, 5, 3), e = limb(c, 2.4, q, -11 + b, q + s[0], s[1] - 1, 6, 6, -1); line(c, 1.6, e[0] - 3, e[1] + .6, e[0] + 5, e[1] + .6); }; leg('#6a5a48', 3, g + .5);
   x.fillStyle = grad(0, -34, 0, -8, '#2f9a8c', '#1f5a9c', '#173a70'); x.beginPath(); x.ellipse(0, -19 + b, 15, 10, -.18, 0, TAU); x.fill(); blob('#8a6a4a', -12, -22 + b, 2, -26 + b, 8, -20 + b, -4, -13 + b); hairs('#e8d8b0', 1.1, -8, -21 + b, -10, -17 + b, -3, -22 + b, -5, -16 + b, 2, -22 + b, 0, -17 + b); leg('#8a7860', -2, g);
   const nx = run ? 20 : 12, ny = (run ? -34 : -42) + b; curve('#173a90', 8.4, 9, -21 + b, 17, -30 + b, nx, ny + 3); curve('#2f6fe0', 5, 9.6, -22 + b, 16, -30 + b, nx, ny + 2); curve('#6ab4ff', 1.6, 8, -26 + b, 13, -31 + b, nx - 1, ny + 3);
   for (let i = -1; i < 2; i++) { line('#2f6fe0', 1.1, nx - 1, ny - 4, nx - 2 + i * 4 - (run ? 5 : 0), ny - 12); ell('#36b0c0', nx - 2 + i * 4 - (run ? 5 : 0), ny - 13, 1.8); }
@@ -31,7 +32,7 @@ function hans(f) {                               // a farm goose, white with an 
   const t = game.clock, up = f.s === 'hiss', go = f.s === 'chase', g = f.gait / 40, b = go ? -abs(sin(g * TAU)) * 2.6 : sin(t * 2.6) * .5, w = up || go ? sin(t * (go ? 20 : 30)) * 5 : 0;
   x.save(); start(f, 16);
   if (wall()) { x.save(); x.scale(.66, .66); x.translate(-2, b); if (go) { x.translate(0, -10); x.rotate(.2); x.translate(0, 10); } for (let i = 0; i < 3; i++) P.petal(P.HUES[i + 1], -16, -26, PI - .5 + i * .32, 22, 5, 1.7); P.bird(P.CREAM, up || go ? P.RED : P.ORG, { crest: 0 }); x.restore(); x.restore(); return; }
-  const leg = (c, q, ph) => { const s = stride(ph, go ? 8 : 4, go ? 6 : 2.4), e = limb(c, 3, q, -8 + b, q + s[0], s[1] - 1.4, 4.6, 4.6, -1); poly(c, e[0] - 3, e[1] + 1.4, e[0] + 7, e[1] + 1.4, e[0], e[1] - 2); }; leg('#c8701c', 4, g + .5);
+  const leg = (c: Fill, q: number, ph) => { const s = stride(ph, go ? 8 : 4, go ? 6 : 2.4), e = limb(c, 3, q, -8 + b, q + s[0], s[1] - 1.4, 4.6, 4.6, -1); poly(c, e[0] - 3, e[1] + 1.4, e[0] + 7, e[1] + 1.4, e[0], e[1] - 2); }; leg('#c8701c', 4, g + .5);
   if (up || go) { x.fillStyle = '#c4ccd8'; x.beginPath(); x.moveTo(0, -18); x.quadraticCurveTo(-8, -36 - w, -24, -34 - w); x.quadraticCurveTo(-18, -20, -6, -13); x.fill(); }
   blob('#f4f6fa', -21, -22 + b, -8, -25 + b, 8, -23 + b, 16, -16 + b, 8, -6 + b, -8, -5 + b, -19, -12 + b); blob('#cdd6e4', -14, -9 + b, 0, -6 + b, 11, -10 + b, 2, -4 + b, -10, -5 + b); poly('#e4e9f2', -18, -20 + b, -29, -24 + b, -19, -12 + b); hairs('#b4c0d2', 1.2, -14, -17 + b, -20, -14 + b, -7, -18 + b, -13, -13 + b, 0, -18 + b, -5, -13 + b);
   if (up || go) { x.fillStyle = '#ffffff'; x.beginPath(); x.moveTo(4, -19 + b); x.quadraticCurveTo(-2, -40 - w, -18, -42 - w); x.quadraticCurveTo(-14, -24, -5, -14 + b); x.fill(); hairs('#b4c0d2', 1.2, 0, -22, -10, -36 - w, -3, -19, -14, -31 - w); }
@@ -42,7 +43,7 @@ function hans(f) {                               // a farm goose, white with an 
 function boka(f) {                               // a billy goat with somebody's marigold garland around his neck
   const t = game.clock, air = !f.out && f.y < (f.home ?? f.y) - 1, go = f.rest <= 0 && !air && !f.out, g = f.gait / 46, b = go ? -abs(sin(g * TAU)) * 2 : sin(t * 3) * .5;
   x.save(); start(f, 14); if (air) { x.translate(0, -14); x.rotate(max(-.35, min(.35, f.vy / 1100))); x.translate(0, 14); }
-  const leg = (c, q, ph, front) => { const s = air ? [front ? 9 : -9, -3] : go ? stride(ph, 8, 6) : [0, 0, 0], e = limb(c, 4, q, -13 + b, q + s[0], s[1] - 1.6, 6.6, 6.6, front ? 1 : -1); line('#2a1a16', 4, e[0], e[1] - .6, e[0] + 1, e[1] + .6); };
+  const leg = (c: Fill, q: number, ph, front) => { const s = air ? [front ? 9 : -9, -3] : go ? stride(ph, 8, 6) : [0, 0, 0], e = limb(c, 4, q, -13 + b, q + s[0], s[1] - 1.6, 6.6, 6.6, front ? 1 : -1); line('#2a1a16', 4, e[0], e[1] - .6, e[0] + 1, e[1] + .6); };
   leg('#5a3a28', -9, g + .5); leg('#5a3a28', 11, g, 1); curve('#3a241a', 4, -17, -22 + b, -22, -28 + b, -20 - sin(t * 9) * 2, -31 + b);
   blob('#8a5a3a', -19, -23 + b, -6, -28 + b, 8, -26 + b, 17, -22 + b, 15, -11 + b, 2, -8 + b, -14, -9 + b, -20, -15 + b); blob('#fbf0dc', -10, -26 + b, 0, -28 + b, 5, -20 + b, 2, -9 + b, -8, -10 + b, -12, -18 + b); hairs('#6a4028', 1.1, -16, -20 + b, -18, -15 + b, -13, -18 + b, -15, -13 + b, 10, -20 + b, 8, -15 + b);
   leg('#7a4e32', -13, g); leg('#7a4e32', 8, g + .5, 1); line('#8a5a3a', 9, 12, -20 + b, 18, -30 + b);

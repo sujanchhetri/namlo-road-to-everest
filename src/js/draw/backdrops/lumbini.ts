@@ -1,5 +1,6 @@
 // The southern plain: a huge sky, mustard and rice to the end of the world, and white and golden shapes far off in the haze.
 // look.light: 'gold' late afternoon, 'mist' early morning, 'moon' the night of the full moon, 'rose' after sunrise.
+import type { Fill } from '../../types.ts';
 import { clamp } from '../../config.ts';
 import { game } from '../../state.ts';
 import { x, view, rect, ell, line, poly, rnd, grad } from '../canvas.ts';
@@ -14,13 +15,13 @@ const LIGHT = {
 };
 export const disc = () => { const { W, H } = view, { cam } = game, [u, up] = LIGHT[game.level.data.look.light ?? 'gold'].sun; return [W * u, Math.max(H * .66 - clamp((cam.y - 60) * .05, -30, 18) - up, 46)]; };   // where the sun or the moon stands on the screen
 function shapes(g, w, [lit, dim, gold]) {         // the roofs of many countries, far away: domes, steps and spires, with trees between them
-  const dome = (a, b, r) => { rect(dim, a - r * 1.5, b - r * .3, r * 3, r * .3); rect(lit, a - r * 1.2, b - r * .55, r * 2.4, r * .28); x.fillStyle = grad(a - r, 0, a + r, 0, dim, lit); x.beginPath(); x.ellipse(a, b - r * .55, r, r * 1.02, 0, PI, PI * 2); x.fill(); rect(gold, a - r * .2, b - r * 1.72, r * .4, r * .2); poly(gold, a - r * .17, b - r * 1.7, a + r * .17, b - r * 1.7, a, b - r * 2.7); };
-  const steps = (a, b, s) => { for (let i = 0; i < 4; i++) { const q = s * (1 - i * .22), y = b - i * s * .42; rect(i % 2 ? lit : dim, a - q * .8, y - s * .3, q * 1.6, s * .3); poly(gold, a - q * 1.1, y - s * .28, a - q * .6, y - s * .46, a + q * .6, y - s * .46, a + q * 1.1, y - s * .28); } line(gold, 1.6, a, b - s * 1.7, a, b - s * 2.2); };
-  const spire = (a, b, s) => { rect(dim, a - s, b - s * .5, s * 2, s * .5); x.fillStyle = grad(a - s, 0, a + s, 0, gold, '#fff0b0', gold); x.beginPath(); x.moveTo(a - s * .9, b - s * .5); x.quadraticCurveTo(a - s * .7, b - s * 1.6, a - s * .12, b - s * 2); x.lineTo(a, b - s * 3.2); x.lineTo(a + s * .12, b - s * 2); x.quadraticCurveTo(a + s * .7, b - s * 1.6, a + s * .9, b - s * .5); x.fill(); };
+  const dome = (a: number, b: number, r: number) => { rect(dim, a - r * 1.5, b - r * .3, r * 3, r * .3); rect(lit, a - r * 1.2, b - r * .55, r * 2.4, r * .28); x.fillStyle = grad(a - r, 0, a + r, 0, dim, lit); x.beginPath(); x.ellipse(a, b - r * .55, r, r * 1.02, 0, PI, PI * 2); x.fill(); rect(gold, a - r * .2, b - r * 1.72, r * .4, r * .2); poly(gold, a - r * .17, b - r * 1.7, a + r * .17, b - r * 1.7, a, b - r * 2.7); };
+  const steps = (a: number, b: number, s: number) => { for (let i = 0; i < 4; i++) { const q = s * (1 - i * .22), y = b - i * s * .42; rect(i % 2 ? lit : dim, a - q * .8, y - s * .3, q * 1.6, s * .3); poly(gold, a - q * 1.1, y - s * .28, a - q * .6, y - s * .46, a + q * .6, y - s * .46, a + q * 1.1, y - s * .28); } line(gold, 1.6, a, b - s * 1.7, a, b - s * 2.2); };
+  const spire = (a: number, b: number, s: number) => { rect(dim, a - s, b - s * .5, s * 2, s * .5); x.fillStyle = grad(a - s, 0, a + s, 0, gold, '#fff0b0', gold); x.beginPath(); x.moveTo(a - s * .9, b - s * .5); x.quadraticCurveTo(a - s * .7, b - s * 1.6, a - s * .12, b - s * 2); x.lineTo(a, b - s * 3.2); x.lineTo(a + s * .12, b - s * 2); x.quadraticCurveTo(a + s * .7, b - s * 1.6, a + s * .9, b - s * .5); x.fill(); };
   for (const [k, a, s] of [[0, 210, 17], [1, 352, 15], [2, 520, 9], [0, 806, 11], [1, 934, 11], [2, 1066, 12]]) [dome, steps, spire][k](a, g(a), s);
 }
-const palm = (a, b, h, c, d) => { line(c, h * .05, a, b, a + h * .03, b - h); for (let i = 0; i < 9; i++) { const r = -PI * 1.15 + i * PI * 1.3 / 8; for (let k = -1; k < 2; k++) line(i > 5 ? d : c, h * .026, a + h * .03, b - h, a + h * .03 + Math.cos(r + k * .16) * h * .2, b - h + sin(r + k * .16) * h * .17); } };
-const round = (a, b, r, c, d) => { line(c, r * .2, a, b, a, b - r); ell(c, a, b - r * 1.5, r * 1.15, r * .8); ell(c, a - r * .5, b - r * 1.2, r * .7, r * .5); ell(d, a + r * .3, b - r * 1.74, r * .7, r * .42); };
+const palm = (a: number, b: number, h: number, c: Fill, d) => { line(c, h * .05, a, b, a + h * .03, b - h); for (let i = 0; i < 9; i++) { const r = -PI * 1.15 + i * PI * 1.3 / 8; for (let k = -1; k < 2; k++) line(i > 5 ? d : c, h * .026, a + h * .03, b - h, a + h * .03 + Math.cos(r + k * .16) * h * .2, b - h + sin(r + k * .16) * h * .17); } };
+const round = (a: number, b: number, r: number, c: Fill, d: Fill) => { line(c, r * .2, a, b, a, b - r); ell(c, a, b - r * 1.5, r * 1.15, r * .8); ell(c, a - r * .5, b - r * 1.2, r * .7, r * .5); ell(d, a + r * .3, b - r * 1.74, r * .7, r * .42); };
 function pools(L) {                               // flooded fields that hold the sky, between low green banks
   return strip('pools', 1240, 96, 1, () => {
     const [w0, w1, w2] = L.water, [c, d, e] = L.near; rect(grad(0, 0, 0, 96, w0, w1, w2), 0, 0, 1240, 96);

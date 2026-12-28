@@ -1,21 +1,22 @@
 // The middle distance: wooded hills, terraces, tea, pines, moraine and cliffs. Each layer is painted once, pixel by pixel, and repeats sideways.
+import type { Paint } from '../types.ts';
 import { view, onto, poly, line } from './canvas.ts';
 import { keep, canvas, clamp, rgb, TABLE } from './nature.ts';
 const fine = () => max(1, min(2, view.dpr * view.K));   // as sharp as the screen when the world is first painted
-const dice = n => TABLE[n & 4095];                // the same number for the same n, without the sum
+const dice = (n: number) => TABLE[n & 4095];                // the same number for the same n, without the sum
 const { floor, max, min, abs, sin, PI, round } = Math;
 
 // The line of a ridge, from its row: y mean height from the top, s swell, n humps in one repeat, k seed.
-export const crest = (a, w, { y, s, n = 4, k = 1 }) => { const u = a / w * 2 * PI; return y - s * (.62 * sin(u * n + k) + .34 * sin(u * (n * 2 + 1) + k * 2.3) + .16 * sin(u * (n * 5 + 2) + k * 4.1)); };
+export const crest = (a: number, w: number, { y, s, n = 4, k = 1 }) => { const u = a / w * 2 * PI; return y - s * (.62 * sin(u * n + k) + .34 * sin(u * (n * 2 + 1) + k * 2.3) + .16 * sin(u * (n * 5 + 2) + k * 4.1)); };
 const ramp = ([dark, mid, light]) => {           // 64 tones from the dark side to the lit side
   const t = new Uint8Array(192), [d, m, l] = [dark, mid, light].map(rgb);
   for (let i = 0; i < 64; i++) for (let c = 0; c < 3; c++) { const v = i / 63 * 2; t[i * 3 + c] = v < 1 ? d[c] + (m[c] - d[c]) * v : m[c] + (l[c] - m[c]) * (v - 1); }
   return t;
 };
 // Noise that repeats sideways after s cells, with the sums for each column done once. fast(g, column, down): 0 to 1.
-const grid = (W, s) => { const l = new Int32Array(W), r = new Int32Array(W), p = new Float32Array(W); for (let i = 0; i < W; i++) { const a = i / W * s, c = floor(a), u = a - c; l[i] = c; r[i] = (c + 1) % s; p[i] = u * u * (3 - 2 * u); } return { l, r, p }; };
-const cell = (i, j) => TABLE[(i * 131 + j * 977 + (i ^ j) * 17) & 4095];
-function fast(g, i, b) { const j = b | 0, v = b - j, q = v * v * (3 - 2 * v), l = g.l[i], r = g.r[i], p = g.p[i], m = cell(l, j), n = cell(l, j + 1); return (m + (cell(r, j) - m) * p) * (1 - q) + (n + (cell(r, j + 1) - n) * p) * q; }
+const grid = (W: number, s: number) => { const l = new Int32Array(W), r = new Int32Array(W), p = new Float32Array(W); for (let i = 0; i < W; i++) { const a = i / W * s, c = floor(a), u = a - c; l[i] = c; r[i] = (c + 1) % s; p[i] = u * u * (3 - 2 * u); } return { l, r, p }; };
+const cell = (i: number, j: number) => TABLE[(i * 131 + j * 977 + (i ^ j) * 17) & 4095];
+function fast(g, i: number, b: number) { const j = b | 0, v = b - j, q = v * v * (3 - 2 * v), l = g.l[i], r = g.r[i], p = g.p[i], m = cell(l, j), n = cell(l, j + 1); return (m + (cell(r, j) - m) * p) * (1 - q) + (n + (cell(r, j + 1) - n) * p) * q; }
 
 /* One layer of hills. rows, back to front: { y, s, n, k: see crest, kind, size of a crown or step, fog at the crest, foot: more fog in the valley under it, pal, alt }.
    pal: [dark, middle, light]. alt: the same for fields between the trees, or snow between the rocks; patch: how much of it, 0 to 1. sun: 1 when it stands on the right, -1 on the left.
@@ -34,7 +35,7 @@ export function hills(key, { w = 1200, h = 180, sun = 1, haze, deep, flat = 34, 
     return out;
   });
 }
-function ridge(w, r) {                           // the outline of one row: tree tops, spires or bare ground
+function ridge(w: number, r: number) {                           // the outline of one row: tree tops, spires or bare ground
   const { kind = 'wood', size = 7, k = 1 } = r, q = max(1, round(w / (size * (kind === 'pine' ? .8 : 1.1)))), A = grid(w, q), B = grid(w, max(1, round(w / size / 3.4))), line = new Float32Array(w);
   for (let i = 0; i < w; i++) {
     let v = crest(i, w, r); const u = i / w * q, f = u - floor(u);
@@ -46,13 +47,13 @@ function ridge(w, r) {                           // the outline of one row: tree
   return line;
 }
 const KINDS = { wood: 0, sal: 1, pine: 2, tea: 3, rock: 4, snow: 5 };
-function slope(D, w, h, r, ends, sun, hz) {      // fills one row of hills. The broad light is worked out every fourth pixel down and blended between
-  const { size, line, patch, gap, k, soft = 1 } = r, kind = KINDS[r.kind], hard = kind === 4, alt = !!r.alt, tone = ramp(r.pal), other = ramp(r.alt ?? r.pal), s = v => grid(w, max(1, round(w / v)));
+function slope(D, w: number, h: number, r, ends, sun: number, hz) {      // fills one row of hills. The broad light is worked out every fourth pixel down and blended between
+  const { size, line, patch, gap, k, soft = 1 } = r, kind = KINDS[r.kind], hard = kind === 4, alt = !!r.alt, tone = ramp(r.pal), other = ramp(r.alt ?? r.pal), s = (v: number) => grid(w, max(1, round(w / v)));
   const wide = s(74), mid = s(size), grit = s(3.4), patches = s(130), trunks = s(5.2), cells = w / max(1, round(w / size)), spires = w / max(1, round(w / size / 1.25)), nc = round(w / cells), step = size * (kind === 3 ? 1 : 1.25), rise = kind === 2 ? size * 1.25 : size * .78, [h0, h1, h2] = hz, shift = round(w * .3 / round(w / 74)), near = round(cells * .4) || 1;
   for (let i = 0; i < w; i++) {
     const top = line[i], end = min(h, ends[i]), face = clamp(.5 + sun * (crest(i + 5, w, r) - crest(i - 5, w, r)) * .055) - .5, under = size * (1.9 + fast(mid, i, 3.5) * 1.5), bar = kind === 1 ? clamp((fast(trunks, i, 11.5) - .66) * 7) : 0, aside = (i + near * sun + w) % w, plot = (i / 34 | 0) * 7;
     let light = 0, next = 0, z0 = 0, z1 = 0, b0 = 0, b1 = 0, n = 4;
-    const broad = d => {
+    const broad = (d: number) => {
       const e = (i + round(d * .55) * sun + w * 4) % w, y = d / 95 + k; light = next; z0 = z1; b0 = b1;
       next = .5 + face * 1.1 * max(.35, 1 - d / 90) + sun * (fast(wide, e, y) - fast(wide, (e + shift) % w, y)) * 1.15;
       if (kind === 3) b1 = fast(wide, e, d / 80 + k + 9) * 46;
@@ -88,13 +89,13 @@ function slope(D, w, h, r, ends, sun, hz) {      // fills one row of hills. The 
   }
 }
 // A picture that repeats sideways, drawn once with the usual helpers.
-export const strip = (key, w, h, res, paint, foot) => keep(key, () => { const c = canvas(round(w * res), round(h * res)), g = c.getContext('2d'); onto(g, () => { g.scale(res, res); paint(g); }); return Object.assign(c, { res, foot, deep: true }); });
+export const strip = (key, w: number, h: number, res: number, paint: Paint, foot) => keep(key, () => { const c = canvas(round(w * res), round(h * res)), g = c.getContext('2d'); onto(g, () => { g.scale(res, res); paint(g); }); return Object.assign(c, { res, foot, deep: true }); });
 
 /* Bare cliffs worn into pillars, with the layers of an old sea bed. bands: colours from the bottom up. tall: how high the mesas stand. grain: how wide a pillar is.
    cut: how much of the foot the next layer hides. The colours are painted soft; the outline, gullies and ledges are then drawn as sharp as the screen. */
 export function cliffs(key, { w = 1260, h = 200, tall = 120, base = 60, seed = 1, sun = -1, fog = .2, cut = 0, haze, grain = 30, bands }, after) {
   return keep(key, () => {
-    const low = h - cut, c = canvas(w, low), g = c.getContext('2d'), img = g.createImageData(w, low), D = img.data, hz = rgb(haze), col = bands.map(rgb), s = v => grid(w, max(1, round(w / v))), big = s(150), part = s(62), rough = s(5), tilt = s(230), up = (v, a, b) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
+    const low = h - cut, c = canvas(w, low), g = c.getContext('2d'), img = g.createImageData(w, low), D = img.data, hz = rgb(haze), col = bands.map(rgb), s = (v: number) => grid(w, max(1, round(w / v))), big = s(150), part = s(62), rough = s(5), tilt = s(230), up = (v: number, a: number, b: number) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
     const edges = [0]; for (let i = 0; edges.at(-1) < w; i++) edges.push(edges.at(-1) + grain * (.45 + dice(i * 37 + seed * 11) ** 1.6 * 1.7)); const fit = w / edges.at(-1), own = new Int16Array(w), at = new Float32Array(w);
     edges.forEach((e, i) => { edges[i] = e * fit; }); for (let a = 0, i = 0; a < w; a++) { while (i < edges.length - 2 && edges[i + 1] <= a) i++; own[a] = i; at[a] = (a - edges[i]) / (edges[i + 1] - edges[i]); }
     const tops = Float32Array.from({ length: w }, (_, a) => {                    // stepped mesas, broken into round-headed pillars

@@ -1,4 +1,5 @@
 // Kathmandu's scenery: town houses, temples, stupa, awnings, lamps, festival lights and the chariot.
+import type { Fill, Paint } from '../types.ts';
 import { T, TAU } from '../config.ts';
 import { game } from '../state.ts';
 import { x, view, poly, rect, ell, rr, line, rnd, grad } from './canvas.ts';
@@ -6,10 +7,10 @@ import { stamp, sprite, strip, wall, halo } from './stamp.ts';
 import { post, stones, tiles, tuft } from './timber.ts';
 import { feet } from './scenery.ts';
 const { sin, cos, abs } = Math;
-const at = (a, b, s, f) => { x.save(); x.translate(a, b); x.scale(s, s); f(); x.restore(); };
+const at = (a: number, b: number, s: number, f) => { x.save(); x.translate(a, b); x.scale(s, s); f(); x.restore(); };
 const BRICK = '#a34b38', BRICK2 = '#8c3d31', WOOD = '#4a2422', WOOD2 = '#6d3a2c', GOLD = '#f8c94a', LIT = '#ffcf6b';
-const glow = (a, b, r) => halo(a, b, r * 1.25, .85 + sin(game.clock * 9 + a) * .1);
-const still = (key, box, paint, more, o) => (a, b, s = 1) => { stamp(key, a, b, s, box, paint, o); if (more) at(a, b, s, more); };
+const glow = (a: number, b: number, r: number) => halo(a, b, r * 1.25, .85 + sin(game.clock * 9 + a) * .1);
+const still = (key, box, paint: Paint, more, o: number) => (a: number, b: number, s = 1) => { stamp(key, a, b, s, box, paint, o); if (more) at(a, b, s, more); };
 
 const PAVE = 312;
 export function paving(s) {                      // worn stone slabs along the top of a street
@@ -31,7 +32,7 @@ const eave = () => sprite('eave', [0, 0, 130, 34], () => {   // tiles, and the s
   for (let q = 0; q < 132; q += 22) { poly(WOOD, q + 5, 34, q + 9, 34, q + 5, 20, q - 1, 20); line('#a8694a', 1.2, q + 6, 32, q + 2, 21); }
   tiles(0, 130, 9, 0, 130, 21.4, ['#2f1420', '#83403c', '#b06250'], 4.2); rect('#3a1820', 0, 20.6, 130, 2.6); rect('#f8c94a90', 0, 21, 130, .9);
 }, 1, { shade: 0, side: 1 });
-export function building(s) {                    // a Newar house: brick, carved windows, tiled eave, flat roof
+export function building(s: number) {                    // a Newar house: brick, carved windows, tiled eave, flat roof
   const base = (game.level.data.look.base ?? 11) * T, { x: a, y: b, w } = s, h = base - b + 4, { cam } = game;
   const l = Math.max(a, cam.x - 10), r = Math.min(a + w, cam.x + view.W + 10), up = cam.y - 60, low = Math.min(b + h, cam.y + view.H + 10); if (r <= l || low <= b) return;
   x.fillStyle = brick(); x.fillRect(l, b, r - l, low - b);
@@ -47,7 +48,7 @@ export function building(s) {                    // a Newar house: brick, carved
   for (const d of [-1, 1]) { const q = d < 0 ? a : a + w; if (q > l - 14 && q < r + 14) { poly('#83403c', q, b + 9, q + d * 9, b + 22, q, b + 22); line('#c0705a', 1.6, q, b + 9, q + d * 9, b + 22); poly(GOLD, q + d * 7, b + 22, q + d * 12, b + 17, q + d * 9, b + 23); } }
   rect('#a86a50', l, b, r - l, 10); rect('#e6b48c', l, b, r - l, 6); rect('#ffdcb4', l, b, r - l, 1.6);
 }
-function window(a, y, lit, big) {                // tikijhya, the carved lattice window
+function window(a: number, y: number, lit, big) {                // tikijhya, the carved lattice window
   const w = big ? 21 : 16, h = big ? 34 : 28;
   stamp(`tiki${lit}${big}`, a, y, 1, [-w - 18, -13, w * 2 + 36, h + 32], () => {
     if (lit) { x.save(); x.translate(0, h / 2); x.scale(1, .8); const g = x.createRadialGradient(0, 0, 8, 0, 0, w + 17); g.addColorStop(0, '#ffd070d0'); g.addColorStop(.55, '#ffc45a66'); g.addColorStop(1, '#ffcf6b00'); rect(g, -w - 18, -w - 18, w * 2 + 36, w * 2 + 36); x.restore(); }
@@ -83,7 +84,7 @@ export const shikhara = still('shikhara', [-46, -170, 92, 172], () => { // stone
   stones(-44, -12, 88, 12, ['#8c7a80', '#9c8a8e', '#7a6a72'], 1, 12); stones(-36, -22, 72, 10, ['#a5939a', '#94838a', '#b3a1a4'], 2, 12); rect('#e0d0cc', -44, -12, 88, 1.6); rect('#e0d0cc', -36, -22, 72, 1.6);
   rect(grad(-28, 0, 28, 0, '#76656e', '#b3a1a4', '#d6c6c4'), -28, -66, 56, 44); for (const q of [-25, -14, 14, 25]) { rect('#6b5862', q - 2.6, -64, 5.2, 42); rect('#dccccA', q - 1, -64, 2, 42); }
   rr('#4a303c', -10, -56, 20, 34, [10, 10, 0, 0]); rr(grad(0, -50, 0, -22, '#fff0b0', '#ffb94a'), -6, -50, 12, 28, [6, 6, 0, 0]); ell('#d2303c', 0, -30, 3, 5); rect('#8c7a80', -34, -70, 68, 7); rect('#ece0da', -34, -70, 68, 2);
-  const spire = (c, k) => { x.fillStyle = c; x.beginPath(); x.moveTo(-26 * k, -70); x.quadraticCurveTo(-22 * k, -128, -5 * k, -148); x.lineTo(5 * k, -148); x.quadraticCurveTo(22 * k, -128, 26 * k, -70); x.fill(); };
+  const spire = (c: Fill, k: number) => { x.fillStyle = c; x.beginPath(); x.moveTo(-26 * k, -70); x.quadraticCurveTo(-22 * k, -128, -5 * k, -148); x.lineTo(5 * k, -148); x.quadraticCurveTo(22 * k, -128, 26 * k, -70); x.fill(); };
   spire(grad(-26, 0, 26, 0, '#76656e', '#ac9a9e', '#d6c6c4'), 1); spire('#8c7a8090', .62); spire('#bfaeb0', .5); spire('#8c7a8070', .16);
   for (let i = 0; i < 9; i++) { const y = -78 - i * 7.4, w = 25 - i * i * .16 - i * 1; line('#5a485499', 1.3, -w, y, w, y); line('#f0e4de70', .9, -w, y + 1.4, w, y + 1.4); }
   for (const q of [-28, 28]) { poly('#a5939a', q - 6, -70, q - 4, -86, q, -92, q + 4, -86, q + 6, -70); line('#e0d0cc', 1, q + 2, -72, q + 1, -88); ell(GOLD, q, -93, 1.8); }
@@ -92,7 +93,7 @@ export const shikhara = still('shikhara', [-46, -170, 92, 172], () => { // stone
 export const swayambhu = still('swayambhu', [-104, -226, 208, 228], () => { // the stupa, with the eyes on its gilded tower
   stones(-100, -14, 200, 14, ['#cfc0c6', '#e0d2d2', '#bcaab6'], 3, 14); rr(grad(-86, 0, 86, 0, '#b9a6b6', '#efe4dc', '#fffaf0'), -86, -26, 172, 13, 3); rect('#fff', -86, -26, 172, 1.6);
   for (let i = -5; i < 6; i++) { rr('#4a1420', i * 14.5 - 6, -13.6, 12, 12.6, 2); rr(grad(i * 14.5 - 4.6, 0, i * 14.5 + 4.6, 0, '#8a5a10', '#ffe08a', '#c98a22'), i * 14.5 - 4.4, -12.4, 8.8, 10.6, 2); rect('#a8323a', i * 14.5 - 4.4, -8, 8.8, 2); }        // prayer wheels
-  const dome = c => { x.fillStyle = c; x.beginPath(); x.moveTo(-76, -26); x.bezierCurveTo(-76, -90, -36, -104, 0, -104); x.bezierCurveTo(36, -104, 76, -90, 76, -26); x.fill(); };
+  const dome = (c: Fill) => { x.fillStyle = c; x.beginPath(); x.moveTo(-76, -26); x.bezierCurveTo(-76, -90, -36, -104, 0, -104); x.bezierCurveTo(36, -104, 76, -90, 76, -26); x.fill(); };
   const g = x.createRadialGradient(30, -78, 6, 6, -52, 92); g.addColorStop(0, '#ffffff'); g.addColorStop(.5, '#f6eae2'); g.addColorStop(1, '#a18bae'); dome(g); rect('#8a6a9040', -76, -30, 152, 4);
   for (const [c, w] of [['#b8741a80', 5], ['#f0b83ccc', 2.6]]) { x.strokeStyle = c; x.lineWidth = w; for (let i = -2; i < 3; i++) { x.beginPath(); x.arc(i * 28, -74 + abs(i) * 7, 14, .3, Math.PI - .3); x.stroke(); } }
   rect(grad(-21, 0, 21, 0, '#a8701a', '#f6c23e', '#ffd968'), -21, -136, 42, 34); rect('#a8701a', -24, -135, 48, 2.4); rect(GOLD, -25, -139, 50, 5); rect('#fff0b0', -25, -139, 50, 1.4); rect(GOLD, -24, -105, 48, 4); rect('#8a5a10', -21, -101, 42, 2);
@@ -105,12 +106,12 @@ export const chaitya = still('chaitya', [-24, -62, 48, 64], () => {
   stones(-20, -10, 40, 10, ['#8c7a80', '#9c8a8e', '#7a6a72'], 5, 10); rect('#d0c0be', -20, -10, 40, 1.6); rect(grad(-15, 0, 15, 0, '#7d6c74', '#b3a1a4', '#cbb9b8'), -15, -20, 30, 10); const g = x.createRadialGradient(5, -30, 1, 0, -24, 17); g.addColorStop(0, '#f6eae4'); g.addColorStop(1, '#94838e'); ell(g, 0, -24, 14, 13); rect('#8c7a80', -15, -22, 30, 4); rect('#d6c6c4', -15, -22, 30, 1.2);
   rect('#b3a1a4', -5, -42, 10, 8); poly(GOLD, -5, -42, 0, -60, 5, -42); line('#8a5a10', 1, -3.6, -46, 3.6, -46); line('#8a5a10', 1, -2.4, -50, 2.4, -50); rr('#5a4850', -4, -31, 8, 9, 4); ell('#d2303c', 0, -27, 2.2); tuft(-19, 0, 4, 5); tuft(20, 0, 4, 5, undefined, 3);
 }, () => { glow(-11, -13, 12); flame(-11, -11); });
-const flame = (a, b) => { const f = sin(game.clock * 13 + a) * .8; poly('#b0603a', a - 5, b, a + 5, b, a + 3, b + 4, a - 3, b + 4); ell('#ff9a2e', a + f * .4, b - 4, 2.4, 4.6 + f); ell('#fff0b0', a + f * .4, b - 3, 1.2, 2.4); };
-export const lamps = (a, b) => at(a, b, 1, () => { // a row of butter lamps on a low stand
+const flame = (a: number, b: number) => { const f = sin(game.clock * 13 + a) * .8; poly('#b0603a', a - 5, b, a + 5, b, a + 3, b + 4, a - 3, b + 4); ell('#ff9a2e', a + f * .4, b - 4, 2.4, 4.6 + f); ell('#fff0b0', a + f * .4, b - 3, 1.2, 2.4); };
+export const lamps = (a: number, b: number) => at(a, b, 1, () => { // a row of butter lamps on a low stand
   stamp('lampstand', 0, 0, 1, [-6, -16, 106, 18], () => { rr('#3a2020', -4, -12, 100, 6, 2); rr('#8a5a44', -3.4, -12, 98.8, 2.4, 1); for (const q of [2, 45, 90]) { rect('#3a2020', q, -7, 5, 8); rect('#7a4c3a', q + 1, -7, 1.6, 8); } });
   for (let i = 0; i < 6; i++) { glow(8 + i * 15, -18, 13); flame(8 + i * 15, -16); }
 });
-export const stall = (a, b, s = 1) => stamp('stall', a, b, s, [-14, -72, 90, 74], () => { // brass pots, spices and marigolds under a cloth
+export const stall = (a: number, b: number, s = 1) => stamp('stall', a, b, s, [-14, -72, 90, 74], () => { // brass pots, spices and marigolds under a cloth
   for (const q of [-7, 69]) post(q, -62, 0, 3.6); rect('#1c0a2030', -6, -58, 74, 32);
   rect(grad(0, -26, 0, 0, '#6d3a2c', '#4a2422'), -8, -26, 78, 26); for (let q = -8; q < 70; q += 13) rect('#2a101840', q, -24, 1.6, 24); rect('#5a3020', -11, -30, 84, 6); rect('#c98a5c', -11, -30, 84, 2);
   [['#e8730c', '#ffab4a', 4], ['#c02430', '#ee5a50', 20], ['#e0a818', '#ffe06a', 36]].forEach(([c, d, q]) => { ell('#3a1c18', q, -30, 9, 2.6); poly(c, q - 8, -30, q, -43, q + 8, -30); poly(d, q, -43, q + 8, -30, q + 2, -30); });
@@ -130,11 +131,11 @@ export const pokhari = still('pokhari', [-78, -132, 156, 200], () => { // the wh
 export function awning(l, tint = ['#2f8f8a', '#fff3dc']) {                      // striped market awning; sinks and springs back
   const k = l.k, y = l.y + k * 12, n = Math.round(l.w / 13), q = l.w / n, foot = 11 * T - l.y;
   for (const a of [5, l.w - 5]) stamp('pole' + foot, l.x + a, l.y, 1, [-4, 4, 8, Math.max(10, foot - 4)], () => post(0, 8, Math.max(12, foot), 4.6));
-  const d = u => sin(u / n * Math.PI) * (4 + k * 14), band = (c, from, to, odd) => { x.fillStyle = c; x.beginPath(); for (let i = odd; i < n; i += 2) { const a = l.x + i * q; x.moveTo(a, y + d(i) + from); x.lineTo(a + q, y + d(i + 1) + from); x.lineTo(a + q, y + d(i + 1) + to); if (to === 11) x.quadraticCurveTo(a + q / 2, y + d(i + .5) + 20, a, y + d(i) + to); else x.lineTo(a, y + d(i) + to); } x.fill(); };
+  const d = (u: number) => sin(u / n * Math.PI) * (4 + k * 14), band = (c: Fill, from: number, to: number, odd) => { x.fillStyle = c; x.beginPath(); for (let i = odd; i < n; i += 2) { const a = l.x + i * q; x.moveTo(a, y + d(i) + from); x.lineTo(a + q, y + d(i + 1) + from); x.lineTo(a + q, y + d(i + 1) + to); if (to === 11) x.quadraticCurveTo(a + q / 2, y + d(i + .5) + 20, a, y + d(i) + to); else x.lineTo(a, y + d(i) + to); } x.fill(); };
   band(tint[1], 0, 11, 1); band(tint[0], 0, 11, 0); for (const o of [0, 1]) { band('#ffffff50', 0, 2.4, o); band('#1c0a2030', 7, 10, o); }
 }
 export function lights(c) {                      // festival lights on two poles, with the swing rings hung below
-  const l = c.x1 * T, r = c.x2 * T, y = c.y * T, sag = u => y + sin(u * Math.PI) * 16;
+  const l = c.x1 * T, r = c.x2 * T, y = c.y * T, sag = (u: number) => y + sin(u * Math.PI) * 16;
   const h = c.ground * T - y; for (const q of [l, r]) stamp('lightpole' + h, q, c.ground * T, 1, [-12, -h - 22, 24, h + 24], () => { post(0, -h - 8, 0, 8.4, 'old'); rect('#2a1622', -9, -8, 18, 8); rect('#a88a70', -9, -8, 18, 1.6); ell('#a8741a', 0, -h - 12, 6.4); ell(GOLD, 1, -h - 13, 5); });
   x.strokeStyle = '#3a2030'; x.lineWidth = 3; x.beginPath(); for (let i = 0; i <= 24; i++) x.lineTo(l + (r - l) * i / 24, sag(i / 24)); x.stroke();
   for (let i = 1; i < 36; i++) { const u = i / 36, on = sin(game.clock * 3 + i * 2) > -.5, k = ['#ffcf6b', '#ff7a5c', '#7fd3c8'][i % 3], a = l + (r - l) * u, b = sag(u) + 7; if (a < game.cam.x - 12 || a > game.cam.x + view.W + 12) continue; if (on) ell(k + '40', a, b, 9); ell(on ? k : '#6a4a5c', a, b, 3.6); if (on) ell('#fffbe8', a, b, 1.5); }

@@ -5,13 +5,13 @@ import { x, ell, line, poly, grad } from '../canvas.ts';
 import { hairs, stars } from '../figure.ts';
 const { sin, cos, PI } = Math, INK = '#14162c';
 
-function wing(t, open, far) {                    // open: 0 folded, 1 spread. Blue and purple with a coppery shoulder
+function wing(t: number, open: number, far) {                    // open: 0 folded, 1 spread. Blue and purple with a coppery shoulder
   const f = sin(t * 11) * open; x.save(); x.translate(-4, -44); x.rotate(far ? -.2 : 0);
   if (open < .2) { x.fillStyle = grad(-34, -10, 14, 12, '#2a2f7c', '#5a4ab0', '#1f8a9c'); x.beginPath(); x.moveTo(14, -6); x.quadraticCurveTo(-4, -20, -44, 6); x.quadraticCurveTo(-14, 22, 12, 12); x.closePath(); x.fill(); for (let i = 0; i < 4; i++) line('#14205888', 1.6, 6 - i * 6, 8 + i, -30 + i * 2, 4 + i * 3); ell('#c8682c', 6, 0, 9, 7); ell('#f0a04a', 7, -2, 5, 3.6); x.restore(); return; }
   for (let i = 6; i >= 0; i--) { const a = -PI / 2 - .5 + i * .2 - f * .55, l = 66 - i * 5; x.save(); x.rotate(a - .5); ell(far ? '#23286a' : ['#2a2f7c', '#3a3f9c', '#5a4ab0'][i % 3], l * .55, 0, l * .55, 8); x.restore(); }
   x.save(); x.rotate(-f * .5); ell(far ? '#1a6a7c' : '#1f8a9c', -7, -13, 20, 12, -.9); ell(far ? '#9a4c20' : '#e08a3c', -1, -6, 12, 8, -.7); x.restore(); x.restore();
 }
-function head(t, s) {
+function head(t: number, s: string) {
   const off = s === 'dizzy' || s === 'hit';
   ell('#1f8a5c', 0, 0, 11, 10); ell('#4cc48a', -2, -4, 6, 4); ell('#2f7ac0', 3, 1, 7, 6);
   for (let i = 0; i < 5; i++) { const a = -2.3 + i * .22 + sin(t * 4 + i) * .05, l = 17 + (i % 2) * 5; line('#1f8a5c', 1.6, -3, -7, -3 + cos(a) * l, -7 + sin(a) * l); ell('#4cc48a', -3 + cos(a) * (l + 3), -7 + sin(a) * (l + 3), 4.4, 2.8, a); }          // the crest

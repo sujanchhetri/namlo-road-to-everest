@@ -1,4 +1,5 @@
 // Mustang's scenery: layered cliffs, sky caves, chortens, mani walls, Lo houses, the city gate and the wire basket.
+import type { Paint } from '../types.ts';
 import { T, TAU } from '../config.ts';
 import { game } from '../state.ts';
 import { x, view, poly, rect, ell, rr, line, rnd, grad } from './canvas.ts';
@@ -8,17 +9,17 @@ import { breeze } from '../wind.ts';
 import { crown } from './nature.ts';
 import { trunk } from './scenery.ts';
 const { sin, cos } = Math;
-const at = (a, b, s, f) => { x.save(); x.translate(a, b); x.scale(s, s); f(); x.restore(); };
-const still = (key, box, paint, more) => (a, b, s = 1) => { stamp(key, a, b, s, box, paint); if (more) at(a, b, s, more); };
+const at = (a: number, b: number, s: number, f) => { x.save(); x.translate(a, b); x.scale(s, s); f(); x.restore(); };
+const still = (key, box, paint: Paint, more) => (a: number, b: number, s = 1) => { stamp(key, a, b, s, box, paint); if (more) at(a, b, s, more); };
 const WHITE = '#f8eedc', DIM = '#d9c8b4', RED = '#a83e2c', DEEP = '#7d2c24', OCHRE = '#e0a03c', GREY = '#7d8494', DARK = '#33222a', GOLD = '#f8c94a', WOOD = '#6d4a34';
 const FLAGS = ['#2f6fc4', '#fdf6e8', '#d2303c', '#3c9a50', '#f6c433'];
 
-const hole = (a, b, w, h) => { rr('#ffe0b050', a - 3, b - 1, w + 6, h + 5, 6); rr('#3a1c2050', a - 2, b - 3, w + 4, h + 3, 7); x.fillStyle = grad(0, b, 0, b + h, '#1c0e16', '#5a342c'); x.beginPath(); x.roundRect(a, b, w, h, [w / 2.4, w / 2.4, 2, 2]); x.fill(); rect('#f0c88a66', a, b + h, w, 2.4); };
+const hole = (a: number, b: number, w: number, h: number) => { rr('#ffe0b050', a - 3, b - 1, w + 6, h + 5, 6); rr('#3a1c2050', a - 2, b - 3, w + 4, h + 3, 7); x.fillStyle = grad(0, b, 0, b + h, '#1c0e16', '#5a342c'); x.beginPath(); x.roundRect(a, b, w, h, [w / 2.4, w / 2.4, 2, 2]); x.fill(); rect('#f0c88a66', a, b + h, w, 2.4); };
 const BANDS = [1, 1, 0, 3, 1, 1, 2, -1, 1, 1, 0, 1, 1, 3, 2, 1, 1, 0, -1, 3];       // which colour each layer has: red (1) is the strongest
 const layers = ([face, ...rock]) => wall('strata' + face, 720, 480, () => {   // twenty layers of rock, each with its own grain and a shadow under its lip
-  rect(face, 0, 0, 720, 480); const turn = q => q / 720 * TAU, edge = (i, q) => i * 24 + sin(turn(q) * 2 + i * 1.7) * 5 + sin(turn(q) * 5 + i * 2.3) * 2.4 + sin(turn(q) * 17 + i) * .9;
+  rect(face, 0, 0, 720, 480); const turn = (q: number) => q / 720 * TAU, edge = (i: number, q: number) => i * 24 + sin(turn(q) * 2 + i * 1.7) * 5 + sin(turn(q) * 5 + i * 2.3) * 2.4 + sin(turn(q) * 17 + i) * .9;
   for (let i = -1; i < 21; i++) {
-    const n = (i + 20) % 20, path = (a, b) => { x.beginPath(); for (let q = 0; q <= 720; q += 8) x.lineTo(q, edge(n, q) + (i - n) * 24 + a); for (let q = 720; q >= 0; q -= 8) x.lineTo(q, edge((n + 1) % 20, q) + (i + 1 - (n + 1) % 20) * 24 + b); x.closePath(); };
+    const n = (i + 20) % 20, path = (a: number, b: number) => { x.beginPath(); for (let q = 0; q <= 720; q += 8) x.lineTo(q, edge(n, q) + (i - n) * 24 + a); for (let q = 720; q >= 0; q -= 8) x.lineTo(q, edge((n + 1) % 20, q) + (i + 1 - (n + 1) % 20) * 24 + b); x.closePath(); };
     x.fillStyle = BANDS[n] < 0 ? face : rock[BANDS[n]]; path(0, .5); x.fill(); x.save(); x.clip();
     for (let k = 1; k < 4; k++) { x.strokeStyle = k % 2 ? '#5a2a2426' : '#ffe8bc30'; x.lineWidth = k % 2 ? 1.6 : 1.2; x.beginPath(); for (let q = 0; q <= 720; q += 8) x.lineTo(q, edge(n, q) + (i - n) * 24 + k * 5.6 + sin(turn(q) * 7 + k) * 1.2); x.stroke(); }
     for (let k = 0; k < 16; k++) { const q = 10 + rnd(n * 20 + k) * 700, y = i * 24 + 5 + rnd(n * 9 + k) * 15; ell('#4a1f2430', q + .6, y + 1.2, 3 + rnd(k + n) * 4, 1.8); ell('#ffe0b04a', q, y, 2.6 + rnd(k + n) * 4, 1.3); }
@@ -26,17 +27,17 @@ const layers = ([face, ...rock]) => wall('strata' + face, 720, 480, () => {   //
   }
   for (let i = 0; i < 15; i++) { const q = 14 + i * 47 + rnd(i) * 20; rect(grad(q, 0, q + 12, 0, '#5a262400', '#5a262424', '#5a262400'), q, 0, 12, 480); rect(grad(q + 12, 0, q + 20, 0, '#ffe9bc00', '#ffe9bc26', '#ffe9bc00'), q + 12, 0, 8, 480); }   // rain gullies
 });
-export function strata(s, l, r, b) {             // rock layers line up from one cliff to the next
+export function strata(s, l: number, r: number, b: number) {             // rock layers line up from one cliff to the next
   x.fillStyle = layers(game.level.data.look.ground); x.fillRect(l, s.y, r - l, b - s.y);
   for (let q = Math.floor(s.x / 92) * 92; q < r; q += 92) { const a = q + rnd(q + 3) * 44, c = s.y + 78 + rnd(q + 5) * 60; if (a > l - 30 && c < b - 26 && a > s.x + 14 && a + 24 < s.x + s.w - 10 && rnd(q + 7) > .35) stamp('hole', a, c, 1, [-4, -4, 28, 32], () => hole(0, 0, 17, 20), { shade: 0 }); }
 }
-function pane(a, y, w = 24, h = 26) {            // black-framed Tibetan window under a small red eave
+function pane(a: number, y: number, w = 24, h = 26) {            // black-framed Tibetan window under a small red eave
   poly(DARK, a - w / 2 - 2, y, a + w / 2 + 2, y, a + w / 2 + 6, y + h + 5, a - w / 2 - 6, y + h + 5);
   rect(grad(a - w / 2, y, a + w / 2, y + h, '#3f5a70', '#a8ccdc', '#5f8298'), a - w / 2 + 2, y + 4, w - 4, h - 4); rect('#14081455', a - w / 2 + 2, y + 4, w - 4, 4); for (const [c, t, o] of [['#4a3024', 2.6, 0], ['#a87a54', .9, -.7]]) { line(c, t, a + o, y + 4, a + o, y + h); line(c, t, a - w / 2 + 2, y + h / 2 + 2 + o, a + w / 2 - 2, y + h / 2 + 2 + o); }
   rect('#4a1814', a - w / 2 - 7, y - 6, w + 14, 6); rect('#c9553e', a - w / 2 - 7, y - 6, w + 14, 2); for (let i = 0; i < 4; i++) rect(FLAGS[i + 1], a - w / 2 - 4 + i * (w + 8) / 4, y, (w + 8) / 4 - .5, 4); rect('#14081440', a - w / 2 - 4, y + 4, w + 8, 1.6); rect('#e8d8c0', a - w / 2 - 6, y + h + 5, w + 12, 2);
 }
-function firewood(a, y, w) { rect('#2a1820', a, y - 8, w, 8); for (let r = 0; r < 2; r++) for (let q = a + 4 + r * 3, i = 0; q < a + w - 2; q += 6.6, i++) { ell('#4a3020', q, y - 3 - r * 5, 3.6); ell(i % 3 ? '#b98a58' : '#9a6b42', q, y - 3.4 - r * 5, 2.9); ell('#e8c890', q + .4, y - 3.6 - r * 5, 1.4); } }
-const plaster = (x0, y0, w, h, seed = 0) => { for (let i = 0; i < w * h / 260; i++) { const q = x0 + rnd(i + seed) * w, y = y0 + rnd(i + seed + 7) * h; line(i % 2 ? '#b89a7c38' : '#ffffff60', 2.4, q, y, q + 5 + rnd(i) * 9, y + 1); } for (let i = 0; i < w / 16; i++) { const q = x0 + rnd(i + seed + 3) * w; rect(grad(0, y0, 0, y0 + h * .6, '#a8705030', '#a8705000'), q, y0, 2 + rnd(i) * 3, h * .6); } };     // whitewash, poured from the roof
+function firewood(a: number, y: number, w: number) { rect('#2a1820', a, y - 8, w, 8); for (let r = 0; r < 2; r++) for (let q = a + 4 + r * 3, i = 0; q < a + w - 2; q += 6.6, i++) { ell('#4a3020', q, y - 3 - r * 5, 3.6); ell(i % 3 ? '#b98a58' : '#9a6b42', q, y - 3.4 - r * 5, 2.9); ell('#e8c890', q + .4, y - 3.6 - r * 5, 1.4); } }
+const plaster = (x0: number, y0: number, w: number, h: number, seed = 0) => { for (let i = 0; i < w * h / 260; i++) { const q = x0 + rnd(i + seed) * w, y = y0 + rnd(i + seed + 7) * h; line(i % 2 ? '#b89a7c38' : '#ffffff60', 2.4, q, y, q + 5 + rnd(i) * 9, y + 1); } for (let i = 0; i < w / 16; i++) { const q = x0 + rnd(i + seed + 3) * w; rect(grad(0, y0, 0, y0 + h * .6, '#a8705030', '#a8705000'), q, y0, 2 + rnd(i) * 3, h * .6); } };     // whitewash, poured from the roof
 export function house(s) {                       // a Lo house: whitewash, a red band, firewood along the flat roof
   const { w } = s, base = game.level.data.look.street * T, h = base - s.y + 4, n = Math.max(2, Math.floor(w / 84)), gap = w / n;
   stamp(`lo${w}:${h}`, s.x, s.y, 1, [-6, -1, w + 12, h + 1], () => {
@@ -61,18 +62,18 @@ export const mani = still('mani', [-8, -64, 166, 66], () => { // carved stones, 
   for (let i = 0; i < 7; i++) { const q = 14 + i * 20.4; line('#1c0a12', 1.6, q, -34, q, -7); rr(grad(q - 7, 0, q + 7, 0, '#8a5a10', '#ffe08a', '#c98a22'), q - 7, -31, 14, 21, 3); rect('#8c1a34', q - 7, -27, 14, 13); rect('#d2485a', q - 4, -27, 4, 13); }
   for (let i = 0; i < 10; i++) { const q = 3 + i * 14.6, y = -54 - (i % 3) * 2; rr('#4a4652', q - .6, y - .4, 15, 10.4, 3); rr(i % 2 ? '#b3b0b6' : '#97949f', q, y, 14, 8.6, 3); rect('#ffffff50', q + 2, y + .6, 10, 1.4); for (const v of [3.4, 5.6]) line('#5f5a68', 1, q + 3, y + v, q + 11, y + v); }
 }, () => { x.fillStyle = GOLD; for (let i = 0; i < 7; i++) { const q = 14 + i * 20.4, k = (game.clock * .5 + i * .3) % 1; x.globalAlpha = sin(k * Math.PI); x.fillRect(q - 6 + k * 9, -24, 3, 8); } x.globalAlpha = 1; });
-export const poplar = (a, b, s = 1) => {
+export const poplar = (a: number, b: number, s = 1) => {
   const k = breeze(a), w = sin(game.clock * (1.2 + k * 3) + a) * 2 + k * 5;
   sway('poplar', a, b, s, [-24, -148, 48, 150], () => { trunk(66, 4, ['#5f5448', '#8a7a68', '#b8a890']); const c = crown('poplar', [[0, -40, 12, 18], [0, -62, 15, 24], [0, -88, 14, 26], [0, -114, 9, 22], [0, -130, 5, 12]], ['#5a7a34', '#86a544', '#c3d470']); x.drawImage(c, c.ox, c.oy, c.w, c.h); }, w / 110, { shade: .2 });
 };
-export const darchog = (a, b, s = 1) => at(a, b, s, () => { // tall flag pole: the wind gauge of every village
+export const darchog = (a: number, b: number, s = 1) => at(a, b, s, () => { // tall flag pole: the wind gauge of every village
   const k = breeze(a), t = game.clock, reach = 8 + k * 26;
   stamp('darchog', 0, 0, 1, [-18, -142, 38, 144], () => { post(0, -132, 0, 4.4); for (const [q, y, r] of [[-10, -3, 6.6], [9, -3, 7], [0, -4, 6.4], [-4, -9, 5], [5, -9, 4.6]]) { ell('#3a3038', q, y + 1, r + .6, r * .7 + .6); ell('#a89a94', q, y, r, r * .66); ell('#e6dccc80', q - 1, y - 1.6, r * .6, r * .22); } ell('#a8741a', 0, -135, 4.4); ell(GOLD, -.6, -135.8, 3.4); });
-  const f = q => sin(t * (3 + k * 14) + q * .7) * (2 + k * 4), drop = (1 - k) * 5;
+  const f = (q: number) => sin(t * (3 + k * 14) + q * .7) * (2 + k * 4), drop = (1 - k) * 5;
   for (let i = 0; i < 5; i++) { x.fillStyle = FLAGS[i]; x.beginPath(); x.moveTo(2, -128 + i * 21); for (let j = 0; j < 4; j++) x.lineTo(reach + f(i * 3 + j), -128 + i * 21 + j * 7 + drop); x.lineTo(2, -107 + i * 21); x.fill(); }
   x.fillStyle = '#2a103030'; for (const [u, v] of [[.3, .12], [.68, .1]]) { x.beginPath(); for (let i = 0; i < 16; i++) x.lineTo(2 + (reach + f(i) - 2) * u + f(i + 1) * .3, -128 + i * 7 + drop * u); for (let i = 15; i >= 0; i--) x.lineTo(2 + (reach + f(i) - 2) * (u + v) + f(i + 1) * .3, -128 + i * 7 + drop * u); x.fill(); }
 });
-const cracks = (x0, y0, w, h, n, seed = 0) => { for (let i = 0; i < n; i++) { const q = x0 + rnd(i + seed) * w, y = y0 + rnd(i + seed + 9) * h, l = 8 + rnd(i + 3) * 24; line('#5a242440', 1.6, q, y, q + l * .5, y + 1.6, q + l, y); line('#ffe8c050', 1.2, q, y + 1.8, q + l * .5, y + 3.4, q + l, y + 1.8); } };   // ledges in the rock
+const cracks = (x0: number, y0: number, w: number, h: number, n: number, seed = 0) => { for (let i = 0; i < n; i++) { const q = x0 + rnd(i + seed) * w, y = y0 + rnd(i + seed + 9) * h, l = 8 + rnd(i + 3) * 24; line('#5a242440', 1.6, q, y, q + l * .5, y + 1.6, q + l, y); line('#ffe8c050', 1.2, q, y + 1.8, q + l * .5, y + 3.4, q + l, y + 1.8); } };   // ledges in the rock
 export const caves = still('caves', [-194, -274, 382, 276], () => { // the sky caves, cut high into a cliff nobody can reach
   poly('#c07a50', -190, 0, -176, -120, -150, -196, -96, -214, -60, -262, 10, -270, 64, -236, 120, -226, 160, -150, 184, 0);
   poly('#d89a64', -176, -120, -150, -196, -96, -214, -60, -262, 10, -270, 64, -236, 120, -226, 140, -190, 40, -196, -60, -176, -140, -150);
@@ -100,8 +101,8 @@ export const gate = still('gate', [-154, -196, 566, 198], () => { // the wall an
   plaster(-56, -158, 90, 70, 11); rect(DARK, -32, -84, 64, 84); rect('#5a3428', -26, -78, 52, 78); rect(OCHRE, -38, -92, 76, 8); for (let i = 0; i < 8; i++) rect(FLAGS[i % 5], -36 + i * 9, -84, 9, 5); pane(0, -142, 32, 30);
 }, () => { for (const q of [-46, 46]) { line(WOOD, 2.6, q, -184, q, -226); FLAGS.forEach((c, i) => rect(c, q, -226 + i * 6, 11 + sin(game.clock * 6 + i) * 2, 6)); }
 });
-export function tuin(b, bob) {                   // basket on a wire. Its floor is the platform
-  const y = b.y + bob, top = b.y - 84, l = b.a - 24, r = b.b + b.w + 24, g = b.y + 24, c = b.x + b.w / 2, sag = q => top + sin((q - l) / (r - l) * Math.PI) * 10;
+export function tuin(b, bob: number) {                   // basket on a wire. Its floor is the platform
+  const y = b.y + bob, top = b.y - 84, l = b.a - 24, r = b.b + b.w + 24, g = b.y + 24, c = b.x + b.w / 2, sag = (q: number) => top + sin((q - l) / (r - l) * Math.PI) * 10;
   const H = g - top + 8; for (const q of [l, r]) { const d = q === l ? -26 : 26; stamp(`tuin${H}:${d}`, q, g, 1, [-34, -H - 6, 68, H + 8], () => { post(0, -H + 14, 0, 6, 'sal', d); post(0, -H, 0, 10); lash(0, -H + 6, 10); lash(d * .06, -H + 17, 11); ell('#a87a54', 0, -H, 5, 2.4); }); }
   x.strokeStyle = '#4a4450'; x.lineWidth = 3; x.beginPath(); for (let i = 0; i <= 20; i++) { const q = l + (r - l) * i / 20; x.lineTo(q, sag(q)); } x.stroke();
   for (const q of [c - 22, c + 22]) { const v = sag(q); ell('#4a4450', q, v - 3, 7); ell('#b9b0a8', q, v - 3, 3); const a = b.x / 7; line('#4a4450', 1.6, q - 3 * cos(a), v - 3 - 3 * sin(a), q + 3 * cos(a), v - 3 + 3 * sin(a)); }

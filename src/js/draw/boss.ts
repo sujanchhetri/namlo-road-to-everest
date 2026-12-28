@@ -1,4 +1,5 @@
 // Boss gates, shockwaves and the boss himself. Each figure is in bosses/.
+import type { See } from '../types.ts';
 import { clamp, calm } from '../config.ts';
 import { game } from '../state.ts';
 import { fighting } from '../boss.ts';
@@ -29,7 +30,7 @@ function warn(b) {
   for (const [c, w] of [['#4a1024', 6.4], ['#ffd23e', 3.4]]) { x.strokeStyle = c; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); for (const [u, l] of [[-.95, 7], [-.32, 9], [.32, 9], [.95, 7]]) { const n = Math.cos(u); x.moveTo(a + sin(u) * 19, y + 12 - n * 19); x.lineTo(a + sin(u) * (19 + l * k), y + 12 - n * (19 + l * k)); } x.stroke(); }
 }
 let shut = 0;
-function gate(px, ground) {                      // bamboo poles that rise from the ground
+function gate(px: number, ground: number) {                      // bamboo poles that rise from the ground
   const h = 96 * shut;
   if (h < 2) return;
   for (let i = -1; i < 2; i++) { const a = px + i * 11, t = ground - h + abs(i) * 7; line('#7b8f3a', 8, a, ground, a, t); line('#b9c763', 2.5, a - 2, ground, a - 2, t); for (let y = ground - 20; y > t + 6; y -= 24) line('#5f7030', 2, a - 4, y, a + 4, y); }
@@ -43,7 +44,7 @@ function wave(w) {
   x.restore();
 }
 
-export function boss(see) {
+export function boss(see: See) {
   const b = game.boss;
   if (!b) return;
   shut += ((fighting(b) ? 1 : 0) - shut) * .15;

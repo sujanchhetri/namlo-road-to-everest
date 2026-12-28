@@ -1,4 +1,5 @@
 // A clear cold morning over Rara: white peaks, dark pine hills under snow and the long blue lake between them.
+import type { Fill } from '../../types.ts';
 import { clamp } from '../../config.ts';
 import { game } from '../../state.ts';
 import { x, view, rect, ell, line, poly, rnd, grad } from '../canvas.ts';
@@ -17,7 +18,7 @@ function lake(still) {                            // the far shore upside down i
   }, low);
 }
 const far = still => hills('rar1', { h: 96, flat: 8, sun: -1, haze: still ? '#dcc0cc' : '#bcd6e6', rows: [{ y: 40, s: 24, k: 6, size: 5, kind: 'pine', fog: .56, foot: .3, pal: still ? ['#4a5478', '#8088a4', '#e4d4da'] : ['#33587a', '#6f94ae', '#e4f0f6'] }, { y: 80, s: 18, n: 5, k: 2, size: 6, kind: 'pine', fog: .36, foot: .3, pal: still ? ['#3f4a70', '#727c9c', '#e0d2da'] : ['#2a5068', '#5c879c', '#dcebf2'] }] });
-const pine = (a, b, h, dark, lit, snow) => {     // one snowy pine, the sun on its left
+const pine = (a: number, b: number, h: number, dark: Fill, lit: Fill, snow: Fill) => {     // one snowy pine, the sun on its left
   line('#3a3038', h * .05, a, b, a, b - h * .3); const w = h * .27;
   for (let k = 0; k < 6; k++) {
     const t = b - h * (.1 + k * .15), q = w * (1 - k * .155), u = t - h * .27, d = h * .05;

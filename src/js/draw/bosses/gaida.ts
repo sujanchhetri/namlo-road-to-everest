@@ -1,4 +1,5 @@
 // Gaida, a greater one-horned rhino with armour-like folds. Drawn facing right, feet at 0,0.
+import type { Fill } from '../../types.ts';
 import { TAU, clamp } from '../../config.ts';
 import { game } from '../../state.ts';
 import { x, view, ell, line, limb, stride, poly } from '../canvas.ts';
@@ -11,7 +12,7 @@ export function gaida(b) {
   const bob = run ? -abs(sin(g * TAU)) * 4 : sin(t * 2) * .7, rear = s === 'rear' ? clamp(1 - b.t / .5, 0, 1) : 0;
   const scrape = s === 'paw' || s === 'turn' ? Math.max(0, sin(t * 15)) : 0, set = s === 'paw' || s === 'turn' ? .05 : 0;
   x.translate(-34, 0); x.rotate(set - rear * .42 + (run ? sin(g * TAU) * .04 : 0) + (dizzy ? sin(t * 4) * .025 : 0)); x.translate(34, 0);
-  const leg = (c, q, ph, bend, p = 0) => { const f = run ? stride(ph, 17, 10) : [-p * 12, -p * 5]; const e = limb(c, 14, q, -24 + bob, q + f[0], f[1] - 5, 12, 12, bend); ell(FOLD, e[0] + 2, e[1] + 2.4, 8.6, 4); };
+  const leg = (c: Fill, q: number, ph, bend: number, p = 0) => { const f = run ? stride(ph, 17, 10) : [-p * 12, -p * 5]; const e = limb(c, 14, q, -24 + bob, q + f[0], f[1] - 5, 12, 12, bend); ell(FOLD, e[0] + 2, e[1] + 2.4, 8.6, 4); };
   leg(DARK, -26, g + .55, -1); leg(DARK, 26, g + .1, 1);
   line(DARK, 3, -54, -44 + bob, -60, -26 + bob + sin(t * 3) * 3); ell(FOLD, -60, -23 + bob + sin(t * 3) * 3, 2.6, 5);
   blob(HIDE, -57, -52 + bob, -40, -68 + bob, -8, -64 + bob, 14, -72 + bob, 40, -68 + bob, 54, -48 + bob, 48, -24 + bob, 22, -13 + bob, -20, -12 + bob, -50, -18 + bob, -60, -34 + bob);

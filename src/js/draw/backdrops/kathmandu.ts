@@ -7,7 +7,7 @@ import { hills, strip } from '../land.ts';
 const { sin, abs, floor, PI } = Math;
 
 // A stretch of town, painted once: a paler row of roofs behind and a nearer one before it. Every seventh house is a pagoda temple. The moon stands on the right.
-function town(key, gap, size, n, { wall, lit, roof, tile: row, rim, lamp, air, wood }, day) {
+function town(key, gap: number, size: number, n: number, { wall, lit, roof, tile: row, rim, lamp, air, wood }, day) {
   const w = gap * n, h = size * 3.3, y = size * 2.35;
   return strip(key, w, h, 1.5, g => {
     for (const back of [1, 0]) {
@@ -15,13 +15,13 @@ function town(key, gap, size, n, { wall, lit, roof, tile: row, rim, lamp, air, w
       for (let i = -1; i <= n; i++) { const m = ((i % n) + n) % n + back * 50; if (m % 7 === 3) temple(i * gap + gap * (back ? .95 : .5), by, size * k * .95); else house(i * gap + (back ? gap * .45 : 0), by, gap * (.84 + rnd(m) * .16), size * k * (.72 + rnd(m + 9) * .72), m, back); }
       const e = g.createLinearGradient(0, by - size * (back ? .9 : .5), 0, by + size * .3); e.addColorStop(0, air + '00'); e.addColorStop(1, air + (back ? 'cc' : 'b0')); g.fillStyle = e; g.fillRect(0, 0, w, h);   // smoke and mist between the rows
     }
-    function eaves(a, b, q, p, d) {              // one tiled roof: a, b its middle at the eaves, q half its width, p half the ridge, d its height
+    function eaves(a: number, b: number, q: number, p: number, d: number) {              // one tiled roof: a, b its middle at the eaves, q half its width, p half the ridge, d its height
       poly('#1a1026' + (day ? '44' : '88'), a - q * .86, b, a + q * .86, b, a + q * .78, b + d * .5, a - q * .78, b + d * .5);
       poly(roof, a - q, b + 1, a - p, b - d, a + p, b - d, a + q, b + 1); poly(row, a + p * .2, b - d, a + p, b - d, a + q, b + 1, a + q * .3, b + 1);
       for (let k = 1; k < 4; k++) { const v = k / 4, z = p + (q - p) * v; line(k % 2 ? '#0000001c' : '#ffffff10', .8, a - z, b - d + d * v, a + z, b - d + d * v); }
       line(rim, 1.1, a - p, b - d, a + p, b - d, a + q, b + .6); line(wood, 1.4, a - q, b + 1.6, a + q, b + 1.6);
     }
-    function temple(a, b, z) {
+    function temple(a: number, b: number, z: number) {
       rect(wall[1], a - z * .9, b - z * .2, z * 1.8, z * 2); rect(rim, a - z * .9, b - z * .2, z * 1.8, 1); rect(wood, a - z * .72, b - z * .32, z * 1.44, z * .13);
       for (let k = 0; k < 3; k++) {
         const q = z * (.5 - k * .13), t = b - z * (.62 + k * .5);
@@ -31,7 +31,7 @@ function town(key, gap, size, n, { wall, lit, roof, tile: row, rim, lamp, air, w
       }
       const t = b - z * 1.86; poly('#c8923a', a - z * .06, t, a - z * .025, t - z * .16, a, t - z * .3, a + z * .025, t - z * .16, a + z * .06, t); line('#f2cf7a', 1, a + .8, t - z * .27, a + z * .05, t - 1);
     }
-    function house(a, b, w, h, m, back) {
+    function house(a: number, b: number, w: number, h: number, m: number, back) {
       const t = b - h, col = wall[m % wall.length], flat = m % 5 === 1; rect(col, a, t, w, h + size); const e = g.createLinearGradient(a, 0, a + w, 0); e.addColorStop(0, '#1008204a'); e.addColorStop(.6, '#10082000'); e.addColorStop(1, lit + '66'); g.fillStyle = e; g.fillRect(a, t, w, h + size);
       const c = Math.max(2, floor(w / (size * .42))), step = size * .46, q = size * .062;
       for (let r = 0; r * step < h + size * .5; r++) for (let k = 0; k < c; k++) {
@@ -51,13 +51,13 @@ function hilltop(g, top, w) {                    // Swayambhu on its hill, and a
   rect(gold, a - 4.6, b - 23, 9.2, 7); for (let k = 0; k < 6; k++) rect(gold, a - 3.8 + k * .55, b - 25 - k * 2.1, 7.6 - k * 1.1, 1.6); line(gold, 1.2, a, b - 36, a, b - 42);
   for (const q of [-1, 1]) for (let k = 1; k < 7; k++) ell(['#4a6ab0', '#e8e0ea', '#c04858', '#4a9468', '#e0b050'][k % 5] + (night ? '99' : 'cc'), a + q * k * 5.4, b - 35 + k * 5.2 - sin(k / 7 * PI) * -2, 1.3);
 }
-function dharahara(px, y) {                      // the white tower of Kathmandu
+function dharahara(px: number, y: number) {                      // the white tower of Kathmandu
   poly('#b9a3c4', px - 9, y, px - 6, y - 118, px + 6, y - 118, px + 9, y); poly('#8f7ba6', px - 9, y, px - 6, y - 118, px - 2, y - 118, px - 3, y);
   rect('#d9c4d4', px - 9, y - 122, 18, 5); rect('#b9a3c4', px - 5, y - 134, 10, 12); ell('#d9c4d4', px, y - 134, 6, 5); line('#e2a21f', 1.8, px, y - 138, px, y - 149);
 }
 const NIGHT = { sky: ['#1d1b4b', '#5b3b84', '#c7637c', '#f7a466'], range: ['#ffd9bf', '#8a5f96', '#d98276', '#4d3168', '#9a5078'], far: ['#4a2f60', '#6a4478', '#b87484'], air: '#6a4274', town: [{ wall: ['#54396a', '#4b3566', '#5c3d66', '#48335e'], lit: '#8a6090', roof: '#3b2852', tile: '#4d3563', rim: '#a884b4', lamp: '#f4b868', air: '#573a6c', wood: '#33224a' }, { wall: ['#4a2e52', '#40294e', '#543250', '#3a2648'], lit: '#7c5078', roof: '#2b1b3e', tile: '#3c274f', rim: '#a07cae', lamp: '#f7bd68', air: '#342348', wood: '#22152f' }], bird: '#2a1a3c' };
 const DAY = { sky: ['#2f74c4', '#7db8e6', '#cfe4ee', '#fbe9cc'], range: ['#ffffff', '#a4bcdc', '#a8a4b0', '#5a668c', '#c4d8e8'], far: ['#4a7a70', '#7aa88a', '#c4d49c'], air: '#c8c4c4', town: [{ wall: ['#c49a86', '#cdb09a', '#b98d80', '#c8a48c'], lit: '#e8cdb4', roof: '#93685f', tile: '#a87b6c', rim: '#ecd4bc', lamp: '#6d4a4c', air: '#ccb8ae', wood: '#7a5650' }, { wall: ['#b07a62', '#bd9078', '#a56c5a', '#b88468'], lit: '#dcb494', roof: '#7a4c44', tile: '#935f52', rim: '#e2bfa0', lamp: '#5a3438', air: '#a87c6c', wood: '#5f3c38' }], bird: '#4a4a6a' };
-function kites(o, hz, t) {                       // the far ones, too small to hold
+function kites(o: number, hz: number, t: number) {                       // the far ones, too small to hold
   const { W } = view, c = ['#d2303c', '#2f6fc4', '#ffb21e', '#3c9a50', '#8a4a9c'];
   for (let i = 0; i < 12; i++) { const m = W + 200, px = (((rnd(i) * m * 3 - o * (.05 + rnd(i + 2) * .06) + sin(t * .7 + i) * 16) % m) + m) % m - 60, py = 40 + rnd(i + 7) * (hz - 150) + sin(t * 1.1 + i * 2) * 7, r = 5 + rnd(i + 4) * 7; line('#4a4a6a44', .8, px, py + r, px - 30 - r * 3, hz + 40); poly(c[i % 5], px, py - r, px + r, py, px, py + r, px - r, py); }
 }

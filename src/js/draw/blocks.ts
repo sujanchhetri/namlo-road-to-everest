@@ -1,4 +1,5 @@
 // Free-standing blocks, wild bees, branches and balconies, and the rock that hides a secret cave.
+import type { Fill, See } from '../types.ts';
 import { T, TAU, hit } from '../config.ts';
 import { game } from '../state.ts';
 import { x, view, poly, rect, ell, rr, line, rnd, grad } from './canvas.ts';
@@ -40,7 +41,7 @@ function crate({ x: a, y: b, w, h }) {           // boxes of oranges for the mar
     }
   });
 }
-const bush = i => crown('potted' + i, [[-7, -4, 12, 7], [7, -5, 12, 7], [0, -9, 11, 6]], ['#1c4a34', '#3a7a4a', '#9cc458'], ['#e8557c', '#f6a21e', '#e4e0f4'][i]);
+const bush = (i: number) => crown('potted' + i, [[-7, -4, 12, 7], [7, -5, 12, 7], [0, -9, 11, 6]], ['#1c4a34', '#3a7a4a', '#9cc458'], ['#e8557c', '#f6a21e', '#e4e0f4'][i]);
 function garden({ x: a, y: b, w, h }) {          // a whitewashed roof garden on arches over the street
   const base = 11 * T, n = Math.round(w / 100), g = w / n, H = base - b;
   for (let i = 0; i < n; i++) { if (a + g * i > game.cam.x + view.W + 40 || a + g * (i + 1) < game.cam.x - 40) continue;
@@ -66,12 +67,12 @@ function gate({ x: a, y: b, w, h, k }) {          // a plank gate between two po
   ell('#7a3a08', a + s * .84, b + h * .55 + .6, 4.6 * (1 - k), 4.6); ell('#ffb21e', a + s * .84, b + h * .55, 3.6 * (1 - k), 3.6);
   for (const q of [a - 11, a + w - 3]) stamp('gatepost' + h, q + p / 2, b, 1, [-14, -12, 28, h + 14], () => { post(0, 0, h, 13); ell('#8a5a38', 0, .6, 6.4, 2.6); for (let i = 0; i < 6; i++) ell(i % 2 ? '#ffb21e' : '#f08a12', cos(i) * 6, -3 + sin(i) * 3, 3.6); ell('#e8730c', 0, -3, 3.8); tuft(-5, h, 6, 9); });
 }
-const looks = { stone, cave: stone, wall: s => rock(s), boulder, crate, garden, roof, serac, moss, door, crust, packed: snow, gate };
+const looks = { stone, cave: stone, wall: (s: number) => rock(s), boulder, crate, garden, roof, serac, moss, door, crust, packed: snow, gate };
 Object.assign(looks, { upper, shutter, drystone });
 looks.chest = chest;
 Object.assign(looks, { ruin, rubble, clay, lampdoor });
 looks.matka = matka;
-export function blocks(see, front) {             // front: the breakable ones, which stand before the rock that hides a cave
+export function blocks(see: See, front) {             // front: the breakable ones, which stand before the rock that hides a cave
   for (const b of game.level.blocks) if ((!b.gone || b.style === 'gate') && b.smash === front && see(b.x, b.w)) looks[b.style](b);
 }
 
@@ -88,7 +89,7 @@ export function cover() {                        // plain rock over the cave unt
   x.globalAlpha = s.fade; for (const a of s.areas) (s.style === 'snow' ? snow : rock)(a); x.globalAlpha = 1;
 }
 
-export function bees(see) {
+export function bees(see: See) {
   const t = game.clock;
   for (const b of game.level.bees) if (see(b.x, b.w)) {
     const c = b.x + b.w / 2;
@@ -99,7 +100,7 @@ export function bees(see) {
     for (let i = 0; i < 54; i++) { const a = t * (1.6 + rnd(i) * 2.2) + i * 1.9, q = c + sin(a) * b.w * (.35 + rnd(i + 3) * .35), v = b.y + b.h * (.2 + rnd(i + 7) * .8) + cos(a * 1.4) * 16; ell('#ffffff88', q, v - 2.6, 3, 1.8); ell(i % 2 ? '#ffb21e' : '#3a1f14', q, v, 3, 2.2); }
   }
 }
-const spray = i => crown('bough' + i, [[-14, 0, 16, 9], [4, 2, 18, 10], [16, -2, 13, 8]], ['#173d2a', '#37703c', '#94b84a']);
+const spray = (i: number) => crown('bough' + i, [[-14, 0, 16, 9], [4, 2, 18, 10], [16, -2, 13, 8]], ['#173d2a', '#37703c', '#94b84a']);
 export function bough(l) {                       // a great branch among the leaves
   const t = game.clock, r = l.x + l.w, y = l.y;
   for (let q = l.x - 2, i = 0; q < r + 16; q += 30, i++) { const c = spray(i % 3), w = sin(t * .8 + i + l.x) * 2; x.drawImage(c, q + c.ox + w, y + 21 + c.oy + (i % 2) * 5, c.w, c.h); }
@@ -113,15 +114,15 @@ export function balcony(l) { const w = l.w; stamp('balcony' + w, l.x, l.y, 1, [-
   for (const q of [14, w - 14]) { poly('#8a748c', q - 7, 11, q + 7, 11, q + 2, 30, q - 2, 30); poly('#e6d8dc', q, 11, q + 5, 11, q + 1, 28); } rect('#8a748c', 4, 8, w - 8, 8); for (let q = 10; q < w - 8; q += 9) rect('#d6c5cd', q, 11, 4.6, 4); rr('#a08fa4', 0, 0, w, 11.4, 3); rr(grad(0, 0, 0, 11, '#ffffff', '#dccbd2'), 0, 0, w, 9.6, 3); rect('#ffffff', 2, 0, w - 4, 2); }); }
 
 // Pokhara: rice terraces and Devi's Falls.
-const at = (a, b, s, f) => { x.save(); x.translate(a, b); x.scale(s, s); f(); x.restore(); };
-export const paddy = (a, b, s = 1) => at(a, b, 1, () => {
+const at = (a: number, b: number, s: number, f) => { x.save(); x.translate(a, b); x.scale(s, s); f(); x.restore(); };
+export const paddy = (a: number, b: number, s = 1) => at(a, b, 1, () => {
   rect('#8fd2dc', 0, -3, 170 * s, 4);
   for (let q = 5; q < 168 * s; q += 11) { const w = sin(game.clock * 1.8 + q * .06 + a) * 3; for (const k of [-3, 0, 3]) line(k ? '#7cc04a' : '#b4dc5a', 2, q, 0, q + k + w, -13 - rnd(q + k) * 5); }
 });
-const mist = (a, b, r) => stamp('spray', a, b, r / 32, [-32, -32, 64, 64], () => { const g = x.createRadialGradient(0, 0, 4, 0, 0, 32); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#ffffff00'); rect(g, -32, -32, 64, 64); }, { shade: 0, grain: 0 });
-export const falls = (a, b) => at(a, b, 1, () => { // white water pouring into a slot in the rock
+const mist = (a: number, b: number, r: number) => stamp('spray', a, b, r / 32, [-32, -32, 64, 64], () => { const g = x.createRadialGradient(0, 0, 4, 0, 0, 32); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#ffffff00'); rect(g, -32, -32, 64, 64); }, { shade: 0, grain: 0 });
+export const falls = (a: number, b: number) => at(a, b, 1, () => { // white water pouring into a slot in the rock
   const t = game.clock, h = 330; stamp('falls', 0, 0, 1, [-156, -h - 74, 312, h + 76], () => {
-  const face = (c, ...p) => { poly(c, ...p); }; face(grad(-150, 0, 152, 0, '#4a3a46', '#7a626a', '#94787a'), -150, 0, -140, -90, -128, -h + 40, -100, -h + 6, -70, -h - 10, 66, -h - 16, 100, -h, 122, -h + 34, 138, -120, 152, 0);
+  const face = (c: Fill, ...p) => { poly(c, ...p); }; face(grad(-150, 0, 152, 0, '#4a3a46', '#7a626a', '#94787a'), -150, 0, -140, -90, -128, -h + 40, -100, -h + 6, -70, -h - 10, 66, -h - 16, 100, -h, 122, -h + 34, 138, -120, 152, 0);
   for (let i = 0; i < 26; i++) { const d = i % 2 ? 1 : -1, y = -14 - i * 12, w = 24 + rnd(i) * 26, q = d * (66 + rnd(i + 3) * 40); poly(['#8f747a', '#6d565f', '#a88c88'][i % 3], q - w / 2, y, q - w * .3, y - 14, q + w * .34, y - 17, q + w / 2, y - 3, q + w * .2, y + 7); line('#2a1c2888', 1.8, q - w / 2, y, q + w * .2, y + 7, q + w / 2, y - 3); line('#f0d8cc50', 1.2, q - w * .3, y - 14, q + w * .34, y - 17); }
   for (const q of [-58, 48]) rect(grad(q, 0, q + 12, 0, '#1c0f1c00', '#1c0f1c90', '#1c0f1c00'), q, -h, 12, h);
   for (let i = 0; i < 10; i++) { const q = -122 + i * 27, y = -h + 28 - sin((i + .6) / 10 * Math.PI) * 46, c = crown('fall' + i % 3, [[-10, 0, 20, 12], [10, -2, 20, 12], [0, -8, 18, 10]], ['#1c4a3c', '#3a7a4a', '#9cc458']); x.drawImage(c, q + c.ox, y + c.oy, c.w, c.h); }
@@ -130,16 +131,16 @@ export const falls = (a, b) => at(a, b, 1, () => { // white water pouring into a
   for (let i = 0; i < 9; i++) { x.globalAlpha = .5; mist(-70 + i * 18, -4 + sin(t * 5 + i) * 4, 30); } x.globalAlpha = 1;
 });
 // Mustang: the far cliff that holds the sky cave, and the back wall of the rockfall trail. Paler than the rock you stand on.
-export const hermit = (a, b) => stamp('hermit', a, b, 1, [-36, -730, 440, 932], () => {
+export const hermit = (a: number, b: number) => stamp('hermit', a, b, 1, [-36, -730, 440, 932], () => {
   poly('#d3a283', 0, -652, 40, -700, 130, -724, 250, -716, 344, -690, 378, -640, 360, -300, 396, 200, -30, 200, 14, -260);
   poly('#e6bd97', 40, -700, 130, -724, 250, -716, 344, -690, 330, -672, 200, -696, 60, -680);
   for (const y of [-420, -330, -200, -90]) poly('#c08a6c', 8, y, 190, y + 12, 366, y - 4, 368, y + 20, 190, y + 36, 6, y + 26);
   for (let i = 0; i < 9; i++) line('#a8705622', 8, 30 + i * 38, -390 + rnd(i) * 60, 24 + i * 39, 180); for (let i = 0; i < 60; i++) { const q = 20 + rnd(i) * 340, y = -640 + rnd(i + 9) * 800; line(i % 2 ? '#8a5a4840' : '#ffe8c850', 1.6, q, y, q + 14 + rnd(i) * 26, y + 2); }
 });
-export const nook = (a, b) => rect('#7c4a38', a, b - 112, 400, 116);
+export const nook = (a: number, b: number) => rect('#7c4a38', a, b - 112, 400, 116);
 // Kathmandu: Dharahara, climbed by its balconies.
-export const dharahara = (a, b) => stamp('dharahara', a, b, 1, [-94, -778, 188, 780], () => {
-  const h = 616, wall = (l, t) => grad(-l, 0, l, 0, '#a994b0', '#e9dde2', '#fffaf6', '#e6d8dc');
+export const dharahara = (a: number, b: number) => stamp('dharahara', a, b, 1, [-94, -778, 188, 780], () => {
+  const h = 616, wall = (l: number, t) => grad(-l, 0, l, 0, '#a994b0', '#e9dde2', '#fffaf6', '#e6d8dc');
   stones(-92, -16, 184, 16, ['#cdbcc4', '#bba8b6', '#dccdd2'], 3, 18); rect(wall(80), -80, -28, 160, 13); rect('#fff', -80, -28, 160, 2); rect('#fff', -92, -16, 184, 2);
   poly(wall(62), -62, -28, -40, -h - 60, 40, -h - 60, 62, -28); for (let i = 1; i < 60; i++) line('#8a748c1c', 1, -60 + i * .36, -28 - i * 11, 60 - i * .36, -28 - i * 11);
   for (let i = 1; i < 7; i++) { const y = -28 - i * 92, w = 62 - i * 3.1; rect('#7a5a7850', -w, y + 9, w * 2, 5); rr('#b86a78', -w - 4, y, w * 2 + 8, 9, 2); rect('#f0c0c4', -w - 4, y, w * 2 + 8, 2.4); }

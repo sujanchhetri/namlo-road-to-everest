@@ -17,15 +17,15 @@ const SKY = [
   [1, ['#2f5cae', '#f0a48c', '#ffe3a4'], ['#fff0d0', '#a67f9e', '#f3bd9c']],
 ];
 const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
-const mix = (a, b, k) => { const p = hex(a), q = hex(b); return `rgb(${p.map((v, i) => Math.round(lerp(v, q[i], k)))})`; };
-function tones(u) {
+const mix = (a: number, b: number, k: number) => { const p = hex(a), q = hex(b); return `rgb(${p.map((v, i) => Math.round(lerp(v, q[i], k)))})`; };
+function tones(u: number) {
   const i = Math.max(1, SKY.findIndex(s => s[0] >= u)), [a, A] = SKY[i - 1], [b, C] = SKY[i], k = clamp((u - a) / (b - a), 0, 1);
   return A.map((c, n) => mix(c, C[n], k));
 }
 // The same range by day, dusk, night and dawn, blended along the climb.
 const HOURS = [[0, DAY], [.42, DAY], [.58, ['#ffdcbc', '#85709e', '#c98a80', '#4c4370', '#d99a9c']], [.7, ['#9aa8d8', '#4a5590', '#5a6496', '#232b58', '#3f4a84']], [.84, ['#b9b4de', '#565a94', '#7a70a0', '#2c3266', '#9a7fa8']], [1, ['#fff3d8', '#b08aa4', '#d8a088', '#6a5880', '#f3bd9c']]];
 // The two pictures are mixed on a spare one, only when the light has moved by a fiftieth, so each frame draws a single layer.
-function blend(name, u, make) {
+function blend(name: number, u: number, make) {
   const i = Math.max(1, HOURS.findIndex(h => h[0] >= u)), [a, A] = HOURS[i - 1], [b, B] = HOURS[i], k = Math.round(clamp((u - a) / (b - a), 0, 1) * 50) / 50;
   if (A === B || k === 0) return make(A, i - 1); if (k === 1) return make(B, i);
   const p = make(A, i - 1), q = make(B, i), m = keep('mix:' + name, () => canvas(p.width, p.height)), step = i + k;
@@ -33,7 +33,7 @@ function blend(name, u, make) {
   const g = m.getContext('2d'), f = c => c.match(/\d+/g).map(Number); g.globalCompositeOperation = 'copy'; g.globalAlpha = 1 - k; g.drawImage(p, 0, 0); g.globalCompositeOperation = 'lighter'; g.globalAlpha = k; g.drawImage(q, 0, 0);
   const n = p.foot && f(q.foot); return Object.assign(m, { step, res: p.res, deep: p.deep, under: p.under, foot: n && `rgb(${f(p.foot).map((v, c) => Math.round(lerp(v, n[c], k)))})` });
 }
-export function massif(m, b, k, t) {             // Everest behind the Nuptse and Lhotse ridge, with snow blowing off the top
+export function massif(m: number, b: number, k: number, t: number) {             // Everest behind the Nuptse and Lhotse ridge, with snow blowing off the top
   const top = range('sagarmatha', { w: 560, h: 290, res: 1.5, peaks: [[280, 268, 235], [130, 120, 130]], snow: .5, seed: 21, rough: 7, haze: .35 }, DAY), wall = range('nuptse', { w: 760, h: 180, res: 1.5, peaks: [[190, 128, 200], [300, 118, 130], [390, 150, 170], [500, 132, 150], [600, 112, 190]], snow: .18, seed: 17, rough: 8, haze: .7 }, DAY);
   x.drawImage(top, m - 280 * k, b - 290 * k, 560 * k, 290 * k); const was = x.globalAlpha;
   for (let i = 0; i < 9; i++) { x.globalAlpha = was * (.34 - i * .034); ell('#ffffff', m + (14 + i * 16) * k, b - (270 + i * 2.4) * k + sin(t * .8 + i) * 2, (15 + i * 5) * k, (3.4 + i * 1.3) * k); } x.globalAlpha = was;
@@ -76,17 +76,17 @@ export function everest() {
     }
   }
 }
-function glacier(g, top, w) {                    // the Khumbu glacier, creeping down between its moraines
+function glacier(g, top, w: number) {                    // the Khumbu glacier, creeping down between its moraines
   const low = [0, 1, 2].map(k => { let m = 0; for (let a = w * k / 3 + 70; a < w * (k + 1) / 3 - 70; a += 9) if (!m || top(a, 0) > top(m, 0)) m = a; return m; });
   g.globalCompositeOperation = 'source-atop';      // only on the slope, never above it
   for (const m of low) {
-    const y0 = top(m, 0) - 8, y1 = 150, half = v => 13 + v * 46, mid = v => m + sin(v * 3.4) * 34, side = k => { for (let i = 0; i <= 14; i++) { const v = k > 0 ? i / 14 : 1 - i / 14; g.lineTo(mid(v) + (half(v) + rnd(i * 3 + k + m) * 6) * k, lerp(y0, y1, v)); } };
+    const y0 = top(m, 0) - 8, y1 = 150, half = (v: number) => 13 + v * 46, mid = (v: number) => m + sin(v * 3.4) * 34, side = (k: number) => { for (let i = 0; i <= 14; i++) { const v = k > 0 ? i / 14 : 1 - i / 14; g.lineTo(mid(v) + (half(v) + rnd(i * 3 + k + m) * 6) * k, lerp(y0, y1, v)); } };
     const e = g.createLinearGradient(0, y0, 0, y1); e.addColorStop(0, '#dde9f2'); e.addColorStop(.3, '#d2e1ec'); e.addColorStop(.75, '#a9c4d6'); e.addColorStop(1, '#8fa8b800'); g.fillStyle = e; g.beginPath(); side(1); side(-1); g.fill();
     for (const [k, c] of [[-.45, '#6f7c8a55'], [.2, '#6f7c8a66'], [.6, '#ffffff66']]) { g.strokeStyle = c; g.lineWidth = 2.4; g.beginPath(); for (let i = 2; i < 13; i++) g.lineTo(mid(i / 14) + half(i / 14) * k, lerp(y0, y1, i / 14)); g.stroke(); }
     for (let i = 0; i < 26; i++) { const v = .2 + rnd(i + m) * .65, a = mid(v) + (rnd(i + 40) - .5) * 1.7 * half(v), b = lerp(y0, y1, v); g.strokeStyle = i % 2 ? '#5f8cae88' : '#ffffffaa'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(a - 5 - v * 4, b + 1.6); g.lineTo(a, b); g.lineTo(a + 4 + v * 4, b + 1); g.stroke(); }
   }
 }
-function billows(r, i) {                         // one bank of the sea of cloud at one hour of the climb
+function billows(r: number, i: number) {                         // one bank of the sea of cloud at one hour of the climb
   const [lit, , haze] = SKY[i][2], body = mix(haze, lit, r / 2 * .8), top = mix(haze, lit, .45 + r * .27), W = 1100;
   const c = strip(`sea${r}:${i}`, W, 100, .75, g => {
     const under = mix(haze, SKY[i][2][1], .22 - r * .05);

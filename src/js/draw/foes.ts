@@ -1,4 +1,5 @@
 // Monkeys, buffalo, boar, crocodiles, pigeons, tempos, blue sheep, vultures, chained dogs, yaks, fruit and rocks.
+import type { Fill, See } from '../types.ts';
 import { TAU, ease } from '../config.ts';
 import { game } from '../state.ts';
 import { feather, snowball } from './rara.ts';
@@ -9,7 +10,7 @@ import { plain } from './plain-foes.ts';
 import { blob, hairs, curve, eye, stars, shaded } from './figure.ts';
 import { dozing } from './night.ts';
 const { sin, cos } = Math;
-const seldom = (t, every, last) => { const q = t % every; return q < last ? sin(q / last * Math.PI) : 0; };       // 0, and now and then up to 1 and back: a flick of an ear, a look round
+const seldom = (t: number, every: number, last: number) => { const q = t % every; return q < last ? sin(q / last * Math.PI) : 0; };       // 0, and now and then up to 1 and back: a flick of an ear, a look round
 
 function monkey(f) {                              // a rhesus macaque: sandy fur, pink face
   const t = game.clock, moving = !f.throws && f.rest <= 0 && !f.out, g = f.gait / 44;
@@ -18,7 +19,7 @@ function monkey(f) {                              // a rhesus macaque: sandy fur
   x.scale(f.d, 1);
   const b = moving ? sin(g * TAU * 2) * 1.8 : sin(t * 3) * .5, sit = !moving && !f.out, wv = sin(t * 4) * 3;
   x.strokeStyle = '#8a5a38'; x.lineWidth = 3.6; x.lineCap = 'round'; x.beginPath(); x.moveTo(-10, -9 + b); x.bezierCurveTo(-22, -6, -24, -20 + wv, -17, -26 + wv); x.quadraticCurveTo(-12, -30 + wv, -11, -25 + wv); x.stroke();
-  const leg = (c, ax, ay, ph, bend) => { const s = stride(ph, 7.5, 5), e = limb(c, 4.8, ax, ay, ax + s[0], s[1] - 1.5, 6, 6.4, bend, c); ell('#5e3a26', e[0] + 1.4, e[1] + .2, 2.9, 1.7); };
+  const leg = (c: number, ax: number, ay: number, ph, bend: number) => { const s = stride(ph, 7.5, 5), e = limb(c, 4.8, ax, ay, ax + s[0], s[1] - 1.5, 6, 6.4, bend, c); ell('#5e3a26', e[0] + 1.4, e[1] + .2, 2.9, 1.7); };
   if (moving) { leg('#74472c', 7, -11 + b, g + .1, -1); leg('#74472c', -6, -11 + b, g + .6, 1); }
   if (sit) { ell('#8a5a38', -3, -6, 9, 6.4); line('#74472c', 4.6, -2, -3, 7, -1.4); ell('#5e3a26', 8, -1.4, 3, 1.7); }                     // haunches
   x.save(); if (sit) { x.translate(-1, -10); x.rotate(-.75); x.translate(1, 10); }
@@ -47,7 +48,7 @@ function buffalo(f) {                             // a water buffalo: slate hide
   const b = ch ? -Math.abs(sin(g * TAU)) * 3.4 : sin(t * 1.8) * .5, tilt = ch ? sin(g * TAU) * .06 : 0;
   x.save(); x.translate(f.x + 31, f.y + 40); ell('#3a103033', 0, 1, 34, 3.5); x.scale(f.d, 1);
   const paw = up ? Math.max(0, sin(t * 16)) : 0;
-  const leg = (c, ax, ph, bend, p = 0) => { const s = ch ? stride(ph, 13, 9) : [p ? -p * 9 : 0, p ? -p * 4 : 0]; const e = limb(c, 7.4, ax, -19 + b, ax + s[0], s[1] - 3, 9, 9, bend); line('#17121f', 6, e[0] - .5, e[1] + 1, e[0] + 1.5, e[1] + 1); };
+  const leg = (c: Fill, ax: number, ph, bend: number, p = 0) => { const s = ch ? stride(ph, 13, 9) : [p ? -p * 9 : 0, p ? -p * 4 : 0]; const e = limb(c, 7.4, ax, -19 + b, ax + s[0], s[1] - 3, 9, 9, bend); line('#17121f', 6, e[0] - .5, e[1] + 1, e[0] + 1.5, e[1] + 1); };
   leg('#2a2433', -15, g + .55, -1); leg('#2a2433', 19, g + .1, 1);
   x.rotate(tilt);
   const tw = sin(t * 3 + f.a) * 5 + (ch ? -8 : 0), tx = -36 - (ch ? 9 : 0); curve('#2d2736', 3, -30, -29 + b, -39, -26 + b, tx, -13 + b + tw * .4); ell('#17121f', tx, -10 + b + tw * .4, 2.6, 4.4);
@@ -73,7 +74,7 @@ function boar(f) {
   if (f.out) { x.translate(0, -14); x.rotate(f.spin * f.d); x.translate(0, 14); } else ell('#3a103033', 0, 1, 24, 3);
   x.scale(f.d, 1);
   const paw = up ? Math.max(0, sin(t * 20)) : 0;
-  const leg = (c, ax, ph, bend, p = 0) => { const s = ch ? stride(ph, 9, 6) : [-p * 6, -p * 3]; const e = limb(c, 5, ax, -11 + b, ax + s[0], s[1] - 2, 5.6, 5.6, bend); ell('#1d1512', e[0] + .6, e[1] + .6, 2.8, 2); };
+  const leg = (c: Fill, ax: number, ph, bend: number, p = 0) => { const s = ch ? stride(ph, 9, 6) : [-p * 6, -p * 3]; const e = limb(c, 5, ax, -11 + b, ax + s[0], s[1] - 2, 5.6, 5.6, bend); ell('#1d1512', e[0] + .6, e[1] + .6, 2.8, 2); };
   leg('#33251f', -10, g + .55, -1); leg('#33251f', 12, g + .1, 1);
   curve('#4a372d', 2, -21, -19 + b, -27, -20 + b, -26, -13 + b + sin(t * 9) * 3);
   const st = up || ch ? 5 : 0, m = [-19, -21 + b]; for (let i = 0; i < 9; i++) m.push(-18 + i * 3.7, -30 + b - st * .7 - (i > 3 ? 3 : 0) - (i % 2) * 2, -14.6 + i * 3.7, -26 + b - (i > 3 ? 2.4 : 0)); poly('#2b1e19', ...m, 16, -18 + b);     // the mane stands up when he is cross
@@ -105,7 +106,7 @@ function croc(f) {                                // a mugger: broad snout, knob
   x.restore();
 }
 // One wing, hinged at a, b: long feathers that spread, with a lighter row over them. up: how far the tip is raised.
-function wing(a, b, up, long, dark, tone, light, n = 5) {
+function wing(a: number, b: number, up: number, long: number, dark, tone, light: Fill, n = 5) {
   for (const k of [0, 1]) { x.fillStyle = k ? tone : dark; x.beginPath(); x.moveTo(a + long * .34, b); const l = long * (k ? .72 : 1); for (let i = 0; i <= n; i++) { const u = i / n, p = a - l * (.2 + u * .62), q = b - up * (1 - u * .78) * (k ? .72 : 1) + u * 3; x.lineTo(p, q); if (i < n) x.lineTo(p - long * .015, q + up * .17 + 1.4); } x.lineTo(a - long * .3, b + 2); x.closePath(); x.fill(); }
   line(light, 1.8, a + long * .26, b - 1, a - long * .12, b - up * .74);
 }
@@ -132,13 +133,13 @@ function tempo(f) {                              // the electric Safa tempo
   if (off) for (let i = 0; i < 4; i++) { const q = (t * .9 + i / 4) % 1; x.globalAlpha = .7 * (1 - q); ell('#e9d7f0', 24 + sin(q * 6 + i) * 5, -30 - q * 34, 4 + q * 8); x.globalAlpha = 1; }
   x.restore();
 }
-const clampv = v => Math.max(-1, Math.min(1, v));
+const clampv = (v: number) => Math.max(-1, Math.min(1, v));
 function naur(f) {                                // a blue sheep: slate coat, dark points, horns that curl out and back
   const t = game.clock, air = f.vy !== 0 && !f.out, k = air ? clampv(f.vy / 520) : 0, b = air ? 0 : sin(t * 3 + f.a) * .5 + (f.rest > .4 ? 3 : 0);
   x.save(); x.translate(f.x + 19, f.y + 34);
   if (f.out) { x.translate(0, -16); x.rotate(f.spin * f.d); x.translate(0, 16); } else if (!air) ell('#3a103033', 0, 1, 18, 2.6);
   x.scale(f.d, 1); if (air) { x.translate(0, -14); x.rotate(f.vy / 1500); x.translate(0, 14); }
-  const leg = (c, q, front) => { const e = limb(c, 4, q, -14 + b, q + (air ? (front ? 9 - k * 3 : -11 - k * 2) : 0), air ? (front ? -4 + k * 3 : -3) : -1.6, 7, 7, front ? 1 : -1); ell('#1d1620', e[0] + .6, e[1] + .6, 2.4, 1.6); };
+  const leg = (c: Fill, q: number, front) => { const e = limb(c, 4, q, -14 + b, q + (air ? (front ? 9 - k * 3 : -11 - k * 2) : 0), air ? (front ? -4 + k * 3 : -3) : -1.6, 7, 7, front ? 1 : -1); ell('#1d1620', e[0] + .6, e[1] + .6, 2.4, 1.6); };
   leg('#5f5a68', -8); leg('#5f5a68', 11, 1);
   blob('#33293a', -14, -22 + b, -19, -24 + b, -20, -15 + b, -15, -16 + b);
   blob('#959cad', -18, -24 + b, -8, -29 + b, 6, -26 + b, 16, -28 + b, 19, -17 + b, 9, -9 + b, -8, -10 + b, -19, -13 + b); blob('#b9bfcc', -13, -25 + b, 0, -27 + b, 12, -26 + b, 8, -22 + b, -8, -21 + b); ell('#f3ead9', 0, -11.6 + b, 11, 2.8); curve('#33293a', 2.2, -12, -13.4 + b, -1, -11.6 + b, 11, -14.4 + b); hairs('#6d7488', 1, -10, -20 + b, -12, -17 + b, -4, -20 + b, -6, -17 + b, 3, -20 + b, 1, -17 + b);
@@ -166,7 +167,7 @@ function kukur(f) {
   line('#6d4a34', 7, post, base, post, base - 24); ell('#8f8a92', post, base - 19, 4.6);
   for (let i = 0; i <= 12; i++) { const u = i / 12; ell(i % 2 ? '#8f8a92' : '#5f5a64', post + (cx + f.d * 9 - post) * u, base - 19 + sin(u * Math.PI) * slack * 14, 2.7); }
   x.save(); x.translate(cx, base); ell('#3a103033', 0, 1, 27, 3.4); x.scale(f.d, 1); if (held) x.rotate(-.16 + sin(t * 30) * .02);
-  const leg = (c, q, ph, bend) => { const s = run ? stride(ph, 10, 7) : [0, 0], e = limb(c, 7, q, -14 + b + low, q + s[0], s[1] - 3, 7.4, 7.4, bend); ell('#c98a4c', e[0] + 1.6, e[1] + 1, 5, 3); };
+  const leg = (c: Fill, q: number, ph, bend: number) => { const s = run ? stride(ph, 10, 7) : [0, 0], e = limb(c, 7, q, -14 + b + low, q + s[0], s[1] - 3, 7.4, 7.4, bend); ell('#c98a4c', e[0] + 1.6, e[1] + 1, 5, 3); };
   leg('#17121c', -13, g + .5, -1); leg('#17121c', 15, g + .1, 1);
   x.strokeStyle = '#241c28'; x.lineWidth = 8; x.lineCap = 'round'; x.beginPath(); x.arc(-20, -28 + b + low, 7, 1.4, 5 + (f.s === 'graze' ? sin(t * 9) * .16 : 0)); x.stroke(); hairs('#4a3f54', 1.4, -27, -30 + b + low, -29.6, -32 + b + low, -24, -34 + b + low, -25.6, -37 + b + low, -27, -25 + b + low, -30, -25 + b + low);
   blob('#2f2736', -27, -30 + b + low, -8, -31 + b + low, 12, -38 + b + low, 26, -30 + b + low, 25, -13 + b + low, 8, -7 + b + low, -12, -9 + b + low, -27, -10 + b + low); blob('#4a3f54', -22, -28 + b + low, -6, -29 + b + low, 8, -32 + b + low, 4, -26 + b + low, -14, -24 + b + low);
@@ -182,14 +183,14 @@ function kukur(f) {
 export function yak(f) {                                 // a shaggy load carrier with a red blanket and a bell
   const t = game.clock, ch = f.s === 'charge', off = f.s === 'dizzy', up = f.s === 'warn', g = f.gait / 92, b = ch ? -Math.abs(sin(g * TAU)) * 3 : sin(t * 1.8) * .5, low = f.s === 'graze' ? 8 + sin(t * 1.6) : up ? 9 + sin(t * 26) : 6, paw = up ? Math.max(0, sin(t * 16)) : 0;
   x.save(); x.translate(f.x + 34, f.y + 46); ell('#3a103033', 0, 1, 37, 3.6); x.scale(f.d, 1);
-  const leg = (q, ph, p = 0) => { const s = ch ? stride(ph, 12, 8) : [-p * 8, -p * 5]; line('#1c151c', 8, q, -14 + b, q + s[0], s[1] - 4); };
+  const leg = (q: number, ph, p = 0) => { const s = ch ? stride(ph, 12, 8) : [-p * 8, -p * 5]; line('#1c151c', 8, q, -14 + b, q + s[0], s[1] - 4); };
   leg(-20, g + .5); leg(-12, g); leg(12, g + .1); leg(20, g + .6, paw);
   const tw = sin(t * 3 + f.a) * 4; blob('#2a2028', -30, -32 + b, -40, -28 + b, -46, -8 + b + tw * .5, -38, -4 + b + tw * .5, -34, -12 + b, -29, -22 + b);
   for (const [c, dy, n, o] of [['#1f171e', 0, 11, 0], ['#33262e', -5, 10, 3]]) { const p = [-34 + o, -26 + b]; for (let i = 0; i <= n; i++) { const q = -34 + o + i * (62 / n), sw = sin(t * 4 + i) * 1.3 - (ch ? 4 : 0); p.push(q + sw, -4 + b + dy - (i * 7 % 5)); if (i < n) p.push(q + 31 / n, -13 + b + dy); } poly(c, ...p, 29, -26 + b); }                 // two layers of long skirt
   blob('#43333c', -37, -36 + b, -22, -43 + b, -4, -39 + b, 10, -50 + b, 28, -45 + b, 34, -28 + b, 26, -17 + b, 0, -17 + b, -24, -16 + b, -38, -20 + b); hairs('#53414c', 1.4, 13, -44 + b, 10, -38 + b, 18, -44 + b, 16, -37 + b, 23, -41 + b, 22, -34 + b, 12, -33 + b, 9, -26 + b, 19, -31 + b, 17, -24 + b, -27, -35 + b, -30, -29 + b, -26, -27 + b, -29, -21 + b);
   poly('#8f1a2c', -21, -39 + b, 5, -41 + b, 8, -20 + b, -23, -19 + b); poly('#d2303c', -20, -40 + b, 4, -42 + b, 7, -23 + b, -22, -22 + b); line('#ffb21e', 2.4, -22, -25 + b, 7, -26 + b); line('#fff3dc', 1.2, -20.6, -37 + b, 4.6, -39 + b); for (let i = 0; i < 4; i++) { const q = -16 + i * 6.4; poly('#ffb21e', q, -34.8 + b, q + 2.2, -32 + b, q, -29.2 + b, q - 2.2, -32 + b); }
   x.translate(31, -30 + b + low); if (up) x.rotate(.14);
-  const horn = d => { for (const [c, w] of [['#a8967c', 5], ['#f0e4cc', 2.8]]) curve(c, w, -1 + d * 4, -8, -1 + d * 16, -9, d * 11, -24); };
+  const horn = (d: number) => { for (const [c, w] of [['#a8967c', 5], ['#f0e4cc', 2.8]]) curve(c, w, -1 + d * 4, -8, -1 + d * 16, -9, d * 11, -24); };
   horn(-1); blob('#43333c', -12, -9, 0, -14, 11, -8, 17, 4, 12, 12, 0, 11, -12, 7); ell('#b09c98', 9, 5.4, 6, 5.2); ell('#1c151c', 12.4, 4, 1.3); ell('#1c151c', 9, 3.6, 1); line('#6d5a5a', 1.2, 7, 9, 12.6, 8.4); horn(1); blob('#2a2028', -8, -7, -3, -14, 7, -11, 5, -5, 2, -2, 0, -6, -3, -1);
   if (f.s === 'graze') line('#6a9a4a', 1.6, 11, 9.6, 14 + sin(t * 7), 13);
   eye(5, -1.6, 2.5, { c: f.s === 'graze' ? '#fff' : '#ffcf4a', cross: off && '#fff3dc', blink: f.s === 'graze' && (t + f.a) % 3.6 < .13, brow: (up || ch) && '#1c151c' }); if (off) stars(0, -28, 17);
@@ -203,11 +204,11 @@ function juka(f) {                               // a tiger leech, stretching an
   for (const [c, w] of [['#2f1a14', 10], ['#6b3a22', 7.4]]) { x.strokeStyle = c; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); x.moveTo(...pts[0]); x.bezierCurveTo(...pts[1], ...pts[2], ...pts[3]); x.stroke(); }
   x.strokeStyle = '#e0a03c'; x.lineWidth = 1.7; x.beginPath(); x.moveTo(pts[0][0], pts[0][1] - 2); x.bezierCurveTo(pts[1][0], pts[1][1] - 2, pts[2][0], pts[2][1] - 2, pts[3][0], pts[3][1] - 2); x.stroke();
   ell('#2f1a14', ...pts[3], 5.4); if (up || air) ell('#d8606a', pts[3][0] + 2, pts[3][1] - (up ? 2 : 0), 3.4); ell('#2f1a14', ...pts[0], 5.6, 3.4);
-  for (const u of [.2, .36, .52, .68, .84]) { const v = 1 - u, q = k => v * v * v * pts[0][k] + 3 * v * v * u * pts[1][k] + 3 * v * u * u * pts[2][k] + u * u * u * pts[3][k]; ell('#2f1a1466', q(0), q(1) + .6, 1.1, 3.4, up ? 1.2 : 0); }                        // rings
+  for (const u of [.2, .36, .52, .68, .84]) { const v = 1 - u, q = (k: number) => v * v * v * pts[0][k] + 3 * v * v * u * pts[1][k] + 3 * v * u * u * pts[2][k] + u * u * u * pts[3][k]; ell('#2f1a1466', q(0), q(1) + .6, 1.1, 3.4, up ? 1.2 : 0); }                        // rings
   x.restore();
 }
 function salak(f) {                               // a Chinese pangolin in its overlapping scales
-  const t = game.clock, ball = f.s === 'roll' || f.s === 'warn', scale = (a, b, r, u) => { ell('#4a3020', a, b, r, r * .8, u); ell('#9a6c42', a - .6, b - 1.2, r * .82, r * .6, u); ell('#c89a66', a - 1, b - 2.4, r * .4, r * .26, u); };
+  const t = game.clock, ball = f.s === 'roll' || f.s === 'warn', scale = (a: number, b: number, r: number, u: number) => { ell('#4a3020', a, b, r, r * .8, u); ell('#9a6c42', a - .6, b - 1.2, r * .82, r * .6, u); ell('#c89a66', a - 1, b - 2.4, r * .4, r * .26, u); };
   x.save(); x.translate(f.x + 23, f.y + 28); if (f.out) { x.translate(0, -12); x.rotate(f.spin); x.translate(0, 12); } else ell('#1d0a2838', 0, 1, 24, 3); x.scale(f.d, 1);
   if (ball) {
     x.translate(0, -17); x.rotate(f.s === 'roll' ? f.gait / 17 : sin(t * 30) * .06); ell('#4a3020', 0, 0, 18);
@@ -225,7 +226,7 @@ function salak(f) {                               // a Chinese pangolin in its o
 function bagh(f) {                                // a Bengal tiger
   const t = game.clock, air = f.s === 'leap', up = f.s === 'warn', low = up ? 7 + sin(t * 26) * .8 : f.s === 'graze' ? 9 : f.s === 'rest' ? 2 + sin(t * 5) : 0, k = air ? 11 : 0, wag = up ? sin(t * 18) * 2 : 0, hip = up ? -5 : 0, O = '#e8842a', K = '#2c1620', W = '#fff0dc';
   x.save(); x.translate(f.x + 32, f.y + 36); if (!air) ell('#1d0a2838', 0, 1, 34, 3.6); x.scale(f.d, 1);
-  const leg = (c, a, d, front) => { const e = limb(c, 7.6, a, -15 + low * .7, a + d, air ? -4 : -2.8, 7.4, 7.4, front ? 1 : -1); ell(front ? W : '#f6dcb8', e[0] + 2.4, e[1] + 1.2, 4.8, 2.7); };
+  const leg = (c: Fill, a: number, d: number, front) => { const e = limb(c, 7.6, a, -15 + low * .7, a + d, air ? -4 : -2.8, 7.4, 7.4, front ? 1 : -1); ell(front ? W : '#f6dcb8', e[0] + 2.4, e[1] + 1.2, 4.8, 2.7); };
   leg('#b85a14', -17, air ? -k : 2); leg('#b85a14', 15, air ? k : up ? 7 : 2, 1);
   const w = sin(t * (up ? 12 : 3) + f.a) * 6, y = -22 + low + hip; curve(O, 5, -25, y, -44, y + 6, -40, y - 12 + w); hairs(K, 5, -36.4, y - 1 + w * .3, -37.6, y - 2.6 + w * .4, -30, y + 1.6, -31.4, y + 1.8); ell(K, -40, y - 13 + w, 3);
   x.save(); if (air) x.rotate(-.12);
@@ -254,7 +255,7 @@ function bhalu(f) {                               // a Himalayan black bear, wit
     line(K, 12, -7, -20, -9, -4); line(K, 12, 7, -20, 9, -4); blob(K, -14, -62, 0, -66, 15, -62, 20, -38, 17, -14, 0, -9, -17, -14, -21, -38); ell(D, -6, -42, 8, 15); hairs('#302d39', 1.4, -12, -34, -14, -28, -6, -30, -8, -24, 2, -32, 0, -26, 9, -34, 8, -28, 5, -22, 4, -17, -3, -21, -4, -16); const w = sin(t * 22) * 2; line(K, 10, -11, -48, -23, -56 + w); line(K, 10, 11, -48, 24, -58 - w); for (const q of [-25, 25]) for (let i = -1; i < 2; i++) line('#e8dcc8', 1.6, q + i * 3, -60, q + i * 3.6, -66);
     x.strokeStyle = '#f0dcb0'; x.lineWidth = 5; x.beginPath(); x.moveTo(-10, -52); x.quadraticCurveTo(1, -40, 12, -52); x.stroke(); x.translate(3, -64);
   } else {
-    const leg = (c, a, ph) => { const s = ch ? stride(ph, 12, 8) : [0, 0], e = limb(c, 9, a, -18 + b, a + s[0], s[1] - 3, 8.6, 8.6, 1); ell(c, e[0] + 2, e[1] + 1, 6, 3.4); };
+    const leg = (c: Fill, a: number, ph) => { const s = ch ? stride(ph, 12, 8) : [0, 0], e = limb(c, 9, a, -18 + b, a + s[0], s[1] - 3, 8.6, 8.6, 1); ell(c, e[0] + 2, e[1] + 1, 6, 3.4); };
     leg('#111018', -13, g + .55); leg('#111018', 16, g + .1); blob(K, -31, -30 + b, -16, -39 + b, 2, -36 + b, 16, -42 + b, 31, -32 + b, 29, -13 + b, 8, -6 + b, -16, -6 + b, -31, -12 + b); blob(D, -24, -32 + b, -10, -35 + b, 6, -34 + b, 18, -37 + b, 14, -31 + b, -6, -28 + b); hairs('#302d39', 1.4, -20, -26 + b, -23, -20 + b, -12, -25 + b, -15, -19 + b, -4, -25 + b, -7, -19 + b, 4, -26 + b, 1, -20 + b, 12, -29 + b, 9, -23 + b); leg(K, -19, g); leg(K, 10, g + .65);
     x.translate(27, -25 + b + (f.s === 'graze' ? 5 + sin(t * 3) * 1.4 : 0)); line('#f0dcb0', 3.4, -9, 10, -3, 13);
   }
@@ -265,7 +266,7 @@ function bhalu(f) {                               // a Himalayan black bear, wit
 }
 function kasturi(f) {                             // a musk deer: high haunches, no antlers, round ears and two small tusks
   const t = game.clock, air = !f.out && f.y < (f.home ?? f.y) - 1, br = air ? 0 : sin(t * 3) * .5 + (f.rest > .4 ? 2.4 : 0); x.save(); x.translate(f.x + 17, f.y + 32); if (f.out) { x.translate(0, -14); x.rotate(f.spin * f.d); x.translate(0, 14); } else if (!air) ell('#1d0a2838', 0, 1, 17, 2.6); x.scale(f.d, 1); if (air) { x.translate(0, -14); x.rotate(clampv(f.vy / 1300)); x.translate(0, 14); }
-  const leg = (c, a, front, d = 0) => { const e = limb(c, 3.2, a, -13 + br, a + (air ? (front ? 9 : -10) + d : 0), air ? -4 : -1.4, 6.6, 6.6, front ? 1 : -1); ell('#1c1410', e[0] + .6, e[1] + .5, 2.1, 1.4); };
+  const leg = (c: Fill, a: number, front, d = 0) => { const e = limb(c, 3.2, a, -13 + br, a + (air ? (front ? 9 : -10) + d : 0), air ? -4 : -1.4, 6.6, 6.6, front ? 1 : -1); ell('#1c1410', e[0] + .6, e[1] + .5, 2.1, 1.4); };
   leg('#4a3426', -8); leg('#4a3426', 8, 1);
   blob('#80603f', -16, -23 + br, -8, -29 + br, 3, -24 + br, 12, -24 + br, 15, -15 + br, 6, -10 + br, -6, -10 + br, -16, -13 + br); blob('#9c7852', -12, -24 + br, -5, -26 + br, 6, -22 + br, 2, -19 + br, -9, -20 + br); ell('#e8dcc8', -13.6, -18 + br, 2.2, 3); if (!view.plain) { x.fillStyle = '#d0b088'; x.beginPath(); for (const [q, r] of [[-9, -19], [-5, -22], [-2, -17], [1, -20.6], [5, -18], [-7, -15]]) { x.moveTo(q + 1.2, r + br); x.arc(q, r + br, 1.2, 0, TAU); } x.fill(); }
   leg('#6d4e36', -10, 0, -2); leg('#6d4e36', 10, 1, 2);
@@ -285,7 +286,7 @@ const ROOM = { pigeon: 24, bat: 24, juka: 24, haans: 32, naur: 30, kasturi: 26, 
 const draws = { bhalu, kasturi, haans, bagh, bat, yak, monkey, buffalo, boar, croc, pigeon, tempo, naur, giddha, kukur, juka, salak };
 Object.assign(draws, K.janakpur); Object.assign(ROOM, K.room); draws.pigeon = f => (game.level.data.look.painted ? K.suga : pigeon)(f);
 Object.assign(draws, plain); Object.assign(ROOM, { nilgai: 44, matikore: 34, dumsi: 34 });
-export function foes(see) {
+export function foes(see: See) {
   for (const f of game.foes) if (f.on && see(f.x)) { if (f.kind === 'croc' || f.kind === 'kukur') draws[f.kind](f); else { const m = ROOM[f.kind] ?? 44, up = f.kind === 'bhalu' && f.s === 'warn' ? 56 : Math.min(46, m + 8); shaded(f.x - m, f.y - up, f.w + m * 2, f.h + up + 16, () => draws[f.kind](f)); } }
   for (const f of game.fruit) { if (f.feather) { feather(f); continue; } if (f.paint) { K.paintball(f); continue; } ell('#7da33a', f.x + 6, f.y + 6, 7); ell('#b5d45e', f.x + 4, f.y + 4, 3); }
   if (game.level.data.rockfall?.thorn) return game.rocks.forEach(tumble);

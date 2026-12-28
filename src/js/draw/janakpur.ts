@@ -1,4 +1,5 @@
 // Janakpur's scenery: painted mud houses, bathing ponds with steps, the old railway, the wedding fair, and the flat bright world inside the painting.
+import type { Paint, See } from '../types.ts';
 import { T, TAU, clamp } from '../config.ts';
 import { game } from '../state.ts';
 import { x, view, poly, rect, ell, rr, line, rnd, grad } from './canvas.ts';
@@ -9,25 +10,25 @@ import { trunk, facts, feet } from './scenery.ts';
 import { warm } from './warm.ts';
 import * as P from './mithila.ts';
 const { sin, cos, max, min, floor, round, abs, PI } = Math, { INK, CREAM, RED, YEL, GRN, BLU, PINK, ORG, LEAF, TEAL, HUES, dbl, one } = P;
-const FLAT = { shade: 0, grain: 0, side: 1 }, at = (a, b, s, f) => { x.save(); x.translate(a, b); x.scale(s, s); f(); x.restore(); };
-const still = (key, box, paint, more, o) => (a, b, s = 1) => { stamp(key, a, b, s, box, paint, o); if (more) at(a, b, s, more); };
+const FLAT = { shade: 0, grain: 0, side: 1 }, at = (a: number, b: number, s: number, f) => { x.save(); x.translate(a, b); x.scale(s, s); f(); x.restore(); };
+const still = (key, box, paint: Paint, more, o: number) => (a: number, b: number, s = 1) => { stamp(key, a, b, s, box, paint, o); if (more) at(a, b, s, more); };
 const MAR = ['#ffb21e', '#f07a10'];
-const beads = (n, f, r = 4) => { for (let i = 0; i <= n; i++) { const [a, b] = f(i / n); ell('#7a2c06', a, b + .8, r + .6); ell(MAR[i % 2], a, b, r); ell('#ffe08a', a - r * .3, b - r * .3, r * .36); } };   // marigolds on a thread
+const beads = (n: number, f, r = 4) => { for (let i = 0; i <= n; i++) { const [a, b] = f(i / n); ell('#7a2c06', a, b + .8, r + .6); ell(MAR[i % 2], a, b, r); ell('#ffe08a', a - r * .3, b - r * .3, r * .36); } };   // marigolds on a thread
 
 /* ---------- Trees ---------- */
-export const mango = (a, b, s = 1) => {          // a dark round crown, heavy with fruit
+export const mango = (a: number, b: number, s = 1) => {          // a dark round crown, heavy with fruit
   stamp('j-mangowood', a, b, s, [-30, -80, 60, 84], () => { trunk(66, 8, ['#2c211c', '#5f4a3c', '#8a7058']); line('#4a392f', 7, -1, -46, -20, -74); line('#6b5444', 6, 2, -48, 22, -76); });
   x.save(); x.translate(a, b); x.scale(s, s); leaves(x, crown('j-mango', [[-32, -82, 30, 22], [32, -84, 31, 22], [0, -104, 42, 26], [-22, -112, 26, 16], [24, -110, 24, 16], [0, -82, 34, 18]], ['#123726', '#246339', '#7fb04a']), sin(game.clock * .9 + a) * .01);
   stamp('mangoes', 0, 0, 1, [-60, -110, 120, 70], () => { for (const [q, y, z] of [[-44, -74, 0], [-26, -66, 1], [-10, -72, 0], [12, -64, 1], [30, -70, 0], [48, -76, 1], [-34, -94, 1], [20, -92, 0], [-2, -92, 1]]) { line('#5a7a30', 1, q, y - 11, q, y - 4); ell('#7a4a10', q, y + 1, 4.8, 6.2, .25); ell(z ? '#f8b428' : '#e8902c', q, y, 4.2, 5.6, .25); ell('#ffe9a0', q - 1.4, y - 1.8, 1.4, 2, .25); ell('#d8502c60', q + 1.6, y + 1.6, 2, 3); } }, FLAT); x.restore();
 };
-export const palm = (a, b, s = 1) => {           // a toddy palm, tall and thin, with a round head of fans
+export const palm = (a: number, b: number, s = 1) => {           // a toddy palm, tall and thin, with a round head of fans
   stamp('j-palmwood', a, b, s, [-14, -206, 28, 210], () => { x.fillStyle = grad(-6, 0, 6, 0, '#3a302c', '#80705f', '#a5937c'); x.beginPath(); x.moveTo(-9, 1); x.quadraticCurveTo(-4, -20, -4.4, -200); x.lineTo(4.4, -200); x.quadraticCurveTo(4, -20, 9, 1); x.fill(); for (let y = -8; y > -196; y -= 7) line('#2c241f70', 1.2, -5, y, 0, y + 2, 5, y); });
   sway('palmtop', a, b - 200 * s, s, [-60, -52, 120, 104], () => {
     ell('#17452c', 0, 0, 15, 13); for (let i = 0; i < 17; i++) { const u = i / 16 * TAU + .1, l = 42 + rnd(i) * 9, up = sin(u) < 0; for (let k = -5; k < 6; k++) line(['#17452c', '#2c7040', up ? '#7fae4a' : '#3f8a44'][(k + 5 + i) % 3], 2, cos(u) * 12, sin(u) * 10, cos(u + k * .055) * l * (1 - abs(k) * .025), sin(u + k * .055) * l * .86 + 2); }
     for (let i = 0; i < 6; i++) { ell('#2a1420', -10 + i * 4.4, 10 + (i % 2) * 5, 5); ell('#6a3a48', -11 + i * 4.4, 8.6 + (i % 2) * 5, 2.4); }
   }, sin(game.clock * 1.1 + a) * .03);
 };
-export const banana = (a, b, s = 1) => sway('banana', a, b, s, [-54, -96, 108, 100], () => {
+export const banana = (a: number, b: number, s = 1) => sway('banana', a, b, s, [-54, -96, 108, 100], () => {
   for (const q of [-9, 8]) { rect(grad(q - 5, 0, q + 5, 0, '#4a6a2c', '#a4b85c', '#6a8a3c'), q - 4.6, -44, 9.2, 45); for (let y = -36; y < 0; y += 11) line('#3a5424', 1, q - 4, y, q + 4, y + 3); }
   for (const [q, y, u, l] of [[-9, -42, -2.6, 48], [-9, -44, -2, 50], [8, -42, -.5, 48], [8, -44, -1.1, 52], [0, -44, -1.6, 48], [-8, -40, -3, 40], [8, -40, -.12, 42]]) { x.save(); x.translate(q, y); x.rotate(u); x.fillStyle = grad(0, -9, 0, 9, '#2c7a3c', '#8fc84e'); x.beginPath(); x.moveTo(0, -1); x.quadraticCurveTo(l * .4, -13, l, 4); x.quadraticCurveTo(l * .4, 11, 0, 1); x.fill(); line('#d4e890', 1.4, 0, 0, l * .5, -1, l * .96, 3); for (let i = 2; i < 8; i++) line('#1f5a2c60', .8, l * i / 9, -1, l * (i + .8) / 9, -7); x.restore(); }
 }, sin(game.clock * 1.3 + a) * .02);
@@ -46,7 +47,7 @@ const ART = [                                    // what the women of the house 
   () => { at(0, -34, .62, () => P.sun(44)); },
   () => { at(0, -6, .7, () => P.lotus(1, 52)); at(-20, -56, .5, () => P.rosette(0, 0, 14, 8, YEL, RED)); at(20, -56, .5, () => P.rosette(0, 0, 14, 8, YEL, RED)); },
 ];
-function front(w, h, k, seed) {                  // the wall of a mud house, w wide and h high, with its door, windows and paintings; the foot on 0
+function front(w: number, h: number, k: number, seed: number) {                  // the wall of a mud house, w wide and h high, with its door, windows and paintings; the foot on 0
   const [d, m, l] = MUD[k % MUD.length], dark = k % MUD.length === 2 ? '#a83c28' : '#7a2c20';
   rect(grad(0, 0, w, 0, d, m, l), 0, -h, w, h); for (let i = 0; i < w * h / 700; i++) ell(i % 2 ? '#ffffff18' : '#4a201418', rnd(i + seed) * w, -rnd(i + seed + 50) * h, 5 + rnd(i) * 10, 2.4);
   rect('#3a142050', 0, -h, w, 12); rect(dark, 0, -16, w, 16); P.teeth(0, w, -25, 9, w / round(w / 13), YEL, dark); P.rule(0, w, -25, 1.8, CREAM); P.rule(0, w, -14.6, 1.4, CREAM); for (let q = 6; q < w; q += 11) { ell(CREAM, q, -7.6, 1.9); ell(CREAM, q + 5.5, -4, 1.1); }
@@ -58,7 +59,7 @@ function front(w, h, k, seed) {                  // the wall of a mud house, w w
     const y = -118; rect(dark, 0, y, w, 7); P.teeth(0, w, y - 9, 9, w / round(w / 13), YEL, dark); P.rule(0, w, y - 9, 1.8, CREAM); P.rule(0, w, y + 7, 1.6, CREAM); const m = max(2, round(w / 70)); for (let i = 0; i < m; i++) { const q = w * (i + .5) / m; if (i % 2 === seed % 2) window(q, y - 46); else at(q, y - 14, min(1, (h - 138) / 66), ART[(seed + i * 3) % 6]); }
   }
 }
-function window(a, y) { rr('#4a1c14', a - 14, y - 15, 28, 32, 2); rect('#1f1016', a - 10, y - 11, 20, 24); for (let q = -8; q < 10; q += 4) line('#a8703c', 1.4, a + q, y - 11, a + q, y + 13); one(null, () => x.rect(a - 14, y - 15, 28, 32), 1); for (const v of [-19, 21]) for (let i = 0; i < 5; i++) one(i % 2 ? YEL : RED, () => x.arc(a - 12 + i * 6, y + v, 2.4, 0, TAU), .8); }
+function window(a: number, y: number) { rr('#4a1c14', a - 14, y - 15, 28, 32, 2); rect('#1f1016', a - 10, y - 11, 20, 24); for (let q = -8; q < 10; q += 4) line('#a8703c', 1.4, a + q, y - 11, a + q, y + 13); one(null, () => x.rect(a - 14, y - 15, 28, 32), 1); for (const v of [-19, 21]) for (let i = 0; i < 5; i++) one(i % 2 ? YEL : RED, () => x.arc(a - 12 + i * 6, y + v, 2.4, 0, TAU), .8); }
 export function ghar(l) {                        // the roof is the ledge, and the house stands under it
   const w = l.w, h = l.legs, k = floor(l.x / 97) % 5; shadow(l.x + w / 2, l.y + h + 1, w + 30, 12);
   stamp(`ghar${w}:${h}:${k}`, l.x, l.y, 1, [-18, -5, w + 36, h + 8], () => {
@@ -68,7 +69,7 @@ export function ghar(l) {                        // the roof is the ledge, and t
     beads(round(w / 9), u => [u * w, 29 + abs(sin(u * PI * max(2, round(w / 60)))) * 9], 3);
   });
 }
-export const mudhouse = (a, b, s = 1) => {       // the same kind of house, but only to look at: a thatched roof, too steep to stand on
+export const mudhouse = (a: number, b: number, s = 1) => {       // the same kind of house, but only to look at: a thatched roof, too steep to stand on
   shadow(a + 70 * s, b + 1, 160 * s, 12);
   stamp('mudhouse' + s, a, b, 1, [-24, -128 * s - 4, 150 * s + 40, 128 * s + 8], () => { x.scale(s, s); front(132, 72, round(s * 10), round(s * 100));
     x.fillStyle = grad(0, -122, 0, -60, '#e8c878', '#a8783c', '#6a4424'); x.beginPath(); x.moveTo(-18, -58); x.quadraticCurveTo(8, -92, 24, -120); x.quadraticCurveTo(66, -128, 108, -120); x.quadraticCurveTo(124, -92, 150, -58); for (let q = 150; q > -18; q -= 7) x.lineTo(q - 3.5, -52 - rnd(q + 40) * 7); x.fill();
@@ -84,7 +85,7 @@ export function ghat(s) {                        // stone steps down to a pond: 
   rect('#5a2a2060', l, s.y + 13, r - l, 6); rect(grad(0, s.y, 0, s.y + 13, '#fff0dc', '#e4bc9c', '#b88068'), l, s.y, r - l, 13); rect('#ffffff', l, s.y, r - l, 1.8); x.fillStyle = RED; for (let q = floor(l / 26) * 26 + 8; q < r - 8; q += 26) if (q > s.x + 4) x.fillRect(q, s.y + 5, 12, 3.4);
   const f = facts(s); for (const d of [-1, 1]) { const e = d < 0 ? s.x : s.x + s.w - 5, to = min(b, d < 0 ? f.l : f.r); if (to > s.y && e > l - 6 && e < r + 6) rect(d < 0 ? '#7a402c80' : '#ffe8cc80', e, s.y + 13, 5, to - s.y - 13); } feet(s, 2);
 }
-export const lotuses = (a, b, s = 1) => { const t = game.clock; for (let i = 0; i < 6 * s; i++) { const q = a + i * 24 + rnd(i + a) * 12, y = b + sin(t * 1.4 + i * 2) * 1.4 + (i % 3) * 3; ell('#0f4a3c50', q, y + 2.6, 14, 3.4); ell('#2c7a44', q, y, 13, 3.4); ell('#5aa858', q - 1, y - .6, 10, 2.2); if (i % 2) stamp('padlotus', q + 2, y - 1, .3, [-60, -62, 120, 78], () => { for (const [m, len, c] of [[7, 1, '#d84a86'], [6, .84, '#f484ac'], [5, .66, '#ffc2d4']]) for (let k = 0; k < m; k++) { const u = k / (m - 1) * 2 - 1; x.save(); x.rotate(-PI / 2 + u * 1.25); ell(c, 26 * len, 0, 25 * len, 8.4); x.restore(); } ell('#ffd23e', 0, -9, 9, 6); }, FLAT); } };
+export const lotuses = (a: number, b: number, s = 1) => { const t = game.clock; for (let i = 0; i < 6 * s; i++) { const q = a + i * 24 + rnd(i + a) * 12, y = b + sin(t * 1.4 + i * 2) * 1.4 + (i % 3) * 3; ell('#0f4a3c50', q, y + 2.6, 14, 3.4); ell('#2c7a44', q, y, 13, 3.4); ell('#5aa858', q - 1, y - .6, 10, 2.2); if (i % 2) stamp('padlotus', q + 2, y - 1, .3, [-60, -62, 120, 78], () => { for (const [m, len, c] of [[7, 1, '#d84a86'], [6, .84, '#f484ac'], [5, .66, '#ffc2d4']]) for (let k = 0; k < m; k++) { const u = k / (m - 1) * 2 - 1; x.save(); x.rotate(-PI / 2 + u * 1.25); ell(c, 26 * len, 0, 25 * len, 8.4); x.restore(); } ell('#ffd23e', 0, -9, 9, 6); }, FLAT); } };
 const BED = 120;
 export function track(s) {                       // the railway bank: rails and sleepers on gravel
   const { cam } = game, l = max(s.x, cam.x - 10), r = min(s.x + s.w, cam.x + view.W + 10), b = min(s.y + s.h, cam.y + view.H + 6); if (r <= l || b <= s.y) return;
@@ -111,24 +112,24 @@ export const station = still('station', [-14, -124, 230, 128], () => { // a smal
   tiles(14, 186, -112, -12, 212, -76, ['#3a1a18', '#9a4430', '#c06a48'], 5.6); line('#d88a60', 4, 14, -112, 186, -112); rr('#1f5a78', 58, -97, 86, 17, 3); rr('#fff4d8', 60, -95, 82, 13, 2); x.fillStyle = '#1f3a5a'; x.font = '700 11px Mukta,sans-serif'; x.textAlign = 'center'; x.fillText('JANAKPUR', 101, -85); x.textAlign = 'start';
 });
 /* ---------- The bazaar and the fair ---------- */
-const cloth = (l, r, y, h, c, d, n = round((r - l) / 14)) => { for (let i = 0; i < n; i++) { const a = l + (r - l) * i / n, w = (r - l) / n; rr(i % 2 ? c : d, a, y, w + .4, h, [0, 0, w / 2, w / 2]); } rect('#ffffff40', l, y, r - l, 2); rect('#3a101c30', l, y + h * .5, r - l, 2); };
-export const sweets = (a, b, s = 1) => stamp('sweets', a, b, s, [-14, -88, 122, 92], () => { // laddoos, jalebis and barfi
+const cloth = (l: number, r: number, y: number, h: number, c, d, n = round((r - l) / 14)) => { for (let i = 0; i < n; i++) { const a = l + (r - l) * i / n, w = (r - l) / n; rr(i % 2 ? c : d, a, y, w + .4, h, [0, 0, w / 2, w / 2]); } rect('#ffffff40', l, y, r - l, 2); rect('#3a101c30', l, y + h * .5, r - l, 2); };
+export const sweets = (a: number, b: number, s = 1) => stamp('sweets', a, b, s, [-14, -88, 122, 92], () => { // laddoos, jalebis and barfi
   for (const q of [-6, 100]) post(q, -78, 0, 4, 'bamboo'); rect('#3a101c30', -4, -70, 102, 40); rect(grad(0, -30, 0, 0, '#c83c50', '#8a1c34'), -10, -30, 114, 30); P.teeth(-10, 104, -26, 12, 11.4, YEL, '#a82840'); rect('#f8d8a0', -13, -33, 120, 5); rect('#ffffff80', -13, -33, 120, 1.6);
   for (const [q, n, c, d] of [[14, 4, '#f0981c', '#ffd060'], [84, 4, '#d8682c', '#f8a868']]) { ell('#c8ccd4', q, -33, 19, 3.4); for (let r = 0; r < n; r++) for (let i = 0; i < n - r; i++) { ell('#8a4408', q + (i - (n - r - 1) / 2) * 8.6, -37 - r * 7, 4.8); ell(c, q + (i - (n - r - 1) / 2) * 8.6, -38 - r * 7, 4.2); ell(d, q - 1 + (i - (n - r - 1) / 2) * 8.6, -39 - r * 7, 1.8); } }
   ell('#c8ccd4', 49, -33, 17, 3.2); for (let i = 0; i < 6; i++) { x.strokeStyle = i % 2 ? '#f07a10' : '#ffa820'; x.lineWidth = 2.8; for (const r of [6, 2.6]) { x.beginPath(); x.ellipse(40 + (i % 3) * 9, -38 - floor(i / 3) * 6, r, r * .6, 0, 0, TAU); x.stroke(); } }
   cloth(-13, 107, -82, 15, '#fff3dc', '#e8485c'); rect('#a82840', -13, -84, 120, 3.4);
 });
-export const bangles = (a, b, s = 1) => stamp('bangles', a, b, s, [-14, -88, 108, 92], () => { // glass bangles on rods, and tikli mirrors
+export const bangles = (a: number, b: number, s = 1) => stamp('bangles', a, b, s, [-14, -88, 108, 92], () => { // glass bangles on rods, and tikli mirrors
   for (const q of [-6, 86]) post(q, -78, 0, 4, 'bamboo'); rect('#2a103c', -2, -70, 84, 42); for (let j = 0; j < 3; j++) { line('#d8b070', 2.4, 0, -62 + j * 13, 80, -62 + j * 13); for (let i = 0; i < 17; i++) { x.strokeStyle = [RED, YEL, GRN, '#38b8d8', PINK][(floor(i / 3.4) + j * 2) % 5]; x.lineWidth = 2.2; x.beginPath(); x.ellipse(4 + i * 4.6, -58 + j * 13, 1.6, 5.4, 0, 0, TAU); x.stroke(); } }
   rect(grad(0, -28, 0, 0, '#2a8a94', '#17525c'), -10, -28, 100, 28); for (let i = 0; i < 6; i++) P.rosette(2 + i * 15.4, -14, 6.6, 8, YEL, RED); rect('#f8d8a0', -13, -31, 106, 5);
   cloth(-13, 93, -82, 15, '#ffd23e', '#1f9a94'); rect('#17706c', -13, -84, 106, 3.4);
 });
 const BALL = [RED, YEL, '#38b8d8', PINK, '#58b858', '#9a5cc8', ORG];
-export const balloons = (a, b, s = 1) => at(a, b, s, () => { // a bunch for sale, tied to a stick
+export const balloons = (a: number, b: number, s = 1) => at(a, b, s, () => { // a bunch for sale, tied to a stick
   const t = game.clock; for (let i = 0; i < 11; i++) { const u = i * 2.4, r = 7 + sqrt(i) * 8.4, q = cos(u) * r + sin(t * 1.3 + i) * 2.4, y = -92 + sin(u) * r * .8 + cos(t * 1.1 + i) * 2; line('#5a4a4a', .9, 0, -44, q, y + 10); ell(BALL[i % 7], q, y, 9.4, 11); ell('#ffffffa0', q + 3, y - 4.4, 2.4, 3.4, .5); poly(BALL[i % 7], q - 2, y + 13, q + 2, y + 13, q, y + 9); } post(0, -52, 0, 4, 'bamboo');
 });
 const sqrt = Math.sqrt;
-export const bigtent = (a, b, s = 1) => stamp('bigtent', a, b, s, [-94, -152, 188, 156], () => {
+export const bigtent = (a: number, b: number, s = 1) => stamp('bigtent', a, b, s, [-94, -152, 188, 156], () => {
   const n = 10; for (let i = 0; i < n; i++) { const u = i / n * 2 - 1, v = (i + 1) / n * 2 - 1, c = i % 2 ? '#fff3dc' : '#e2443c'; poly(c, u * 74, -62, v * 74, -62, v * 78, 0, u * 78, 0); poly(i % 2 ? '#ffffff' : '#f0584c', u * 14, -128, v * 14, -128, v * 88, -66, u * 88, -66); } rect('#3a101c38', -76, -62, 152, 14);
   poly('#2a1020', -20, 0, 0, -52, 20, 0); poly('#ffd23e', -20, 0, -4, -46, 0, -52, -13, 0); poly('#e8a010', 20, 0, 4, -46, 0, -52, 13, 0); cloth(-88, 88, -67, 12, '#1f9a94', '#ffd23e', 14); line('#5a3a28', 4, 0, -126, 0, -148);
 }, { shade: .24 });
@@ -136,7 +137,7 @@ export const drums = still('drums', [-34, -44, 74, 48], () => { // dhol and naga
   ell('#3a1810', -14, -16, 17, 16); ell(grad(-30, 0, 2, 0, '#7a2c1c', '#c85a34', '#e8905c'), -14, -17, 15.6, 15); ell('#f4e4c4', -14, -29, 14, 4.4); for (let i = 0; i < 6; i++) line('#f4e4c4', 1.3, -26 + i * 5, -27, -22 + i * 4, -5);
   rr(grad(0, -30, 0, 0, '#ffd23e', '#e8730c', '#a83c10'), 6, -27, 28, 26, 9); ell('#f8ecd0', 34, -14, 5, 12); ell('#4a2c1c', 34.6, -14, 2, 5); for (let i = 0; i < 4; i++) line('#fff3dc', 1.4, 9 + i * 6, -26, 12 + i * 6, -2);
 });
-export const arch = (a, b, s = 1) => { stamp('arch' + s, a, b, 1, [-98 * s, -176 * s, 196 * s, 180 * s], () => { x.scale(s, s); // a gate for the festival, of bamboo, cloth and flowers
+export const arch = (a: number, b: number, s = 1) => { stamp('arch' + s, a, b, 1, [-98 * s, -176 * s, 196 * s, 180 * s], () => { x.scale(s, s); // a gate for the festival, of bamboo, cloth and flowers
   for (const d of [-1, 1]) { const q = d * 74; rect(grad(q - 14, 0, q + 14, 0, '#b8243c', '#ee5060', '#c8304a'), q - 13, -128, 26, 128); for (let y = -122; y < -6; y += 24) { P.rosette(q, y + 10, 9, 8, YEL, CREAM); rect(CREAM, q - 13, y + 21, 26, 2); } rect(YEL, q - 17, -8, 34, 8); rect(YEL, q - 17, -133, 34, 7); one('#ffd23e', () => { x.moveTo(q - 13, -133); x.quadraticCurveTo(q, -160, q + 13, -133); }); }
   dbl('#1f8a94', () => { x.moveTo(-92, -132); x.quadraticCurveTo(0, -196, 92, -132); x.lineTo(92, -110); x.quadraticCurveTo(0, -166, -92, -110); x.closePath(); }); for (let i = -4; i < 5; i++) P.rosette(i * 18, -147 + i * i * 1.5, 8, 8, i % 2 ? PINK : YEL, CREAM);
 }, FLAT); at(a, b, s, () => { for (const d of [-1, 1]) beads(9, u => [d * (62 - u * 60), -112 - sin(u * PI / 2) * 26 + sin(u * PI) * 26 + sin(game.clock * 1.4 + u * 3) * 1], 4.4); for (let i = -3; i < 4; i++) { const l = 16 + (3 - abs(i)) * 5; line('#c86a10', 1.4, i * 16, -134 + i * i * 2.4, i * 16 + sin(game.clock * 2 + i) * 2, -134 + i * i * 2.4 + l); ell(MAR[1], i * 16 + sin(game.clock * 2 + i) * 2, -134 + i * i * 2.4 + l, 4); } }); };
@@ -150,19 +151,19 @@ export function tent(l) {                        // a striped canvas roof for th
     const n = round(w / 15), e = w / n; for (let i = 0; i < n; i++) { const a = i * e; poly(i % 2 ? c : d, a, -2, a + e, -2, -8 + (a + e) * (w + 16) / w, 14, -8 + a * (w + 16) / w, 14); rr(i % 2 ? c : d, -8 + a * (w + 16) / w, 14, e * (w + 16) / w + .3, 11, [0, 0, 7, 7]); } rect('#ffffff80', 1, -2, w - 2, 2.2); rect('#3a101c40', -8, 14, w + 16, 2.6);
   });
 }
-export function garlands(see) {                  // marigolds or paper flags on a string
+export function garlands(see: See) {                  // marigolds or paper flags on a string
   for (const [a, b, c, d, sag = 26, flags] of game.level.data.garlands ?? []) if (see(a * T, (c - a) * T)) {
-    const w = (c - a) * T, f = u => [a * T + w * u, b * T + (d - b) * T * u + sin(u * PI) * sag + sin(game.clock * 1.6 + u * 7 + a) * 1.6];
+    const w = (c - a) * T, f = (u: number) => [a * T + w * u, b * T + (d - b) * T * u + sin(u * PI) * sag + sin(game.clock * 1.6 + u * 7 + a) * 1.6];
     x.strokeStyle = '#5a3420'; x.lineWidth = 1.6; x.beginPath(); for (let i = 0; i <= 16; i++) x.lineTo(...f(i / 16)); x.stroke();
     if (!flags) { const p = sprite('bead', [-6, -6, 12, 12], () => { ell('#7a2c06', 0, .7, 5); ell(MAR[0], 0, 0, 4.4); ell('#ffe08a', -1.4, -1.4, 1.6); }, 1, FLAT), q = sprite('bead2', [-6, -6, 12, 12], () => { ell('#7a2c06', 0, .7, 5); ell(MAR[1], 0, 0, 4.4); ell('#ffc060', -1.4, -1.4, 1.6); }, 1, FLAT), n = round(w / 9); for (let i = 0; i <= n; i++) { const [u, v] = f(i / n), e = i % 2 ? p : q; if (u > game.cam.x - 10 && u < game.cam.x + view.W + 10) x.drawImage(e.c, u - 6, v - 6, 12, 12); } continue; }
     const n = round(w / 17); for (let k = 0; k < 5; k++) { x.fillStyle = [RED, YEL, '#2fa88c', PINK, '#3a8ad8'][k]; x.beginPath(); for (let i = k; i < n; i += 5) { const [u, v] = f((i + .5) / n), z = sin(game.clock * 5 + i) * 2.4; x.moveTo(u - 7, v); x.lineTo(u + 7, v); x.lineTo(u + z, v + 15); } x.fill(); }
   }
 }
-export function balloon(h, i) {                  // a swing ring that hangs from three big balloons
+export function balloon(h, i: number) {                  // a swing ring that hangs from three big balloons
   const t = game.clock, held = game.p.hook === h ? 6 : 0; for (const [k, q, y] of [[0, -19, -58], [2, 19, -60], [1, 0, -76]]) { const a = h.x + q + sin(t * 1.2 + i + k) * 3, b = h.y + y + held + cos(t * 1.4 + k) * 2, c = BALL[(i * 3 + k) % 7]; x.strokeStyle = '#5a4a4a'; x.lineWidth = 1.4; x.beginPath(); x.moveTo(a, b + 18); x.quadraticCurveTo(h.x + 2, h.y - 26, h.x, h.y - 8); x.stroke(); ell('#3a101c40', a, b + 1.4, 17.4, 20.4); ell(c, a, b, 16.4, 19.4); ell('#ffffff50', a - 3, b - 4, 10, 12, .4); ell('#ffffffc0', a + 6, b - 8, 3, 5, .6); poly(c, a - 3.4, b + 23, a + 3.4, b + 23, a, b + 17); }
 }
 /* ---------- Things that move ---------- */
-const wheel = (a, b, r, turn) => { x.save(); x.translate(a, b); x.rotate(turn); stamp('cycle' + r, 0, 0, 1, [-r - 2, -r - 2, r * 2 + 4, r * 2 + 4], () => { x.strokeStyle = '#241a22'; x.lineWidth = 3.6; x.beginPath(); x.arc(0, 0, r - 1.8, 0, TAU); x.stroke(); x.strokeStyle = '#c8c4d0'; x.lineWidth = 1; for (let i = 0; i < 7; i++) line('#c8c4d0', .9, -cos(i * PI / 7) * (r - 3), -sin(i * PI / 7) * (r - 3), cos(i * PI / 7) * (r - 3), sin(i * PI / 7) * (r - 3)); ell('#6a6470', 0, 0, 3); }, FLAT); x.restore(); };
+const wheel = (a: number, b: number, r: number, turn: number) => { x.save(); x.translate(a, b); x.rotate(turn); stamp('cycle' + r, 0, 0, 1, [-r - 2, -r - 2, r * 2 + 4, r * 2 + 4], () => { x.strokeStyle = '#241a22'; x.lineWidth = 3.6; x.beginPath(); x.arc(0, 0, r - 1.8, 0, TAU); x.stroke(); x.strokeStyle = '#c8c4d0'; x.lineWidth = 1; for (let i = 0; i < 7; i++) line('#c8c4d0', .9, -cos(i * PI / 7) * (r - 3), -sin(i * PI / 7) * (r - 3), cos(i * PI / 7) * (r - 3), sin(i * PI / 7) * (r - 3)); ell('#6a6470', 0, 0, 3); }, FLAT); x.restore(); };
 function rickshaw(q) {                           // you stand on its canopy, over the seat; the driver pedals in front
   const d = q.dir ??= 1, a = q.x + q.w / 2, g = q.y + 2.5 * T, turn = q.x / 15, t = turn * .5; if (abs(q.v) > 8) q.dir = Math.sign(q.v);
   x.save(); x.translate(a, g); x.scale(d, 1); wheel(-26, -15, 15, turn * d); wheel(58, -13, 13, turn * d);
@@ -175,7 +176,7 @@ function rickshaw(q) {                           // you stand on its canopy, ove
   }); x.restore();
   const w = q.w; stamp('j-canopy' + w, q.x, q.y, 1, [-6, -4, w + 12, 30], () => { rr('#7a1430', 0, 0, w, 12, 5); rr(grad(0, 0, 0, 11, '#ff6a5c', '#d8303c'), 0, -1, w, 11, 5); rect('#ffe0c0', 5, -.6, w - 10, 1.8); for (let u = 5, i = 0; u < w - 6; u += 10, i++) { one(HUES[i % 6], () => { x.moveTo(u, 11); x.lineTo(u + 9, 11); x.lineTo(u + 4.6, 20); x.closePath(); }, 1); ell(YEL, u + 4.6, 22, 1.8); } });
 }
-export function frames(see) {                    // what stands behind the rides: the big wheels and the frames of the swing boats
+export function frames(see: See) {                    // what stands behind the rides: the big wheels and the frames of the swing boats
   const t = game.clock, d = game.level.data;
   for (const [a, b, r, n, time] of d.bigwheels ?? []) if (see((a - r - 2) * T, (r * 2 + 4) * T)) {
     const cx = a * T, cy = b * T, R = r * T, u = t / time * TAU, foot = (d.wheelfoot ?? 11) * T - cy;
@@ -217,7 +218,7 @@ function flower(q) {                             // a lotus or a sun, open or sh
   else { x.globalAlpha = .45; x.setLineDash([5, 6]); line(INK, 1.6, q.x + 4, q.y + 2, q.x + w - 4, q.y + 2); x.setLineDash([]); x.globalAlpha = 1; }                          // where it will be
 }
 const RIDES = { rickshaw, gondola, jhula, machha, gaja, lotus: flower, sun: flower };
-export function rides(see) { for (const q of game.level.fair) if (see(q.x, q.w)) RIDES[q.kind](q); }
+export function rides(see: See) { for (const q of game.level.fair) if (see(q.x, q.w)) RIDES[q.kind](q); }
 
 /* ---------- Inside the painting ---------- */
 const BODY = { mural: ['#c8342c', '#a82a26', '#e05a44'], muralg: ['#2c8048', '#22663a', '#4fa460'], muralb: ['#2560a4', '#1c4c86', '#4a88cc'], muraly: ['#e8a01c', '#c88414', '#ffc64c'] };
@@ -230,24 +231,24 @@ export function mural(s) {                       // ground as a painted panel: a
 }
 export const pata = l => stamp('pata' + l.w, l.x, l.y, 1, [-10, -4, l.w + 20, 32], () => { const w = l.w; for (let q = 14; q < w - 6; q += (w - 28) / max(1, round((w - 28) / 26))) { line(INK, 1.6, q, 14, q, 21); one(HUES[round(q) % 6], () => x.arc(q, 24, 3.6, 0, TAU), 1.4); } dbl(ORG, () => x.roundRect(1, 1, w - 2, 13, 6), .8); const n = round((w - 16) / 13); for (let i = 0; i < n; i++) one(i % 2 ? YEL : CREAM, () => { const q = 8 + i * (w - 16) / n; x.moveTo(q, 11.6); x.lineTo(q + 6.4, 4); x.lineTo(q + 12.8, 11.6); x.closePath(); }, 1.2); }, FLAT);
 export const patta = l => stamp('patta' + l.w, l.x, l.y, 1, [-16, -6, l.w + 32, 36], () => { const w = l.w, p = () => { x.moveTo(-10, 5); x.quadraticCurveTo(w * .2, 0, w * .5, 0); x.quadraticCurveTo(w * .8, 0, w + 12, 7); x.quadraticCurveTo(w * .7, 27, w * .4, 24); x.quadraticCurveTo(w * .1, 22, -10, 5); }; dbl(GRN, p, .9); P.inside(p, () => { line(YEL, 3, -8, 6, w * .5, 11, w + 10, 7); line(INK, 1.4, -8, 6, w * .5, 11, w + 10, 7); for (let q = 8; q < w; q += 11) { line(LEAF, 2.6, q, 9, q + 9, 22); line(LEAF, 2, q, 9, q + 7, 0); } }); one(null, p); rect(CREAM, 2, 1, w - 4, 2); }, FLAT);   // a big leaf of the tree
-export const ptree = (a, b, s = 1) => sway('ptree', a, b, s, [-78, -150, 156, 154], () => { // a painted tree: every leaf in its place
+export const ptree = (a: number, b: number, s = 1) => sway('ptree', a, b, s, [-78, -150, 156, 154], () => { // a painted tree: every leaf in its place
   dbl('#8a4a24', () => { x.moveTo(-14, 0); x.quadraticCurveTo(-5, -20, -6, -66); x.lineTo(6, -66); x.quadraticCurveTo(5, -20, 14, 0); }); for (let y = -10; y > -62; y -= 7) line(INK, 1.2, -6, y, 0, y - 4, 6, y);
   for (const [u, l] of [[-2.9, 60], [-.24, 60], [-2.45, 66], [-.7, 66], [-2, 68], [-1.14, 68], [-1.57, 70]]) P.frond(0, -62, u, l, GRN, LEAF, 5); for (const [q, y, c] of [[-52, -76, RED], [52, -76, RED], [-34, -112, YEL], [34, -112, YEL], [0, -136, RED], [-20, -80, ORG], [20, -80, ORG], [0, -98, PINK]]) P.rosette(q, y, 9, 8, c, CREAM);
 }, sin(game.clock * .8 + a) * .01, FLAT);
-export const pbamboo = (a, b, s = 1) => sway('pbamboo', a, b, s, [-60, -190, 120, 194], () => { for (const [q, h, c] of [[-20, 150, GRN], [2, 180, LEAF], [22, 138, GRN]]) { for (let y = 0; y < h; y += 26) one(c, () => x.roundRect(q - 5, -y - 25, 10, 25, 3), 1.7); for (let k = 2; k < h / 26; k++) { const d = k % 2 ? 1 : -1; for (const u of [-.9, -.4, .1]) P.petal(k % 3 ? GRN : LEAF, q + d * 5, -k * 26, d > 0 ? u : PI - u, 26, 4, 1.3); } } }, sin(game.clock * 1 + a) * .014, FLAT);
-export const pmor = (a, b, s = 1) => stamp('pmor', a, b, s, [-104, -112, 160, 116], () => { for (let i = 0; i < 9; i++) { x.save(); x.translate(-12, -30); P.plume(PI + .5 - i * .17, 62 + (i % 2) * 8, 10, [BLU, RED, TEAL][i % 3], 1.1); x.restore(); } x.scale(1.25, 1.25); P.bird(BLU, GRN); }, FLAT);
-export const psurya = (a, b, s = 1) => at(a, b, s, () => { x.rotate(game.clock * .08); stamp('psurya', 0, 0, 1, [-74, -74, 148, 148], () => P.sun(72), FLAT); });
-export const pkamal = (a, b, s = 1) => sway('pkamal', a, b, s, [-60, -96, 120, 100], () => { line(INK, 6, 0, 0, 0, -34); line(GRN, 3, 0, 0, 0, -34); P.petal(GRN, 0, -4, -.4, 40, 9); P.petal(LEAF, 0, -4, PI + .4, 40, 9); x.translate(0, -32); P.lotus(1, 52); }, sin(game.clock * 1.2 + a) * .03, FLAT);
-export const pghar = (a, b, s = 1) => stamp('pghar', a, b, s, [-70, -118, 140, 122], () => { // a painted house
+export const pbamboo = (a: number, b: number, s = 1) => sway('pbamboo', a, b, s, [-60, -190, 120, 194], () => { for (const [q, h, c] of [[-20, 150, GRN], [2, 180, LEAF], [22, 138, GRN]]) { for (let y = 0; y < h; y += 26) one(c, () => x.roundRect(q - 5, -y - 25, 10, 25, 3), 1.7); for (let k = 2; k < h / 26; k++) { const d = k % 2 ? 1 : -1; for (const u of [-.9, -.4, .1]) P.petal(k % 3 ? GRN : LEAF, q + d * 5, -k * 26, d > 0 ? u : PI - u, 26, 4, 1.3); } } }, sin(game.clock * 1 + a) * .014, FLAT);
+export const pmor = (a: number, b: number, s = 1) => stamp('pmor', a, b, s, [-104, -112, 160, 116], () => { for (let i = 0; i < 9; i++) { x.save(); x.translate(-12, -30); P.plume(PI + .5 - i * .17, 62 + (i % 2) * 8, 10, [BLU, RED, TEAL][i % 3], 1.1); x.restore(); } x.scale(1.25, 1.25); P.bird(BLU, GRN); }, FLAT);
+export const psurya = (a: number, b: number, s = 1) => at(a, b, s, () => { x.rotate(game.clock * .08); stamp('psurya', 0, 0, 1, [-74, -74, 148, 148], () => P.sun(72), FLAT); });
+export const pkamal = (a: number, b: number, s = 1) => sway('pkamal', a, b, s, [-60, -96, 120, 100], () => { line(INK, 6, 0, 0, 0, -34); line(GRN, 3, 0, 0, 0, -34); P.petal(GRN, 0, -4, -.4, 40, 9); P.petal(LEAF, 0, -4, PI + .4, 40, 9); x.translate(0, -32); P.lotus(1, 52); }, sin(game.clock * 1.2 + a) * .03, FLAT);
+export const pghar = (a: number, b: number, s = 1) => stamp('pghar', a, b, s, [-70, -118, 140, 122], () => { // a painted house
   dbl(YEL, () => x.rect(-48, -64, 96, 64)); P.teeth(-48, 48, -14, 12, 16, RED, CREAM); one(null, () => x.rect(-48, -64, 96, 64)); dbl(RED, () => { x.moveTo(-64, -62); x.lineTo(0, -108); x.lineTo(64, -62); x.closePath(); }); for (let i = 0; i < 4; i++) for (let k = 0; k <= i * 2; k++) one(k % 2 ? ORG : CREAM, () => x.arc((k - i) * 13, -96 + i * 10, 4.4, 0, PI), 1.1); one(GRN, () => { x.moveTo(-13, 0); x.lineTo(-13, -34); x.quadraticCurveTo(0, -50, 13, -34); x.lineTo(13, 0); }, 2); line(INK, 1.6, 0, 0, 0, -41); for (const q of [-31, 31]) P.rosette(q, -38, 11, 8, PINK, CREAM);
 }, FLAT);
-export const pfishes = (a, b, s = 1) => at(a, b, s, () => { for (let i = 0; i < 3; i++) { x.save(); x.translate(i * 62 + sin(game.clock * .7 + i) * 10, (i % 2) * 24 + sin(game.clock * 1.3 + i * 2) * 4); stamp('pfishes' + i, 0, 0, 1, [-34, -22, 66, 44], () => P.fish(28, 12, [ORG, TEAL, PINK][i], [CREAM, YEL, CREAM][i]), FLAT); x.restore(); } });
-export const lifetree = (a, b) => stamp('lifetree', a, b, 1, [-150, -650, 300, 654], () => { // the tall tree whose leaves are the steps
+export const pfishes = (a: number, b: number, s = 1) => at(a, b, s, () => { for (let i = 0; i < 3; i++) { x.save(); x.translate(i * 62 + sin(game.clock * .7 + i) * 10, (i % 2) * 24 + sin(game.clock * 1.3 + i * 2) * 4); stamp('pfishes' + i, 0, 0, 1, [-34, -22, 66, 44], () => P.fish(28, 12, [ORG, TEAL, PINK][i], [CREAM, YEL, CREAM][i]), FLAT); x.restore(); } });
+export const lifetree = (a: number, b: number) => stamp('lifetree', a, b, 1, [-150, -650, 300, 654], () => { // the tall tree whose leaves are the steps
   for (const [y, d, l] of [[-112, -1, 96], [-206, 1, 84], [-310, -1, 92], [-414, 1, 92], [-516, -1, 70]]) { line(INK, 10, 0, y + 34, d * l * .5, y + 16, d * l, y + 14); line('#8a4a24', 5, 0, y + 34, d * l * .5, y + 16, d * l, y + 14); P.frond(-d * 8, y + 60, d > 0 ? PI + .5 : -.5, 62, GRN, LEAF, 4); P.rosette(-d * 34, y - 12, 12, 8, d > 0 ? PINK : RED, CREAM); }
   dbl('#8a4a24', () => { x.moveTo(-40, 0); x.quadraticCurveTo(-14, -30, -15, -120); x.lineTo(-7, -590); x.lineTo(7, -590); x.lineTo(15, -120); x.quadraticCurveTo(14, -30, 40, 0); }); for (let y = -24; y > -580; y -= 13) line(INK, 1.4, -14 - y * -.012, y, 0, y - 7, 14 + y * .012, y);
   for (let i = 0; i < 9; i++) P.frond(0, -570, -PI + .1 + i * (PI - .2) / 8, 72, i % 2 ? GRN : TEAL, LEAF, 5); P.rosette(0, -580, 20, 10, RED, YEL);
 }, FLAT);
-export const pgap = (a, b, s = 1) => stamp('pgap', a, b, s, [-80, -110, 260, 116], () => { // where the elephant used to stand, and the way he went
+export const pgap = (a: number, b: number, s = 1) => stamp('pgap', a, b, s, [-80, -110, 260, 116], () => { // where the elephant used to stand, and the way he went
   x.beginPath(); x.moveTo(-50, -48); x.bezierCurveTo(-52, -84, -10, -82, 30, -78); x.bezierCurveTo(40, -96, 68, -92, 70, -70); x.bezierCurveTo(72, -44, 70, -10, 88, -20); x.bezierCurveTo(90, 0, 62, 2, 62, -30); x.lineTo(42, -40); x.lineTo(40, -2); x.lineTo(10, -2); x.lineTo(8, -28); x.lineTo(-20, -28); x.lineTo(-22, -2); x.lineTo(-48, -2); x.closePath(); x.fillStyle = '#fffaf0'; x.fill(); x.strokeStyle = INK; x.lineWidth = 3; x.setLineDash([9, 7]); x.stroke(); x.setLineDash([]);
   for (let i = 0; i < 4; i++) { ell(HUES[i], 108 + i * 19, -6, 7.4, 4); for (const o of [-5, 0, 5]) ell(HUES[i], 108 + i * 19 + o, -12, 2, 1.7); }
 }, FLAT);
@@ -258,7 +259,7 @@ export function waves() {                        // the water of the painting: r
   for (let i = 0; i < 4; i++) { const o = (i % 2 ? 1 : -1) * t * 13 + i * 20, y = y0 + i * 21; x.save(); x.translate(o, 0); strip(p, 80, cam.x - o - 4, cam.x - o + W + 4, y); x.restore(); if (i < 3) rect(i % 2 ? '#1c5494' : '#2262aa', cam.x, y + 18, W, 5); } rect('#1c4c86', cam.x, y0 + 86, W, H);
 }
 /* ---------- The great wall that the elephant came from ---------- */
-export function bigwall(a, b) {
+export function bigwall(a: number, b: number) {
   stamp('bigwall', a, b, 1, [-206, -214, 412, 218], () => {
     rr('#8a4a30', -204, -206, 408, 208, 4); rect('#d09468', -200, -202, 400, 202); rect('#fbeccb', -188, -190, 376, 182); for (let i = 0; i < 90; i++) ell(i % 2 ? '#e8cfa040' : '#ffffff50', -186 + rnd(i) * 372, -188 + rnd(i + 90) * 176, 8 + rnd(i) * 14, 3);
     for (const y of [-190, -26]) { P.teeth(-188, 188, y, 18, 376 / 20, y < -99 ? RED : BLU, YEL); P.rule(-188, 188, y, 2.4); P.rule(-188, 188, y + 18, 2.4); } for (const q of [-188, 172]) { rect(GRN, q, -170, 16, 144); P.rule(q, q + 16, -170, 2); for (let y = -160; y < -28; y += 20) P.rosette(q + 8, y + 2, 7, 8, PINK, CREAM); one(null, () => x.rect(q, -170, 16, 142), 2); }
@@ -268,14 +269,14 @@ export function bigwall(a, b) {
   const boss = game.boss, home = !boss || boss.beaten && !boss.on || boss.s === 'wait', k = home ? 1 : boss.gone ?? 0; if (!home || k < 1) stamp('shape', a, b, 1.12, [-90, -110, 180, 116], () => { x.scale(-1, 1); x.setLineDash([7, 6]); x.globalAlpha = .55; x.strokeStyle = '#8a5a3c'; x.lineWidth = 2.4; x.beginPath(); x.moveTo(-50, -48); x.bezierCurveTo(-52, -84, -10, -82, 30, -78); x.bezierCurveTo(40, -96, 68, -92, 70, -70); x.bezierCurveTo(72, -44, 70, -10, 88, -20); x.bezierCurveTo(90, 0, 62, 2, 62, -30); x.lineTo(42, -40); x.lineTo(40, 0); x.lineTo(10, 0); x.lineTo(8, -28); x.lineTo(-20, -28); x.lineTo(-22, 0); x.lineTo(-48, 0); x.closePath(); x.stroke(); }, FLAT);
   if (boss?.beaten && !boss.on) { x.save(); x.translate(a, b); x.scale(-1, 1); stamp('homeagain', 0, 0, 1.12, [-70, -104, 180, 110], () => P.elephant(BLU, RED), FLAT); x.restore(); }
 }
-export const muralwall = (a, b, s = 1) => stamp('muralwall', a, b, s, [-124, -122, 248, 126], () => { // a stretch of painted wall: two peacocks, two fish, and a small man with a very big basket before a mountain
+export const muralwall = (a: number, b: number, s = 1) => stamp('muralwall', a, b, s, [-124, -122, 248, 126], () => { // a stretch of painted wall: two peacocks, two fish, and a small man with a very big basket before a mountain
   rr('#8a4a30', -122, -116, 244, 118, 3); rect('#fbeccb', -114, -108, 228, 104); P.teeth(-114, 114, -108, 12, 228 / 16, RED, YEL); P.teeth(-114, 114, -16, 12, 228 / 16, GRN, YEL); P.rule(-114, 114, -96, 2); P.rule(-114, 114, -16, 2);
   dbl('#8cb8d8', () => { x.moveTo(-44, -18); x.lineTo(2, -88); x.lineTo(46, -18); x.closePath(); }, .8); one(CREAM, () => { x.moveTo(-13, -65); x.lineTo(2, -88); x.lineTo(16, -65); x.lineTo(8, -70); x.lineTo(2, -62); x.lineTo(-6, -70); x.closePath(); }, 1.5);
   at(4, -18, .8, () => { line(INK, 3, -3, 0, -2, -12); line(INK, 3, 4, 0, 3, -12); one(RED, () => { x.moveTo(-6, -10); x.lineTo(7, -10); x.lineTo(5, -26); x.lineTo(-4, -26); x.closePath(); }, 1.5); one('#c98a60', () => x.arc(1, -31, 5, 0, TAU), 1.5); one('#c08a3c', () => { x.moveTo(-24, -38); x.lineTo(-5, -38); x.lineTo(-7, -12); x.lineTo(-19, -12); x.closePath(); }, 1.6); for (let i = 0; i < 3; i++) line(INK, 1, -23 + i, -32 + i * 7, -6, -32 + i * 7); });
   for (const d of [-1, 1]) { x.save(); x.translate(d * 78, -18); x.scale(-d * .66, .66); for (let i = 0; i < 6; i++) { x.save(); x.translate(-14, -26); P.plume(PI + .5 - i * .2, 40, 8, i % 2 ? BLU : RED, .9); x.restore(); } P.bird(BLU, GRN); x.restore(); x.save(); x.translate(d * 58, -82); x.scale(-d * .52, .52); P.fish(34, 15, d > 0 ? RED : ORG, YEL); x.restore(); }
 }, FLAT);
 export const paints = still('paints', [-40, -26, 84, 30], () => { for (const [q, c, l] of [[-28, RED, '#ff8a7a'], [-8, YEL, '#ffe89a'], [13, BLU, '#7ab4f0'], [33, GRN, '#8ad89a']]) { ell('#5a2414', q, -7, 10.6, 8.4); ell('#c86a40', q + .6, -8, 9.4, 7.4); ell('#5a2414', q, -14, 8.6, 3); ell(c, q, -14, 7.4, 2.3); ell(l, q - 2, -14.6, 2.6, .8); } line('#a8743a', 2.4, 13, -14, 24, -25); });
-export function matka(s) {                       // water pots piled across the lane, for a charge to break
+export function matka(s: number) {                       // water pots piled across the lane, for a charge to break
   const { x: a, y: b, w, h } = s; shadow(a + w / 2, b + h + 1, w + 22, 11); const wall = game.level.data.look.painted, r = w / 4, n = max(2, round(h / (r * 1.5)));
   stamp(`matka${w}:${h}${!!wall}`, a, b, 1, [-8, -8, w + 16, h + 12], () => { for (let j = 0; j < n; j++) { const m = j === n - 1 ? 1 : 2, y = h - j * (h - r * 1.7) / (n - 1); for (let i = 0; i < m; i++) { const q = m === 1 ? w / 2 : r + i * r * 2, c = wall ? HUES[(i + j * 2) % 6] : ['#c8643c', '#d87c50'][(i + j) % 2]; if (wall) { dbl(c, () => x.ellipse(q, y - r * .8, r, r * .8, 0, 0, TAU), .6); one(CREAM, () => x.roundRect(q - r * .55, y - r * 1.9, r * 1.1, 5, 2), 1.4); } else { ell('#4a1c10', q, y - r * .8, r + .8, r * .82); ell(grad(q - r, 0, q + r, 0, '#8a3a20', c, '#f4b088'), q, y - r * .8, r, r * .78); rr('#8a3a20', q - r * .55, y - r * 1.86, r * 1.1, 4.4, 2); } P.teeth(q - r * .8, q + r * .8, y - r * 1.05, 5, r * .4, CREAM, wall ? INK : '#8a3018'); } } }, wall ? FLAT : undefined);
 }

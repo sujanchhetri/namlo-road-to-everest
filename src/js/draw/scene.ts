@@ -68,7 +68,7 @@ export function draw() {
   backdrops[d.look.backdrop](); behind();
   const jolt = game.shake ? (Math.random() - .5) * 40 * game.shake : 0;
   x.translate(-Math.round((cam.x + jolt) * s) / s, -Math.round(cam.y * s) / s);
-  const see = (a, w = 0) => a + w > cam.x - 180 && a < cam.x + view.W + 180;
+  const see = (a: number, w = 0) => a + w > cam.x - 180 && a < cam.x + view.W + 180;
 
   S.lake(); W.mists(); R.mirror(see); X.halls(see);
   Mill.rooms(see); N.caves(see);

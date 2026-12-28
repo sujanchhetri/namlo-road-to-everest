@@ -1,15 +1,16 @@
 // Rain, night, hail and whiteouts, drawn over the world. Darkness is a small picture with soft holes for the lights, so it stays quick on phones.
+import type { Fill } from '../types.ts';
 import { T, TAU, clamp, calm, coarse } from '../config.ts';
 import { game } from '../state.ts';
 import { x, view, rect, ell, rnd } from './canvas.ts';
 import { disc } from './backdrops/lumbini.ts';
 const { sin, floor, max, min } = Math;
-const pic = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+const pic = (w: number, h: number) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 
 const SMALL = 5;                                 // the darkness is drawn this many times smaller
 let veil, glow;
 const spot = () => glow ??= (() => { const c = pic(128, 128), g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, '#fff'); r.addColorStop(.42, '#ffffffd8'); r.addColorStop(.75, '#ffffff50'); r.addColorStop(1, '#fff0'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return c; })();
-function cover(colour, alpha, lights) {          // lights: [x, y, radius, strength] in the world
+function cover(colour: Fill, alpha, lights) {          // lights: [x, y, radius, strength] in the world
   const { W, H } = view, { cam } = game, w = Math.ceil(W / SMALL), h = Math.ceil(H / SMALL);
   veil ??= pic(1, 1); if (veil.width !== w || veil.height !== h) { veil.width = w; veil.height = h; }
   const g = veil.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, w, h); g.fillStyle = colour; g.globalAlpha = alpha; g.fillRect(0, 0, w, h);
@@ -39,7 +40,7 @@ function rain() {
   x.globalAlpha = 1;
   if (!calm) { const k = t % 11; if (k < .5) rect(`rgba(230,238,255,${.32 * (1 - k / .5)})`, cam.x, cam.y, W, H); }           // one soft flash, far away
 }
-function hail(k) {
+function hail(k: number) {
   const { W, H } = view, { cam, clock: t } = game;
   if (k < .02) return;
   rect(`rgba(22,28,58,${.5 * k})`, cam.x, cam.y, W, H);

@@ -6,11 +6,11 @@ import { at, range, tile, sun } from '../nature.ts';
 import { hills } from '../land.ts';
 const { sin, abs } = Math;
 
-function mist(y, h, a) {
+function mist(y: number, h: number, a: number) {
   const { W } = view, g = x.createLinearGradient(0, y - h, 0, y + h);
   g.addColorStop(0, '#f8f2c800'); g.addColorStop(.5, `rgba(248,242,200,${a})`); g.addColorStop(1, '#f8f2c800'); rect(g, 0, y - h, W, h * 2);
 }
-function shafts(g, top, w) {                      // morning light falling between the trees
+function shafts(g, top, w: number) {                      // morning light falling between the trees
   g.globalCompositeOperation = 'source-atop';
   for (let i = 0; i < 12; i++) { const a = i * w / 12 + rnd(i) * 40, q = 12 + rnd(i + 4) * 20; poly(grad(0, 0, 0, 92, '#fff6c800', '#fff6c84a', '#fff6c820'), a, 0, a + q, 0, a + q * 1.6 + 34, 92, a + 28, 92); }
 }

@@ -1,11 +1,12 @@
 // The topis and dokos from the shop. Hats sit on a head at 0,-8; baskets are drawn over the plain one, from its rim at 0 down to 28.
+import type { Fill, Paint } from '../types.ts';
 import { game } from '../state.ts';
 import { x, poly, ell, rr, line, grad, rnd } from './canvas.ts';
 import { calm } from '../config.ts';
 import { topi } from './figure.ts';
 const { sin, cos, PI } = Math, FLAGS = ['#2f6fc4', '#fdf6e8', '#d2303c', '#3c9a50', '#f6c433'];
 
-const crown = (paint) => { x.save(); x.beginPath(); x.moveTo(-8.6, -12); x.quadraticCurveTo(-8, -20, -1, -22.4); x.quadraticCurveTo(6, -22, 7.4, -13.6); x.quadraticCurveTo(0, -11, -8.6, -12); x.clip(); paint(); x.restore(); };
+const crown = (paint: Paint) => { x.save(); x.beginPath(); x.moveTo(-8.6, -12); x.quadraticCurveTo(-8, -20, -1, -22.4); x.quadraticCurveTo(6, -22, 7.4, -13.6); x.quadraticCurveTo(0, -11, -8.6, -12); x.clip(); paint(); x.restore(); };
 export const HATS = {
   red: () => topi(0, -8, ['#7d1626', '#c0283a', '#e05560'], true),
   dhaka() { topi(0, -8, ['#7a2050', '#e0407c', '#ff86ac'], false); crown(() => { for (let r = 0; r < 3; r++) for (let i = 0; i < 6; i++) { const a = -9 + i * 3.4 + (r % 2) * 1.7, b = -13.4 - r * 3; poly(['#1d1416', '#ffb21e', '#fff3dc'][(i + r) % 3], a, b - 1.7, a + 1.6, b, a, b + 1.7, a - 1.6, b); } }); },
@@ -38,8 +39,8 @@ export const HATS = {
 const hair = () => { x.fillStyle = grad(-9, 0, 7, 0, '#0f0a0c', '#2c2226'); x.beginPath(); x.moveTo(-9, -6.6); x.quadraticCurveTo(-10.4, -18, -1, -18.4); x.quadraticCurveTo(6.4, -18, 6.6, -13.4); x.lineTo(4.4, -12.6); x.lineTo(2.6, -13.6); x.lineTo(.6, -11.4); x.lineTo(-1, -13); x.quadraticCurveTo(-5, -11, -5.4, -7.4); x.closePath(); x.fill(); };
 
 // Clothes. far: the leg and sleeve on the other side. deco and vestDeco: painted on the tunic and the waistcoat, inside their edges. cuff: a pattern at the ankle.
-const weave = (l, r, t, b, step = 3.4) => { let n = 0; for (let q = t; q < b; q += step) { n++; for (let i = 0, p = l + (n % 2) * step / 2; p < r; p += step, i++) poly(['#1d1416', '#ffb21e', '#fff3dc'][(i + n) % 3], p, q - 1.2, p + 1.1, q, p, q + 1.2, p - 1.1, q); } };
-const flecks = (l, r, t, b) => { for (let q = t, n = 0; q < b; q += 3, n++) for (let p = l + (n % 2) * 1.7; p < r; p += 3.4) { ell('#d99a22', p, q, .75); ell('#fff0b0', p - .2, q - .3, .3); } };
+const weave = (l: number, r: number, t: number, b: number, step = 3.4) => { let n = 0; for (let q = t; q < b; q += step) { n++; for (let i = 0, p = l + (n % 2) * step / 2; p < r; p += step, i++) poly(['#1d1416', '#ffb21e', '#fff3dc'][(i + n) % 3], p, q - 1.2, p + 1.1, q, p, q + 1.2, p - 1.1, q); } };
+const flecks = (l: number, r: number, t: number, b: number) => { for (let q = t, n = 0; q < b; q += 3, n++) for (let p = l + (n % 2) * 1.7; p < r; p += 3.4) { ell('#d99a22', p, q, .75); ell('#fff0b0', p - .2, q - .3, .3); } };
 const WHITE = { far: ['#8f8a84', '#bcb7ae'], near: ['#c9c4ba', '#f4f1ea', '#ffffff'], sleeve: ['#d6d1c6', '#ffffff'], sleeveFar: '#a8a39a', tunic: ['#c4beb2', '#f1eee6', '#ffffff'], fold: '#9a948a' };
 const NAVY = { vest: ['#101d38', '#223a63', '#33538a'], edge: '#0c162c' };
 export const SUITS = {
@@ -50,7 +51,7 @@ export const SUITS = {
   dhakaset: { far: ['#6a1a44', '#94305e'], near: ['#8a2454', '#cc4a80', '#ee7ca4'], sleeve: ['#a83264', '#ee7ca4'], sleeveFar: '#7a2450', tunic: ['#8a2454', '#cc4a80', '#ee7ca4'], fold: '#5e1638', ...NAVY, deco: () => weave(-13, 10, -22, -14), cuff: '#ffb21e' },
   brocade: { far: ['#9a7a3c', '#c4a460'], near: ['#c8a050', '#f2dca0', '#fff4d0'], sleeve: ['#d4b060', '#fff0c0'], sleeveFar: '#a8874a', tunic: ['#c8a050', '#f2dca0', '#fff4d0'], fold: '#a8803a', vest: ['#8a5c18', '#d8a83c', '#ffe490'], edge: '#7d1626', deco: () => flecks(-12, 10, -23, -15), vestDeco: () => { for (let i = 0; i < 9; i++) ell('#8a1c30', -5 + (i % 3) * 3 + (i / 3 & 1) * 1.5, -42 + (i / 3 | 0) * 5, .9); }, cuff: '#a81f30' },
 };
-const laces = c => { for (let i = 0; i < 3; i++) line(c, .7, 1.4 + i * 1.5, -2.6 + i * .5, 2.8 + i * 1.5, -1 + i * .4); };
+const laces = (c: Fill) => { for (let i = 0; i < 3; i++) line(c, .7, 1.4 + i * 1.5, -2.6 + i * .5, 2.8 + i * 1.5, -1 + i * .4); };
 const upper = f => { x.save(); x.beginPath(); x.moveTo(-3.2, -2.6); x.lineTo(2.6, -2.8); x.quadraticCurveTo(8.4, -1.6, 8.8, 1.2); x.lineTo(-3.6, 1.4); x.clip(); f(); x.restore(); };
 export const SHOES = {                           // passed to shoe() in figure.js
   leather: undefined,
@@ -62,21 +63,21 @@ export const SHOES = {                           // passed to shoe() in figure.j
 };
 
 // Scarves are tied at the neck, 0,0, and blow back over the load. speed: 0 standing to about 1 running.
-function streamer(paint, a, b, long, wide, speed, late = 0) {
+function streamer(paint: Fill, a: number, b: number, long: number, wide: number, speed: number, late = 0) {
   const t = game.clock, up = [], down = [], mid = [];
   for (let i = 0; i <= 8; i++) { const u = i / 8, p = a - u * long * (.45 + speed * .55), q = b + u * (15 - speed * 22) + sin(t * (5 + speed * 5) - u * 5 - late) * u * (1.5 + speed * 3), r = wide * (.7 + u * .5) / 2; up.push(p, q - r); down.unshift(p, q + r); mid.push([p, q]); }
   poly(paint, ...up, ...down); return mid;
 }
-const wrap = (shade, tone) => { ell(shade, 1, 1.4, 6.4, 3.5); ell(tone, 1.6, .5, 5.6, 2.4); };
+const wrap = (shade: Fill, tone: Fill) => { ell(shade, 1, 1.4, 6.4, 3.5); ell(tone, 1.6, .5, 5.6, 2.4); };
 export const SCARVES = {
   bare() {},
-  ninja(s) { streamer('#8a1424', -2, 1, 28, 4.6, s, 1.4); streamer('#d8283e', -2, -.4, 36, 5.4, s); wrap('#8a1424', '#d8283e'); },
-  guras(s) { streamer('#c23a68', -2, 1, 24, 4.6, s, 1.4); streamer('#f58ab0', -2, -.4, 34, 6, s).forEach(([a, b], i) => { if (i % 2 === 0 && i) { for (let k = 0; k < 5; k++) ell('#d2243c', a + cos(k * 1.26) * 1.5, b + sin(k * 1.26) * 1.5, 1.1); ell('#ffd766', a, b, .8); } }); wrap('#c23a68', '#f58ab0'); },
-  thunder(s) { streamer('#12183c', -2, 1, 26, 4.6, s, 1.4); const m = streamer('#26327c', -2, -.4, 36, 6.4, s); line('#ffd23e', 1.4, ...m.slice(1).flatMap(([a, b], i) => [a, b + (i % 2 ? 1.7 : -1.7)])); wrap('#12183c', '#26327c'); },
+  ninja(s: number) { streamer('#8a1424', -2, 1, 28, 4.6, s, 1.4); streamer('#d8283e', -2, -.4, 36, 5.4, s); wrap('#8a1424', '#d8283e'); },
+  guras(s: number) { streamer('#c23a68', -2, 1, 24, 4.6, s, 1.4); streamer('#f58ab0', -2, -.4, 34, 6, s).forEach(([a, b], i) => { if (i % 2 === 0 && i) { for (let k = 0; k < 5; k++) ell('#d2243c', a + cos(k * 1.26) * 1.5, b + sin(k * 1.26) * 1.5, 1.1); ell('#ffd766', a, b, .8); } }); wrap('#c23a68', '#f58ab0'); },
+  thunder(s: number) { streamer('#12183c', -2, 1, 26, 4.6, s, 1.4); const m = streamer('#26327c', -2, -.4, 36, 6.4, s); line('#ffd23e', 1.4, ...m.slice(1).flatMap(([a, b], i) => [a, b + (i % 2 ? 1.7 : -1.7)])); wrap('#12183c', '#26327c'); },
   cape() { wrap('#8a1424', '#c0283a'); ell('#ffb21e', 4.4, 2.6, 1.8); ell('#fff0a8', 4.1, 2.2, .7); },
 };
-export function cape(s) {                        // the cloth itself hangs behind the basket
-  const t = game.clock, f = k => sin(t * (4 + s * 5) + k) * (1 + s * 2), e = 25 + s * 13, h = 41 - s * 11;
+export function cape(s: number) {                        // the cloth itself hangs behind the basket
+  const t = game.clock, f = (k: number) => sin(t * (4 + s * 5) + k) * (1 + s * 2), e = 25 + s * 13, h = 41 - s * 11;
   x.fillStyle = grad(-34, 0, 2, 0, '#e0384c', '#b01f34', '#6d1020'); x.beginPath(); x.moveTo(2, 0); x.quadraticCurveTo(-20, -4, -24 - s * 5, 8); x.quadraticCurveTo(-e, h * .6, -e - 3, h + f(0)); x.quadraticCurveTo(-e * .7, h + 4 + f(1.4), -e * .45, h + 1 + f(2)); x.quadraticCurveTo(-4, h + 5 - s * 3 + f(3), 0, h - 3); x.closePath(); x.fill();
   line('#ffb21e', 1.5, -e - 2.4, h - .6 + f(0), -e * .72, h + 1.4 + f(1.2), -e * .45, h - .4 + f(2), -1, h - 3.4);
 }
@@ -84,10 +85,10 @@ export function cape(s) {                        // the cloth itself hangs behin
 // Trails are drawn behind the porter. a, b: between his feet. f: the way he faces. s: how fast, 0 to 1.
 export const TRAILS = {
   quiet() {},
-  lines(a, b, f, s) { for (let i = 0; i < 7; i++) { const k = (game.clock * 2.6 + rnd(i)) % 1, p = a - f * (14 + k * 34), q = b - 6 - i * 8.6; x.globalAlpha = (1 - k) * s; line(i % 3 ? '#ffffff' : '#ffe08a', 1.3 + rnd(i + 9), p, q, p - f * (12 + rnd(i + 3) * 14), q); } x.globalAlpha = 1; },
-  petals(a, b, f, s) { for (let i = 0; i < 15; i++) { const k = (game.clock * .9 + i / 15) % 1, p = a - f * (6 + k * 54), q = b - 8 - rnd(i) * 50 + sin(game.clock * 4 + i) * 4 + k * 8; x.globalAlpha = Math.min(1, (1 - k) * 2) * s; ell(i % 3 ? '#e8385c' : '#ff9ab8', p, q, 3.2, 1.8, game.clock * 3 + i); } x.globalAlpha = 1; },
-  bolts(a, b, f, s) { const n = calm ? 0 : Math.floor(game.clock * 7); for (let i = 0; i < 4; i++) { const r = k => rnd(n * 7 + i * 13 + k) - .5, p = a - f * (12 + i * 9), q = b - 8 - i * 13, z = [p, q, p - f * 7 + r(1) * 5, q - 6 + r(2) * 5, p - f * 9 + r(3) * 5, q + 2 + r(4) * 6, p - f * 18 + r(5) * 5, q - 4 + r(6) * 8]; x.globalAlpha = s * .5; line('#ffc21e', 3.6, ...z); x.globalAlpha = s; line('#fff8d0', 1.3, ...z); } x.globalAlpha = 1; },
-  spirit(a, b, f, s) {                           // a flame round the whole of him, blown back as he runs
+  lines(a: number, b: number, f: number, s: number) { for (let i = 0; i < 7; i++) { const k = (game.clock * 2.6 + rnd(i)) % 1, p = a - f * (14 + k * 34), q = b - 6 - i * 8.6; x.globalAlpha = (1 - k) * s; line(i % 3 ? '#ffffff' : '#ffe08a', 1.3 + rnd(i + 9), p, q, p - f * (12 + rnd(i + 3) * 14), q); } x.globalAlpha = 1; },
+  petals(a: number, b: number, f: number, s: number) { for (let i = 0; i < 15; i++) { const k = (game.clock * .9 + i / 15) % 1, p = a - f * (6 + k * 54), q = b - 8 - rnd(i) * 50 + sin(game.clock * 4 + i) * 4 + k * 8; x.globalAlpha = Math.min(1, (1 - k) * 2) * s; ell(i % 3 ? '#e8385c' : '#ff9ab8', p, q, 3.2, 1.8, game.clock * 3 + i); } x.globalAlpha = 1; },
+  bolts(a: number, b: number, f: number, s: number) { const n = calm ? 0 : Math.floor(game.clock * 7); for (let i = 0; i < 4; i++) { const r = (k: number) => rnd(n * 7 + i * 13 + k) - .5, p = a - f * (12 + i * 9), q = b - 8 - i * 13, z = [p, q, p - f * 7 + r(1) * 5, q - 6 + r(2) * 5, p - f * 9 + r(3) * 5, q + 2 + r(4) * 6, p - f * 18 + r(5) * 5, q - 4 + r(6) * 8]; x.globalAlpha = s * .5; line('#ffc21e', 3.6, ...z); x.globalAlpha = s; line('#fff8d0', 1.3, ...z); } x.globalAlpha = 1; },
+  spirit(a: number, b: number, f: number, s: number) {                           // a flame round the whole of him, blown back as he runs
     for (const [c, size, alpha] of [['#2f6cf0', 1.16, .34], ['#58c4ff', 1, .42], ['#e4faff', .84, .4]]) {
       const pts = []; for (let i = 0; i <= 18; i++) { const u = PI + i / 18 * PI, tip = i % 2, r = size * (tip ? 1.12 + sin(game.clock * 11 + i * 2.3) * .1 : .92), q = sin(u) * 48 * r - (tip ? 6 : 0); pts.push(a - f * 6 + cos(u) * 27 * r + f * q * s * .22, b - 14 + q); }
       x.globalAlpha = alpha * (.6 + s * .4); poly(c, a + 22 * size, b, ...[...Array(19)].flatMap((_, i) => pts.slice(36 - i * 2, 38 - i * 2)), a - 26 * size, b);
@@ -97,7 +98,7 @@ export const TRAILS = {
 };
 
 const body = f => { x.save(); x.beginPath(); x.moveTo(-19.5, 0); x.lineTo(3.4, 1); x.lineTo(.6, 28); x.lineTo(-11.4, 28); x.clip(); f(); x.restore(); };
-const rim = c => line(c, 2.4, -20, 0, -8, 1.4, 3.8, 1);
+const rim = (c: Fill) => line(c, 2.4, -20, 0, -8, 1.4, 3.8, 1);
 export const DOKOS = {
   plain() {},
   mithila() { body(() => { x.fillStyle = '#f6ead0'; x.fillRect(-20, 0, 26, 30); for (const [a, b, c, d] of [[-13, 9, '#c0283a', 1], [-3, 17, '#1f7a8c', -1], [-9, 24, '#e8730c', 1]]) { ell(c, a, b, 4.4, 2.6); poly(c, a - 4 * d, b, a - 7.4 * d, b - 2.8, a - 7.4 * d, b + 2.8); ell('#fff', a + 2 * d, b - .6, .9); line('#1d1416', .6, a - 2, b - 2, a - 1, b + 2); } for (const [a, b] of [[-3, 7], [-15, 18]]) { for (let k = 0; k < 5; k++) ell('#3c9a50', a + cos(k * 1.26) * 2.3, b + sin(k * 1.26) * 2.3, 1.4); ell('#ffb21e', a, b, 1.2); } }); rim('#c0283a'); },

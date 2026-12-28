@@ -1,10 +1,10 @@
 // The badges as round medals. Each picture is drawn on a 48 by 48 square.
 const NS = 'http://www.w3.org/2000/svg', C = '#fff3dc', D = '#3a1030', M = '#ffb21e', O = '#e8730c', R = '#c8283c', G = '#5f9a4a', B = '#2a4fa8', W = '#8f5c22';
-const flower = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${O}"/><circle cx="${x}" cy="${y}" r="${r * .62}" fill="${M}"/>`;
+const flower = (x: number, y: number, r: number) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${O}"/><circle cx="${x}" cy="${y}" r="${r * .62}" fill="${M}"/>`;
 const peak = `<path d="M6 38L20 14l6 9 4-6 12 21z" fill="#8fb4d8"/><path d="M20 14l-6 10 5-2 3 4 4-3z" fill="#fff"/>`;
 const doko = (x = 0, y = 0) => `<g transform="translate(${x} ${y})"><path d="M14 20C13 10 20 8 24 8s11 2 10 12" fill="none" stroke="${C}" stroke-width="3"/><path d="M12 19h24l-5 20H17z" fill="${W}"/><path d="M13 25h22M15 31h18M20 20l2 19M28 20l-2 19" stroke="#e0ad5e" stroke-width="2"/><path d="M11 19h26" stroke="#e6b566" stroke-width="3.4" stroke-linecap="round"/></g>`;
-const heart = (x, y, k, c) => `<path transform="translate(${x} ${y}) scale(${k})" d="M12 21C3 14 1 10 3 6c2-4 7-3 9 0 2-3 7-4 9 0 2 4 0 8-9 15z" fill="${c}"/>`;
-const foot = (x, y) => `<g transform="translate(${x} ${y})" fill="${C}"><ellipse cx="6" cy="13" rx="4.6" ry="7.5"/><circle cx="2.500" cy="3.500" r="1.700"/><circle cx="6" cy="2.400" r="1.900"/><circle cx="9.600" cy="3.700" r="1.600"/></g>`;
+const heart = (x: number, y: number, k: number, c) => `<path transform="translate(${x} ${y}) scale(${k})" d="M12 21C3 14 1 10 3 6c2-4 7-3 9 0 2-3 7-4 9 0 2 4 0 8-9 15z" fill="${c}"/>`;
+const foot = (x: number, y: number) => `<g transform="translate(${x} ${y})" fill="${C}"><ellipse cx="6" cy="13" rx="4.6" ry="7.5"/><circle cx="2.500" cy="3.500" r="1.700"/><circle cx="6" cy="2.400" r="1.900"/><circle cx="9.600" cy="3.700" r="1.600"/></g>`;
 const PICTURES = {
   first: doko(),
   half: `<path d="M8 38h32M24 38V15" stroke="${W}" stroke-width="4" stroke-linecap="round"/><path d="M11 13h22l6 5-6 5H11z" fill="${C}"/><path d="M16 18h14" stroke="${R}" stroke-width="3" stroke-linecap="round"/>`,

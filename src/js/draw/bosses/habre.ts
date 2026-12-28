@@ -5,11 +5,11 @@ import { x, ell, line, poly, taper, joint, grad } from '../canvas.ts';
 import { hairs, stars } from '../figure.ts';
 const { sin, cos } = Math, RUST = '#b8501e', DEEP = '#7d2e12', LIGHT = '#e8894a', INK = '#1f1214', CREAM = '#fdf1de';
 
-function tail(a, b, t, up) {                     // long and ringed
+function tail(a: number, b: number, t: number, up: number) {                     // long and ringed
   for (let i = 0; i < 15; i++) { const u = i / 14, q = a - u * 46, y = b - Math.sin(u * 2.2) * up + sin(t * 2.4 - u * 3) * 5 * u; ell(i % 3 === 2 ? '#e8b080' : i % 3 ? RUST : DEEP, q, y, 9.4 - Math.abs(u - .5) * 5, 8.6 - Math.abs(u - .5) * 5); }
 }
-function limb(ax, ay, bx, by, w = 6) { const [kx, ky, ex, ey] = joint(ax, ay, bx, by, 12, 12, 1); taper(INK, ax, ay, kx, ky, w, w - 1); taper(INK, kx, ky, ex, ey, w - 1, w - 1.6); ell(INK, ex + 2, ey, 5.4, 3.6); }
-function head(a, b, s, t) {
+function limb(ax: number, ay: number, bx: number, by: number, w = 6) { const [kx, ky, ex, ey] = joint(ax, ay, bx, by, 12, 12, 1); taper(INK, ax, ay, kx, ky, w, w - 1); taper(INK, kx, ky, ex, ey, w - 1, w - 1.6); ell(INK, ex + 2, ey, 5.4, 3.6); }
+function head(a: number, b: number, s: string, t: number) {
   hairs(RUST, 3, a - 15, b + 4, a - 21, b + 7, a - 14, b + 8, a - 19, b + 12, a - 11, b + 11, a - 14, b + 16);                                                    // cheek fluff
   const off = s === 'dizzy' || s === 'hit' || s === 'out' && 0;
   for (const d of [-1, 1]) { ell(DEEP, a + d * 14, b - 13, 8, 8.4, d * .4); ell(CREAM, a + d * 14.6, b - 13.4, 5.6, 6, d * .4); ell('#5a2a1c', a + d * 14, b - 12, 2.8, 3.4); }

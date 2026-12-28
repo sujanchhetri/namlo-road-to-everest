@@ -4,7 +4,7 @@ import { x, ell, line, poly } from './canvas.ts';
 const { sin } = Math;
 const COAT = { goat: ['#f4ece0', '#cdbfae', '#8a6a4c'], puppy: ['#c98a4c', '#8f5c2c', '#fff3dc'], cat: ['#e8a04a', '#b8702a', '#fff3dc'], panda: ['#c8612c', '#7d2e12', '#fdf1de'], calf: ['#3a3038', '#1f181e', '#8a7a80'], climber: ['#f0820f', '#c9500c', '#d3936a'], chick: ['#d99a52', '#a86a30', '#f3cf96'] };
 
-function head(kind, t) {                         // facing right, chin at 0,0
+function head(kind: string, t: number) {                         // facing right, chin at 0,0
   const [c, d, e] = COAT[kind], blink = t % 3.1 < .12;
   if (kind === 'chick') { ell(c, 0, -7, 6.6, 6); ell(e, -1, -9, 4, 2.6); poly('#6a5a48', 5, -8.6, 16, -5.6, 5, -4.4); }
   else if (kind === 'climber') { ell(e, 1, -7, 6.4, 7); x.fillStyle = d; x.beginPath(); x.arc(0, -8, 8.4, Math.PI * .7, Math.PI * 2); x.fill(); ell('#fff6e8', -3, -13, 3.4, 1.6); }
@@ -17,7 +17,7 @@ function head(kind, t) {                         // facing right, chin at 0,0
   }
   if (blink) line('#1d1218', 1.3, 1, -8, 4, -8); else { ell('#1d1218', 2.6, -8, 1.5, 1.9); ell('#fff', 3.1, -8.7, .6); }
 }
-export function little(kind, a, b) {
+export function little(kind: string, a: number, b: number) {
   const t = game.clock + a, [c, d, e] = COAT[kind], hop = Math.abs(sin(t * 4)) * 4, face = game.p.x + 11 < a ? -1 : 1;
   ell('#fff6d833', a, b - 16, 26 + sin(t * 3) * 2); ell('#1d0a2838', a, b + .5, 14, 2.6);
   x.save(); x.translate(a, b - hop); x.scale(face, 1);
@@ -27,7 +27,7 @@ export function little(kind, a, b) {
   head(kind, t); x.restore();
   if (sin(t * 2.4) > .2) { x.globalAlpha = .9; for (let i = 0; i < 3; i++) line('#fff3dc', 2.6, a + (i - 1) * 9, b - 46 - hop, a + (i - 1) * 13, b - 53 - hop); x.globalAlpha = 1; }          // calling out
 }
-export function riders(kind, n, lift) { for (let i = 0; i < n; i++) { x.save(); x.translate(-15 + i * 8, -2 - lift - Math.abs(sin(game.clock * 5 + i * 2)) * 1.6); x.scale(.72, .72); head(kind, game.clock + i); x.restore(); } }
+export function riders(kind, n: number, lift: number) { for (let i = 0; i < n; i++) { x.save(); x.translate(-15 + i * 8, -2 - lift - Math.abs(sin(game.clock * 5 + i * 2)) * 1.6); x.scale(.72, .72); head(kind, game.clock + i); x.restore(); } }
 export function pointer(view, cam) {             // an arrow at the edge of the screen towards the nearest one still lost
   const p = game.p; let best = null;
   for (const i of game.items) if (i.on && i.k === 'lost' && (!best || Math.abs(i.x - p.x) < Math.abs(best.x - p.x))) best = i;

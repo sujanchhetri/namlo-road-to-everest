@@ -1,8 +1,8 @@
 // Small pictures for the story panels, the HUD and the world map.
 import { paintFlag, FLAG_RATIO } from './flag.ts';
 const svg = (inner, label) => `<svg viewBox="0 0 48 48" role="img" aria-label="${label}">${inner}</svg>`;
-const gold = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffb21e"/><circle cx="${x}" cy="${y}" r="${r * .5}" fill="#e8730c"/>`;
-const spot = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="2.3" ry="1.8" fill="none" stroke="#5a5468" stroke-width="1.5"/>`;
+const gold = (x: number, y: number, r: number) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffb21e"/><circle cx="${x}" cy="${y}" r="${r * .5}" fill="#e8730c"/>`;
+const spot = (x: number, y: number) => `<ellipse cx="${x}" cy="${y}" rx="2.3" ry="1.8" fill="none" stroke="#5a5468" stroke-width="1.5"/>`;
 const PICTURES = {
   notebook: svg('<path d="M8 9q8-4 16 1v32q-8-5-16-1zM40 9q-8-4-16 1v32q8-5 16-1z" fill="#f4e6c6"/><path d="M5 11h3v30q8-4 16 1 8-5 16-1V11h3v34H5z" fill="#8a3a2a"/><path d="M24 10v32M12 16q5-2 9 0M12 22q5-2 9 0M12 28q5-2 9 0M27 16q5-2 9 0M27 22q5-2 9 0" stroke="#a8875a" stroke-width="1.5" fill="none"/><path d="M36 26l6 3-9 13-4 2 1-5z" fill="#ffb21e" stroke="#8a3a2a" stroke-width="1"/>', 'Hajurba\'s notebook'),
   cling: svg('<circle cx="12" cy="14" r="7" fill="#8c3a16"/><circle cx="36" cy="14" r="7" fill="#8c3a16"/><circle cx="12" cy="14" r="4" fill="#fdf1de"/><circle cx="36" cy="14" r="4" fill="#fdf1de"/><ellipse cx="24" cy="26" rx="17" ry="15" fill="#c8612c"/><ellipse cx="15" cy="30" rx="6.5" ry="6" fill="#fdf1de"/><ellipse cx="33" cy="30" rx="6.5" ry="6" fill="#fdf1de"/><ellipse cx="17" cy="18.500" rx="3" ry="2" fill="#fdf1de"/><ellipse cx="31" cy="18.500" rx="3" ry="2" fill="#fdf1de"/><ellipse cx="24" cy="33" rx="7" ry="5.500" fill="#fdf1de"/><circle cx="17.500" cy="25" r="2.600" fill="#1f1214"/><circle cx="30.500" cy="25" r="2.600" fill="#1f1214"/><ellipse cx="24" cy="30" rx="3" ry="2.200" fill="#1f1214"/><path d="M20 35q4 3 8 0" stroke="#1f1214" stroke-width="1.4" fill="none"/>', 'Red panda grip'),

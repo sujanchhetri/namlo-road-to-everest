@@ -1,11 +1,12 @@
 // Streaks and blown dust that show where the wind is and how hard it blows.
+import type { See } from '../types.ts';
 import { game } from '../state.ts';
 import { x, line, ell, rnd } from './canvas.ts';
 import { strength } from '../wind.ts';
 import { steam } from './mill.ts';
 const { sin } = Math;
 
-export function winds(see) {
+export function winds(see: See) {
   const t = game.clock;
   for (const w of game.level.winds) {
     const k = strength(w);

@@ -12,7 +12,7 @@ import { riders } from './little.ts';
 const { sin, cos, abs, PI } = Math;
 const STRIDE = 58; // pixels run per full leg cycle
 
-export function animateHero(p, dt) {
+export function animateHero(p, dt: number) {
   const a = p.a, accel = (p.vx - a.speed) / dt; a.speed = p.vx;
   a.face += (p.f - a.face) * ease(dt, 22);
   a.sq *= 1 - 9 * dt;
@@ -50,12 +50,12 @@ function pose(p) { // foot and hand targets, relative to feet at 0,0, facing rig
 
 let look = null;
 export const dress = l => { look = l; };        // what the shop has him try on
-const own = k => has(k) && !look?.bare;          // the keepsakes are left off in the small pictures
-const worn = k => look?.[k] ?? wearing(k);
+const own = (k: number) => has(k) && !look?.bare;          // the keepsakes are left off in the small pictures
+const worn = (k: number) => look?.[k] ?? wearing(k);
 let suit = null, feet;                           // what he has on, looked up once a frame
 const HIP = -26, SHO = -44, FOOT = 1.42, REACH = 1.4;          // hip and shoulder height, and how far the poses above are stretched
 
-function doko(p, a, b) {                         // a woven basket hung from the namlo, with its load
+function doko(p, a, b: number) {                         // a woven basket hung from the namlo, with its load
   x.save(); x.translate(-7, -46 + b); x.rotate(a.sway - .05);
   const lift = clamp(-a.sway * 15, 0, 5);
   taper('#7d2430', -15, -4 - lift, 0, -5 - lift, 4.6, 4.6); hairs('#e9c06a', 1, -12, -8.6 - lift, -12, -.6 - lift, -7, -8.6 - lift, -7, -.6 - lift, -2, -8.6 - lift, -2, -.6 - lift); line('#b8485a', 1.3, -14.6, -7.4 - lift, -.6, -8.2 - lift);   // a rolled blanket
@@ -76,14 +76,14 @@ function doko(p, a, b) {                         // a woven basket hung from the
   }
   x.restore();
 }
-function leg(hx, foot, far, b) {
+function leg(hx: number, foot, far, b: number) {
   const top = HIP + 1 + b * .5, fx = foot[0] * 1.3, fy = foot[1] * FOOT - 3.4, [kx, ky, ex, ey] = joint(hx, top, fx, fy, 12, 12.2, 1);
   const c = far ? grad(kx - 5, ky, kx + 5, ky, ...suit.far) : grad(kx - 6, ky, kx + 6, ky, ...suit.near);
   taper(c, kx, ky, ex, ey, 3.9, 2.5); taper(c, hx, top, kx, ky, 5.4, 4);
   if (!far) { x.globalAlpha = .5; line(suit.fold, .9, hx - 2, top + 5, kx - 2, ky - 1); x.globalAlpha = 1; if (suit.cuff) line(suit.cuff, 1.4, ex - 2.4, ey - 2.4, ex + 2.4, ey - 2.4); }
   shoe(ex, ey + 1.4, foot[2] || 0, far, feet);
 }
-function arm(sx, sy, hand, lean, far) {
+function arm(sx: number, sy: number, hand, lean, far) {
   const hx = sx + (hand[0] - 2) * REACH, hy = sy + (hand[1] + 25) * REACH, [ex, ey, wx, wy] = joint(sx, sy, hx, hy, 9.6, 9.8, -1);
   const skin = far ? '#a36a48' : grad(ex, ey - 3, ex, ey + 4, '#dda479', '#bd7f56'), sleeve = far ? suit.sleeveFar : grad(sx - 4, sy, sx + 4, sy, ...suit.sleeve);
   taper(skin, ex, ey, wx, wy, 2.6, 1.8); taper(sleeve, sx, sy, ex, ey, 3.9, 3.1); ell(sleeve, ex, ey, 3.2); ell(far ? '#a36a48' : '#d99a6c', wx, wy, 2.6, 2.3);
@@ -92,7 +92,7 @@ function arm(sx, sy, hand, lean, far) {
   x.globalAlpha = .55; line(suit.fold, .9, sx - 3.2, sy + 2.6, ex - 2.4, ey + 1.6); x.globalAlpha = 1;
 }
 // A thin light edge above and behind him and a dark one below, so that he stands out from snow, dusk and forest alike.
-function edge(sx, sy, b, lean, q) {
+function edge(sx: number, sy: number, b: number, lean: number, q) {
   const legs = [], hips = HIP + 1 + b * .5;
   for (const [hx, f] of [[1.4, q.feet[0]], [-1, q.feet[1]]]) legs.push([hx, ...joint(hx, hips, f[0] * 1.3, f[1] * FOOT - 3.4, 12, 12.2, 1)]);
   const nx = 1.4 + sin(lean) * 18, ny = SHO - 9 + b;
