@@ -1,10 +1,10 @@
 // The practice village and the lessons: the gate waits for the monkey, the crusted snow for a dive, and the right buttons light up.
 import assert from 'node:assert/strict';
 import { kept } from './stubs.mjs';
-const { worlds } = await import('../src/js/levels/index.js'), ids = worlds.map(w => w.id);
+const { worlds } = await import('../src/js/levels/index.ts'), ids = worlds.map(w => w.id);
 kept['namlo.save'] = JSON.stringify({ layout: 7, done: ids.slice(0, 8), stages: ids.slice(0, 8) });
-const { LESSONS } = await import('../src/js/levels/lessons.js'), { game } = await import('../src/js/state.js'), { loadLevel, reset } = await import('../src/js/world.js');
-const { key, edge } = await import('../src/js/input.js'), { move, act } = await import('../src/js/sim.js'), { buttonsIn } = await import('../src/js/buttons.js');
+const { LESSONS } = await import('../src/js/levels/lessons.ts'), { game } = await import('../src/js/state.ts'), { loadLevel, reset } = await import('../src/js/world.ts');
+const { key, edge } = await import('../src/js/input.ts'), { move, act } = await import('../src/js/sim.ts'), { buttonsIn } = await import('../src/js/buttons.ts');
 const steps = (n, f) => { for (let i = 0; i < n; i++) { f?.(i); move(1 / 120); act(1 / 120); } };
 const enter = k => { game.world = -1; game.stage = k; loadLevel(LESSONS[k]); reset(); game.mode = 'play'; Object.assign(key, { l: 0, r: 0, j: 0, h: 0, c: 0, d: 0 }); return game.p; };
 const powers = worlds.map(w => w.power).filter(Boolean);

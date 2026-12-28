@@ -1,9 +1,9 @@
 // The danphe's dive must open the crusted snow, and there must be a way back out of the hollow.
 import assert from 'node:assert/strict';
 import { kept } from './stubs.mjs';
-const { worlds } = await import('../src/js/levels/index.js'), ids = worlds.map(w => w.id);
+const { worlds } = await import('../src/js/levels/index.ts'), ids = worlds.map(w => w.id);
 kept['namlo.save'] = JSON.stringify({ layout: 7, done: ids, stages: ids });
-const { game } = await import('../src/js/state.js'), { loadLevel, reset } = await import('../src/js/world.js'), { key, edge } = await import('../src/js/input.js'), { move, act } = await import('../src/js/sim.js');
+const { game } = await import('../src/js/state.ts'), { loadLevel, reset } = await import('../src/js/world.ts'), { key, edge } = await import('../src/js/input.ts'), { move, act } = await import('../src/js/sim.ts');
 const steps = (n, f) => { for (let i = 0; i < n; i++) { f?.(i); move(1 / 120); act(1 / 120); } };
 for (const w of [ids.indexOf('rara'), ids.indexOf('everest')]) {
   game.world = w; game.stage = 0; loadLevel(worlds[w]); reset(); game.mode = 'play'; game.foes = [];

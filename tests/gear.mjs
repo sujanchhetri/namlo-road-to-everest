@@ -1,9 +1,9 @@
 // The drums and hanging ladders must carry whoever stands on them, a loose ladder must hold long enough to cross, and the bear must sleep until he feels steps.
 import assert from 'node:assert/strict';
 import { kept } from './stubs.mjs';
-const { worlds } = await import('../src/js/levels/index.js'), ids = worlds.map(w => w.id);
+const { worlds } = await import('../src/js/levels/index.ts'), ids = worlds.map(w => w.id);
 kept['namlo.save'] = JSON.stringify({ layout: 7, done: ids, stages: ids });
-const { game } = await import('../src/js/state.js'), { loadLevel, reset } = await import('../src/js/world.js'), { move, act } = await import('../src/js/sim.js');
+const { game } = await import('../src/js/state.ts'), { loadLevel, reset } = await import('../src/js/world.ts'), { move, act } = await import('../src/js/sim.ts');
 const steps = (n, f) => { for (let i = 0; i < n; i++) { move(1 / 120); act(1 / 120); f?.(i); } };
 const enter = id => { game.world = ids.indexOf(id); game.stage = 2; loadLevel(worlds[game.world].stages[2]); reset(); game.mode = 'play'; return game.p; };
 for (const id of ['ilam', 'everest']) {          // a full turn, and a full swing, without a step of his own

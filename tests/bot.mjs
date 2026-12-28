@@ -2,18 +2,18 @@
 // It searches the real rules: short moves are tried from every place reached so far, the most promising first.
 // Run: node tests/bot.mjs <world> <stage> [easy|normal|hard] [first checkpoint]
 import { kept } from './stubs.mjs';
-const [wi, si, rank = 'normal', from = 0, only] = process.argv.slice(2), { worlds } = await import('../src/js/levels/index.js'), { JOBS } = await import('../src/js/levels/jobs.js');
-const { LESSONS } = await import('../src/js/levels/lessons.js'), lesson = wi === 'practice' ? LESSONS[+si] : null;
+const [wi, si, rank = 'normal', from = 0, only] = process.argv.slice(2), { worlds } = await import('../src/js/levels/index.ts'), { JOBS } = await import('../src/js/levels/jobs.ts');
+const { LESSONS } = await import('../src/js/levels/lessons.ts'), lesson = wi === 'practice' ? LESSONS[+si] : null;
 const job = wi === 'job' ? JOBS[+si] : null, rush = wi === 'rush', W = lesson ? worlds.findIndex(w => w.power === lesson.power && lesson.power) : rush ? +si : job ? job.world : +wi, S = rush ? 3 : lesson ? 0 : job ? job.stage : +si;      // node tests/bot.mjs practice 0 plays the practice village, job 3 plays a side job, and rush 3 an arena of the boss rush
 kept['namlo.difficulty'] = String(['easy', 'normal', 'hard'].indexOf(rank));
 const ids = worlds.map(w => w.id);
 kept['namlo.save'] = JSON.stringify({ layout: 7, done: ids.slice(0, rush ? ids.length - 1 : W + !!(job || lesson)), stages: ids.slice(0, rush ? ids.length - 1 : W + !!(job || lesson)), seen: [], best: {}, gold: {}, runs: {} });
-const { game } = await import('../src/js/state.js');
-const { loadLevel, reset, spawn } = await import('../src/js/world.js');
-const { key, edge } = await import('../src/js/input.js');
-const { move, act } = await import('../src/js/sim.js');
-const { STEP: TICK, T } = await import('../src/js/config.js'), { rules } = await import('../src/js/difficulty.js'), HZ = +process.env.HZ || 0, STEP = (HZ ? 1 / HZ : TICK) * rules().speed;   // as the game steps on this level
-const { has } = await import('../src/js/journey.js'), { mapOf, limit, quick } = await import('../src/js/jobs.js'), { arena } = await import('../src/js/rush.js');
+const { game } = await import('../src/js/state.ts');
+const { loadLevel, reset, spawn } = await import('../src/js/world.ts');
+const { key, edge } = await import('../src/js/input.ts');
+const { move, act } = await import('../src/js/sim.ts');
+const { STEP: TICK, T } = await import('../src/js/config.ts'), { rules } = await import('../src/js/difficulty.ts'), HZ = +process.env.HZ || 0, STEP = (HZ ? 1 / HZ : TICK) * rules().speed;   // as the game steps on this level
+const { has } = await import('../src/js/journey.ts'), { mapOf, limit, quick } = await import('../src/js/jobs.ts'), { arena } = await import('../src/js/rush.ts');
 
 const data = lesson ?? (rush ? arena(W) : job ? mapOf(job) : worlds[W].stages[S]), name = lesson ? `Practice ${lesson.power ?? 'village'}` : rush ? `Boss rush ${W + 1}` : job ? job.name : `${worlds[W].name} ${S + 1}`;
 game.world = W; game.stage = S; loadLevel(data); reset(); game.mode = 'play';

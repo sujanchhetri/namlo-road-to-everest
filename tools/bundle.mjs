@@ -5,7 +5,7 @@ import { cp, readFile, rm, writeFile } from 'node:fs/promises';
 await rm('dist', { recursive: true, force: true });
 await cp('src', 'dist', { recursive: true, filter: f => !/^src[\\/](js|css)([\\/]|$)/.test(f) });
 const common = { bundle: true, minify: true, legalComments: 'none', external: ['../img/*', '../fonts/*'], logLevel: 'warning' };
-await build({ ...common, entryPoints: ['src/js/main.js', 'src/js/privacy.js'], outdir: 'dist/js', format: 'esm', target: 'es2022' });
+await build({ ...common, entryPoints: ['src/js/main.ts', 'src/js/privacy.ts'], outdir: 'dist/js', format: 'esm', target: 'es2022' });
 let page = (await readFile('src/index.html', 'utf8')).replaceAll('\r\n', '\n');        // git gives Windows other line ends
 const sheets = [...page.matchAll(/<link rel="stylesheet" href="(css\/[^"]+)">\n/g)];
 await build({ ...common, stdin: { contents: sheets.map(s => `@import "./${s[1]}";`).join('\n'), resolveDir: 'src', loader: 'css' }, outfile: 'dist/css/style.css' });
