@@ -30,7 +30,7 @@ function blend(name: number, u: number, make) {
   if (A === B || k === 0) return make(A, i - 1); if (k === 1) return make(B, i);
   const p = make(A, i - 1), q = make(B, i), m = keep('mix:' + name, () => canvas(p.width, p.height)), step = i + k;
   if (m.step === step) return m;
-  const g = m.getContext('2d'), f = c => c.match(/\d+/g).map(Number); g.globalCompositeOperation = 'copy'; g.globalAlpha = 1 - k; g.drawImage(p, 0, 0); g.globalCompositeOperation = 'lighter'; g.globalAlpha = k; g.drawImage(q, 0, 0);
+  const g = m.getContext('2d')!, f = c => c.match(/\d+/g).map(Number); g.globalCompositeOperation = 'copy'; g.globalAlpha = 1 - k; g.drawImage(p, 0, 0); g.globalCompositeOperation = 'lighter'; g.globalAlpha = k; g.drawImage(q, 0, 0);
   const n = p.foot && f(q.foot); return Object.assign(m, { step, res: p.res, deep: p.deep, under: p.under, foot: n && `rgb(${f(p.foot).map((v, c) => Math.round(lerp(v, n[c], k)))})` });
 }
 export function massif(m: number, b: number, k: number, t: number) {             // Everest behind the Nuptse and Lhotse ridge, with snow blowing off the top
@@ -82,7 +82,7 @@ function glacier(g, top, w: number) {                    // the Khumbu glacier, 
   for (const m of low) {
     const y0 = top(m, 0) - 8, y1 = 150, half = (v: number) => 13 + v * 46, mid = (v: number) => m + sin(v * 3.4) * 34, side = (k: number) => { for (let i = 0; i <= 14; i++) { const v = k > 0 ? i / 14 : 1 - i / 14; g.lineTo(mid(v) + (half(v) + rnd(i * 3 + k + m) * 6) * k, lerp(y0, y1, v)); } };
     const e = g.createLinearGradient(0, y0, 0, y1); e.addColorStop(0, '#dde9f2'); e.addColorStop(.3, '#d2e1ec'); e.addColorStop(.75, '#a9c4d6'); e.addColorStop(1, '#8fa8b800'); g.fillStyle = e; g.beginPath(); side(1); side(-1); g.fill();
-    for (const [k, c] of [[-.45, '#6f7c8a55'], [.2, '#6f7c8a66'], [.6, '#ffffff66']]) { g.strokeStyle = c; g.lineWidth = 2.4; g.beginPath(); for (let i = 2; i < 13; i++) g.lineTo(mid(i / 14) + half(i / 14) * k, lerp(y0, y1, i / 14)); g.stroke(); }
+    for (const [k, c] of [[-.45, '#6f7c8a55'], [.2, '#6f7c8a66'], [.6, '#ffffff66']] as const) { g.strokeStyle = c; g.lineWidth = 2.4; g.beginPath(); for (let i = 2; i < 13; i++) g.lineTo(mid(i / 14) + half(i / 14) * k, lerp(y0, y1, i / 14)); g.stroke(); }
     for (let i = 0; i < 26; i++) { const v = .2 + rnd(i + m) * .65, a = mid(v) + (rnd(i + 40) - .5) * 1.7 * half(v), b = lerp(y0, y1, v); g.strokeStyle = i % 2 ? '#5f8cae88' : '#ffffffaa'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(a - 5 - v * 4, b + 1.6); g.lineTo(a, b); g.lineTo(a + 4 + v * 4, b + 1); g.stroke(); }
   }
 }

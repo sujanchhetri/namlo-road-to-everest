@@ -17,7 +17,7 @@ function caves(tops) {                           // sky caves, cut in rows high 
 function village(g, top, w: number) {                    // a white village with poplars, and its fields of buckwheat and barley
   for (let i = 0; i < 5; i++) {
     const p = 20 + i * w / 5 + rnd(i) * 50, f = (a: number) => top(a, 0) + 8;
-    [['#c98a90', 0, 0], ['#92a458', 40, 1], ['#c4b45c', 84, 0], ['#a8ac60', 18, 2], ['#cf9a94', 68, 2]].forEach(([c, d, r]) => { const b = f(p + d + 20) + 8 + r * 7, u = 36 + rnd(d + i) * 10; poly(c, p + d, b + 8, p + d + 6, b, p + d + u, b - 1, p + d + u - 4, b + 7); line('#8a6a4866', 1.2, p + d, b + 8.6, p + d + u - 4, b + 7.6); });
+    ([['#c98a90', 0, 0], ['#92a458', 40, 1], ['#c4b45c', 84, 0], ['#a8ac60', 18, 2], ['#cf9a94', 68, 2]] as const).forEach(([c, d, r]) => { const b = f(p + d + 20) + 8 + r * 7, u = 36 + rnd(d + i) * 10; poly(c, p + d, b + 8, p + d + 6, b, p + d + u, b - 1, p + d + u - 4, b + 7); line('#8a6a4866', 1.2, p + d, b + 8.6, p + d + u - 4, b + 7.6); });
     for (let k = 0; k < 6; k++) { const q = p + 6 + k * 19 + rnd(k + i) * 5, h = 13 + rnd(i * 4 + k) * 12, u = 17 + rnd(k + 8) * 6, b = f(q) + (k % 2) * 4 - 1, red = k === 2;
       rect(red ? '#a85a44' : '#eadcc6', q, b - h, u, h); rect(red ? '#8c4638' : '#c4b2a0', q + u * .7, b - h, u * .3, h); rect('#7d5a44', q - 1, b - h - 2.6, u + 2, 3); rect('#a8845f', q - 1, b - h - 2.6, u + 2, 1); for (const m of [.2, .55]) rect('#5a4040', q + u * m, b - h * .62, 3.4, 4.4); ell('#6d4c3844', q + u * .6, b + .6, u * .6, 1.6); }
     for (let k = 0; k < 5; k++) { const a = p + 124 + k * 7.6, b = f(a), h = 11 + rnd(k + i) * 6; ell('#5f7a40', a, b - h, 3.1, h); ell('#9aac58', a - .9, b - h * 1.1, 1.5, h * .74); }

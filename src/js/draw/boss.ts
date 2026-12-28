@@ -27,7 +27,7 @@ OVER.saras = [36, 196];
 figures.hatti = hatti; ROOM.hatti = [128, 156, 20]; OVER.hatti = [44, 112];
 function warn(b) {
   const [q, h] = OVER[b.kind], a = b.x + b.w / 2 + b.d * (b.kind === 'habre' && b.s === 'perch' ? 27 : q), y = b.y + b.h - (b.kind === 'habre' && b.s === 'perch' ? 66 : b.s === 'rear' ? 112 : h), k = calm ? 1 : 1 + sin(game.clock * 20) * .18;
-  for (const [c, w] of [['#4a1024', 6.4], ['#ffd23e', 3.4]]) { x.strokeStyle = c; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); for (const [u, l] of [[-.95, 7], [-.32, 9], [.32, 9], [.95, 7]]) { const n = Math.cos(u); x.moveTo(a + sin(u) * 19, y + 12 - n * 19); x.lineTo(a + sin(u) * (19 + l * k), y + 12 - n * (19 + l * k)); } x.stroke(); }
+  for (const [c, w] of [['#4a1024', 6.4], ['#ffd23e', 3.4]] as const) { x.strokeStyle = c; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); for (const [u, l] of [[-.95, 7], [-.32, 9], [.32, 9], [.95, 7]] as const) { const n = Math.cos(u); x.moveTo(a + sin(u) * 19, y + 12 - n * 19); x.lineTo(a + sin(u) * (19 + l * k), y + 12 - n * (19 + l * k)); } x.stroke(); }
 }
 let shut = 0;
 function gate(px: number, ground: number) {                      // bamboo poles that rise from the ground

@@ -9,11 +9,11 @@ const pic = (w: number, h: number) => Object.assign(document.createElement('canv
 
 const SMALL = 5;                                 // the darkness is drawn this many times smaller
 let veil, glow;
-const spot = () => glow ??= (() => { const c = pic(128, 128), g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, '#fff'); r.addColorStop(.42, '#ffffffd8'); r.addColorStop(.75, '#ffffff50'); r.addColorStop(1, '#fff0'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return c; })();
+const spot = () => glow ??= (() => { const c = pic(128, 128), g = c.getContext('2d')!, r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, '#fff'); r.addColorStop(.42, '#ffffffd8'); r.addColorStop(.75, '#ffffff50'); r.addColorStop(1, '#fff0'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return c; })();
 function cover(colour: Fill, alpha, lights) {          // lights: [x, y, radius, strength] in the world
   const { W, H } = view, { cam } = game, w = Math.ceil(W / SMALL), h = Math.ceil(H / SMALL);
   veil ??= pic(1, 1); if (veil.width !== w || veil.height !== h) { veil.width = w; veil.height = h; }
-  const g = veil.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, w, h); g.fillStyle = colour; g.globalAlpha = alpha; g.fillRect(0, 0, w, h);
+  const g = veil.getContext('2d')!; g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, w, h); g.fillStyle = colour; g.globalAlpha = alpha; g.fillRect(0, 0, w, h);
   g.globalCompositeOperation = 'destination-out';
   for (const [a, b, r, k = 1] of lights) { const q = (a - cam.x) / SMALL, v = (b - cam.y) / SMALL, s = r / SMALL; if (q < -s || q > w + s || v < -s || v > h + s) continue; g.globalAlpha = k; g.drawImage(spot(), q - s, v - s, s * 2, s * 2); }
   x.drawImage(veil, cam.x, cam.y, w * SMALL, h * SMALL);

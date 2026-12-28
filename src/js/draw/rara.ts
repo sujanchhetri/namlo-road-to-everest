@@ -53,7 +53,7 @@ export const nest = still('nest', [-82, -46, 164, 54], () => { // twigs, and two
 const LAKE = 420, clear = () => wall('lakeice', LAKE, 330, () => {   // clear lake ice over deep water: white cracks, frozen bubbles in stacks
   rect(grad(0, 0, 0, 330, '#a9dcf2', '#5aaed8', '#2a72ae', '#17508c'), 0, 0, LAKE, 330);
   for (let i = 0; i < 9; i++) { const q = 50 + rnd(i) * 320, y = 40 + rnd(i + 9) * 190, g = x.createRadialGradient(0, 0, 0, 0, 0, 50); x.save(); x.translate(q, y); x.scale(1, .5); g.addColorStop(0, i % 3 ? '#dcf8ff58' : '#0f3f7850'); g.addColorStop(1, i % 3 ? '#dcf8ff00' : '#0f3f7800'); rect(g, -50, -50, 100, 100); x.restore(); }
-  for (const [q, k, z] of [[24, 1, 1.2], [128, -1, .7], [214, 1, .5], [286, -1, 1.35], [382, 1, .8]]) { const a = [q, 4, q + 13 * k * z, 24 * z, q + 5 * k, 50 * z, q + 20 * k * z, 78 * z]; line('#ffffff2c', 9 * z, ...a); line('#ffffffc0', 1.5, ...a); line('#ffffff88', 1.1, q + 13 * k * z, 24 * z, q + 40 * k, 31 * z, q + 54 * k, 46 * z); line('#ffffff66', 1, q + 5 * k, 50 * z, q - 16 * k, 60 * z); }
+  for (const [q, k, z] of [[24, 1, 1.2], [128, -1, .7], [214, 1, .5], [286, -1, 1.35], [382, 1, .8]] as const) { const a = [q, 4, q + 13 * k * z, 24 * z, q + 5 * k, 50 * z, q + 20 * k * z, 78 * z]; line('#ffffff2c', 9 * z, ...a); line('#ffffffc0', 1.5, ...a); line('#ffffff88', 1.1, q + 13 * k * z, 24 * z, q + 40 * k, 31 * z, q + 54 * k, 46 * z); line('#ffffff66', 1, q + 5 * k, 50 * z, q - 16 * k, 60 * z); }
   for (let i = 0; i < 16; i++) { const q = 12 + rnd(i + 50) * 396, y = 50 + rnd(i + 70) * 120, n = 2 + i % 3; for (let m = 0; m < n; m++) { const r = 2 + rnd(i + m) * 3.4; ell('#ffffff60', q + rnd(m + i) * 3, y + m * 9, r, r * .5); ell('#ffffffc0', q - r * .3 + rnd(m + i) * 3, y + m * 9 - .5, r * .5, r * .2); } }
 }, 0);
 export function frozen(s) {
@@ -66,7 +66,7 @@ export function frozen(s) {
 export function crust(s: number) {                       // snow with a hard cracked skin
   const { x: a, y: b, w, h } = s; stamp(`crust${w}:${h}`, a, b, 1, [-2, -3, w + 4, h + 5], () => {
     rr('#7fa6c8', 0, 0, w, h, 5); rr(grad(0, 0, 0, h, '#f4f9fd', '#c2d8ea'), 1, 0, w - 2, h - 8, 5); rect('#ffffff', 0, -1, w, 7);
-    for (const [c, t, o] of [['#3f74a4', 2.8, 0], ['#ffffff', 1.1, 1.8]]) { line(c, t, 8 + o, 4, w * .3 + o, 20, w * .22 + o, 38, w * .34 + o, h - 2); line(c, t, w * .3, 20 + o, w * .62, 13 + o, w - 7, 27 + o); line(c, t, w * .62 + o, 13, w * .7 + o, 40, w * .6 + o, h - 2); }
+    for (const [c, t, o] of [['#3f74a4', 2.8, 0], ['#ffffff', 1.1, 1.8]] as const) { line(c, t, 8 + o, 4, w * .3 + o, 20, w * .22 + o, 38, w * .34 + o, h - 2); line(c, t, w * .3, 20 + o, w * .62, 13 + o, w - 7, 27 + o); line(c, t, w * .62 + o, 13, w * .7 + o, 40, w * .6 + o, h - 2); }
   }, { shade: .1 });
   for (let i = 0; i < 4; i++) { const k = (game.clock * .5 + rnd(i)) % 1; x.globalAlpha = 1 - k; ell('#fff', a + 10 + rnd(i + 4) * (w - 20), b + h + k * 34, 2); } x.globalAlpha = 1;
 }

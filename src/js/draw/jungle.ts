@@ -22,13 +22,13 @@ export const hut = (a: number, b: number, s = 1) => stamp('hut', a, b, s, [-18, 
 });
 function thatch(l: number, r: number, y: number, L: number, R: number, Y: number, seed = 0) {    // straw laid in three courses
   for (let k = 2; k >= 0; k--) { const v = (k + 1) / 3, a = l + (L - l) * v, b = r + (R - r) * v, e = y + (Y - y) * v; x.fillStyle = ['#c9a65c', '#b8944c', '#a47f3c'][k]; x.beginPath(); x.moveTo(l, y); x.lineTo(r, y); x.lineTo(b, e); for (let q = b; q > a; q -= 4) x.lineTo(q - 2, e + rnd(q + k + seed) * 5); x.lineTo(a, e); x.fill(); rect('#3a201430', a + 3, e + 3, b - a - 6, 2.6); }
-  x.lineWidth = 1; x.lineCap = 'round'; for (const [c, o] of [['#6b4e24a0', 0], ['#f0d890a0', .5]]) { x.strokeStyle = c; x.beginPath(); for (let i = 0; i < 74; i++) { const u = (i + o) / 74, v = rnd(i + seed + o) * .8, w = v + .2, m = (q: number) => l + (r - l) * u + ((L + (R - L) * u) - (l + (r - l) * u)) * q; x.moveTo(m(v), y + (Y - y) * v); x.lineTo(m(w), y + (Y - y) * w); } x.stroke(); }
+  x.lineWidth = 1; x.lineCap = 'round'; for (const [c, o] of [['#6b4e24a0', 0], ['#f0d890a0', .5]] as const) { x.strokeStyle = c; x.beginPath(); for (let i = 0; i < 74; i++) { const u = (i + o) / 74, v = rnd(i + seed + o) * .8, w = v + .2, m = (q: number) => l + (r - l) * u + ((L + (R - L) * u) - (l + (r - l) * u)) * q; x.moveTo(m(v), y + (Y - y) * v); x.lineTo(m(w), y + (Y - y) * w); } x.stroke(); }
 }
 export const simal = (a: number, b: number, s = 1) => {          // silk cotton tree, bare and in red flower
   sway('simal', a, b, s, [-60, -136, 120, 138], () => {
     x.fillStyle = grad(-9, 0, 9, 0, '#5f5448', '#a09280', '#cabda8'); x.beginPath(); x.moveTo(-15, 1); x.quadraticCurveTo(-5, -8, -5, -118); x.lineTo(4, -118); x.quadraticCurveTo(6, -8, 17, 1); x.quadraticCurveTo(8, -5, 4, 1); x.quadraticCurveTo(-1, -6, -6, 1); x.fill();
     const tips = [];
-    for (const [y, l] of [[-54, 44], [-80, 40], [-104, 28]]) for (const d of [-1, 1]) { const ex = d * l, ey = y - 15; for (const [c, w, o] of [['#6d6154', 5.4, 0], ['#b8aa96', 1.8, -1.2]]) { line(c, w, 0, y + o, d * l * .55, y - 4 + o, ex, ey + o); line(c, w * .6, d * l * .55, y - 4 + o, d * l * .7, y - 20); } tips.push([ex, ey], [d * l * .7, y - 20], [d * l * .4, y - 6]); }
+    for (const [y, l] of [[-54, 44], [-80, 40], [-104, 28]] as const) for (const d of [-1, 1]) { const ex = d * l, ey = y - 15; for (const [c, w, o] of [['#6d6154', 5.4, 0], ['#b8aa96', 1.8, -1.2]] as const) { line(c, w, 0, y + o, d * l * .55, y - 4 + o, ex, ey + o); line(c, w * .6, d * l * .55, y - 4 + o, d * l * .7, y - 20); } tips.push([ex, ey], [d * l * .7, y - 20], [d * l * .4, y - 6]); }
     tips.push([0, -124], [-9, -118], [10, -117]);
     for (let i = 0; i < 9; i++) poly('#5f5448', 5, -14 - i * 10, 8.4, -15.4 - i * 10, 5, -17 - i * 10);                                 // thorns on the bark
     tips.forEach(([q, r], i) => { ell('#4a0f1870', q, r + 3, 9, 5); for (let k = 0; k < 6; k++) ell(['#8f1820', '#c4302a', '#e2503a'][k % 3], q + cos(k * 1.05 + i) * 5, r + sin(k * 1.05 + i) * 3.8, 3.8, 2.7, k); ell('#ff9a6c', q + 1, r - 2, 2.6, 1.6); ell('#ffd25a', q, r, 1.3); });
@@ -46,7 +46,7 @@ export const reeds = (a: number, b: number, s = 1) => {           // elephant gr
 };
 export const machan = (a: number, b: number, s = 1) => stamp('machan', a, b, s, [-76, -238, 152, 240], () => { // the forest watchtower, lashed together out of sal poles and bamboo
   for (const q of [-30, 30]) post(q, -126, 0, 4.4, 'sal', q * .1); rect('#1c0a2050', -36, -126, 12, 126); rect('#1c0a2050', 24, -126, 14, 126);
-  for (const [p, q, r, t] of [[-48, -34, 46, -112], [48, -34, -46, -112]]) rope('#a89a48', 3, p, q, r, t);
+  for (const [p, q, r, t] of [[-48, -34, 46, -112], [48, -34, -46, -112]] as const) rope('#a89a48', 3, p, q, r, t);
   for (const q of [-44, 44]) { post(q, -200, 1, 8, 'sal', q * .15); for (const y of [-112, -42]) lash(q * (1 - y / 1400), y, 8); tuft(q * 1.15, 1, 7, 10, ['#6b8a34', '#b5c25a'], q); }
   for (let i = 0; i < 9; i++) { line('#4a3018', 4.4, -9, -8 - i * 13, 9, -8 - i * 13); line('#d9b870', 2, -9, -9 - i * 13, 9, -9 - i * 13); } for (const q of [-9, 9]) post(q, -126, 1, 3.8, 'bamboo');
   rect(grad(0, -184, 0, -128, '#1f1418', '#4a3024'), -44, -184, 88, 56); for (let i = 0; i < 9; i++) line('#00000030', 1.4, -40 + i * 10, -182, -40 + i * 10, -130);
@@ -60,8 +60,8 @@ export function canopy(c) {                      // two sal trunks joined by a l
     x.fillStyle = grad(-12, 0, 12, 0, '#2c1f1a', '#5f4634', '#8f7050'); x.beginPath(); x.moveTo(-26, 1); x.quadraticCurveTo(-11, -14, -8, -h - 30); x.lineTo(8, -h - 30); x.quadraticCurveTo(11, -14, 27, 1); x.quadraticCurveTo(12, -6, 6, 1); x.quadraticCurveTo(-2, -8, -9, 1); x.fill();
     for (let i = 0; i < h / 9; i++) { const v = -rnd(i) * h, u = (rnd(i + 5) - .5) * 14; line(i % 3 ? '#20141299' : '#b0906a70', 1.2, u, v, u + 1.4, v - 12 - rnd(i) * 12); } for (let i = 0; i < 16; i++) ell(['#4f7a34', '#6b9440', '#87ad48'][i % 3], -9 + rnd(i) * 5, -8 - rnd(i + 8) ** 2 * h * .7, 2 + rnd(i + 3) * 2, 3 + rnd(i + 5) * 5);
   });
-  for (const [k, w, o] of [['#33231a', 12, 1.4], ['#6b5038', 8, -1], ['#9a7a54', 1.8, -4]]) { x.strokeStyle = k; x.lineWidth = w; x.beginPath(); x.moveTo(l, y + o); x.quadraticCurveTo((l + r) / 2, y - 26 + o, r, y + o); x.stroke(); }
-  for (const h of game.level.rings) if (see(h.x)) for (const [k, w] of [['#33501f', 5], ['#86b04a', 2.2]]) { x.strokeStyle = k; x.lineWidth = w; x.beginPath(); x.moveTo(h.x, y - 14); x.quadraticCurveTo(h.x + 7, (y + h.y) / 2, h.x, h.y - 16); x.stroke(); ell(k, h.x + 7, h.y - 34, w + 2, w * .7, .6); ell(k, h.x - 2, (y + h.y) / 2, w + 2, w * .7, -.6); }
+  for (const [k, w, o] of [['#33231a', 12, 1.4], ['#6b5038', 8, -1], ['#9a7a54', 1.8, -4]] as const) { x.strokeStyle = k; x.lineWidth = w; x.beginPath(); x.moveTo(l, y + o); x.quadraticCurveTo((l + r) / 2, y - 26 + o, r, y + o); x.stroke(); }
+  for (const h of game.level.rings) if (see(h.x)) for (const [k, w] of [['#33501f', 5], ['#86b04a', 2.2]] as const) { x.strokeStyle = k; x.lineWidth = w; x.beginPath(); x.moveTo(h.x, y - 14); x.quadraticCurveTo(h.x + 7, (y + h.y) / 2, h.x, h.y - 16); x.stroke(); ell(k, h.x + 7, h.y - 34, w + 2, w * .7, .6); ell(k, h.x - 2, (y + h.y) / 2, w + 2, w * .7, -.6); }
   for (let q = l - 40, i = 0; q < r + 50; q += 34, i++) { if (!see(q)) continue; const u = (q - l) / (r - l), v = y - 26 * 2 * Math.max(0, u * (1 - u)) - 16 + (i % 2) * 9 - (i % 3) * 5, k = clump(i % 3), z = 1 + rnd(i) * .25; x.drawImage(k, q + sin(game.clock * .8 + i) * 2 + k.ox * z, v + k.oy * z, k.w * z, k.h * z); }
 }
 export function elephant(b, bob: number) {               // wild elephant wading; her back is the platform

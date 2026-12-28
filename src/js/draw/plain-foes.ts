@@ -15,7 +15,7 @@ function nilgai(f) {                              // a blue bull: slate grey, sl
   leg(K, -18, 0, -2); leg(K, 19, 1, 2);
   const h = f.s === 'graze' ? 8 + sin(t * 2.4) * 2 : off ? 6 : 0; line(K, 12, 21, -47 + b, 31, -58 + b + h); line(L, 4, 20, -51 + b, 28, -60 + b + h); ell('#f4f0e8', 29, -50 + b + h * .7, 3.6, 5.4, .5); hairs('#1a141a', 1.8, 18, -56 + b, 14, -61 + b, 22, -58 + b + h * .5, 18, -64 + b + h * .5, 26, -61 + b + h * .8, 22, -67 + b + h * .8);
   x.translate(35, -62 + b + h); x.rotate(f.s === 'graze' ? .35 : air ? -.15 : 0); const ear = seldom(t + f.a, 2.1, .3) * .5;
-  for (const q of [-4, 1]) { curve('#1a141a', 3, q, -6, q - 1, -13, q + 3, -17); } for (const [q, r] of [[-7, -.9], [-2, -.35]]) { x.save(); x.translate(q, -5); x.rotate(r - ear); ell(D, 0, -5, 3.2, 6.6); ell('#e4c8bc', .4, -4.6, 1.7, 4.2); x.restore(); }
+  for (const q of [-4, 1]) { curve('#1a141a', 3, q, -6, q - 1, -13, q + 3, -17); } for (const [q, r] of [[-7, -.9], [-2, -.35]] as const) { x.save(); x.translate(q, -5); x.rotate(r - ear); ell(D, 0, -5, 3.2, 6.6); ell('#e4c8bc', .4, -4.6, 1.7, 4.2); x.restore(); }
   blob(K, -8, -6, 0, -8, 9, -3, 17, 4, 15, 9, 5, 8, -6, 4); ell('#f4f0e8', 5, 5.4, 2.6, 2); ell('#1a141a', 14.6, 5.4, 3, 2.6); eye(2.6, -1.4, 2.2, { c: off ? '#fff' : '#2a1a12', cross: off && '#fff3dc', blink: !off && (t + f.a) % 3.4 < .12 }); if (!off) ell('#fff', 3.3, -2.2, .7); if (off) stars(0, -22, 16); x.restore();
 }
 function matikore(f) {                            // a white-throated kingfisher: blue back, chestnut belly, a beak like a dagger
@@ -26,10 +26,10 @@ function matikore(f) {                            // a white-throated kingfisher
 }
 function dumsi(f) {                               // an Indian crested porcupine
   const t = game.clock, up = f.s === 'quills' ? 1 : f.s === 'warn' ? .55 + sin(t * 40) * .1 : f.s === 'tired' ? .08 : .2, g = f.gait / 16, b = f.s === 'tired' ? 2 + sin(t * 7) : sin(g * PI) * .8; x.save(); x.translate(f.x + 22, f.y + 26); if (f.out) { x.translate(0, -12); x.rotate(f.spin * f.d); x.translate(0, 12); } else ell('#1d0a2850', 0, 1, 25, 3); x.scale(f.d, 1);
-  for (const [q, o] of [[-9, 0], [11, .5], [-3, .5], [15, 0]]) { const s = stride(g * .5 + o, 4, 2.6); line('#2a2026', 5.4, q, -8, q + s[0], -2 + s[1]); ell('#4a3a3c', q + s[0] + 2, -1 + s[1], 3.4, 1.8); }
+  for (const [q, o] of [[-9, 0], [11, .5], [-3, .5], [15, 0]] as const) { const s = stride(g * .5 + o, 4, 2.6); line('#2a2026', 5.4, q, -8, q + s[0], -2 + s[1]); ell('#4a3a3c', q + s[0] + 2, -1 + s[1], 3.4, 1.8); }
   blob('#352a30', -20, -10 + b, -14, -20 + b, 0, -23 + b, 13, -19 + b, 19, -9 + b, 10, -3 + b, -12, -3 + b);
   const n = view.plain ? 17 : 30, dark = [], pale = []; for (let i = 0; i < n; i++) { const u = i / (n - 1), a = PI * (1.06 - up * .06) + u * (.55 + up * .85) + (up > .5 ? sin(t * 30 + i) * .03 : 0), l = 17 + 15 * sin(u * PI * .8 + .5) * (.62 + up * .5), q = -13 + u * 22, y = -13 - sin(u * PI) * 6 + b, c = cos(a), s = sin(a), at = (k: number) => [q + c * l * k, y + s * l * k]; dark.push(at(0), at(1)); pale.push(at(.34), at(.56), at(.76), at(1)); }
-  for (const [c, w, p] of [['#241a20', 2.8, dark], ['#f6eedc', 1.9, pale]]) { x.strokeStyle = c; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); p.forEach((v, i) => (i % 2 ? x.lineTo(...v) : x.moveTo(...v))); x.stroke(); }
+  for (const [c, w, p] of [['#241a20', 2.8, dark], ['#f6eedc', 1.9, pale]] as const) { x.strokeStyle = c; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); p.forEach((v, i) => (i % 2 ? x.lineTo(...v) : x.moveTo(...v))); x.stroke(); }
   blob('#4a3b40', 9, -17 + b, 18, -18 + b, 26, -9 + b, 25, -5 + b, 14, -4 + b, 8, -9 + b); hairs('#d9cbb8', 1.3, 13, -16 + b, 9, -24 + b - up * 5, 16, -17 + b, 13, -25 + b - up * 5, 11, -14 + b, 6, -21 + b - up * 4); ell('#6d5a5c', 24.6, -8 + b, 3, 2.6); ell('#1a0d14', 26, -9 + b, 1.4); ell('#6d5a5c', 13, -13 + b, 2.6, 3); eye(19, -12 + b, 1.8, { cross: f.out && '#fff', blink: f.s === 'tired' && t % 1 < .5, brow: f.s === 'quills' && '#1a0d14' }); if (f.s === 'tired') { const k = t * 1.4 % 1; x.globalAlpha = 1 - k; ell('#cfeaf4', 22 + k * 6, -20 - k * 8, 2, 2.8); x.globalAlpha = 1; } x.restore();
 }
 export const plain = { nilgai, matikore, dumsi };

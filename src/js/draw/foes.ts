@@ -61,7 +61,7 @@ function buffalo(f) {                             // a water buffalo: slate hide
   line('#4a4152', 14, -12, -1 - f.look * .3, -2, 0); blob('#4a4152', -12, -9, 2, -13, 12, -7, 18, 2, 15, 11, 4, 11, -8, 9, -14, 2); ell('#83748a', 9.4, 5, 6.6, 5.6); ell('#2d2736', 13, 3.6, 1.4); ell('#2d2736', 9.6, 3, 1.1); line('#5d4f63', 1.4, 7, 9, 13, 8.4);
   if (f.s === 'graze') { const m = sin(t * 7) * 1.2; line('#3f7a3a', 1.8, 10, 10, 14 + m, 14); line('#5fa04a', 1.4, 10, 10, 8 + m, 14.6); }
   const ear = seldom(t + f.a, 2.3, .4) * 5; blob('#3a3344', -4, -4, -12, -6 - ear, -19, 0 - ear, -14, 4 - ear * .4, -6, 1);
-  for (const [c, k] of [['#8d7d6c', 0], ['#d8c9b4', 1]]) { x.fillStyle = c; x.beginPath(); x.moveTo(2, -11 + k); x.bezierCurveTo(-8, -16 + k * 1.6, -23, -12 + k, -25, -25); x.bezierCurveTo(-29, -9 + k, -14, -3 - k * 2.4, -2, -5 - k * 1.6); x.closePath(); x.fill(); }     // the horn, lit along the top
+  for (const [c, k] of [['#8d7d6c', 0], ['#d8c9b4', 1]] as const) { x.fillStyle = c; x.beginPath(); x.moveTo(2, -11 + k); x.bezierCurveTo(-8, -16 + k * 1.6, -23, -12 + k, -25, -25); x.bezierCurveTo(-29, -9 + k, -14, -3 - k * 2.4, -2, -5 - k * 1.6); x.closePath(); x.fill(); }     // the horn, lit along the top
   hairs('#8d7d6c', 1, -8, -12, -8.6, -7.4, -13, -11.6, -14.6, -7.6, -18, -12, -20, -9);
   if (f.s === 'dizzy') { eye(4, -3, 2.6, { cross: '#17121f' }); stars(0, -24, 17); }
   else eye(4, -3, 2.7, { c: f.s === 'graze' ? '#fff' : '#ffcf4a', blink: f.s === 'graze' && (t + f.a) % 3.3 < .13, brow: f.s !== 'graze' && '#17121f' });
@@ -145,7 +145,7 @@ function naur(f) {                                // a blue sheep: slate coat, d
   blob('#959cad', -18, -24 + b, -8, -29 + b, 6, -26 + b, 16, -28 + b, 19, -17 + b, 9, -9 + b, -8, -10 + b, -19, -13 + b); blob('#b9bfcc', -13, -25 + b, 0, -27 + b, 12, -26 + b, 8, -22 + b, -8, -21 + b); ell('#f3ead9', 0, -11.6 + b, 11, 2.8); curve('#33293a', 2.2, -12, -13.4 + b, -1, -11.6 + b, 11, -14.4 + b); hairs('#6d7488', 1, -10, -20 + b, -12, -17 + b, -4, -20 + b, -6, -17 + b, 3, -20 + b, 1, -17 + b);
   leg('#f3ead9', -11); leg('#33293a', 8, 1);
   line('#959cad', 8.6, 11, -21 + b, 17, -28 + b); line('#33293a', 3, 14.6, -18 + b, 19, -24 + b); blob('#959cad', 12, -36 + b, 20, -37 + b, 28, -28 + b, 25, -23 + b, 17, -25 + b, 12, -28 + b); ell('#33293a', 24.4, -27 + b, 2.9, 2.6); const ear = seldom(t + f.a, 2.1, .3) * 3; blob('#7a8092', 15, -31 + b, 9, -33 + b - ear, 5, -29 + b - ear, 11, -28 + b);
-  for (const [c, w] of [['#5a4838', 5], ['#b89c78', 2.4]]) curve(c, w, 17, -34 + b, 12, -46 + b, 1.6, -39 + b);
+  for (const [c, w] of [['#5a4838', 5], ['#b89c78', 2.4]] as const) curve(c, w, 17, -34 + b, 12, -46 + b, 1.6, -39 + b);
   hairs('#5a4838', 1, 13.6, -41 + b, 11.6, -38 + b, 10, -43 + b, 9, -39.6 + b, 6, -43 + b, 6, -39.6 + b);
   eye(20, -31 + b, 1.9, { c: '#ffcf4a', cross: f.out && '#1a0d14', blink: (t + f.a) % 3.1 < .12 });
   x.restore();
@@ -186,11 +186,11 @@ export function yak(f) {                                 // a shaggy load carrie
   const leg = (q: number, ph, p = 0) => { const s = ch ? stride(ph, 12, 8) : [-p * 8, -p * 5]; line('#1c151c', 8, q, -14 + b, q + s[0], s[1] - 4); };
   leg(-20, g + .5); leg(-12, g); leg(12, g + .1); leg(20, g + .6, paw);
   const tw = sin(t * 3 + f.a) * 4; blob('#2a2028', -30, -32 + b, -40, -28 + b, -46, -8 + b + tw * .5, -38, -4 + b + tw * .5, -34, -12 + b, -29, -22 + b);
-  for (const [c, dy, n, o] of [['#1f171e', 0, 11, 0], ['#33262e', -5, 10, 3]]) { const p = [-34 + o, -26 + b]; for (let i = 0; i <= n; i++) { const q = -34 + o + i * (62 / n), sw = sin(t * 4 + i) * 1.3 - (ch ? 4 : 0); p.push(q + sw, -4 + b + dy - (i * 7 % 5)); if (i < n) p.push(q + 31 / n, -13 + b + dy); } poly(c, ...p, 29, -26 + b); }                 // two layers of long skirt
+  for (const [c, dy, n, o] of [['#1f171e', 0, 11, 0], ['#33262e', -5, 10, 3]] as const) { const p = [-34 + o, -26 + b]; for (let i = 0; i <= n; i++) { const q = -34 + o + i * (62 / n), sw = sin(t * 4 + i) * 1.3 - (ch ? 4 : 0); p.push(q + sw, -4 + b + dy - (i * 7 % 5)); if (i < n) p.push(q + 31 / n, -13 + b + dy); } poly(c, ...p, 29, -26 + b); }                 // two layers of long skirt
   blob('#43333c', -37, -36 + b, -22, -43 + b, -4, -39 + b, 10, -50 + b, 28, -45 + b, 34, -28 + b, 26, -17 + b, 0, -17 + b, -24, -16 + b, -38, -20 + b); hairs('#53414c', 1.4, 13, -44 + b, 10, -38 + b, 18, -44 + b, 16, -37 + b, 23, -41 + b, 22, -34 + b, 12, -33 + b, 9, -26 + b, 19, -31 + b, 17, -24 + b, -27, -35 + b, -30, -29 + b, -26, -27 + b, -29, -21 + b);
   poly('#8f1a2c', -21, -39 + b, 5, -41 + b, 8, -20 + b, -23, -19 + b); poly('#d2303c', -20, -40 + b, 4, -42 + b, 7, -23 + b, -22, -22 + b); line('#ffb21e', 2.4, -22, -25 + b, 7, -26 + b); line('#fff3dc', 1.2, -20.6, -37 + b, 4.6, -39 + b); for (let i = 0; i < 4; i++) { const q = -16 + i * 6.4; poly('#ffb21e', q, -34.8 + b, q + 2.2, -32 + b, q, -29.2 + b, q - 2.2, -32 + b); }
   x.translate(31, -30 + b + low); if (up) x.rotate(.14);
-  const horn = (d: number) => { for (const [c, w] of [['#a8967c', 5], ['#f0e4cc', 2.8]]) curve(c, w, -1 + d * 4, -8, -1 + d * 16, -9, d * 11, -24); };
+  const horn = (d: number) => { for (const [c, w] of [['#a8967c', 5], ['#f0e4cc', 2.8]] as const) curve(c, w, -1 + d * 4, -8, -1 + d * 16, -9, d * 11, -24); };
   horn(-1); blob('#43333c', -12, -9, 0, -14, 11, -8, 17, 4, 12, 12, 0, 11, -12, 7); ell('#b09c98', 9, 5.4, 6, 5.2); ell('#1c151c', 12.4, 4, 1.3); ell('#1c151c', 9, 3.6, 1); line('#6d5a5a', 1.2, 7, 9, 12.6, 8.4); horn(1); blob('#2a2028', -8, -7, -3, -14, 7, -11, 5, -5, 2, -2, 0, -6, -3, -1);
   if (f.s === 'graze') line('#6a9a4a', 1.6, 11, 9.6, 14 + sin(t * 7), 13);
   eye(5, -1.6, 2.5, { c: f.s === 'graze' ? '#fff' : '#ffcf4a', cross: off && '#fff3dc', blink: f.s === 'graze' && (t + f.a) % 3.6 < .13, brow: (up || ch) && '#1c151c' }); if (off) stars(0, -28, 17);
@@ -201,7 +201,7 @@ function juka(f) {                               // a tiger leech, stretching an
   const t = game.clock, up = f.s === 'warn', air = f.s === 'leap', k = up || air ? 0 : (sin(f.gait * .5) + 1) / 2;
   x.save(); x.translate(f.x + 15, f.y + 14); if (f.out) x.rotate(f.spin); x.scale(f.d, 1);
   const pts = up ? [[-9, -2], [-7, -9], [-2, -17], [4 + sin(t * 30), -25]] : air ? [[-16, 1], [-6, -4], [5, -7], [16, -8]] : [[-15 + k * 6, -2], [-6, -4 - k * 11], [4, -4 - k * 11], [15 - k * 2, -2]];
-  for (const [c, w] of [['#2f1a14', 10], ['#6b3a22', 7.4]]) { x.strokeStyle = c; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); x.moveTo(...pts[0]); x.bezierCurveTo(...pts[1], ...pts[2], ...pts[3]); x.stroke(); }
+  for (const [c, w] of [['#2f1a14', 10], ['#6b3a22', 7.4]] as const) { x.strokeStyle = c; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); x.moveTo(...pts[0]); x.bezierCurveTo(...pts[1], ...pts[2], ...pts[3]); x.stroke(); }
   x.strokeStyle = '#e0a03c'; x.lineWidth = 1.7; x.beginPath(); x.moveTo(pts[0][0], pts[0][1] - 2); x.bezierCurveTo(pts[1][0], pts[1][1] - 2, pts[2][0], pts[2][1] - 2, pts[3][0], pts[3][1] - 2); x.stroke();
   ell('#2f1a14', ...pts[3], 5.4); if (up || air) ell('#d8606a', pts[3][0] + 2, pts[3][1] - (up ? 2 : 0), 3.4); ell('#2f1a14', ...pts[0], 5.6, 3.4);
   for (const u of [.2, .36, .52, .68, .84]) { const v = 1 - u, q = (k: number) => v * v * v * pts[0][k] + 3 * v * v * u * pts[1][k] + 3 * v * u * u * pts[2][k] + u * u * u * pts[3][k]; ell('#2f1a1466', q(0), q(1) + .6, 1.1, 3.4, up ? 1.2 : 0); }                        // rings
@@ -216,7 +216,7 @@ function salak(f) {                               // a Chinese pangolin in its o
     return x.restore();
   }
   const b = sin(f.gait / 5) * .8, off = f.s === 'open';
-  for (const [q, p] of [[-10, 0], [11, 2]]) { const s = sin(f.gait / 6 + p) * 4; line('#6d4c34', 6, q, -9, q + s, -2); ell('#d8c0a0', q + s + 2, -1.4, 4, 2); }
+  for (const [q, p] of [[-10, 0], [11, 2]] as const) { const s = sin(f.gait / 6 + p) * 4; line('#6d4c34', 6, q, -9, q + s, -2); ell('#d8c0a0', q + s + 2, -1.4, 4, 2); }
   for (let i = 9; i >= 0; i--) scale(-14 - i * 2.8, -11 + i * .95 + b, 7.4 - i * .5, .3);                                // tail
   ell('#5a3c28', 0, -14 + b, 19, 11.4); for (let r = 0; r < 3; r++) for (let i = 0; i < 8; i++) { const a = -15 + i * 4.4 + (r % 2) * 2; scale(a, -8 - r * 5.4 - Math.sqrt(Math.max(0, 1 - (a / 21) ** 2)) * 5 + b, 5, .35); }
   ell('#8a6040', 19, -13 + b + (off ? 3 : 0), 8.4, 5.6, .35); ell('#d8b894', 25, -10 + b + (off ? 3 : 0), 5.4, 3, .4); ell('#d8a08c', 14, -13 + b, 2.6, 3.4); scale(16, -18 + b + (off ? 3 : 0), 4, .2);
@@ -243,7 +243,7 @@ function bagh(f) {                                // a Bengal tiger
 }
 function bat(f) {
   const t = game.clock, w = f.out ? 7 : sin(t * 22 + f.a) * 10; x.save(); x.translate(f.x + 13, f.y + 9); if (f.out) x.rotate(f.spin * f.d); x.scale(f.d, 1);
-  for (const [d, c] of [[-1, '#3a2434'], [1, '#54364a']]) { x.fillStyle = c; x.beginPath(); x.moveTo(0, -2); x.quadraticCurveTo(d * 9, -8 - w, d * 20, -3 - w); x.quadraticCurveTo(d * 16, 1 - w * .4, d * 13, 3 - w * .5); x.quadraticCurveTo(d * 9, 0, d * 6, 5); x.quadraticCurveTo(d * 3, 2, 0, 5); x.fill(); }
+  for (const [d, c] of [[-1, '#3a2434'], [1, '#54364a']] as const) { x.fillStyle = c; x.beginPath(); x.moveTo(0, -2); x.quadraticCurveTo(d * 9, -8 - w, d * 20, -3 - w); x.quadraticCurveTo(d * 16, 1 - w * .4, d * 13, 3 - w * .5); x.quadraticCurveTo(d * 9, 0, d * 6, 5); x.quadraticCurveTo(d * 3, 2, 0, 5); x.fill(); }
   hairs('#7a5468', 1, 0, -1, 13, 3 - w * .5, 0, -1, 17, -3 - w * .9, 0, -1, -13, 3 - w * .5, 0, -1, -17, -3 - w * .9);
   ell('#7d5468', 0, 1, 5, 6.4); ell('#a07a8c', 1, 2.4, 2.8, 3.6); ell('#8d6276', 2, -5, 4.8); poly('#7d5468', -1, -8, 0, -14, 2.4, -8.6); poly('#7d5468', 3, -8.6, 6, -13, 6, -7); for (const e of [1.4, 5]) eye(e, -5.4, 1.5, { c: '#ffd07a', cross: f.out && '#1a0d14' }); poly('#fff', 2.4, -2.4, 4, -2.4, 3.2, -.6); x.restore();
 }
@@ -268,10 +268,10 @@ function kasturi(f) {                             // a musk deer: high haunches,
   const t = game.clock, air = !f.out && f.y < (f.home ?? f.y) - 1, br = air ? 0 : sin(t * 3) * .5 + (f.rest > .4 ? 2.4 : 0); x.save(); x.translate(f.x + 17, f.y + 32); if (f.out) { x.translate(0, -14); x.rotate(f.spin * f.d); x.translate(0, 14); } else if (!air) ell('#1d0a2838', 0, 1, 17, 2.6); x.scale(f.d, 1); if (air) { x.translate(0, -14); x.rotate(clampv(f.vy / 1300)); x.translate(0, 14); }
   const leg = (c: Fill, a: number, front, d = 0) => { const e = limb(c, 3.2, a, -13 + br, a + (air ? (front ? 9 : -10) + d : 0), air ? -4 : -1.4, 6.6, 6.6, front ? 1 : -1); ell('#1c1410', e[0] + .6, e[1] + .5, 2.1, 1.4); };
   leg('#4a3426', -8); leg('#4a3426', 8, 1);
-  blob('#80603f', -16, -23 + br, -8, -29 + br, 3, -24 + br, 12, -24 + br, 15, -15 + br, 6, -10 + br, -6, -10 + br, -16, -13 + br); blob('#9c7852', -12, -24 + br, -5, -26 + br, 6, -22 + br, 2, -19 + br, -9, -20 + br); ell('#e8dcc8', -13.6, -18 + br, 2.2, 3); if (!view.plain) { x.fillStyle = '#d0b088'; x.beginPath(); for (const [q, r] of [[-9, -19], [-5, -22], [-2, -17], [1, -20.6], [5, -18], [-7, -15]]) { x.moveTo(q + 1.2, r + br); x.arc(q, r + br, 1.2, 0, TAU); } x.fill(); }
+  blob('#80603f', -16, -23 + br, -8, -29 + br, 3, -24 + br, 12, -24 + br, 15, -15 + br, 6, -10 + br, -6, -10 + br, -16, -13 + br); blob('#9c7852', -12, -24 + br, -5, -26 + br, 6, -22 + br, 2, -19 + br, -9, -20 + br); ell('#e8dcc8', -13.6, -18 + br, 2.2, 3); if (!view.plain) { x.fillStyle = '#d0b088'; x.beginPath(); for (const [q, r] of [[-9, -19], [-5, -22], [-2, -17], [1, -20.6], [5, -18], [-7, -15]] as const) { x.moveTo(q + 1.2, r + br); x.arc(q, r + br, 1.2, 0, TAU); } x.fill(); }
   leg('#6d4e36', -10, 0, -2); leg('#6d4e36', 10, 1, 2);
   line('#80603f', 6.4, 9, -19 + br, 14, -27 + br); line('#e8dcc8', 1.8, 12.6, -16 + br, 16.4, -23.4 + br);                                      // two pale stripes down the throat
-  const ear = seldom(t + f.a, 1.9, .3) * .35; for (const [q, r] of [[11, -.75], [15, -.3]]) { x.save(); x.translate(q, -33 + br); x.rotate(r - ear); ell('#6d4e36', 0, -3.6, 3, 5.2); ell('#e0b4a4', .4, -3.2, 1.6, 3.2); x.restore(); }
+  const ear = seldom(t + f.a, 1.9, .3) * .35; for (const [q, r] of [[11, -.75], [15, -.3]] as const) { x.save(); x.translate(q, -33 + br); x.rotate(r - ear); ell('#6d4e36', 0, -3.6, 3, 5.2); ell('#e0b4a4', .4, -3.2, 1.6, 3.2); x.restore(); }
   blob('#94704e', 9, -34 + br, 16, -36 + br, 22, -32 + br, 26, -27 + br, 19, -23.6 + br, 11, -25 + br); ell('#3a281e', 22.4, -27.8 + br, 2, 1.7);
   curve('#fffaf0', 1.6, 19.4, -25.6 + br, 19.6, -22 + br, 17.6, -20.4 + br); eye(16.8, -30.4 + br, 2.1, { c: '#2a1a12', cross: f.out && '#1c1410', blink: (t + f.a) % 2.9 < .12 }); if (!f.out) ell('#fff', 17.5, -31.2 + br, .7); x.restore();
 }

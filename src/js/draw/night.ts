@@ -40,11 +40,11 @@ export function dozing(f) {                      // curled up with his nose unde
   blob('#9aa8d8', -35, -7, -32.5, -23.5 - b, -14.5, -35.4 - b, 8, -33.4 - b, 27, -22 - b, 34, -7, 20, 0, -22, 0);
   blob(K, -34, -6, -31, -22 - b, -14, -33 - b, 8, -31 - b, 26, -20 - b, 33, -6, 20, 0, -22, 0); blob(D, -26, -18 - b, -12, -28 - b, 6, -27 - b, 18, -18 - b, 4, -16, -16, -14); hairs('#454250', 1.4, -18, -20 - b, -22, -14, -8, -22 - b, -12, -15, 4, -21 - b, 0, -14, -22, -10, -26, -5);
   ell(K, 15, -13, 5); ell(K, 27, -13, 4.6); ell('#7d686a', 15.4, -13, 2.4); blob(K, 10, -8, 18, -14, 28, -12, 35, -4, 28, 0, 13, 0); blob('#b8946a', 25, -7, 34, -6, 39, -2, 33, 1, 25, 0); ell('#120c10', 38, -3.6, 2.6, 2); x.strokeStyle = '#8a8494'; x.lineWidth = 1.7; x.lineCap = 'round'; x.beginPath(); x.arc(22, -7.4, 2.8, .3, PI - .3); x.stroke(); line(K, 9, 12, -1, 26, 1); for (const q of [27, 30, 33]) line('#e8dcc8', 1.2, q, 1, q + 3, 2.4);
-  for (const [q, r] of [[-20, -27], [-4, -32], [8, -29]]) ell('#ffffff', q, r - b, 7, 2.2);
+  for (const [q, r] of [[-20, -27], [-4, -32], [8, -29]] as const) ell('#ffffff', q, r - b, 7, 2.2);
   x.font = '700 15px Mukta,sans-serif'; x.textAlign = 'center'; for (let i = 0; i < 3; i++) { const u = (t * .33 + i / 3) % 1; x.globalAlpha = sin(u * PI) * .9; x.fillStyle = '#eef4ff'; x.fillText('z', 40 + u * 16 + sin(u * 7) * 4, -16 - u * 40); } x.restore();
 }
 const alu = (w: number, seed = 0) => () => {             // a ladder on its side, lashed end to end from two
-  for (let q = 4; q < w; q += 13) { line('#4f5a66', 3.6, q, 2, q, 9); line('#e6edf2', 1.2, q - .8, 2, q - .8, 8); } for (const [o, d, c] of [[8.4, '#4f5a66', '#9aa6b2'], [1.6, '#6b7784', '#f4f8fb']]) { line(d, 4.4, 0, o + .8, w, o + .8); line(c, 2.4, 0, o, w, o); }
+  for (let q = 4; q < w; q += 13) { line('#4f5a66', 3.6, q, 2, q, 9); line('#e6edf2', 1.2, q - .8, 2, q - .8, 8); } for (const [o, d, c] of [[8.4, '#4f5a66', '#9aa6b2'], [1.6, '#6b7784', '#f4f8fb']] as const) { line(d, 4.4, 0, o + .8, w, o + .8); line(c, 2.4, 0, o, w, o); }
   for (const q of [w * .5 - 9, w * .5 + 5]) for (let i = 0; i < 3; i++) line(i % 2 ? '#ffb21e' : '#c8283c', 2, q + i * 2.4, -1, q + i * 2.4, 11); if (seed) { line('#2a3038', 2, w * .3, 0, w * .34, 5, w * .31, 10); ell('#ffffff', w * .72, 0, 15, 2.6); }
 };
 const cord = (c: Fill, d: Fill, ...p) => { line(d, 4, ...p); line(c, 2.2, ...p); };
@@ -57,8 +57,8 @@ export function caves(see: See) {                     // the blue inside of a gl
 export function ropes(see: See) {
   const L = game.level, t = game.clock;
   for (const [a, b, e, f, sag = 0] of L.data.ropes ?? []) if (see(min(a, e) * T, Math.abs(e - a) * T)) {   // fixed ropes along the way up, on snow stakes
-    for (const [c, w] of [['#5a2a10', 3.8], ['#ff9a2e', 2.2], ['#ffe08a', .8]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.moveTo(a * T, b * T); x.quadraticCurveTo((a + e) / 2 * T, (b + f) / 2 * T + sag, e * T, f * T); x.stroke(); }
-    for (const [q, y] of [[a, b], [e, f]]) { line('#33404c', 5, q * T, y * T - 5, q * T, y * T + 22); line('#c8d4de', 2, q * T - .8, y * T - 5, q * T - .8, y * T + 21); ell('#ffcf4a', q * T, y * T, 3.4); }
+    for (const [c, w] of [['#5a2a10', 3.8], ['#ff9a2e', 2.2], ['#ffe08a', .8]] as const) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.moveTo(a * T, b * T); x.quadraticCurveTo((a + e) / 2 * T, (b + f) / 2 * T + sag, e * T, f * T); x.stroke(); }
+    for (const [q, y] of [[a, b], [e, f]] as const) { line('#33404c', 5, q * T, y * T - 5, q * T, y * T + 22); line('#c8d4de', 2, q * T - .8, y * T - 5, q * T - .8, y * T + 21); ell('#ffcf4a', q * T, y * T, 3.4); }
   }
   for (const g of L.gear) if (g.swing && see(g.x - T, g.w + 2 * T)) {   // hangs level from two ropes
     for (const o of [8, g.w - 8]) { const top = g.cx - g.w / 2 + o; cord('#ffb84a', '#6b3a10', top, g.cy, g.x + o, g.y + 2); ell('#33404c', top, g.cy, 5); ell('#c8d4de', top - .6, g.cy - .8, 3); }

@@ -45,7 +45,7 @@ const edge = (look, side: number, lit) => sprite(`edge${look.ground}${look.grass
   x.save(); x.beginPath(); x.rect(0, 0, 24, EDGE + 1); x.clip(); rect(lit ? grad(0, 0, 22, 0, '#ffe8c08c', '#ffe8c038', '#ffe8c000') : grad(0, 0, 22, 0, '#140a1ab0', '#140a1a50', '#140a1a00'), 0, 0, 22, EDGE + 1); x.restore();
   const bite = (y: number, h: number, o: number, c: Fill) => { x.fillStyle = c; x.beginPath(); x.moveTo(7, y); x.lineTo(1, y); x.quadraticCurveTo(-o, y + h * .15, -o, y + h * .5); x.quadraticCurveTo(-o * .8, y + h, 1, y + h); x.lineTo(6, y + h * .9); x.fill(); };
   if (!look.paved && !look.strata) for (let i = 0; i < 6; i++) { const y = 6 + i * 40 + rnd(i) * 14, h = 9 + rnd(i + 4) * 15, o = 1 + rnd(i + 2) * 1.4, k = [a, d][i % 2]; bite(y + 1.6, h, o + .4, '#140a1a80'); bite(y, h - 1, o, k); bite(y, h, o + .2, '#140a1a48'); if (lit) bite(y + .6, h * .34, o * .8, '#fff0d048'); }   // rough rock standing out a little
-  x.lineCap = 'round'; if (!look.strata && !look.paved) for (let i = 0; i < 4; i++) { const y = 24 + i * 58 + rnd(i + 8) * 20; for (const [c, w] of [['#2a1820', 2.4], ['#7a5640', 1.1]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.moveTo(12, y - 3); x.quadraticCurveTo(-1, y, 0, y + 10); x.quadraticCurveTo(0, y + 18, 3, y + 24 + rnd(i) * 8); x.stroke(); } }
+  x.lineCap = 'round'; if (!look.strata && !look.paved) for (let i = 0; i < 4; i++) { const y = 24 + i * 58 + rnd(i + 8) * 20; for (const [c, w] of [['#2a1820', 2.4], ['#7a5640', 1.1]] as const) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.moveTo(12, y - 3); x.quadraticCurveTo(-1, y, 0, y + 10); x.quadraticCurveTo(0, y + 18, 3, y + 24 + rnd(i) * 8); x.stroke(); } }
   if (!look.strata && !look.paved) for (let i = 0; i < 4; i++) { const y = 8 + i * 62 + rnd(i + 20) * 24; if (snow) { ell('#dfeaf4', 1.4, y, 4.4, 2.2); continue; } for (let k = 0; k < 6; k++) { x.strokeStyle = k % 2 ? g1 : g2; x.lineWidth = 1.5; x.beginPath(); x.moveTo(4 - k * .5, y); x.quadraticCurveTo(-1 - k * .3, y + 2, -1.6 + k * .5, y + 7 + rnd(i * 7 + k) * 6); x.stroke(); } }
 }, 1, { shade: 0, side: 1 });
 function sides(s, b: number) {
@@ -139,14 +139,14 @@ export function tree(a: number, b: number, s = 1) {
 const FL = ['#2f6fc4', '#fdf6e8', '#d2303c', '#3c9a50', '#f6c433'];
 export function prayerFlags(a: number, b: number, c: number, d: number, sag = 26) { // one path for each colour, then one for all the folds
   const n = Math.max(5, Math.round((c - a) / 17)), l = game.cam.x - 30, r = game.cam.x + view.W + 30, f = (t: number) => [a + (c - a) * t, b + (d - b) * t + sin(t * Math.PI) * sag];
-  for (const [col, w] of [['#3a2430', 2.4], ['#c9a890', .9]]) { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); for (let i = 0; i <= n; i++) x.lineTo(...f(i / n)); x.stroke(); }
+  for (const [col, w] of [['#3a2430', 2.4], ['#c9a890', .9]] as const) { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); for (let i = 0; i <= n; i++) x.lineTo(...f(i / n)); x.stroke(); }
   const each = (k: number, draw) => { x.beginPath(); for (let i = k; i < n; i += k === undefined ? 1 : 5) { const [q, w] = f((i + .5) / n); if (q > l && q < r) draw(q, w, calm ? 0 : sin(game.clock * 4 + i * .8) * 3); } x.fill(); };
   for (let k = 0; k < 5; k++) { x.fillStyle = FL[k]; each(k, (q, w, v) => { x.moveTo(q - 6.4, w); x.lineTo(q + 6.4, w); x.quadraticCurveTo(q + 6.4 + v * .2, w + 7, q + 6 + v, w + 13); x.quadraticCurveTo(q + v, w + 13 + v * .5, q - 6 + v, w + 13); x.quadraticCurveTo(q - 6.4 + v * .2, w + 7, q - 6.4, w); }); }
   x.fillStyle = '#1c0c2838'; for (let k = 0; k < 5; k++) each(k, (q, w, v) => { x.moveTo(q - 6.4, w); x.lineTo(q - 3 + v * .3, w); x.lineTo(q - 2.4 + v, w + 13); x.lineTo(q - 6 + v, w + 13); });
 }
 export function pagoda(a: number, b: number) {                   // the peace pagoda above the lake
   stamp('pagoda', a, b, 1, [-124, -236, 248, 238], () => {
-    for (const [w, y, h] of [[120, 20, 20], [104, 36, 17], [86, 52, 17]]) { rr(grad(-w, 0, w, 0, '#b9a6b4', '#f3e8e0', '#fffaf0'), -w, -y, w * 2, h, 3); rect('#fff', -w + 2, -y, w * 2 - 4, 2.4); rect('#7a5a7855', -w + 2, -y + h - 4, w * 2 - 4, 4); for (let q = -w + 9; q < w - 6; q += 13) rect('#8a6a8430', q, -y + 5, 6, h - 10); }
+    for (const [w, y, h] of [[120, 20, 20], [104, 36, 17], [86, 52, 17]] as const) { rr(grad(-w, 0, w, 0, '#b9a6b4', '#f3e8e0', '#fffaf0'), -w, -y, w * 2, h, 3); rect('#fff', -w + 2, -y, w * 2 - 4, 2.4); rect('#7a5a7855', -w + 2, -y + h - 4, w * 2 - 4, 4); for (let q = -w + 9; q < w - 6; q += 13) rect('#8a6a8430', q, -y + 5, 6, h - 10); }
     const e = x.createRadialGradient(24, -112, 6, 0, -86, 92); e.addColorStop(0, '#ffffff'); e.addColorStop(.5, '#fbf0e6'); e.addColorStop(1, '#a893ac'); x.fillStyle = e; x.beginPath(); x.moveTo(-66, -52); x.bezierCurveTo(-74, -128, -34, -142, 0, -142); x.bezierCurveTo(34, -142, 74, -128, 66, -52); x.fill(); rect('#7a5a7840', -66, -58, 132, 6);
     rr('#a8741a', -19, -114, 38, 62, 18); rr('#f3bf3c', -17, -112, 34, 60, 17); rr('#5c0f24', -13, -106, 26, 54, 13); ell('#ffe08a', 0, -92, 6, 7); ell('#f8c94a', 0, -98, 3, 3); rr('#f8c94a', -8, -86, 16, 14, 5); rr('#e2a21f', -11, -72, 22, 6, 2);
     rect(grad(-14, 0, 14, 0, '#a8741a', '#ffdc78', '#e2a21f'), -14, -156, 28, 15); for (let i = 0; i < 7; i++) rr(grad(-13, 0, 13, 0, '#a8741a', '#ffe08a', '#d9951a'), -13 + i * 1.5, -163 - i * 7, 26 - i * 3, 6, 2); poly('#f8c94a', -3, -210, 3, -210, 0, -232);
@@ -158,7 +158,7 @@ export function item(i) {
   if (i.k === 'lost') return little(game.level.data.who, i.x, i.y);
   if (i.k === 'gold') {                          // a marigold, ruffled, with a dark rim so that it shows against anything
     const p = sprite('gold', [-13, -13, 26, 26], () => {
-      for (const [c, r, m, n, o] of [['#7a3006', 7.4, 5, 7, 0], ['#ffb01c', 7.2, 4, 7, 0], ['#f28a10', 4.6, 3.4, 7, .45], ['#ffc83c', 4, 2.6, 7, .45]]) for (let k = 0; k < n; k++) { const a = k / n * TAU + o; ell(c, Math.cos(a) * r, sin(a) * r, m, m * .92, a); }
+      for (const [c, r, m, n, o] of [['#7a3006', 7.4, 5, 7, 0], ['#ffb01c', 7.2, 4, 7, 0], ['#f28a10', 4.6, 3.4, 7, .45], ['#ffc83c', 4, 2.6, 7, .45]] as const) for (let k = 0; k < n; k++) { const a = k / n * TAU + o; ell(c, Math.cos(a) * r, sin(a) * r, m, m * .92, a); }
       ell('#e06c08', 0, 0, 3.6); ell('#ffd766', -.8, -1, 2); for (let k = 0; k < 7; k++) { const a = k / 7 * TAU; line('#fff0b088', .9, Math.cos(a) * 7, sin(a) * 7, Math.cos(a) * 9.4, sin(a) * 9.4); }
     }, 1, { shade: .18, grain: 0, side: 1 }), a = sin(t * 1.2 + i.x * .05) * .5, w = p.c.width / p.k, h = p.c.height / p.k;
     x.save(); x.translate(i.x, y); x.rotate(a); x.drawImage(p.c, p.ox / p.k, p.oy / p.k, w, h); return x.restore();
@@ -217,7 +217,7 @@ function mast(a: number, foot: number, top: number, thick: number, tall) {      
   if (a < game.cam.x - 40 || a > game.cam.x + view.W + 40) return;
   const h = foot - top; stamp(`mast${h}:${thick}`, a, foot, 1, [-20, -h - 9, 40, h + 11], () => {
     post(0, -h, 0, thick); for (let y = 40; y < h - 20; y += 86) lash(0, -y - 14, thick); lash(0, -h + 5, thick); ell('#a8741a', 0, -h - 2, thick * .62, 3.4); ell('#f8c94a', .6, -h - 3, thick * .44, 2.2);
-    if (tall) for (const [q, y, r, c] of [[-10, -3, 7, '#776a74'], [9, -3, 7.4, '#8d8088'], [0, -4, 7, '#a4979a'], [-5, -9, 5.4, '#8d8088'], [6, -9, 5, '#b0a39f']]) { ell('#241c26', q, y + 1, r + .8, r * .7 + .6); ell(c, q, y, r, r * .66); ell('#fff4dc60', q - 1, y - r * .24, r * .56, r * .2); }
+    if (tall) for (const [q, y, r, c] of [[-10, -3, 7, '#776a74'], [9, -3, 7.4, '#8d8088'], [0, -4, 7, '#a4979a'], [-5, -9, 5.4, '#8d8088'], [6, -9, 5, '#b0a39f']] as const) { ell('#241c26', q, y + 1, r + .8, r * .7 + .6); ell(c, q, y, r, r * .66); ell('#fff4dc60', q - 1, y - r * .24, r * .56, r * .2); }
   });
 }
 export function lake(){
@@ -243,13 +243,13 @@ export function rings() {
 export function bridge(b) {                      // planks on rope, or on packed snow
   const y = (i: number) => bridgeY(b, i), n = b.planks;
   if (!b.snow) {
-    for (const [c, w] of [['#3a2420', 4], ['#c9a878', 1.7]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); for (const o of [-34, -17, 0]) for (let i = 0; i <= n * 2; i++) x[i ? 'lineTo' : 'moveTo']((b.x + i / 2) * T, y(i / 2) + o); for (let i = 0; i <= n; i++) { x.moveTo((b.x + i) * T, y(i) - 34); x.lineTo((b.x + i) * T, y(i)); } x.stroke(); }
+    for (const [c, w] of [['#3a2420', 4], ['#c9a878', 1.7]] as const) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); for (const o of [-34, -17, 0]) for (let i = 0; i <= n * 2; i++) x[i ? 'lineTo' : 'moveTo']((b.x + i / 2) * T, y(i / 2) + o); for (let i = 0; i <= n; i++) { x.moveTo((b.x + i) * T, y(i) - 34); x.lineTo((b.x + i) * T, y(i)); } x.stroke(); }
     for (const i of [0, n]) mast((b.x + i) * T, y(i) + 6, y(i) - 42, 7);
   }
   for (const q of game.level.planks) {
     if (q.x < b.x * T || q.x >= (b.x + n) * T) continue; const w = q.t >= 0 && q.t < .55 ? sin(game.clock * 60) * 1.5 : 0;
     x.save(); x.translate(q.x + 20 + w, q.y + q.dy + 4); x.rotate(q.dy * .006);
-    if (b.snow) stamp('snowplank', 0, 0, 1, [-24, -9, 48, 32], () => { for (const [a, l] of [[-12, 9], [2, 13], [13, 7]]) poly('#a9d8ee', a - 3, 13, a + 3, 13, a, 13 + l); rr(grad(0, 2, 0, 17, '#b9dcef', '#6fa9cc'), -20, 2, 40, 15, 5); rr(grad(0, -6, 0, 9, '#ffffff', '#d6e6f2'), -21, -6, 42, 15, 6); ell('#ffffff', -6, -3, 11, 1.6); }, { shade: .1 });
+    if (b.snow) stamp('snowplank', 0, 0, 1, [-24, -9, 48, 32], () => { for (const [a, l] of [[-12, 9], [2, 13], [13, 7]] as const) poly('#a9d8ee', a - 3, 13, a + 3, 13, a, 13 + l); rr(grad(0, 2, 0, 17, '#b9dcef', '#6fa9cc'), -20, 2, 40, 15, 5); rr(grad(0, -6, 0, 9, '#ffffff', '#d6e6f2'), -21, -6, 42, 15, 6); ell('#ffffff', -6, -3, 11, 1.6); }, { shade: .1 });
     else stamp('plank', 0, 0, 1, [-20, -6, 40, 14], () => { plank(-18, -4, 36, 9.4); for (const a of [-13, 13]) { line('#5c4426', 3, a, -4, a, 5); line('#e0c288', 1.4, a, -4.4, a, 4.6); } });
     x.restore();
   }

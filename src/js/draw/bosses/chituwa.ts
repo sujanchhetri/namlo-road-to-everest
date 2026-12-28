@@ -38,7 +38,7 @@ export function chituwa(b) {
   const roar = s === 'roar' || s === 'aim' || s === 'pounce';
   for (const e of [-8, 7]) { ell(SHADE, e, -11, 5, 5.4); ell('#a8857f', e + .6, -10, 2.6, 3); }
   blob(PALE, -17, 0, -12, 11, -16, 13, -4, 15, 8, 14, 0, 0); blob(FUR, -16, -9, -2, -15, 14, -11, 17, 2, 10, 11, -4, 12, -17, 6); ell(PALE, 7, 5, 9.5, 6.6); hairs(SPOT, 1.8, -13, 1, -9, 2, -12, 6, -8.4, 6);
-  for (const [q, r] of [[-5, -8], [0, -9.5], [5, -8.4], [-9, -3], [-2.6, -5.6]]) ell(SPOT, q, r, 1.5);
+  for (const [q, r] of [[-5, -8], [0, -9.5], [5, -8.4], [-9, -3], [-2.6, -5.6]] as const) ell(SPOT, q, r, 1.5);
   if (roar) { ell('#7d2430', 8, 9, 5.6, 4.6); for (const q of [5, 11]) poly('#fff', q - 1.4, 5.4, q + 1.4, 5.4, q, 9.6); } else line(SPOT, 1.6, 4, 8, 8, 9.4, 12, 8);
   poly('#8a5560', 7, 1.4, 12.4, 1.4, 9.8, 4.6);
   for (const e of [1.4, 10.4]) {

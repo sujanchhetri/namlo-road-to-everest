@@ -18,7 +18,7 @@ const cornice = () => sprite('cornice', [0, -2, LONG + 2, 44], () => { // snow l
   for (let i = 0; i < 16; i++) { const q = 14 + i * 29 + rnd(i) * 12; ell('#d3e3f0', q, 8 + rnd(i + 2) * 3, 13, 1.8); ell('#ffffff', q + 2, 6.4 + rnd(i + 2) * 3, 12, 1.4); }
 }, 1, { shade: 0, grain: 0, side: 1 });
 const lip = (side: number) => sprite('lip' + side, [-10, -2, 32, 52], () => {   // where the snow curls over an open end, with icicles
-  x.scale(side, 1); if (side < 0) x.translate(-12, 0); for (const [q, l] of [[-3, 22], [1, 13], [6, 17]]) { poly('#7fb4d8', q - 2.4, 18, q + 2.6, 18, q + .6, 20 + l); poly('#e6f6ff', q - 1.6, 18, q + .6, 18, q + .4, 16 + l); }
+  x.scale(side, 1); if (side < 0) x.translate(-12, 0); for (const [q, l] of [[-3, 22], [1, 13], [6, 17]] as const) { poly('#7fb4d8', q - 2.4, 18, q + 2.6, 18, q + .6, 20 + l); poly('#e6f6ff', q - 1.6, 18, q + .6, 18, q + .4, 16 + l); }
   const f = (c: Fill, o: number, h: number) => { x.fillStyle = c; x.beginPath(); x.moveTo(18, 0); x.lineTo(0, 0); x.quadraticCurveTo(-o, 0, -o, h * .45); x.quadraticCurveTo(-o, h, 1, h); x.quadraticCurveTo(8, h * .96, 18, h * .62); x.fill(); }; f('#8fb0d0', 6, 27); f('#c2d8eb', 6, 23); f('#f4f9fd', 6, 16); f('#ffffff', 5, 7);
 }, 1, { shade: 0, grain: 0, side: 1 });
 function drift(s, open) {
@@ -60,7 +60,7 @@ export function rock(s) { mass(s, crag('crag', '#2f2b3e', ['#5c576c', '#69637a',
 export function snow(s) { mass(s, pack(), ['#ffffffc0', '#5f86b490', '#4a70a4']); drift(s, s.block || s.x === undefined ? { l: 0, r: 0 } : null); }
 export function serac({ x: a, y: b, w, h }) {    // cracked blue ice that a charge can break
   stamp(`serac${w}:${h}`, a, b, 1, [-14, -9, w + 28, h + 11], () => {
-    const body = () => { x.beginPath(); for (const [q, y] of [[-5, h], [-9, h * .6], [-2, h * .25], [6, 0], [w * .6, -2], [w - 4, 8], [w + 8, h * .35], [w + 3, h * .7], [w + 7, h]]) x.lineTo(q, y); x.closePath(); };
+    const body = () => { x.beginPath(); for (const [q, y] of [[-5, h], [-9, h * .6], [-2, h * .25], [6, 0], [w * .6, -2], [w - 4, 8], [w + 8, h * .35], [w + 3, h * .7], [w + 7, h]] as const) x.lineTo(q, y); x.closePath(); };
     body(); x.fillStyle = grad(-9, 0, w + 9, h, '#d6f3fc', '#7cc2e4', '#2c6aa4'); x.fill(); x.save(); x.clip(); const g = x.createRadialGradient(w * .45, h * .5, 4, w * .45, h * .5, h * .5); g.addColorStop(0, '#e6fbffb0'); g.addColorStop(1, '#e6fbff00'); rect(g, -10, 0, w + 20, h);
     poly('#ffffff70', -9, h * .6, -2, h * .25, 6, 0, w * .4, 6, w * .22, h * .5, w * .3, h, -5, h); poly('#1b4a8038', w * .62, 0, w + 10, h * .3, w + 8, h, w * .56, h, w * .74, h * .5);
     x.lineJoin = 'round'; for (let i = 0; i < 4; i++) { const y = h * (.14 + i * .23); line('#17427a', 3.2, -2, y + 1.4, w * .4, y + 17.4, w * .3, y + 35, w + 6, y + 49); line('#f6fdff', 1.8, -2, y, w * .4, y + 16, w * .3, y + 34, w + 6, y + 48); line('#17427a', 1.5, w * .4, y + 16, w + 6, y + 6); } x.restore();
@@ -69,7 +69,7 @@ export function serac({ x: a, y: b, w, h }) {    // cracked blue ice that a char
 }
 export function roof(s) {
   ice({ ...s, slick: 1 });
-  for (const [c, d, k] of [['#5fa4d0', 5.4, 1], ['#dff5ff', 2.6, .8]]) { x.fillStyle = c; x.beginPath(); for (let q = s.x + 8; q < s.x + s.w - 6; q += 19) { const l = (8 + rnd(q) * 15) * k; x.moveTo(q - 5, s.y + s.h - 1); x.lineTo(q - 5 + d * 2, s.y + s.h - 1); x.lineTo(q, s.y + s.h + l); } x.fill(); }
+  for (const [c, d, k] of [['#5fa4d0', 5.4, 1], ['#dff5ff', 2.6, .8]] as const) { x.fillStyle = c; x.beginPath(); for (let q = s.x + 8; q < s.x + s.w - 6; q += 19) { const l = (8 + rnd(q) * 15) * k; x.moveTo(q - 5, s.y + s.h - 1); x.lineTo(q - 5 + d * 2, s.y + s.h - 1); x.lineTo(q, s.y + s.h + l); } x.fill(); }
 }
 export const icecave = (a: number, b: number) => stamp('icecave', a, b, 1, [4, -168, 432, 174], () => { // the dark blue back wall of the ice cave
   x.beginPath(); x.moveTo(10, -164); x.lineTo(430, -164); x.quadraticCurveTo(400, -80, 432, 4); x.lineTo(6, 4); x.quadraticCurveTo(40, -80, 10, -164); x.clip(); x.fillStyle = glacier(); x.fillRect(0, -168, 440, 176); rect(grad(0, -170, 0, 4, '#0e2f62e0', '#17427aa0', '#2c6aa450'), 0, -168, 440, 176);
@@ -84,15 +84,15 @@ export function icicles(see: See) {
 export function ladder(l) {                      // aluminium ladder laid flat over a crevasse, with rope handrails
   const y = l.y, w = l.w, r = l.x + w;
   stamp('ladder' + w, l.x, y, 1, [-18, -34, w + 36, 48], () => {
-    for (let q = -6; q < w + 10; q += 13) { line('#5f6a76', 3.4, q, 2, q, 9); line('#e6edf2', 1.2, q - .8, 2, q - .8, 8); } for (const [o, d, c] of [[8, '#4f5a66', '#9aa6b2'], [1.6, '#7b8794', '#f4f8fb']]) { line(d, 4, -14, o + .8, w + 14, o + .8); line(c, 2.2, -14, o, w + 14, o); }
+    for (let q = -6; q < w + 10; q += 13) { line('#5f6a76', 3.4, q, 2, q, 9); line('#e6edf2', 1.2, q - .8, 2, q - .8, 8); } for (const [o, d, c] of [[8, '#4f5a66', '#9aa6b2'], [1.6, '#7b8794', '#f4f8fb']] as const) { line(d, 4, -14, o + .8, w + 14, o + .8); line(c, 2.2, -14, o, w + 14, o); }
     for (const q of [-10, w + 10]) { line('#7d1620', 4, q, 8, q, -30); line('#ee5a5a', 1.4, q - .8, 6, q - .8, -29); ell('#f8c94a', q, -30, 2.6); }
   }, { shade: 0 });
-  for (const [c, t] of [['#7a4a10', 3], ['#ffc24a', 1.5]]) { x.strokeStyle = c; x.lineWidth = t; x.beginPath(); x.moveTo(l.x - 10, y - 28); x.quadraticCurveTo((l.x + r) / 2, y - 14, r + 10, y - 28); x.stroke(); }
+  for (const [c, t] of [['#7a4a10', 3], ['#ffc24a', 1.5]] as const) { x.strokeStyle = c; x.lineWidth = t; x.beginPath(); x.moveTo(l.x - 10, y - 28); x.quadraticCurveTo((l.x + r) / 2, y - 14, r + 10, y - 28); x.stroke(); }
 }
 export function span(l) {                        // the long steel bridge
   const y = l.y, r = l.x + l.w, m = (l.x + r) / 2;
   for (const q of [l.x - 6, r + 6]) stamp('pier', q, y, 1, [-9, -106, 18, 118], () => { rect(grad(-5, 0, 5, 0, '#c3cad1', '#7d838d', '#4a4f5a'), -5, -100, 10, 110); rect('#4a4f5a', -8, -104, 16, 5); rect('#d6dce2', -8, -104, 16, 1.6); rect('#4a4f5a', -7, 6, 14, 5); for (let i = 0; i < 6; i++) ell('#3a3f4a', 0, -90 + i * 17, 1.2); });
-  for (const [c, w, o] of [['#3f444f', 4, 0], ['#a9b0b9', 1.3, -1]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.moveTo(l.x - 6, y - 96 + o); x.quadraticCurveTo(m, y - 16 + o, r + 6, y - 96 + o); x.stroke(); }
+  for (const [c, w, o] of [['#3f444f', 4, 0], ['#a9b0b9', 1.3, -1]] as const) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.moveTo(l.x - 6, y - 96 + o); x.quadraticCurveTo(m, y - 16 + o, r + 6, y - 96 + o); x.stroke(); }
   x.strokeStyle = '#6b717c'; x.lineWidth = 1.7; x.beginPath(); for (let q = l.x + 10; q < r; q += 22) { const u = (q - l.x + 6) / (l.w + 12); x.moveTo(q, y - 96 + 160 * u * (1 - u)); x.lineTo(q, y); } x.stroke();
   const a = Math.max(l.x, game.cam.x - 30), e = Math.min(r, game.cam.x + view.W + 30); if (e <= a) return; rect('#5f6570', a, y, e - a, 9); rect('#8b929b', a, y, e - a, 6); rect('#e2e8ed', a, y, e - a, 2.4);
   x.strokeStyle = '#4f5560'; x.lineWidth = 2.6; x.beginPath(); for (let q = l.x + 6; q < r - 6; q += 26) { x.moveTo(q, y + 9); x.lineTo(q + 13, y + 20); x.lineTo(q + 26, y + 9); } x.moveTo(l.x + 19, y + 20); x.lineTo(r - 19, y + 20); x.stroke();
@@ -101,7 +101,7 @@ export const tent = (a: number, b: number, s = 1) => sway('tent', a, b, s, [-54,
   const dome = (l: number, r: number, c: Fill) => { x.fillStyle = c; x.beginPath(); x.moveTo(l, 0); x.quadraticCurveTo(l * .8, -52, 0, -54); x.quadraticCurveTo(r * .8, -52, r, 0); x.fill(); };
   for (const d of [-1, 1]) line('#c9b89a', 1.2, d * 30, -34, d * 50, 0); dome(-42, 42, grad(-42, 0, 42, 0, '#8fd0e6', '#3f93c0', '#1d5580')); dome(-20, 42, '#1f608f60'); dome(6, 42, '#143f6a58'); x.strokeStyle = '#123a5e'; x.lineWidth = 1.5; for (const q of [-20, 6]) { x.beginPath(); x.moveTo(q, 0); x.quadraticCurveTo(q * .8, -44, 0, -54); x.stroke(); }
   x.fillStyle = '#4a1218'; x.beginPath(); x.moveTo(8, 0); x.quadraticCurveTo(11, -30, 15, -37); x.quadraticCurveTo(25, -26, 29, 0); x.fill(); poly('#1f0a12', 12, 0, 16, -31, 23, 0); x.fillStyle = '#d2303c'; x.beginPath(); x.moveTo(8, 0); x.quadraticCurveTo(11, -30, 15, -37); x.quadraticCurveTo(13, -16, 17, 0); x.fill(); ell('#ffdc8a80', 18, -4, 3, 3);
-  line('#e2f6ff', 1.4, -33, -30, -20, -45, -4, -52); rect('#123a5e60', -40, -5, 80, 5); for (const [q, w] of [[-36, 17], [38, 15], [2, 8]]) { ell('#b9d2e8', q, .6, w, 5); ell('#ffffff', q, -.6, w - 1, 4.2); }
+  line('#e2f6ff', 1.4, -33, -30, -20, -45, -4, -52); rect('#123a5e60', -40, -5, 80, 5); for (const [q, w] of [[-36, 17], [38, 15], [2, 8]] as const) { ell('#b9d2e8', q, .6, w, 5); ell('#ffffff', q, -.6, w - 1, 4.2); }
 }, sin(game.clock * 7 + a) * .012);
 const pile = (n: number, w: number) => { for (let i = 0; i < n; i++) { const k = 1 - i / n * .72, q = sin(i * 2.3) * 3, y = -6 - i * 10; ell('#2a2638', q, y + 1, w * k + 1, 7.6); ell(grad(q - w * k, 0, q + w * k, 0, '#c4becd', '#8b8596', '#5a5468'), q, y, w * k, 6.6); ell('#4a445860', q + 2, y + 2.6, w * k * .7, 2); ell('#ffffff', q - 2, y - 5, w * k * .66, 2.2); } };
 export const cairn = still('cairn', [-30, -96, 60, 98], () => { pile(6, 22); post(0, -92, -58, 3.4); }, () => { // stands behind each checkpoint
@@ -133,7 +133,7 @@ export function flakes() {                       // falling snow, thicker the hi
 export function khada(px: number, y: number, k: number, t: number) {             // Hajurba's white scarf, tied to the pole and streaming in the wind. k 0 to 1 lets it out
   if (k <= 0) return;
   const n = 18, l = 118 * k;
-  for (const [o, c, ph] of [[9, '#d9d6ea', .8], [0, '#fffdf6', 0]]) {
+  for (const [o, c, ph] of [[9, '#d9d6ea', .8], [0, '#fffdf6', 0]] as const) {
     const f = (u: number) => [px + u * l, y + o + sin(u * 6 - t * 6 + ph) * u * 11 + u * u * 16];
     x.fillStyle = c; x.beginPath(); for (let i = 0; i <= n; i++) x.lineTo(...f(i / n)); for (let i = n; i >= 0; i--) { const [q, r] = f(i / n); x.lineTo(q, r + 13 - 4 * (1 - i / n)); } x.fill();
     const [q, r] = f(1); for (let i = 0; i < 5; i++) line(c, 1.4, q, r + 1 + i * 2.8, q + 8, r + 2 + i * 3 + sin(t * 9 + i) * 2);
@@ -141,5 +141,5 @@ export function khada(px: number, y: number, k: number, t: number) {            
   rr('#fffdf6', px - 5, y - 2, 10, 17, 4);
 }
 export function glow(px: number, y: number, k: number) {                 // the summit in the first sunlight
-  for (const [r, a] of [[230, '14'], [150, '20'], [84, '30']]) ell('#ffd98a' + a, px, y, r * k, r * k);
+  for (const [r, a] of [[230, '14'], [150, '20'], [84, '30']] as const) ell('#ffd98a' + a, px, y, r * k, r * k);
 }

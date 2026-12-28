@@ -15,7 +15,7 @@ import * as K from './janakpur.ts';
 import { shed } from './extras.ts';
 import * as W from './west.ts';
 import * as Mill from './mill.ts';
-const pad = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d');
+const pad = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d')!;
 let level, sharp, todo = [];
 export function warm() {
   const k = view.dpr * view.K, L = game.level;

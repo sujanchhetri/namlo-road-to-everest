@@ -48,7 +48,7 @@ function boka(f) {                               // a billy goat with somebody's
   blob('#8a5a3a', -19, -23 + b, -6, -28 + b, 8, -26 + b, 17, -22 + b, 15, -11 + b, 2, -8 + b, -14, -9 + b, -20, -15 + b); blob('#fbf0dc', -10, -26 + b, 0, -28 + b, 5, -20 + b, 2, -9 + b, -8, -10 + b, -12, -18 + b); hairs('#6a4028', 1.1, -16, -20 + b, -18, -15 + b, -13, -18 + b, -15, -13 + b, 10, -20 + b, 8, -15 + b);
   leg('#7a4e32', -13, g); leg('#7a4e32', 8, g + .5, 1); line('#8a5a3a', 9, 12, -20 + b, 18, -30 + b);
   for (let i = 0; i < 7; i++) { const a = -.5 + i / 6 * 3.6; ell(i % 2 ? '#ffb21e' : '#e8730c', 15 + cos(a) * 8, -22 + b + sin(a) * 7, 2.8); }
-  for (const [c, w] of [['#4a3a30', 5], ['#cdbb9c', 2.6]]) { curve(c, w, 17, -37 + b, 10, -48 + b, 3, -42 + b); }                      // swept-back horns
+  for (const [c, w] of [['#4a3a30', 5], ['#cdbb9c', 2.6]] as const) { curve(c, w, 17, -37 + b, 10, -48 + b, 3, -42 + b); }                      // swept-back horns
   blob('#8a5a3a', 13, -38 + b, 21, -40 + b, 27, -34 + b, 31, -28 + b, 26, -24 + b, 16, -27 + b); poly('#fbf0dc', 20, -39 + b, 24, -38 + b, 30, -29 + b, 27, -27 + b); poly('#5a3a28', 14, -35 + b, 4, -32 + b, 13, -30 + b); poly('#e8dcc4', 22, -25 + b, 27, -25 + b, 23, -16 + b); ell('#2a1a16', 30, -28.6 + b, 1.6, 1.2);
   eye(21.6, -33.4 + b, 2.4, { c: '#ffd860', cross: f.out && '#2a1a16', blink: !go && (t + f.a) % 2.7 < .12 }); x.restore();
 }
@@ -58,7 +58,7 @@ function rohu(f) {                               // the fish that leaps from wav
 }
 export function suga(f) {                        // a painted parrot, flying
   const t = game.clock, w = f.out ? 6 : sin(t * 11 + f.a) * 13; x.save(); x.translate(f.x + 14, f.y + 11); if (f.out) x.rotate(f.spin * f.d); x.scale(f.d, 1);
-  for (const [o, c] of [[-3, P.RED], [2, P.YEL], [6, P.GRN]]) P.petal(c, -9, o * .4, PI + o * .05, 26, 4, 1.5); P.one(P.BLU, () => { x.moveTo(5, -2); x.quadraticCurveTo(-3, -14 - w, -16, -16 - w); x.quadraticCurveTo(-13, -2, -4, 3); x.closePath(); }, 1.7);
+  for (const [o, c] of [[-3, P.RED], [2, P.YEL], [6, P.GRN]] as const) P.petal(c, -9, o * .4, PI + o * .05, 26, 4, 1.5); P.one(P.BLU, () => { x.moveTo(5, -2); x.quadraticCurveTo(-3, -14 - w, -16, -16 - w); x.quadraticCurveTo(-13, -2, -4, 3); x.closePath(); }, 1.7);
   P.dbl(P.GRN, () => { x.moveTo(-12, 0); x.bezierCurveTo(-4, -11, 6, -9, 9, -11); x.bezierCurveTo(20, -13, 21, -1, 13, 1); x.bezierCurveTo(6, 11, -6, 9, -12, 0); }, .7); P.one(P.RED, () => { x.moveTo(17, -8); x.quadraticCurveTo(26, -6, 22, 2); x.quadraticCurveTo(19, -1, 16, -1); }, 1.4); P.eye(13, -6, 2.6); P.one(P.LEAF, () => { x.moveTo(7, 0); x.quadraticCurveTo(2, -12 - w * .9, -10, -19 - w * 1.2); x.quadraticCurveTo(-10, 0, -2, 4); x.closePath(); }, 1.7); x.restore();
 }
 export const janakpur = { mayur, hans, boka, rohu }, room = { mayur: 34, hans: 26, boka: 22, rohu: 30 };

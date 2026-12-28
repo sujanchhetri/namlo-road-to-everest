@@ -45,11 +45,11 @@ export function paintFlag(c, width: number) {
 }
 const cache = new Map();
 function sprite(w: number) {
-  if (!cache.has(w)) { const c = document.createElement('canvas'), z = 4; c.width = Math.ceil(w * z); c.height = Math.ceil(w * FLAG_RATIO * z); paintFlag(c.getContext('2d'), c.width); cache.set(w, c); }
+  if (!cache.has(w)) { const c = document.createElement('canvas'), z = 4; c.width = Math.ceil(w * z); c.height = Math.ceil(w * FLAG_RATIO * z); paintFlag(c.getContext('2d')!, c.width); cache.set(w, c); }
   return cache.get(w);
 }
 let veil;                                         // the flag's outline in plain shade, laid thinly over the folds that turn from the light
-function shade() { if (!veil) { const f = sprite(34); veil = document.createElement('canvas'); veil.width = f.width; veil.height = f.height; const g = veil.getContext('2d'); g.drawImage(f, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#1a0620'; g.fillRect(0, 0, veil.width, veil.height); } return veil; }
+function shade() { if (!veil) { const f = sprite(34); veil = document.createElement('canvas'); veil.width = f.width; veil.height = f.height; const g = veil.getContext('2d')!; g.drawImage(f, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#1a0620'; g.fillRect(0, 0, veil.width, veil.height); } return veil; }
 // Flag on a pole. up 0 to 1 raises it; the cloth ripples from the hoist outwards.
 export function flagpole(px: number, ground: number, poleH: number, w: number, up: number, t: number) {
   const h = w * FLAG_RATIO, img = sprite(w), dim = shade(), top = ground - poleH + 5 + (1 - up) * (poleH - h - 24), n = w > 50 ? 24 : 17, sw = img.width / n, dw = dim.width / n;

@@ -20,7 +20,7 @@ export const rhodo = (a: number, b: number, s = 1) => at(a, b, s, () => { // lal
 });
 function cane(a: number, h: number, w: number, lean: number) {                   // one stem of bamboo, jointed
   const top = a + lean, m = (u: number) => a + (top - a) * u * u; x.lineCap = 'butt';
-  for (const [c, k, o] of [['#3f571c', 1, 0], ['#7d9f38', .8, .1], ['#c3d470', .34, .34]]) { x.strokeStyle = c; x.lineWidth = w * 2 * k; x.beginPath(); x.moveTo(a + o * w, 1); x.quadraticCurveTo(a + o * w, -h * .6, top + o * w, -h); x.stroke(); }
+  for (const [c, k, o] of [['#3f571c', 1, 0], ['#7d9f38', .8, .1], ['#c3d470', .34, .34]] as const) { x.strokeStyle = c; x.lineWidth = w * 2 * k; x.beginPath(); x.moveTo(a + o * w, 1); x.quadraticCurveTo(a + o * w, -h * .6, top + o * w, -h); x.stroke(); }
   for (let y = 18; y < h; y += 24) { const q = m(y / h); line('#33481a', 1.7, q - w - .5, -y, q + w + .5, -y); line('#e6eda0', 1, q - w * .6, -y + 1.4, q + w * .7, -y + 1.4); }
   return top;
 }
@@ -36,7 +36,7 @@ export const stalk = (a: number, b: number, s = 1) => sway('stalk', a, b, s, [-4
 export function spring(s) {                      // a bent bamboo that throws you up
   const d = s.k * 14 * cos(game.clock * 26), a = s.x, w = s.w, y = s.y;
   for (const q of [a + 6, a + w - 6]) { const e = q + (q < a + w / 2 ? -5 : 5); line('#3f4a1c', 6.4, q, y + 6, e, y + 74); line('#8f9f42', 3.6, q + .6, y + 6, e + .6, y + 74); line('#d6dc88', 1.1, q + 1.4, y + 8, e + 1.4, y + 73); for (const u of [.35, .7]) line('#33401a', 1.6, q + (e - q) * u - 3, y + 6 + 68 * u, q + (e - q) * u + 3, y + 6 + 68 * u); }
-  for (const [c, l, o] of [['#4d6a24', 13, 4], ['#8fae42', 9, 2], ['#dbe58e', 3, -1]]) { x.strokeStyle = c; x.lineWidth = l; x.lineCap = 'round'; x.beginPath(); x.moveTo(a - 2, y + 5 + o); x.quadraticCurveTo(a + w / 2, y + 5 + o + d * 2 - 8, a + w + 2, y + 5 + o); x.stroke(); }
+  for (const [c, l, o] of [['#4d6a24', 13, 4], ['#8fae42', 9, 2], ['#dbe58e', 3, -1]] as const) { x.strokeStyle = c; x.lineWidth = l; x.lineCap = 'round'; x.beginPath(); x.moveTo(a - 2, y + 5 + o); x.quadraticCurveTo(a + w / 2, y + 5 + o + d * 2 - 8, a + w + 2, y + 5 + o); x.stroke(); }
   for (let q = a + 14; q < a + w - 6; q += 20) line('#3f571c', 1.6, q, y - 1 + d * .6, q, y + 11 + d * .6);
   for (const q of [a - 4, a + w + 4]) for (let i = 0; i < 4; i++) ell(i % 2 ? '#5f8f34' : '#a8cc58', q + (i - 1.5) * 7, y - 6 - (i % 2) * 6, 8, 2.2, (i - 1.5) * .5);
 }
@@ -49,7 +49,7 @@ export function mill(s) {                        // the tea factory: whitewashed
   }, { shade: .1, grain: .5 });
   rect('#1c0a2050', l, b + 22, r - l, 14); rect('#234f3d', l, b + 24, r - l, 8); rect('#4f8f72', l, b + 24, r - l, 2);
   poly(grad(0, b, 0, b + 24, '#d87a5a', '#7a3228'), a - 8, b, a + w + 8, b, a + w + 14, b + 22, a - 14, b + 22);
-  for (const [c, o] of [['#4a1c1888', 0], ['#ffc8a868', 2.4]]) { x.strokeStyle = c; x.lineWidth = 1.5; x.beginPath(); for (let q = a - 6 + max(0, floor((l - a) / 11)) * 11; q < min(a + w + 8, r + 12); q += 11) { x.moveTo(q + o, b + 2); x.lineTo(q - 3 + o, b + 21); } x.stroke(); }
+  for (const [c, o] of [['#4a1c1888', 0], ['#ffc8a868', 2.4]] as const) { x.strokeStyle = c; x.lineWidth = 1.5; x.beginPath(); for (let q = a - 6 + max(0, floor((l - a) / 11)) * 11; q < min(a + w + 8, r + 12); q += 11) { x.moveTo(q + o, b + 2); x.lineTo(q - 3 + o, b + 21); } x.stroke(); }
   rect('#5c241e', a - 14, b + 21, w + 28, 2.4); rect('#eea07e', a - 8, b - 1, w + 16, 4); rect('#ffd0b4', a - 8, b - 1, w + 16, 1.4);
 }
 export function belt(s: number) {                        // carries fresh leaves, and you

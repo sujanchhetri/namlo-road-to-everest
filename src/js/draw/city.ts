@@ -66,7 +66,7 @@ export const temple = still('temple', [-112, -262, 224, 264], () => { // three-t
   poly('#8f756e', -19, 0, -15, -48, 15, -48, 19, 0); for (let i = 0; i < 6; i++) { rect('#d9c0b0', -18 + i * .6, -8 - i * 8, 36 - i * 1.2, 3); rect('#6b504e', -18 + i * .6, -5 - i * 8, 36 - i * 1.2, 1.6); }
   for (const q of [-26, 26]) { poly('#8c7a80', q - 6, -48, q + 6, -48, q + 5, -58, q - 5, -58); ell('#b3a1a4', q, -62, 6, 5.4); ell('#cbb9b8', q + 1.4, -67, 4, 3.8); }                         // guardian lions
   let y = -48;
-  [[50, 50, 92], [35, 34, 68], [22, 28, 46]].forEach(([w, h, r], k) => {
+  ([[50, 50, 92], [35, 34, 68], [22, 28, 46]] as const).forEach(([w, h, r], k) => {
     x.fillStyle = brick(); x.fillRect(-w, y - h, w * 2, h); rect(grad(-w, 0, w, 0, '#1c0a2a80', '#1c0a2a00', '#ffd8a820'), -w, y - h, w * 2, h); rect(grad(0, y - h, 0, y - h + 22, '#14061cb0', '#14061c00'), -w, y - h, w * 2, 22);
     if (!k) { for (const q of [-46, -21, 21, 46]) { rect(WOOD, q - 3, y - 44, 6, 44); rect('#a86a4a', q + 1, y - 44, 1.2, 44); } rect(WOOD, -17, y - 40, 34, 40); rect(GOLD, -14, y - 37, 28, 37); rect('#8a4a14', -12, y - 35, 24, 35); rect(grad(0, y - 34, 0, y, '#fff0b0', '#ffb94a'), -10, y - 33, 20, 33); line(WOOD, 2, 0, y - 33, 0, y); for (const d of [-5, 5]) for (let v = 8; v < 30; v += 7) line('#a8601c', 1, d - 3, y - v, d + 3, y - v); for (const q of [-34, 34]) { rect(WOOD, q - 10, y - 35, 20, 22); rect(LIT, q - 6, y - 31, 12, 14); for (const d of [-3, 0, 3]) line(WOOD, 1.2, q + d, y - 31, q + d, y - 17); rect('#a86a4a', q - 11, y - 36, 22, 1.6); } }
     else for (const q of k > 1 ? [0] : [-16, 16]) { rect(WOOD, q - 9, y - h + 9, 18, 16); rect(LIT, q - 5, y - h + 13, 10, 8); line(WOOD, 1.2, q, y - h + 13, q, y - h + 21); }
@@ -79,7 +79,7 @@ export const temple = still('temple', [-112, -262, 224, 264], () => { // three-t
     y -= 18;
   });
   rect('#a8741a', -8, y - 6, 16, 6); rect(GOLD, -8, y - 6, 16, 2); ell(grad(-7, 0, 7, 0, '#a8741a', '#ffe08a', '#e2a21f'), 0, y - 12, 7, 7); poly(GOLD, -3, y - 16, 0, y - 38, 3, y - 16); poly('#fff0b0', 0, y - 16, 0, y - 36, 2, y - 16);
-}, () => { let y = -98; for (const [h, r] of [[52, 92], [46, 68], [0, 46]]) { x.fillStyle = GOLD; x.beginPath(); for (let i = -4; i < 5; i++) { const q = i * r / 4.4, v = y + 11 + sin(game.clock * 3 + i) * .8; x.moveTo(q - 1.8, v + 2); x.lineTo(q, v - 2.4); x.lineTo(q + 1.8, v + 2); } x.fill(); y -= h; } });
+}, () => { let y = -98; for (const [h, r] of [[52, 92], [46, 68], [0, 46]] as const) { x.fillStyle = GOLD; x.beginPath(); for (let i = -4; i < 5; i++) { const q = i * r / 4.4, v = y + 11 + sin(game.clock * 3 + i) * .8; x.moveTo(q - 1.8, v + 2); x.lineTo(q, v - 2.4); x.lineTo(q + 1.8, v + 2); } x.fill(); y -= h; } });
 export const shikhara = still('shikhara', [-46, -170, 92, 172], () => { // stone spire temple
   stones(-44, -12, 88, 12, ['#8c7a80', '#9c8a8e', '#7a6a72'], 1, 12); stones(-36, -22, 72, 10, ['#a5939a', '#94838a', '#b3a1a4'], 2, 12); rect('#e0d0cc', -44, -12, 88, 1.6); rect('#e0d0cc', -36, -22, 72, 1.6);
   rect(grad(-28, 0, 28, 0, '#76656e', '#b3a1a4', '#d6c6c4'), -28, -66, 56, 44); for (const q of [-25, -14, 14, 25]) { rect('#6b5862', q - 2.6, -64, 5.2, 42); rect('#dccccA', q - 1, -64, 2, 42); }
@@ -95,7 +95,7 @@ export const swayambhu = still('swayambhu', [-104, -226, 208, 228], () => { // t
   for (let i = -5; i < 6; i++) { rr('#4a1420', i * 14.5 - 6, -13.6, 12, 12.6, 2); rr(grad(i * 14.5 - 4.6, 0, i * 14.5 + 4.6, 0, '#8a5a10', '#ffe08a', '#c98a22'), i * 14.5 - 4.4, -12.4, 8.8, 10.6, 2); rect('#a8323a', i * 14.5 - 4.4, -8, 8.8, 2); }        // prayer wheels
   const dome = (c: Fill) => { x.fillStyle = c; x.beginPath(); x.moveTo(-76, -26); x.bezierCurveTo(-76, -90, -36, -104, 0, -104); x.bezierCurveTo(36, -104, 76, -90, 76, -26); x.fill(); };
   const g = x.createRadialGradient(30, -78, 6, 6, -52, 92); g.addColorStop(0, '#ffffff'); g.addColorStop(.5, '#f6eae2'); g.addColorStop(1, '#a18bae'); dome(g); rect('#8a6a9040', -76, -30, 152, 4);
-  for (const [c, w] of [['#b8741a80', 5], ['#f0b83ccc', 2.6]]) { x.strokeStyle = c; x.lineWidth = w; for (let i = -2; i < 3; i++) { x.beginPath(); x.arc(i * 28, -74 + abs(i) * 7, 14, .3, Math.PI - .3); x.stroke(); } }
+  for (const [c, w] of [['#b8741a80', 5], ['#f0b83ccc', 2.6]] as const) { x.strokeStyle = c; x.lineWidth = w; for (let i = -2; i < 3; i++) { x.beginPath(); x.arc(i * 28, -74 + abs(i) * 7, 14, .3, Math.PI - .3); x.stroke(); } }
   rect(grad(-21, 0, 21, 0, '#a8701a', '#f6c23e', '#ffd968'), -21, -136, 42, 34); rect('#a8701a', -24, -135, 48, 2.4); rect(GOLD, -25, -139, 50, 5); rect('#fff0b0', -25, -139, 50, 1.4); rect(GOLD, -24, -105, 48, 4); rect('#8a5a10', -21, -101, 42, 2);
   for (const e of [-9.5, 9.5]) { x.fillStyle = '#fffaf0'; x.beginPath(); x.moveTo(e - 7.5, -121); x.quadraticCurveTo(e, -128, e + 7.5, -121); x.quadraticCurveTo(e, -117, e - 7.5, -121); x.fill(); ell('#2f5fae', e, -122, 2.6); ell('#1a0d14', e, -122, 1.3); x.strokeStyle = '#1a0d14'; x.lineWidth = 1.7; x.beginPath(); x.moveTo(e - 8, -122); x.quadraticCurveTo(e, -129.4, e + 8, -122); x.stroke(); x.beginPath(); x.moveTo(e - 8, -127); x.quadraticCurveTo(e, -134, e + 8, -127); x.stroke(); }
   ell('#d2303c', 0, -128, 1.7); x.strokeStyle = '#8c1a34'; x.lineWidth = 1.8; x.beginPath(); x.arc(0, -114, 2.6, -2.4, 1.6); x.quadraticCurveTo(-3, -110, 1, -108); x.stroke();
@@ -114,7 +114,7 @@ export const lamps = (a: number, b: number) => at(a, b, 1, () => { // a row of b
 export const stall = (a: number, b: number, s = 1) => stamp('stall', a, b, s, [-14, -72, 90, 74], () => { // brass pots, spices and marigolds under a cloth
   for (const q of [-7, 69]) post(q, -62, 0, 3.6); rect('#1c0a2030', -6, -58, 74, 32);
   rect(grad(0, -26, 0, 0, '#6d3a2c', '#4a2422'), -8, -26, 78, 26); for (let q = -8; q < 70; q += 13) rect('#2a101840', q, -24, 1.6, 24); rect('#5a3020', -11, -30, 84, 6); rect('#c98a5c', -11, -30, 84, 2);
-  [['#e8730c', '#ffab4a', 4], ['#c02430', '#ee5a50', 20], ['#e0a818', '#ffe06a', 36]].forEach(([c, d, q]) => { ell('#3a1c18', q, -30, 9, 2.6); poly(c, q - 8, -30, q, -43, q + 8, -30); poly(d, q, -43, q + 8, -30, q + 2, -30); });
+  ([['#e8730c', '#ffab4a', 4], ['#c02430', '#ee5a50', 20], ['#e0a818', '#ffe06a', 36]] as const).forEach(([c, d, q]) => { ell('#3a1c18', q, -30, 9, 2.6); poly(c, q - 8, -30, q, -43, q + 8, -30); poly(d, q, -43, q + 8, -30, q + 2, -30); });
   ell(grad(49, 0, 67, 0, '#8a5a10', '#ffe08a', '#c98a22'), 58, -37, 9, 8); rect(grad(54, 0, 62, 0, '#8a5a10', '#ffe08a', '#c98a22'), 54, -49, 8, 6); rect('#ffe08a', 52.6, -50, 10.8, 1.8); ell('#fffbe0', 61, -40, 1.6, 2.6);
   for (let i = 0; i < 9; i++) { ell('#a84808', -7 + i * 9.4, -21.6 + sin(i * 1.2) * 2, 4); ell(i % 2 ? '#ffb21e' : '#f08a12', -7 + i * 9.4, -22.6 + sin(i * 1.2) * 2, 3.4); }
   for (let i = 0; i < 7; i++) { const q = -13 + i * 12.6, c = i % 2 ? '#f6ead4' : '#b8323e'; poly(c, q + 1.6, -70, q + 12, -70, q + 12.6, -56, q, -56); ell(c, q + 6.3, -56, 6.3, 3.6); } rect('#1c0a2030', -13, -60, 88, 4); line('#fff6e0', 1.4, -11, -70, 73, -70);

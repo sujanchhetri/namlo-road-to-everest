@@ -32,7 +32,7 @@ export function face(a: number, b: number, { skin: [shade, tone, light], blink, 
 export function topi(a: number, b: number, [shade, tone, light], pattern) {
   x.save(); x.translate(a, b);
   x.fillStyle = grad(-7, 0, 7, 0, shade, tone, light); x.beginPath(); x.moveTo(-7.6, -4.4); x.quadraticCurveTo(-8, -9.6, -5.4, -11.4); x.quadraticCurveTo(0, -14.4, 4, -12.6); x.quadraticCurveTo(6.8, -10.6, 6.4, -5.2); x.quadraticCurveTo(0, -7, -7.6, -4.4); x.fill();
-  if (pattern) for (const [q, r, c] of [[-4.6, -8.4, '#fbeed0'], [-1, -9.6, '#ffb21e'], [2.8, -9.2, '#fbeed0'], [-2.8, -11, '#26406e'], [1.4, -11.6, '#26406e'], [4.8, -8, '#ffb21e']]) poly(c, q - 1.3, r, q, r - 1.6, q + 1.3, r, q, r + 1.6);
+  if (pattern) for (const [q, r, c] of [[-4.6, -8.4, '#fbeed0'], [-1, -9.6, '#ffb21e'], [2.8, -9.2, '#fbeed0'], [-2.8, -11, '#26406e'], [1.4, -11.6, '#26406e'], [4.8, -8, '#ffb21e']] as const) poly(c, q - 1.3, r, q, r - 1.6, q + 1.3, r, q, r + 1.6);
   line(shade, 1, -7.4, -5, 0, -7.2, 6.2, -5.6); x.restore();
 }
 

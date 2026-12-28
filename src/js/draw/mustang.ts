@@ -23,7 +23,7 @@ const layers = ([face, ...rock]) => wall('strata' + face, 720, 480, () => {   //
     x.fillStyle = BANDS[n] < 0 ? face : rock[BANDS[n]]; path(0, .5); x.fill(); x.save(); x.clip();
     for (let k = 1; k < 4; k++) { x.strokeStyle = k % 2 ? '#5a2a2426' : '#ffe8bc30'; x.lineWidth = k % 2 ? 1.6 : 1.2; x.beginPath(); for (let q = 0; q <= 720; q += 8) x.lineTo(q, edge(n, q) + (i - n) * 24 + k * 5.6 + sin(turn(q) * 7 + k) * 1.2); x.stroke(); }
     for (let k = 0; k < 16; k++) { const q = 10 + rnd(n * 20 + k) * 700, y = i * 24 + 5 + rnd(n * 9 + k) * 15; ell('#4a1f2430', q + .6, y + 1.2, 3 + rnd(k + n) * 4, 1.8); ell('#ffe0b04a', q, y, 2.6 + rnd(k + n) * 4, 1.3); }
-    x.restore(); x.lineCap = 'butt'; for (const [c, w, o] of [['#4a1f2450', 3, 1.4], ['#ffe9bc55', 1.4, -.8]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); for (let q = 0; q <= 720; q += 8) x.lineTo(q, edge(n, q) + (i - n) * 24 + o); x.stroke(); }
+    x.restore(); x.lineCap = 'butt'; for (const [c, w, o] of [['#4a1f2450', 3, 1.4], ['#ffe9bc55', 1.4, -.8]] as const) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); for (let q = 0; q <= 720; q += 8) x.lineTo(q, edge(n, q) + (i - n) * 24 + o); x.stroke(); }
   }
   for (let i = 0; i < 15; i++) { const q = 14 + i * 47 + rnd(i) * 20; rect(grad(q, 0, q + 12, 0, '#5a262400', '#5a262424', '#5a262400'), q, 0, 12, 480); rect(grad(q + 12, 0, q + 20, 0, '#ffe9bc00', '#ffe9bc26', '#ffe9bc00'), q + 12, 0, 8, 480); }   // rain gullies
 });
@@ -33,7 +33,7 @@ export function strata(s, l: number, r: number, b: number) {             // rock
 }
 function pane(a: number, y: number, w = 24, h = 26) {            // black-framed Tibetan window under a small red eave
   poly(DARK, a - w / 2 - 2, y, a + w / 2 + 2, y, a + w / 2 + 6, y + h + 5, a - w / 2 - 6, y + h + 5);
-  rect(grad(a - w / 2, y, a + w / 2, y + h, '#3f5a70', '#a8ccdc', '#5f8298'), a - w / 2 + 2, y + 4, w - 4, h - 4); rect('#14081455', a - w / 2 + 2, y + 4, w - 4, 4); for (const [c, t, o] of [['#4a3024', 2.6, 0], ['#a87a54', .9, -.7]]) { line(c, t, a + o, y + 4, a + o, y + h); line(c, t, a - w / 2 + 2, y + h / 2 + 2 + o, a + w / 2 - 2, y + h / 2 + 2 + o); }
+  rect(grad(a - w / 2, y, a + w / 2, y + h, '#3f5a70', '#a8ccdc', '#5f8298'), a - w / 2 + 2, y + 4, w - 4, h - 4); rect('#14081455', a - w / 2 + 2, y + 4, w - 4, 4); for (const [c, t, o] of [['#4a3024', 2.6, 0], ['#a87a54', .9, -.7]] as const) { line(c, t, a + o, y + 4, a + o, y + h); line(c, t, a - w / 2 + 2, y + h / 2 + 2 + o, a + w / 2 - 2, y + h / 2 + 2 + o); }
   rect('#4a1814', a - w / 2 - 7, y - 6, w + 14, 6); rect('#c9553e', a - w / 2 - 7, y - 6, w + 14, 2); for (let i = 0; i < 4; i++) rect(FLAGS[i + 1], a - w / 2 - 4 + i * (w + 8) / 4, y, (w + 8) / 4 - .5, 4); rect('#14081440', a - w / 2 - 4, y + 4, w + 8, 1.6); rect('#e8d8c0', a - w / 2 - 6, y + h + 5, w + 12, 2);
 }
 function firewood(a: number, y: number, w: number) { rect('#2a1820', a, y - 8, w, 8); for (let r = 0; r < 2; r++) for (let q = a + 4 + r * 3, i = 0; q < a + w - 2; q += 6.6, i++) { ell('#4a3020', q, y - 3 - r * 5, 3.6); ell(i % 3 ? '#b98a58' : '#9a6b42', q, y - 3.4 - r * 5, 2.9); ell('#e8c890', q + .4, y - 3.6 - r * 5, 1.4); } }
@@ -68,10 +68,10 @@ export const poplar = (a: number, b: number, s = 1) => {
 };
 export const darchog = (a: number, b: number, s = 1) => at(a, b, s, () => { // tall flag pole: the wind gauge of every village
   const k = breeze(a), t = game.clock, reach = 8 + k * 26;
-  stamp('darchog', 0, 0, 1, [-18, -142, 38, 144], () => { post(0, -132, 0, 4.4); for (const [q, y, r] of [[-10, -3, 6.6], [9, -3, 7], [0, -4, 6.4], [-4, -9, 5], [5, -9, 4.6]]) { ell('#3a3038', q, y + 1, r + .6, r * .7 + .6); ell('#a89a94', q, y, r, r * .66); ell('#e6dccc80', q - 1, y - 1.6, r * .6, r * .22); } ell('#a8741a', 0, -135, 4.4); ell(GOLD, -.6, -135.8, 3.4); });
+  stamp('darchog', 0, 0, 1, [-18, -142, 38, 144], () => { post(0, -132, 0, 4.4); for (const [q, y, r] of [[-10, -3, 6.6], [9, -3, 7], [0, -4, 6.4], [-4, -9, 5], [5, -9, 4.6]] as const) { ell('#3a3038', q, y + 1, r + .6, r * .7 + .6); ell('#a89a94', q, y, r, r * .66); ell('#e6dccc80', q - 1, y - 1.6, r * .6, r * .22); } ell('#a8741a', 0, -135, 4.4); ell(GOLD, -.6, -135.8, 3.4); });
   const f = (q: number) => sin(t * (3 + k * 14) + q * .7) * (2 + k * 4), drop = (1 - k) * 5;
   for (let i = 0; i < 5; i++) { x.fillStyle = FLAGS[i]; x.beginPath(); x.moveTo(2, -128 + i * 21); for (let j = 0; j < 4; j++) x.lineTo(reach + f(i * 3 + j), -128 + i * 21 + j * 7 + drop); x.lineTo(2, -107 + i * 21); x.fill(); }
-  x.fillStyle = '#2a103030'; for (const [u, v] of [[.3, .12], [.68, .1]]) { x.beginPath(); for (let i = 0; i < 16; i++) x.lineTo(2 + (reach + f(i) - 2) * u + f(i + 1) * .3, -128 + i * 7 + drop * u); for (let i = 15; i >= 0; i--) x.lineTo(2 + (reach + f(i) - 2) * (u + v) + f(i + 1) * .3, -128 + i * 7 + drop * u); x.fill(); }
+  x.fillStyle = '#2a103030'; for (const [u, v] of [[.3, .12], [.68, .1]] as const) { x.beginPath(); for (let i = 0; i < 16; i++) x.lineTo(2 + (reach + f(i) - 2) * u + f(i + 1) * .3, -128 + i * 7 + drop * u); for (let i = 15; i >= 0; i--) x.lineTo(2 + (reach + f(i) - 2) * (u + v) + f(i + 1) * .3, -128 + i * 7 + drop * u); x.fill(); }
 });
 const cracks = (x0: number, y0: number, w: number, h: number, n: number, seed = 0) => { for (let i = 0; i < n; i++) { const q = x0 + rnd(i + seed) * w, y = y0 + rnd(i + seed + 9) * h, l = 8 + rnd(i + 3) * 24; line('#5a242440', 1.6, q, y, q + l * .5, y + 1.6, q + l, y); line('#ffe8c050', 1.2, q, y + 1.8, q + l * .5, y + 3.4, q + l, y + 1.8); } };   // ledges in the rock
 export const caves = still('caves', [-194, -274, 382, 276], () => { // the sky caves, cut high into a cliff nobody can reach

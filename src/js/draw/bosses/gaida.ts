@@ -20,9 +20,9 @@ export function gaida(b) {
   leg(HIDE, -36, g, -1); leg(HIDE, 16, g + .65, 1, scrape);
   // folds and rivets
   x.strokeStyle = FOLD; x.lineWidth = 2.6; x.lineCap = 'round';
-  for (const [q, h, c] of [[-24, 21, -8], [6, 22, 8]]) { x.beginPath(); x.moveTo(q, -41 - h + bob); x.quadraticCurveTo(q + c, -40 + bob, q - 2, -40 + h * .8 + bob); x.stroke(); curve('#b9b3bc', 1.4, q + 2.6, -40 - h + bob, q + c + 2.8, -40 + bob, q + .8, -40 + h * .7 + bob); x.strokeStyle = FOLD; x.lineWidth = 2.6; }
+  for (const [q, h, c] of [[-24, 21, -8], [6, 22, 8]] as const) { x.beginPath(); x.moveTo(q, -41 - h + bob); x.quadraticCurveTo(q + c, -40 + bob, q - 2, -40 + h * .8 + bob); x.stroke(); curve('#b9b3bc', 1.4, q + 2.6, -40 - h + bob, q + c + 2.8, -40 + bob, q + .8, -40 + h * .7 + bob); x.strokeStyle = FOLD; x.lineWidth = 2.6; }
   curve(FOLD, 2.2, -50, -28 + bob, -38, -24 + bob, -28, -28 + bob); curve(FOLD, 2.2, 10, -27 + bob, 22, -22 + bob, 36, -28 + bob);                                   // the edges of the plates
-  if (!view.plain) { x.fillStyle = DARK; x.beginPath(); for (const [a, c] of [[-46, -51], [16, -56], [-12, -50]]) for (let i = 0; i < 9; i++) { const q = a + (i % 3) * 7 + (i / 3 & 1) * 3, r = c + Math.floor(i / 3) * 8.4 + bob; x.moveTo(q + 1.4, r); x.arc(q, r, 1.4, 0, TAU); } x.fill(); }
+  if (!view.plain) { x.fillStyle = DARK; x.beginPath(); for (const [a, c] of [[-46, -51], [16, -56], [-12, -50]] as const) for (let i = 0; i < 9; i++) { const q = a + (i % 3) * 7 + (i / 3 & 1) * 3, r = c + Math.floor(i / 3) * 8.4 + bob; x.moveTo(q + 1.4, r); x.arc(q, r, 1.4, 0, TAU); } x.fill(); }
   // head, lowered to charge
   const low = s === 'charge' ? 9 : s === 'paw' || s === 'turn' ? 12 + sin(t * 26) * .8 : dizzy ? 10 + sin(t * 4) * 2 : s === 'wait' ? 16 + sin(t * 2) * 2 : 0;
   x.translate(44, -45 + bob + low); x.rotate(low * .02 - (s === 'roar' ? .22 + sin(t * 30) * .02 : 0));

@@ -59,7 +59,7 @@ function doko(p, a, b: number) {                         // a woven basket hung 
   x.save(); x.translate(-7, -46 + b); x.rotate(a.sway - .05);
   const lift = clamp(-a.sway * 15, 0, 5);
   taper('#7d2430', -15, -4 - lift, 0, -5 - lift, 4.6, 4.6); hairs('#e9c06a', 1, -12, -8.6 - lift, -12, -.6 - lift, -7, -8.6 - lift, -7, -.6 - lift, -2, -8.6 - lift, -2, -.6 - lift); line('#b8485a', 1.3, -14.6, -7.4 - lift, -.6, -8.2 - lift);   // a rolled blanket
-  for (const [q, r, c] of [[-13, 0, '#c4600c'], [-8.5, -1.4, '#f0960f'], [-4, -.4, '#d9780c'], [.6, -1, '#f5a81c']]) { ell(c, q, r - lift * .5, 3.4, 3); }
+  for (const [q, r, c] of [[-13, 0, '#c4600c'], [-8.5, -1.4, '#f0960f'], [-4, -.4, '#d9780c'], [.6, -1, '#f5a81c']] as const) { ell(c, q, r - lift * .5, 3.4, 3); }
   hairs('#ffd76a88', 2.2, -12.6, -1 - lift * .5, -11.8, -1 - lift * .5, -8.1, -2.4 - lift * .5, -7.3, -2.4 - lift * .5, -3.6, -1.4 - lift * .5, -2.8, -1.4 - lift * .5, 1, -2 - lift * .5, 1.8, -2 - lift * .5);
   if (p.load) passenger(-lift);
   if (game.saved && !look) riders(game.level.data.who, Math.min(3, game.saved), lift);
@@ -94,7 +94,7 @@ function arm(sx: number, sy: number, hand, lean, far) {
 // A thin light edge above and behind him and a dark one below, so that he stands out from snow, dusk and forest alike.
 function edge(sx: number, sy: number, b: number, lean: number, q) {
   const legs = [], hips = HIP + 1 + b * .5;
-  for (const [hx, f] of [[1.4, q.feet[0]], [-1, q.feet[1]]]) legs.push([hx, ...joint(hx, hips, f[0] * 1.3, f[1] * FOOT - 3.4, 12, 12.2, 1)]);
+  for (const [hx, f] of [[1.4, q.feet[0]], [-1, q.feet[1]]] as const) legs.push([hx, ...joint(hx, hips, f[0] * 1.3, f[1] * FOOT - 3.4, 12, 12.2, 1)]);
   const nx = 1.4 + sin(lean) * 18, ny = SHO - 9 + b;
   x.lineCap = x.lineJoin = 'round';
   x.strokeStyle = '#2a143a'; x.lineWidth = 5.6; x.beginPath(); for (const [hx, kx, ky, ex, ey] of legs) { x.moveTo(hx + 1.6, hips); x.lineTo(kx + 1.5, ky + .5); x.lineTo(ex + .6, ey + .4); } x.stroke();
@@ -162,7 +162,7 @@ export function hero() {
     const f = sin(t * 11) * 1.5; x.save(); x.translate(0, -17); x.fillStyle = grad(0, -68, 0, -38, '#ffffff', '#b9b3c9');
     x.beginPath(); x.moveTo(-29, -38 + f); x.quadraticCurveTo(-16, -68, 0, -68); x.quadraticCurveTo(16, -68, 29, -38 - f); x.quadraticCurveTo(14, -51, 0, -48); x.quadraticCurveTo(-14, -51, -29, -38 + f); x.fill();
     line('#c0283a', 1.6, -29, -38 + f, -17, -47, -9, -49.4); line('#c0283a', 1.6, 29, -38 - f, 17, -47, 9, -49.4);
-    for (const [u, v] of [[-19, -51], [-10, -59], [0, -55], [1, -63], [11, -58], [20, -50]]) { ell('#6f6985', u, v, 2.3, 1.8); ell('#e9e6ee', u, v, 1.1, .8); } x.restore();
+    for (const [u, v] of [[-19, -51], [-10, -59], [0, -55], [1, -63], [11, -58], [20, -50]] as const) { ell('#6f6985', u, v, 2.3, 1.8); ell('#e9e6ee', u, v, 1.1, .8); } x.restore();
   }
   arm(sx - .6 - tw, sy + .4, q.hands[1], lean, false);
   x.restore();

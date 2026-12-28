@@ -22,7 +22,7 @@ export function lakhey(b) {
   if (dizzy) x.rotate(sin(t * 4) * .1);
   const coil = s === 'wind'; if (coil) x.rotate(-.15 + sin(t * 24) * .012);                   // leans away with his arms wound back, then whirls
   // feet with ankle bells
-  for (const [q, up] of [[-11, 0], [11, stamp * 16]]) { line('#c98659', 7, q, -18 + bob, q + (up ? 3 : 0), -6 - up); ell(DEEP, q + 4 + (up ? 3 : 0), -3 - up, 8, 4); for (let i = -1; i < 2; i++) ell(GOLD, q + i * 4 + (up ? 3 : 0), -9 - up, 2.2); }
+  for (const [q, up] of [[-11, 0], [11, stamp * 16]] as const) { line('#c98659', 7, q, -18 + bob, q + (up ? 3 : 0), -6 - up); ell(DEEP, q + 4 + (up ? 3 : 0), -3 - up, 8, 4); for (let i = -1; i < 2; i++) ell(GOLD, q + i * 4 + (up ? 3 : 0), -9 - up, 2.2); }
   if (bow) { x.translate(4, -22); x.rotate(.5 * sin(Math.min(1, (2.6 - b.t) / .45) * Math.PI / 2)); x.translate(-4, 22); }
   // far arm, dress, sash
   const up = coil ? -52 : s === 'roar' || out ? -64 + sin(t * 22) * 2 : whirl ? -40 : dizzy ? -14 : s === 'dance' ? -50 - stamp * 12 : -24;
@@ -63,5 +63,5 @@ function face(b, y: number) {
   line('#1a0d14', 2.6, -7.6, y - 9.4, -1, y - 6.6); line('#1a0d14', 2.6, 15, y - 9.4, 8.4, y - 6.6);
   ell(DEEP, 5, y + 3, 4, 2.8);
   const o = roar ? 5 : gone ? 3 : 2.6; ell('#3a0a18', 4, y + 9, 9, o);
-  for (const [q, k] of [[-3, 5.4], [1, 3], [4, 3], [7, 3], [11, 5.4]]) poly('#fff', q - 1.8, y + 9.4 - o, q + 1.8, y + 9.4 - o, q, y + 9 - o + k);
+  for (const [q, k] of [[-3, 5.4], [1, 3], [4, 3], [7, 3], [11, 5.4]] as const) poly('#fff', q - 1.8, y + 9.4 - o, q + 1.8, y + 9.4 - o, q, y + 9 - o + k);
 }

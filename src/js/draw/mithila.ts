@@ -42,7 +42,7 @@ export function fish(l: number, h: number, body = RED, band = YEL, flick = 0) { 
 }
 export function plume(a: number, l: number, k = 0, c = BLU, w = 1) { // one long tail feather from 0,0, with an eye at its end
   const ax = cos(a), ay = sin(a), nx = -ay, ny = ax, ex = ax * l + nx * k, ey = ay * l + ny * k;
-  x.lineCap = 'round'; for (const [q, v] of [[INK, 5 * w], [GRN, 2.6 * w]]) { x.strokeStyle = q; x.lineWidth = v; x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(ax * l * .5 - nx * k * .3, ay * l * .5 - ny * k * .3, ex, ey); x.stroke(); }
+  x.lineCap = 'round'; for (const [q, v] of [[INK, 5 * w], [GRN, 2.6 * w]] as const) { x.strokeStyle = q; x.lineWidth = v; x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(ax * l * .5 - nx * k * .3, ay * l * .5 - ny * k * .3, ex, ey); x.stroke(); }
   x.strokeStyle = INK; x.lineWidth = 1.1 * w; x.beginPath(); for (let i = 2; i < 7; i++) { const u = i / 8, p = ax * l * u - nx * k * .2 * u, q = ay * l * u - ny * k * .2 * u, f = 5 * w; x.moveTo(p, q); x.lineTo(p + ax * f + nx * f, q + ay * f + ny * f); x.moveTo(p, q); x.lineTo(p + ax * f - nx * f, q + ay * f - ny * f); } x.stroke();
   one(YEL, () => x.ellipse(ex, ey, 9 * w, 7 * w, a, 0, TAU), 1.7 * w); one(c, () => x.ellipse(ex + ax * w, ey + ay * w, 5.4 * w, 4.4 * w, a, 0, TAU), 1.3 * w); ell(INK, ex + ax * 2 * w, ey + ay * 2 * w, 2 * w);
 }
@@ -55,7 +55,7 @@ export function bird(c = BLU, wing = GRN, { crest = 1, beak = ORG } = {}) {    /
   if (crest) for (let i = -1; i < 2; i++) { line(INK, 1.4, 19, -72, 19 + i * 7, -83 + Math.abs(i) * 2); one(YEL, () => x.arc(19 + i * 7, -84 + Math.abs(i) * 2, 2.6, 0, TAU), 1.2); }
 }
 export function lotus(k = 1, r = 50, c = PINK, d = RED) {    // seen from the side, on its base at 0,0. k: how far open
-  const n = 7; for (const [m, len, col] of [[n, 1, c], [n - 1, .86, CREAM], [n - 2, .74, d]]) for (let i = 0; i < m; i++) { const u = m > 1 ? i / (m - 1) * 2 - 1 : 0, o = Math.abs(u) > .5 ? 1 : 0; void o; petal(col, 0, 0, -PI / 2 + u * (.16 + k * 1.2), r * len * (.92 + (1 - Math.abs(u)) * .1), r * .17, 1.7); }
+  const n = 7; for (const [m, len, col] of [[n, 1, c], [n - 1, .86, CREAM], [n - 2, .74, d]] as const) for (let i = 0; i < m; i++) { const u = m > 1 ? i / (m - 1) * 2 - 1 : 0, o = Math.abs(u) > .5 ? 1 : 0; void o; petal(col, 0, 0, -PI / 2 + u * (.16 + k * 1.2), r * len * (.92 + (1 - Math.abs(u)) * .1), r * .17, 1.7); }
   one(GRN, () => { x.moveTo(-r * .3, 1); x.quadraticCurveTo(0, -r * .26, r * .3, 1); x.quadraticCurveTo(0, r * .2, -r * .3, 1); }, 1.7);
 }
 export function sun(r: number, k = 1, turn = 0) {        // rings and rays. k: how far the rays are out

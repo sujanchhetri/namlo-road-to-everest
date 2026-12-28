@@ -10,7 +10,7 @@ const at = (a: number, b: number, s: number, f) => { x.save(); x.translate(a, b)
 
 function flame(a: number, b: number, s: number) {
   const t = game.clock, w = sin(t * 11 + a) * 2 * s;
-  for (const [c, h, r] of [['#e8590c', 22, 7], ['#ffb21e', 16, 5], ['#fff0b0', 9, 2.8]]) { x.fillStyle = c; x.beginPath(); x.moveTo(a - r * s, b); x.quadraticCurveTo(a - r * s, b - h * .5 * s, a + w, b - h * s); x.quadraticCurveTo(a + r * s, b - h * .5 * s, a + r * s, b); x.quadraticCurveTo(a, b + r * .7 * s, a - r * s, b); x.fill(); }
+  for (const [c, h, r] of [['#e8590c', 22, 7], ['#ffb21e', 16, 5], ['#fff0b0', 9, 2.8]] as const) { x.fillStyle = c; x.beginPath(); x.moveTo(a - r * s, b); x.quadraticCurveTo(a - r * s, b - h * .5 * s, a + w, b - h * s); x.quadraticCurveTo(a + r * s, b - h * .5 * s, a + r * s, b); x.quadraticCurveTo(a, b + r * .7 * s, a - r * s, b); x.fill(); }
 }
 export const torch = (a: number, b: number, s = 1) => at(a, b, s, () => {
   stamp('torch', 0, 0, 1, [-10, -60, 20, 62], () => { post(0, -50, 1, 6); poly('#2a1810', -8, -57, 8, -57, 4.6, -41, -4.6, -41); poly('#6b4630', 0, -56, 6.6, -56, 3.8, -42, 0, -42); lash(0, -47, 6); }); halo(0, -62, 40 + sin(game.clock * 11 + a) * 2, .9); flame(0, -56, 1.15);

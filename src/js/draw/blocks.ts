@@ -23,7 +23,7 @@ function boulder({ x: a, y: b, w, h }) {         // cracked, to show that it can
     const c = w / 2, m = h / 2, body = () => { x.beginPath(); x.moveTo(-8, h); x.quadraticCurveTo(-12, h * .55, -3, 7); x.quadraticCurveTo(w * .3, -7, w * .6, -5); x.quadraticCurveTo(w + 4, 0, w + 8, h * .4); x.quadraticCurveTo(w + 12, h * .7, w + 6, h); x.closePath(); };
     body(); x.fillStyle = '#3a3034'; x.fill(); x.save(); x.translate(1, 1); x.scale((w - 2) / w, (h - 2) / h); body(); x.restore(); x.fillStyle = grad(0, 0, w * .4, h, '#a89a90', '#7d706a', '#544a4c'); x.fill(); x.save(); x.clip();
     poly('#c4b6a850', 0, 9, w * .5, -4, w * .82, 10, w * .5, h * .4, 2, h * .44); poly('#2a1f2640', w * .5, h * .4, w * .82, 10, w + 12, h * .3, w + 12, h, w * .6, h); for (let i = 0; i < 14; i++) { const q = rnd(i) * w, v = rnd(i + 5) * h; ell('#2a1f2638', q, v, 3 + rnd(i + 2) * 5, 2); ell('#e6d8c838', q - 1, v - 1.6, 3 + rnd(i + 2) * 5, 1.2); }
-    x.restore(); for (const [k, o, t] of [['#2a1c24', 0, 1], ['#e6d6c480', 1.5, .4]]) { line(k, 2.8 * t, c - 4 + o, 8, c + 5 + o, m - 18, c - 7 + o, m, c + 6 + o, m + 20, c - 2 + o, h - 6); line(k, 2.2 * t, c + 5 + o, m - 18, w + 1, m - 27 + o); line(k, 2.2 * t, c - 7, m + o, -3, m + 13 + o); line(k, 2.2 * t, c + 6, m + 20 + o, w + 2, m + 29 + o); }
+    x.restore(); for (const [k, o, t] of [['#2a1c24', 0, 1], ['#e6d6c480', 1.5, .4]] as const) { line(k, 2.8 * t, c - 4 + o, 8, c + 5 + o, m - 18, c - 7 + o, m, c + 6 + o, m + 20, c - 2 + o, h - 6); line(k, 2.2 * t, c + 5 + o, m - 18, w + 1, m - 27 + o); line(k, 2.2 * t, c - 7, m + o, -3, m + 13 + o); line(k, 2.2 * t, c + 6, m + 20 + o, w + 2, m + 29 + o); }
     for (let i = 0; i < 5; i++) ell(i % 2 ? '#6b9440' : '#8fb84c', w * .1 + i * 7, 3 - i * 1.3, 6, 2.2); tuft(-6, h, 6, 9); tuft(w + 6, h, 5, 8, undefined, 4);
   });
 }
@@ -93,7 +93,7 @@ export function bees(see: See) {
   const t = game.clock;
   for (const b of game.level.bees) if (see(b.x, b.w)) {
     const c = b.x + b.w / 2;
-    for (const [q, y, r] of [[-12, .56, 24], [16, .7, 19]]) {       // wild combs hanging among the leaves
+    for (const [q, y, r] of [[-12, .56, 24], [16, .7, 19]] as const) {       // wild combs hanging among the leaves
       const v = b.y + b.h * y; line('#54402f', 5, c + q, v - r - 26, c + q, v - r); x.fillStyle = '#b8741c'; x.beginPath(); x.arc(c + q, v, r, 0, Math.PI); x.lineTo(c + q - r, v - r * .5); x.quadraticCurveTo(c + q, v - r * 1.4, c + q + r, v - r * .5); x.fill();
       ell('#ffcf4a', c + q - r * .25, v - 1, r * .45, r * .5); for (let i = 0; i < 9; i++) ell('#4a2a14', c + q + cos(i * 2.4) * r * .66, v + sin(i * 2.4) * r * .45, 1.8);
     }
@@ -105,7 +105,7 @@ export function bough(l) {                       // a great branch among the lea
   const t = game.clock, r = l.x + l.w, y = l.y;
   for (let q = l.x - 2, i = 0; q < r + 16; q += 30, i++) { const c = spray(i % 3), w = sin(t * .8 + i + l.x) * 2; x.drawImage(c, q + c.ox + w, y + 21 + c.oy + (i % 2) * 5, c.w, c.h); }
   stamp('bough' + l.w, l.x, y, 1, [-18, -2, l.w + 42, 100], () => {
-    for (let q = 16, i = 0; q < l.w; q += 44, i++) { const e = 58 + rnd(q) * 26; for (const [c, w] of [['#33501f', 3.4], ['#86b04a', 1.4]]) { x.strokeStyle = c; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); x.moveTo(q, 13); x.quadraticCurveTo(q + 5, 40, q + 1, e); x.stroke(); for (let k = 0; k < 3; k++) ell(c, q + (k % 2 ? -3 : 6), 26 + k * 13, w + 1.4, w * .5 + .5, k % 2 ? -.6 : .6); } }
+    for (let q = 16, i = 0; q < l.w; q += 44, i++) { const e = 58 + rnd(q) * 26; for (const [c, w] of [['#33501f', 3.4], ['#86b04a', 1.4]] as const) { x.strokeStyle = c; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); x.moveTo(q, 13); x.quadraticCurveTo(q + 5, 40, q + 1, e); x.stroke(); for (let k = 0; k < 3; k++) ell(c, q + (k % 2 ? -3 : 6), 26 + k * 13, w + 1.4, w * .5 + .5, k % 2 ? -.6 : .6); } }
     const w = l.w; x.fillStyle = grad(0, 0, 0, 17, '#a8865c', '#6b5038', '#33231a'); x.beginPath(); x.moveTo(-14, 5); x.quadraticCurveTo(-8, 0, 0, 0); x.lineTo(w, 0); x.quadraticCurveTo(w + 12, 1, w + 20, 7); x.quadraticCurveTo(w + 10, 13, w, 14); x.lineTo(0, 17); x.quadraticCurveTo(-10, 14, -14, 5); x.fill();
     for (let i = 0; i < w / 11; i++) { const q = rnd(i) * w, v = 4 + rnd(i + 4) * 9; line(i % 2 ? '#2a1a1299' : '#c9a87860', 1, q, v, q + 9, v + rnd(i) * 2 - 1); } rect('#d9bc8c', 0, 0, w, 1.8); for (let i = 0; i < w / 40; i++) { const q = 10 + i * 40 + rnd(i) * 16; ell('#6b9440', q, 1.6, 8, 1.8); ell('#a8cc58', q + 2, 1.2, 4, 1); }
   }, { shade: 0 });
