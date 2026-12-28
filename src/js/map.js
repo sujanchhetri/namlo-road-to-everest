@@ -6,7 +6,7 @@ import { sheet } from './stages.js';
 import { sfx } from './audio.js';
 import { picture } from './draw/icons.js';
 const $ = i => document.getElementById(i), NS = 'http://www.w3.org/2000/svg';
-const WIDE = [[6, 72], [16.5, 36], [27.5, 72], [38.5, 36], [49.5, 72], [60.5, 36], [71.5, 72], [82, 44], [93, 22]], TALL = [[24, 90], [73, 81], [26, 71], [73, 61], [26, 51], [73, 41], [26, 31], [73, 21], [30, 8.5]];   // centres, in percent
+const WIDE = [[9.5, 75], [19.6, 41], [29.8, 75], [39.9, 41], [50, 75], [60.1, 41], [70.3, 75], [80.4, 42], [90.5, 9]], STEP = .33, TALL = [[24, 90], [73, 81], [26, 71], [73, 61], [26, 51], [73, 41], [26, 31], [73, 21], [30, 8.5]];   // centres, in percent. STEP: the least height between two neighbours on the wide map, as a part of its own
 const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="4.5" y="11" width="15" height="10" rx="2.5" fill="currentColor"/></svg>';
 const MARIGOLD = document.querySelector('#hud .gold svg').outerHTML;
 export const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = typeof text === 'number' ? num(text) : text; return e; };
@@ -45,20 +45,25 @@ export function drawMap(stops, pick, light = -1) {
   list.append(...stops.map((s, i) => stop(s, i, pick)));
   map.replaceChildren(svg, list, token);
   let points = [], gold = [], moving = light > 0 && !calm;
+  let found = 0;
   const put = ([a, b]) => { token.style.transform = `translate(${a}px,${b}px)`; };
   const layout = () => {
-    const w = map.clientWidth, h = map.clientHeight, tall = w < 720 && h > w * .9, r = tall ? Math.min(w * .14, h * .06) : Math.min(w * .054, h * .18);
-    map.style.setProperty('--r', `${Math.round(Math.max(30, r))}px`); map.classList.toggle('tall', tall);
-    points = (tall ? TALL : WIDE).map(([a, b]) => [a * w / 100, Math.min(b * h / 100, h - r - 68)]);   // keeps the lowest label on screen
+    const w = map.clientWidth, tall = w < 760, r = Math.max(30, tall ? Math.min(w * .14, 59) : Math.min(w * .05, innerHeight * .08));
+    map.classList.toggle('tall', tall); map.style.minHeight = tall ? `${980 + Math.max(0, r - 50) * 16}px` : '';
+    map.style.setProperty('--r', `${Math.round(r)}px`);
+    if (!tall) map.style.minHeight = `${Math.ceil((2 * r + 22 + Math.max(...[...list.children].map(li => li.querySelector('.text').offsetHeight))) / STEP)}px`;   // room for each label above the next stop; the map scrolls where the screen is lower
+    const h = map.clientHeight;
+    points = (tall ? TALL : WIDE).map(([a, b]) => [a * w / 100, Math.min(b * h / 100, h - r - 76)]);   // keeps the lowest label on screen
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     [...list.children].forEach((li, i) => { li.style.left = `${points[i][0]}px`; li.style.top = `${points[i][1]}px`; });
     const legs = points.slice(1).map((p, i) => bend(points[i], p, i));
     gold = legs.map((d, i) => path(d, stops[i + 1].open && !(moving && i + 1 === light) ? 'gold' : 'gold off'));
     svg.replaceChildren(...legs.map(d => path(d, 'bed')), ...legs.map(d => path(d, 'dots')), ...gold);
     if (!moving) put(points[at]);
+    if (w && !found) { found = 1; if (!moving) list.children[at].scrollIntoView({ block: 'center' }); }      // the map may still have been hidden when it was drawn
   };
   layout(); watch?.disconnect(); watch = new ResizeObserver(layout); watch.observe(map);
-  if (moving) travel(); else list.children[at].scrollIntoView({ block: 'center' });
+  if (moving) travel();
 
   async function travel() {
     const li = list.children[light], wait = ms => new Promise(r => setTimeout(r, ms));
