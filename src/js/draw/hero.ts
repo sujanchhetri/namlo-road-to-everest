@@ -155,7 +155,7 @@ export function hero() {
     const loose = -a.sway * 9, sw = sin(t * 8) * pace * 1.2; line('#c9b078', 1.3, -6.4, -3.4, -8.6 - pace * 3, .4 - loose * .5, -9.6 - pace * 6, 4.4 - loose - pace * 3 + sw);     // the loose end of the strap follows late
     taper('#b0724c', -.4, 1.6, .4, -3, 2.7, 2.5);
     if (own('coat')) { ell('#cfcad8', -1, 1.4, 6.6, 3.2); ell('#efecf4', .4, .6, 5.4, 2.3); for (const i of [-4, 0, 3.4]) ell('#6f6985', i, .8, .9, .7); }        // fur collar
-    face(0, -8, { skin: ['#a8683f', '#d3936a', '#eab58c'], blink: t % 3.4 < .11 || a.hurt, mouth: win || p.hook || (!p.g && p.vy < -250) ? 'open' : !p.g && p.vy > 200 ? 'oh' : '', hair: '#1d1416' });
+    face(0, -8, { skin: ['#9c5c36', '#cc8b60', '#e8b186'], beard: '#24161a', glasses: '#cfd6de', blink: t % 3.4 < .11 || a.hurt, mouth: win || p.hook || (!p.g && p.vy < -250) ? 'open' : !p.g && p.vy > 200 ? 'oh' : '', hair: '#17100f' });   // the porter has the face of the game's maker
     line('#8a6a3c', 3, -6.8, -2.6, -5.6, -9.6, -.6, -13, 5, -12.4); line('#ead6a6', 2, -6.8, -2.8, -5.6, -9.6, -.6, -13, 5, -12.4);                              // namlo strap
     HATS[(look?.topi ?? wearing('topi')) as string]();
     if (own('dive')) { ell('#1f5fa8', -5, -21, 2.6, 7, -.5); ell('#2fb0a0', -5.2, -21, 1.3, 5, -.5); ell('#ffb21e', -7.6, -26, 1.8); }                              // a feather from Rara

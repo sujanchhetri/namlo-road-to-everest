@@ -5,7 +5,7 @@ import { game } from '../state.ts';
 import { x, view, poly, ell, line, lit, grad } from './canvas.ts';
 
 export type Shoe = { top: string[]; far: string; sole: string; boot?: number; deco?: Paint };
-export type Face = { skin: Colours; blink?: unknown; mouth?: string; hair?: string; old?: boolean; brow?: string };
+export type Face = { skin: Colours; blink?: unknown; mouth?: string; hair?: string; old?: boolean; brow?: string; beard?: string; glasses?: string };
 export type Eye = { c?: Fill; cross?: Fill | false | 0; blink?: boolean; brow?: Fill | false | 0; ink?: string };
 const LEATHER: Shoe = { top: ['#6b4030', '#2c1712'], far: '#23130f', sole: '#1a0d0a' };
 // kind: see SHOES in wares.js. boot: how far it goes up the leg. deco: painted on the near one.
@@ -15,7 +15,7 @@ export function shoe(a: number, b: number, turn: number, far: unknown, { top, fa
   if (deco && !far) deco(); line(sole, sole === LEATHER.sole ? 1.3 : 1.7, -3.6, 2.2, 8.6, 2.2); x.restore();
 }
 // a, b: the middle of the head. skin: shade, tone and light.
-export function face(a: number, b: number, { skin: [shade, tone, light], blink, mouth = '', hair = '#1d1416', old = false, brow = hair }: Face) {
+export function face(a: number, b: number, { skin: [shade, tone, light], blink, mouth = '', hair = '#1d1416', old = false, brow = hair, beard, glasses }: Face) {
   x.save(); x.translate(a, b);
   ell(hair, -1.5, -.9, 6.7, 7.2, -.1);
   x.fillStyle = grad(-5, 6, 6, -5, shade, tone, light); x.beginPath();               // round brow, small nose, soft cheek and chin
@@ -23,12 +23,22 @@ export function face(a: number, b: number, { skin: [shade, tone, light], blink, 
   x.quadraticCurveTo(6.8, 5.2, 5.4, 6.4); x.quadraticCurveTo(3.4, 7.8, .4, 6.3); x.quadraticCurveTo(-2.2, 4.8, -3, 2.6); x.lineTo(-2.8, -2); x.closePath(); x.fill();
   ell(shade, -2.7, .7, 1.8, 2.4, -.15); ell(tone, -2.4, .6, 1, 1.5, -.15);
   ell('#e8604a40', 2.5, 2.7, 1.9, 1.3);
+  if (beard) {                                    // along the jaw, thicker on the chin, with a thin moustache
+    x.fillStyle = beard + '48'; x.beginPath(); x.moveTo(-3, .6); x.quadraticCurveTo(-1.6, 3.4, 1.4, 4.2); x.lineTo(6.3, 4.6); x.quadraticCurveTo(6, 6.2, 4.6, 7); x.quadraticCurveTo(0, 8, -3, 2.6); x.fill();
+    x.fillStyle = beard; x.beginPath(); x.moveTo(-2, 4); x.quadraticCurveTo(.4, 6.2, 2.6, 6.1); x.quadraticCurveTo(4.6, 5.3, 6, 5.6); x.quadraticCurveTo(5.8, 7.4, 3.6, 7.7); x.quadraticCurveTo(-.2, 7.8, -2, 4); x.fill();
+    x.strokeStyle = beard; x.lineWidth = .75; x.lineCap = 'round'; x.beginPath(); x.moveTo(2.6, 3.2); x.quadraticCurveTo(4, 2.2, 6.5, 2.7); x.stroke();
+  }
   if (blink) { x.strokeStyle = '#3a1d18'; x.lineWidth = 1; x.beginPath(); x.moveTo(2.2, -.9); x.quadraticCurveTo(3.7, .3, 5.4, -.8); x.stroke(); }
   else { ell('#fffaf2', 4, -1, 1.75, 1.9); ell('#2a1512', 4.6, -.9, 1.15, 1.55); ell('#fff', 5, -1.6, .5); line('#3a1d18', .9, 2.1, -2.2, 3.7, -3, 5.5, -2.5); }
   line(brow, 1.1, 1.9, -4.3, 3.6, -5.2, 5.5, -4.8);
   if (mouth === 'open') { x.fillStyle = '#7a2430'; x.beginPath(); x.moveTo(3, 3.3); x.lineTo(6.5, 3.1); x.quadraticCurveTo(6, 6, 4.4, 5.8); x.quadraticCurveTo(3.2, 5.4, 3, 3.3); x.fill(); line('#fff', .8, 3.7, 3.6, 6, 3.5); }
   else if (mouth === 'oh') ell('#7a2430', 5.3, 4.1, 1, 1.3);
   else { x.strokeStyle = '#8a4038'; x.lineWidth = 1; x.beginPath(); x.moveTo(3, 3.3); x.quadraticCurveTo(4.4, 5.1, 6.3, 3.6); x.stroke(); }
+  if (glasses) {                                  // a thin frame, with an arm back to the ear
+    x.fillStyle = '#b9a2ff3a'; x.beginPath(); x.roundRect(1.7, -2.9, 4.7, 3.9, .9); x.fill();
+    for (const [c, w] of [['#5a4640', .95], [glasses, .6]] as const) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.roundRect(1.7, -2.9, 4.7, 3.9, .9); x.moveTo(1.7, -1.9); x.lineTo(-2.7, -1.1); x.moveTo(6.4, -1.9); x.lineTo(7.4, -1.6); x.stroke(); }
+    line('#ffffff90', .5, 2.7, .1, 3.8, -1.9);
+  }
   if (old) { x.strokeStyle = '#8a5a3c88'; x.lineWidth = .6; x.beginPath(); x.moveTo(1.4, .8); x.lineTo(3, 1.4); x.moveTo(1.4, -6); x.lineTo(4, -5.9); x.moveTo(2.2, 2.4); x.lineTo(2.6, 4.4); x.stroke(); }
   x.restore();
 }

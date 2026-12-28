@@ -36,7 +36,10 @@ export const HATS: Record<string, () => void> = {
     x.strokeStyle = '#ffb21e'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(-13, -11.4); x.quadraticCurveTo(0, -16.6, 12.6, -12.4); x.stroke(); poly('#fff3dc', -4.4, -15.8, -.6, -21.6, .9, -19.4, 2.4, -21, 5.6, -16); poly('#8fb4e8', -1.8, -19.7, -.6, -21.6, .6, -19.8, -.5, -19);
   },
 };
-const hair = () => { x.fillStyle = grad(-9, 0, 7, 0, '#0f0a0c', '#2c2226'); x.beginPath(); x.moveTo(-9, -6.6); x.quadraticCurveTo(-10.4, -18, -1, -18.4); x.quadraticCurveTo(6.4, -18, 6.6, -13.4); x.lineTo(4.4, -12.6); x.lineTo(2.6, -13.6); x.lineTo(.6, -11.4); x.lineTo(-1, -13); x.quadraticCurveTo(-5, -11, -5.4, -7.4); x.closePath(); x.fill(); };
+const hair = () => { x.fillStyle = grad(-9, 0, 7, 0, '#0f0a0c', '#2c2226'); x.beginPath(); x.moveTo(-9, -6.6); x.quadraticCurveTo(-10.4, -18, -1, -18.4); x.quadraticCurveTo(6.4, -18, 6.6, -13.4); x.lineTo(4.4, -12.6); x.lineTo(2.6, -13.6); x.lineTo(.6, -11.4); x.lineTo(-1, -13); x.quadraticCurveTo(-5, -11, -5.4, -7.4); x.closePath(); x.fill();
+  x.strokeStyle = '#17100f'; x.lineWidth = 1.7; x.lineCap = 'round'; for (let i = 0; i < 6; i++) { const a = -6.4 + i * 2.2, b = -16 - Math.sin((i + .6) / 6 * PI) * 2.1; x.beginPath(); x.moveTo(a - 1, b + 1.4); x.quadraticCurveTo(a - .4, b - 1.4, a + 1.7, b - .3); x.stroke(); }
+  x.strokeStyle = '#54454a'; x.lineWidth = .6; for (let i = 0; i < 5; i++) { const a = -5.2 + i * 2.2, b = -14.8 - Math.sin((i + .6) / 5 * PI) * 1.8; x.beginPath(); x.moveTo(a - 1, b + 1); x.quadraticCurveTo(a - .2, b - 1, a + 1.4, b); x.stroke(); }   // short waves
+};
 
 // Clothes. far: the leg and sleeve on the other side. deco and vestDeco: painted on the tunic and the waistcoat, inside their edges. cuff: a pattern at the ankle.
 const weave = (l: number, r: number, t: number, b: number, step = 3.4) => { let n = 0; for (let q = t; q < b; q += step) { n++; for (let i = 0, p = l + (n % 2) * step / 2; p < r; p += step, i++) poly(['#1d1416', '#ffb21e', '#fff3dc'][(i + n) % 3], p, q - 1.2, p + 1.1, q, p, q + 1.2, p - 1.1, q); } };
