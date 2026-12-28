@@ -1,5 +1,5 @@
 // A short tour of the buttons that are pictures: a light on each one in turn, and what it does. Each part is shown once, the first time its screen opens.
-import { begun, once } from './save.ts';
+import { begun, once, wasSeen } from './save.ts';
 type Stop = [target: string, text: string | (() => string)];
 const $ = (i: string) => document.getElementById(i)!;
 const PARTS: Record<'title' | 'map' | 'hud', Stop[]> = {
@@ -24,7 +24,7 @@ const PARTS: Record<'title' | 'map' | 'hud', Stop[]> = {
     ['#pause', 'Pause. Take a rest, or set the music and effects volume.'],
   ],
 };
-let stops: Stop[] = [], at = 0, timer = 0, after: (() => void) | undefined;
+let stops: Stop[] = [], id = '', at = 0, timer = 0, after: (() => void) | undefined;
 const target = () => document.querySelector<HTMLElement>(stops[at][0]);
 export const touring = () => stops.length > 0;
 function place() {                               // follows its button when the screen turns or the page moves
@@ -43,15 +43,16 @@ function show() {
   place(); $('noteNext').focus({ preventScroll: true });
 }
 export function endTour() {
-  const done = after; stops = []; after = undefined; clearInterval(timer);
+  if (!touring()) return;
+  const done = after; once(id); stops = []; after = undefined; clearInterval(timer);             // seen only now, so that a tour cut short by closing the game comes back
   $('tour').hidden = true; $('app').inert = false; look(document.querySelector('.atlas #map .next .stop')); done?.();
 }
 function next() { if (++at < stops.length) show(); else endTour(); }
 export function tour(part: keyof typeof PARTS, done?: () => void) {       // false when it has been shown before
   if (touring()) return false;
   const seen = PARTS[part].filter(([q]) => document.querySelector(q)?.getClientRects().length);
-  if (!seen.length || !once('tour:' + part)) return false;
-  stops = seen; at = 0; after = done; $('app').inert = true; $('tour').hidden = false;
+  if (!seen.length || wasSeen('tour:' + part)) return false;
+  stops = seen; id = 'tour:' + part; at = 0; after = done; $('app').inert = true; $('tour').hidden = false;
   $('noteNext').onclick = next; $('noteSkip').onclick = endTour;
   $('spot').onclick = () => { const b = target(); if (part === 'title' && b?.id === 'go') { endTour(); b.click(); } else next(); };   // the light on Start is Start
   timer = window.setInterval(place, 150); show(); return true;

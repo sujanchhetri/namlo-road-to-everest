@@ -11,5 +11,9 @@ const sheets = [...page.matchAll(/<link rel="stylesheet" href="(css\/[^"]+)">\n/
 await build({ ...common, stdin: { contents: sheets.map(s => `@import "./${s[1]}";`).join('\n'), resolveDir: 'src', loader: 'css' }, outfile: 'dist/css/style.css' });
 await build({ ...common, entryPoints: ['src/css/privacy.css'], outdir: 'dist/css' });
 sheets.slice(1).forEach(s => { page = page.replace(s[0], ''); });
+// The privacy policy is written once, in privacy.html, and the game carries a copy of its words to show on the title screen.
+const policy = (await readFile('src/privacy.html', 'utf8')).match(/<h1>[\s\S]*(?=<\/main>)/)?.[0], empty = '<article></article>';
+if (!policy || !page.includes(empty)) throw new Error('No place for the privacy policy: check tools/bundle.mjs');
+page = page.replace(empty, () => `<article>${policy}</article>`);
 if (sheets[0][1] !== 'css/style.css' || !page.includes('src="js/main.js"')) throw new Error('index.html has changed: check tools/bundle.mjs');
 await writeFile('dist/index.html', page);

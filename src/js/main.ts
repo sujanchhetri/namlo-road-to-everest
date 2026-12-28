@@ -23,6 +23,7 @@ import { hearts } from './wares.ts';
 import { adsOn, watchAd, watching, thank, NONE } from './ads.ts';
 import { giftReady, openGift } from './gift.ts';
 import { mapOf, settle, left, limit, quick, most, jobsOf, paid, jobOpen, EACH } from './jobs.ts';
+import { openPolicy, closePolicy, policyShown } from './policy.ts';
 import { tour, touring, endTour } from './tour.ts';
 import { openShop, closeShop, shopShown } from './shop.ts';
 import type { Act } from './ui.ts';
@@ -64,7 +65,7 @@ function load(i: number, s = 0) {
 }
 function play(i: number, s = 0) {
   startAudio(); load(i, s); closePanel(i < 0 && !onward); game.mode = 'play';
-  if (i < 0 && tour('hud', () => { game.mode = 'play'; })) game.mode = 'pause';   // the first practice waits while the two buttons at the top are shown
+  if (tour('hud', () => { game.mode = 'play'; })) game.mode = 'pause';   // the first time, practice or not, the game waits while the two buttons at the top are shown
 }   // from its saved checkpoint if there is one
 
 // An offer to watch an ad, as a button for a panel. Nothing where there are no ads. give: runs when it was watched, and says what to write.
@@ -195,7 +196,7 @@ function openTitle() {
   panel('Namlo', 'Carry your doko across Nepal, from Phewa Lake towards Everest.',
     next && [runOf(...next) ? `Continue ${titleOf(...next)}` : next[0] || next[1] ? `Play ${titleOf(...next)}` : 'Start', () => start(...next)],
     ['World map', openMap, 'map'], ['How to play', () => practise(), 'help'], inApp && ['Quit', () => inApp.invoke('quit'), 'quit']);
-  showDiff(); $('about').onclick = () => showAbout(openTitle); $('reset').hidden = !begun(); $('reset').onclick = () => showReset(startOver, openTitle);
+  showDiff(); $('about').onclick = () => showAbout(openTitle); $('privacy').onclick = openPolicy; $('reset').hidden = false; $('reset').onclick = () => showReset(startOver, openTitle);
   tour('title');
 }
 function startOver() { wipe(); onward = null; load(0); openTitle(); }
@@ -233,6 +234,7 @@ function askRestart() {
 function pause() {
   if (watching()) return;
   if (touring()) return endTour();
+  if (policyShown()) return closePolicy();
   if (galleryShown()) return closeGallery();
   if (shopShown()) return closeShop();
   if (badgesShown()) return closeBadges();

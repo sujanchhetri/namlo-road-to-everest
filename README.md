@@ -154,9 +154,9 @@ This needs only Node. It checks that old saves still load, that the shop, side j
 
     src/
       index.html
-      privacy.html         the privacy policy, also linked from the title screen
+      privacy.html         the privacy policy: its own page for the Play Store, and copied into the game by the bundler
       fonts/             bundled, so the game works offline
-      css/               style.css, map.css for the world map and stages, gallery.css, shop.css, badges.css and privacy.css
+      css/               style.css, map.css for the world map and stages, gallery.css, shop.css, badges.css, tour.css, policy.css and privacy.css
       img/               world map pictures; gallery/ and story/ hold the gallery and the notebook
       js/
         main.ts          game flow and loop
@@ -165,7 +165,7 @@ This needs only Node. It checks that old saves still load, that the shop, side j
         state.ts         the one shared game state
         sim.ts           one step of play, shared by the game and the tests
         save.ts          best times and marigolds, finished worlds and stages, saved checkpoints, purchases and badges
-        privacy.ts       shows the policy's outside link as text in the apps
+        privacy.ts       the policy's own page; links.ts shows outside links as text in the apps
         store.ts         reads and writes the browser's storage
         difficulty.ts    the three difficulty levels
         world.ts         turns level data into live objects
@@ -188,6 +188,7 @@ This needs only Node. It checks that old saves still load, that the shop, side j
         buttons.ts       the pictures on the touch buttons and in the tips
         audio.ts         sound effects, music and their remembered volumes
         ui.ts            HUD and panels
+        policy.ts        the privacy policy, opened from the title screen
         tour.ts          the first tour of the picture buttons, on the title, in practice and on the map
         text.ts          numbers and times as text
         map.ts           the world map: round stops, the trail and how it lights up

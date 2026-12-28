@@ -1,0 +1,8 @@
+/* The privacy policy, over the title screen */
+#policy{position:absolute;inset:0;z-index:5;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;background:var(--deep)}
+#policy header{position:sticky;top:0;padding:max(10px,var(--st)) calc(16px + var(--sr)) 10px calc(16px + var(--sl));background:#3a1030f2}
+#policy button{min-height:44px;padding:0 20px;border-radius:14px;background:#5c1c4c;font-weight:700;touch-action:manipulation}
+#policy article{max-width:38em;margin:auto;padding:0 calc(20px + var(--sr)) calc(40px + var(--sb)) calc(20px + var(--sl));line-height:1.55}
+#policy h1{margin:8px 0 14px;font:400 clamp(28px,6vw,42px)/1.1 "Yatra One",Mukta,serif}
+#policy h2{margin:26px 0 0;font-size:20px;color:var(--marigold)}#policy p{margin:8px 0}#policy a{color:var(--marigold);overflow-wrap:anywhere}
+#app:has(#policy:not([hidden])) #pad{display:none}
