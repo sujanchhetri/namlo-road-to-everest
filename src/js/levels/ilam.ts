@@ -1,4 +1,5 @@
 // World 5: Ilam, from the tea gardens of Kanyam up to sunrise on the Sandakpur ridge. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   id: 'ilam', name: 'Ilam', intro: 'Tea gardens, ropeways and misty bamboo, up to the sunrise ridge at Sandakpur.', stage: 'The tea road', about: 'Tea terraces, ropeways, the factory and the ridge.',
   after: [['Nobody here yet', 'A note is pinned to the viewpoint. "Hail is coming, and forty baskets of first tea are still out on the hill. Help the pickers. I will wait."']],
@@ -95,4 +96,4 @@ export default {
   ],
   prayerFlags: [[99.4, -1, 118.6, -1, 14], [307.4, -25, 315.4, -24.4, 26], [392.4, -21, 398, -19.6, 18]], // x1, y1, x2, y2, sag
   summitFlag: { x: 392.4, y: -17 },
-};
+} satisfies LevelData;

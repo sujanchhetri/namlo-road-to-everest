@@ -1,4 +1,5 @@
 // Chitwan, stage 2: the jungle at night. Only the lamp, the fires and the fireflies show the way. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   name: 'Chitwan', stage: 'Night walk', about: 'Carry a lamp through the dark. Eyes in the grass are tigers.', intro: 'One box of medicine, one small lamp and a very dark jungle.',
   brief: ['Night walk', 'Your lamp lights only a few steps ahead. Watch for eyes in the grass. If you see two together, do not stand still.'],
@@ -47,4 +48,4 @@ export default {
     ['sal', 171.6, 9, .8], ['torch', 149.6, 9, 1], ['reeds', 195, 10, 1], ['reeds', 202, 10, 1.2], ['reeds', 206, 10, 1.1], ['torch', 209.6, 10, 1], ['hut', 213, 10, 1], ['hut', 217.6, 10, .9], ['torch', 217, 10, 1], ['sal', 222.6, 10, 1],
   ],
   summitFlag: { x: 212, y: 10 },
-};
+} satisfies LevelData;

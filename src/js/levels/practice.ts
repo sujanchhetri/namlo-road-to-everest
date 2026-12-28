@@ -1,5 +1,6 @@
 // Practice: Hajurba's village in Solukhumbu, also the setting for the opening story. Not on the world map.
 // One small errand, and each part of it needs one more button. teach: how far to run before a button appears on a touch screen.
+import type { LevelData } from '../types.ts';
 export default {
   id: 'practice', name: 'Practice', practice: true, teach: { bJ: 7.4, bH: 42 },
   done: ['Well carried!', 'Sani has her salt, and you can run, jump, climb and swing. Time to earn your way to Everest.'],
@@ -34,4 +35,4 @@ export default {
   poles: [[47.8, 6.6, 4.4], [55.8, 6.6, 4.4], [80.2, 8, 4.4], [88.2, 8, 4.4]],
   people: [['hajurba', 4.4, 11], ['sani', 98.2, 8]],
   summitFlag: { x: 96.6, y: 8 },
-};
+} satisfies LevelData;

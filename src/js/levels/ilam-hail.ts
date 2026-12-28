@@ -1,4 +1,5 @@
 // Ilam, stage 2: hail over the tea. When the sky turns dark, get under a tea shed roof. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   name: 'Ilam', stage: 'Hailstorm', about: 'Hail falls in bursts. Get from roof to roof.', intro: 'Bring in the pickers\' baskets before the hail does its worst.',
   brief: ['Hail on the hill', 'The pickers are running for the sheds. One bad storm can strip a whole hillside of tea, so every basket that you bring in counts.'],
@@ -49,4 +50,4 @@ export default {
     ['rhodo', 84, -3.6, .8], ['tea', 88, -3.6, .9], ['tea', 104.6, -3, .8], ['bamboo', 160, -4.4, .8], ['tea', 159, -4.4, .9], ['tea', 196.6, -5, 1], ['tea', 198.4, -5, 1.05], ['tea', 205.4, -5, 1], ['antu', 215, -5, 1], ['tea', 220, -5, 1.05],
   ],
   summitFlag: { x: 208.8, y: -5 },
-};
+} satisfies LevelData;

@@ -53,13 +53,13 @@ export const WARES = [
   { id: 'heart', kind: 'gear', name: 'Hajurba\'s amulet', about: 'One more heart, on every level.', price: 280 },
 ];
 const FREE = WARES.filter(w => !w.price).map(w => w.id);
-export const owns = id => owned.includes(id) || FREE.includes(id);
+export const owns = (id: string) => owned.includes(id) || FREE.includes(id);
 export const purse = () => Math.max(0, worlds.reduce((n, _, i) => n + worldGold(i), 0) + Object.values(extra).reduce((n, k) => n + k, 0) - WARES.reduce((n, w) => n + (owned.includes(w.id) ? w.price : 0), 0));
-export const wearing = kind => (owns(wear[kind]) ? wear[kind] : WARES.find(w => w.kind === kind).id);
-export function buy(id) {                        // says whether there were enough marigolds
+export const wearing = (kind: string) => (owns(wear[kind]) ? wear[kind] : WARES.find(w => w.kind === kind).id);
+export function buy(id: string) {                        // says whether there were enough marigolds
   const w = WARES.find(q => q.id === id);
   if (owns(id) || purse() < w.price) return false;
   owned.push(id); if (w.kind !== 'gear') wear[w.kind] = id; keep(); return true;
 }
-export function put(id) { const w = WARES.find(q => q.id === id); if (owns(id)) { wear[w.kind] = id; keep(); } }
+export function put(id: string) { const w = WARES.find(q => q.id === id); if (owns(id)) { wear[w.kind] = id; keep(); } }
 export const hearts = () => rules().hearts + (owns('heart') ? 1 : 0);     // a full set

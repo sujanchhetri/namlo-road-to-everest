@@ -1,4 +1,5 @@
 // Ilam, stage 3: a short hard run through the misty bamboo to Habre. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   name: 'Ilam', stage: 'Habre\'s grove', about: 'A short, hard run to Habre, the red panda.', intro: 'Through the bamboo to the viewpoint, and whoever is waiting there.',
   brief: ['Somebody is awake', 'Red pandas sleep all day. This one was woken by hail, and he has not forgiven anybody yet.'],
@@ -28,4 +29,4 @@ export default {
   ],
   prayerFlags: [[118.4, -15.4, 124, -14, 18]],
   summitFlag: { x: 118.4, y: -11.4 },
-};
+} satisfies LevelData;

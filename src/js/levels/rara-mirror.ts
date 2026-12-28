@@ -1,4 +1,5 @@
 // Rara, stage 2: the mirror. The stepping logs cannot be seen, only their reflections in the lake. What has no reflection is not there. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   name: 'Rara', stage: 'The mirror', about: 'The way across can only be seen in the lake.', intro: 'Over the still lake at dawn.',
   brief: ['When the water is still', 'Look down, not ahead. If a log has a reflection, it is there. If it has none, it is only frost and light. And when the wind stirs the lake, wait.'],
@@ -39,4 +40,4 @@ export default {
   ],
   prayerFlags: [[138.6, 4.8, 159.4, 4.8, 18]],
   summitFlag: { x: 214, y: 9.6 },
-};
+} satisfies LevelData;

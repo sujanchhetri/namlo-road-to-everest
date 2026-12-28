@@ -1,4 +1,5 @@
 // Everest, stage 4: the summit push, from the South Summit along the last ridge to sunrise on the top. No boss: the mountain is enough. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   name: 'Everest', stage: 'Summit push', about: 'The last ridge, the Hillary Step and the top of the world.', intro: 'The last climb, to Hajurba\'s summit.',
   brief: ['The last ridge', 'One lamp, one doko, one khada and one flag. In front of you there is only the ridge, and then the sky.', ['khada', 'flag']],
@@ -36,4 +37,4 @@ export default {
   scenery: [['cairnTall', -2, -10, .9], ['darchog', 7, -10, .9], ['cairnTall', 34, -13.4, .7], ['darchog', 95.8, -21, .8], ['cairnTall', 98.4, -21, .8], ['cairnTall', 125, -30, 1]],
   prayerFlags: [[36, -20, 54.8, -20.2, 22], [162.8, -46.4, 166.8, -48, 8], [166.8, -48, 170.6, -44.4, 12]],
   summitFlag: { x: 166.8, y: -44, khada: true },
-};
+} satisfies LevelData;

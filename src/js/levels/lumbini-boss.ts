@@ -1,4 +1,5 @@
 // Lumbini, stage 4: a short hard run over the ponds at sunrise to Saras, the great crane, out in the wet fields. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   name: 'Lumbini', stage: 'The crane\'s dance', about: 'A short, hard run, and a dance with Saras.', intro: 'Over the ponds at sunrise, to the tallest bird that flies.',
   brief: ['An invitation', 'Out in the wet fields, far from the garden, a great crane bows to the sunrise. Cranes dance when they are young, when they are in love, and when somebody wants to get past.'],
@@ -25,4 +26,4 @@ export default {
     ['reeds', 79, 13.9, 1], ['lotuses', 86, 13.5, .8], ['rice', 91.6, 11, .9], ['lotuses', 100.4, 13.6, .7], ['reeds', 105, 13.9, 1], ['heron', 109, 13.4, 1], ['cranes', 112.6, 11.1, .5], ['reeds', 121.6, 11, .8], ['reeds', 128.8, 11, .9], ['cranes', 139, 11.1, .6], ['reeds', 137.6, 11, 1], ['mango', 140.6, 11, .9], ['rice', 145.6, 11, 1.6], ['reedhut', 151, 11, 1], ['palm', 155, 11, 1],
   ],
   summitFlag: { x: 144, y: 11 },
-};
+} satisfies LevelData;

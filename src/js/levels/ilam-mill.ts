@@ -1,4 +1,5 @@
 // Ilam, stage 3: the night shift. Through the tea factory by lamplight: withering racks, belts, rolling drums and steam, with a moonlit yard between the halls. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   name: 'Ilam', stage: 'The night shift', about: 'Belts, drums and steam in the tea factory at night.', intro: 'Forty baskets of tea will not wait until morning.',
   brief: ['Tea does not sleep', 'Forty baskets came in from the hail, and every leaf must be withered, rolled and fired before it spoils. The factory runs all night, and it is one pair of hands short. The path to the viewpoint starts behind the last hall anyway.'],
@@ -60,4 +61,4 @@ export default {
   ],
   prayerFlags: [[257.6, -28.4, 268, -28, 26]],
   summitFlag: { x: 275, y: -24.6 },
-};
+} satisfies LevelData;

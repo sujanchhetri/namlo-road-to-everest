@@ -1,4 +1,5 @@
 // Lumbini, stage 2: the crane marsh on a foggy morning. Cranes carry you, leaves drift, and the fog comes and goes. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   name: 'Lumbini', stage: 'The crane marsh', about: 'Fog that comes and goes, and cranes that let you ride.', intro: 'To the white pagoda, through the morning fog.',
   brief: ['Before sunrise', 'North of the garden lies a marsh that belongs to the cranes. When the fog closes, follow the marigolds. When it opens, look where you are.'],
@@ -46,4 +47,4 @@ export default {
   ],
   prayerFlags: [[142.6, -4.6, 163.4, -4.6, 18]],
   summitFlag: { x: 263, y: 10.4 },
-};
+} satisfies LevelData;

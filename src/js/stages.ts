@@ -1,13 +1,19 @@
 // The four stages of a world, on a sheet over the map.
+import type { Stage, World } from './types.ts';
 import { goldIn } from './world.ts';
 import { el, marigolds } from './map.ts';
 import { fmt } from './text.ts';
-const $ = i => document.getElementById(i);
-let back = null;
+const $ = (i: string) => document.getElementById(i)!;
+let back: HTMLElement | null = null;
 
 export const sheetShown = () => !$('sheet').hidden;
 export function closeSheet() { $('sheet').hidden = true; back?.focus({ preventScroll: true }); }
-export function sheet(world, pick, from) {       // pick(k): plays stage k
+// What the map and the sheet show of each world. main.ts makes them.
+export type StageCard = { data: Stage; name?: string; about?: string; boss?: string; open: boolean; needs?: string; done: boolean; next: boolean; best?: number; gold?: number; camp?: number };
+export type JobCard = { name: string; about: string; kind: string; open: boolean; paid: number; most: number; go: () => void };
+export type Stop = { id: string; name: string; intro: string; data: World; open: boolean; done: boolean; next: boolean; stages: StageCard[]; jobs: JobCard[]; locked: string };
+export type Pick = (world: number, stage: number) => void;
+export function sheet(world: Stop, pick: (stage: number) => void, from: HTMLElement) {       // pick(k): plays stage k
   back = from;
   const box = el('div'), list = el('ol'), close = el('button', 'shut', 'Back'); close.onclick = closeSheet;
   world.stages.forEach((s, k) => {
@@ -31,5 +37,5 @@ export function sheet(world, pick, from) {       // pick(k): plays stage k
   } else box.append(el('p', 'soon', 'Finish all four to open two side jobs.'));
   box.append(close); $('sheet').replaceChildren(box); $('sheet').hidden = false;
   $('sheet').onclick = e => { if (e.target === $('sheet')) closeSheet(); };
-  (list.querySelector('.now') ?? list.querySelector('.stage')).focus({ preventScroll: true });
+  (list.querySelector<HTMLElement>('.now') ?? list.querySelector<HTMLElement>('.stage'))!.focus({ preventScroll: true });
 }

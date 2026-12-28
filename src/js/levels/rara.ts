@@ -1,4 +1,5 @@
 // World 6: Rara, around Nepal's biggest lake in the snow. Stage 1: the shore, the lake ice and the pine cliffs. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   id: 'rara', name: 'Rara', intro: 'Letters for the villages around the great blue lake, in the snow.', stage: 'The frozen shore', about: 'Snow, slippery lake ice and tall pines.',
   job: { pay: 18000, text: 'Snow has closed the road to Rara, and the villages around the lake have had no letters for a month. Carry them. It is good practice for the cold.' }, power: 'dive',
@@ -60,4 +61,4 @@ export default {
   ],
   prayerFlags: [[209, -9.6, 228.6, -9.6, 20], [-1, 8, 7, 7.6, 24]],
   summitFlag: { x: 294, y: -5 },
-};
+} satisfies LevelData;

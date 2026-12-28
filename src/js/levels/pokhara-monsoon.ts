@@ -1,4 +1,5 @@
 // Pokhara, stage 2: the monsoon. The lake rises over the low stones and sinks again, and the mud slides under your feet. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   name: 'Pokhara', stage: 'Monsoon', about: 'The lake floods the low stones, and mud slides under your feet.', intro: 'Follow the muddy prints around the flooded lake.',
   brief: ['Muddy prints', 'Big paws, a long tail, and here and there a marigold petal. Follow them round the lake before the rain washes them away.'],
@@ -49,4 +50,4 @@ export default {
   ],
   prayerFlags: [[114.4, -3.2, 133.6, -3.2, 20], [-1, 7.6, 4, 8, 22]],
   summitFlag: { x: 219, y: 10.4 },
-};
+} satisfies LevelData;

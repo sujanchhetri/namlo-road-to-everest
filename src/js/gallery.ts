@@ -5,7 +5,7 @@ import { isDone, once, wasSeen } from './save.ts';
 import { PAGES } from './story.ts';
 import { picture } from './draw/icons.ts';
 import { el } from './map.ts';
-const $ = i => document.getElementById(i);
+const $ = (i: string) => document.getElementById(i)!;
 // id: the picture in img/gallery/. camp: the checkpoint that opens it, or none for the end of the world.
 export const PLACES = {
   pokhara: [
@@ -62,8 +62,8 @@ export const PLACES = {
     { id: 'sagarmatha', name: 'Sagarmatha', text: 'The highest place on Earth, 8,848.86 metres. Nepal and China each measured it, then announced one height together in 2020. In Tibetan it is Chomolungma.' },
   ],
 };
-export const open = (i, p) => isDone(i) || wasSeen('view:' + p.id);
-export function discover(i, camp) {              // opens the pictures that belong to a checkpoint, and names the newest
+export const open = (i: number, p) => isDone(i) || wasSeen('view:' + p.id);
+export function discover(i: number, camp) {              // opens the pictures that belong to a checkpoint, and names the newest
   let name = '';
   for (const p of (game.stage === 0 && !game.job && PLACES[worlds[i]?.id]) || []) if (p.camp <= camp && once('view:' + p.id) && !isDone(i)) name = p.name;
   return name;
@@ -71,7 +71,7 @@ export function discover(i, camp) {              // opens the pictures that belo
 const src = p => `img/gallery/${p.id}.jpg`;
 let back = null;
 
-function view(i, list, k) {                      // one picture, large
+function view(i: number, list, k: string) {                      // one picture, large
   const p = list[k], box = $('photo'), img = new Image(), text = el('div', 'about'), bar = el('div', 'turn');
   img.src = src(p); img.alt = p.name; text.append(el('h2', '', p.name), el('p', '', p.text));
   const step = (label, d) => { const b = el('button', '', label); b.onclick = () => view(i, list, (k + d + list.length) % list.length); return b; };

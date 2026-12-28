@@ -7,8 +7,8 @@ import { PLACES, open } from './gallery.ts';
 import { WARES, owns } from './wares.ts';
 import { most, paid } from './jobs.ts';
 import { sfx } from './audio.ts';
-const stages = f => worlds.reduce((n, w, i) => n + w.stages.filter((d, s) => f(i, s, d)).length, 0), jobs = kind => JOBS.filter(j => j.kind === kind), sold = () => WARES.filter(w => w.price);
-const full = (i, s, d) => bestGold(i, s) >= goldIn(d), flag = id => () => +wasSeen('did:' + id), counted = k => () => tally[k] ?? 0;
+const stages = f => worlds.reduce((n, w, i) => n + w.stages.filter((d, s) => f(i, s, d)).length, 0), jobs = (kind: string) => JOBS.filter(j => j.kind === kind), sold = () => WARES.filter(w => w.price);
+const full = (i: number, s: number, d) => bestGold(i, s) >= goldIn(d), flag = (id: string) => () => +wasSeen('did:' + id), counted = (k: string) => () => tally[k] ?? 0;
 // now: how far it is. of: how much it takes, 1 when left out.
 export const BADGES = [
   { id: 'first', name: 'First load', about: 'Finish a stage.', now: () => stages(stageDone) },
@@ -43,11 +43,11 @@ function toast() {                               // one at a time, over whatever
   box.textContent = `New badge: ${b.name}`; box.classList.add('on'); sfx('camp');
   setTimeout(() => { box.classList.remove('on'); setTimeout(toast, 350); }, 2800);
 }
-export function check(quiet) {                   // gives out whatever has been earned
+export function check(quiet: boolean) {                   // gives out whatever has been earned
   const fresh = BADGES.filter(b => !badges.includes(b.id) && b.now() >= need(b));
   if (!fresh.length) return;
   badges.push(...fresh.map(b => b.id)); keep();
   if (!quiet) { wait.push(...fresh); if (!busy) toast(); }
 }
-export function count(k) { tally[k] = (tally[k] ?? 0) + 1; if (BADGES.some(b => b.of?.() === tally[k])) check(); }
-export function did(id) { if (once('did:' + id)) check(); }
+export function count(k: string) { tally[k] = (tally[k] ?? 0) + 1; if (BADGES.some(b => b.of?.() === tally[k])) check(); }
+export function did(id: string) { if (once('did:' + id)) check(); }

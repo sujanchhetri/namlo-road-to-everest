@@ -1,4 +1,5 @@
 // World 2: Chitwan. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   id: 'chitwan', name: 'Chitwan', intro: 'Cross the Rapti and the jungle to the watchtower at the edge of the park.', stage: 'The river way', about: 'Crocodiles, canoes and an elephant ride.',
   after: [['One parcel left', 'The rangers keep the medicine, all but one box. "That one is for the village past the sal forest. A child has a fever there. It cannot wait for morning."'], ['A lamp for the road', 'They hang a small lamp on your doko. "The tigers will see you anyway. This is so that you see them."']],
@@ -86,4 +87,4 @@ export default {
   ],
   prayerFlags: [[270.4, 5.8, 276.2, 8.2, 20]],   // x1, y1, x2, y2, sag
   summitFlag: { x: 267.4, y: 11 },
-};
+} satisfies LevelData;

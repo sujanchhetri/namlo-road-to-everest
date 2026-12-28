@@ -1,4 +1,5 @@
 // Everest, stage 3: the broken ladders. From the South Col up the steep face to the Balcony, and along the ridge to the South Summit at first light. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   needs: 'dive', name: 'Everest', stage: 'The broken ladders', about: 'A steep climb by lamplight, over what the storm has left.', intro: 'From the South Col to the South Summit, before the sun gets there.',
   brief: ['What the storm left', '"We tied ladders over every crack, all the way to the Balcony," says the sherpa. "I counted them before the storm. I would not count on them now." He checks your knots twice. "If one moves, you move too."'],
@@ -56,4 +57,4 @@ export default {
   ],
   prayerFlags: [[75.4, -18, 94.6, -19, 22], [247.4, -51, 253, -50, 12]],
   summitFlag: { x: 253, y: -47.4 },
-};
+} satisfies LevelData;

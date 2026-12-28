@@ -1,4 +1,5 @@
 // Shared constants. Change the movement values to alter how the game feels.
+import type { Rect } from './types.ts';
 export const T = 40;               // one tile in pixels
 export const TAU = Math.PI * 2;
 export const STEP = 1 / 120;       // simulation step in seconds, about: a frame is cut into equal steps near this
@@ -14,7 +15,7 @@ export const MOVE = {
 
 export const coarse = matchMedia('(pointer:coarse)').matches;   // a touch device
 export const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-export const lerp = (a, b, t) => a + (b - a) * t;
-export const ease = (dt, rate) => 1 - Math.exp(-dt * rate);
-export const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+export const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+export const ease = (dt: number, rate: number) => 1 - Math.exp(-dt * rate);
+export const hit = (a: Rect, b: Rect) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;

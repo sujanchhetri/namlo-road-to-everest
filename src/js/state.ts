@@ -1,7 +1,8 @@
 // The one mutable game state. Systems read and write it; draw code only reads it.
-export const game = {
+import type { Game } from './types.ts';
+export const game: Game = {
   mode: 'title',                   // title | story | play | pause | win
-  world: 0, stage: 0, level: null, p: null,
+  world: 0, stage: 0, level: null!, p: null!,
   items: [], foes: [], rocks: [], fruit: [], bits: [], pops: [],
   boss: null,                      // rebuilt on every respawn until beaten
   camp: 0, raised: [], hearts: 3, shield: 1, crane: 1, gold: 0, time: 0, falls: 0, hurts: 0,      // hurts: hearts lost in this run

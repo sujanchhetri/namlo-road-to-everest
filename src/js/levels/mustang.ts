@@ -1,4 +1,5 @@
 // World 4: Mustang, up the windy Kali Gandaki to the walled city of Lo Manthang. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   id: 'mustang', name: 'Mustang', intro: 'Ride the Kali Gandaki wind past the sky caves to the walled city of Lo Manthang.', stage: 'The windy valley', about: 'Wind that carries your jumps, all the way to the wall.',
   after: [['One more sack', '"The city can eat," says the gatekeeper. "But two old hermits still live in the sky caves, and the path fell down years ago."'], ['Someone who knows the way', '"Pasang used to climb there. Turn the prayer wheels, he always said. The mountain opens for people who greet it."']],
@@ -91,4 +92,4 @@ export default {
   ],
   prayerFlags: [[107, -3.6, 126.2, -3.6, 20], [-1, 7.4, 5.6, 8, 26], [5.6, 8, 11.6, 8.8, 26], [69.6, 2.4, 73, 4.6, 14]], // x1, y1, x2, y2, sag
   summitFlag: { x: 326, y: 5 },
-};
+} satisfies LevelData;

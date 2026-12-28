@@ -1,4 +1,5 @@
 // Janakpur, stage 3: inside the painting. Fish carry you, elephants wade, and the lotus and the sun open and close. The paint is smooth, so nobody climbs the walls. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   name: 'Janakpur', stage: 'Inside the painting', about: 'A flat bright world where everything is alive.', intro: 'Through the wet paint, and out at the other side.',
   brief: ['Inside the painting', 'There is no shade in here and nothing is far away. A fish looks at you with one very big eye. It does not seem surprised.'],
@@ -50,4 +51,4 @@ export default {
     ['pkamal', 234, 9, 1], ['pbamboo', 238.4, 9, 1], ['pghar', 245, 9, 1.05], ['pgap', 255, 9, 1.2], ['ptree', 261, 9, 1.2], ['pmor', 265.6, 9, 1],
   ],
   summitFlag: { x: 252, y: 9 },
-};
+} satisfies LevelData;

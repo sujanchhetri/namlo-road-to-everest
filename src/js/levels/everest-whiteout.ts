@@ -1,4 +1,5 @@
 // Everest, stage 2: a rescue in a whiteout. After the climber is in the doko there are no double jumps and no gliding. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   name: 'Everest', stage: 'Whiteout', about: 'Find a lost climber in the storm, then carry him back.', intro: 'Someone is missing on the South Col.',
   brief: ['Someone is missing', 'The storm hits before midnight. In the tents they count heads, and then count again. One climber is still out there. The summit will have to wait. You already know what Hajurba would do.', ['doko']],
@@ -42,4 +43,4 @@ export default {
   ],
   prayerFlags: [[53, -29, 71.8, -29, 22]],
   summitFlag: { x: 196.8, y: -24 },
-};
+} satisfies LevelData;

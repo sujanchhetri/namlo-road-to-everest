@@ -1,4 +1,5 @@
 // Rara, stage 3: a short hard run up the ridge to the giant danphe. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   name: 'Rara', stage: 'The danphe\'s ridge', about: 'A short, hard climb to Danphe Raja.', intro: 'Up to Murma Top, and the biggest nest in Nepal.',
   brief: ['Under the big nest', 'The danphe is the national bird of Nepal, and the size of a hen. This one is the size of a house. He does not like anyone near his nest, and Pasang hid his page right under it.'],
@@ -22,4 +23,4 @@ export default {
     ['darchog', 119, -6.4, 1], ['chorten', 123, -6.4, .8], ['pine', 128, -6.4, 1.1],
   ],
   summitFlag: { x: 117.4, y: -6.4 },
-};
+} satisfies LevelData;

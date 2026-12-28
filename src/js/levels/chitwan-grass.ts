@@ -1,4 +1,5 @@
 // Chitwan, stage 3: a short hard run through the grassland to Gaida. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   name: 'Chitwan', stage: 'Gaida\'s grass', about: 'A short, hard run to Gaida the rhino.', intro: 'Through the marsh to the rhino who will not move.',
   brief: ['On the path', 'Gaida will not let anyone through the grassland. The rangers say that he only respects someone who stands up to him.'],
@@ -24,4 +25,4 @@ export default {
     ['reeds', 112, 11, 1.1], ['simal', 118.4, 11, 1.1], ['reeds', 121.6, 11, 1.2], ['reeds', 125, 11, 1], ['reeds', 130, 11, .9], ['hut', 137, 11, 1], ['sal', 143, 11, 1.1],
   ],
   summitFlag: { x: 133.4, y: 11 },
-};
+} satisfies LevelData;

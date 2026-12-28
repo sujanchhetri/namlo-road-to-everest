@@ -4,7 +4,7 @@ import { badges } from './save.ts';
 import { el } from './map.ts';
 import { num } from './text.ts';
 import { medal } from './draw/medals.ts';
-const $ = i => document.getElementById(i);
+const $ = (i: string) => document.getElementById(i)!;
 export const badgesShown = () => !$('badges').hidden;
 export function closeBadges() { $('badges').hidden = true; $('bBadges').focus({ preventScroll: true }); }
 export function openBadges() {

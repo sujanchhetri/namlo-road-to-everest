@@ -1,4 +1,5 @@
 // Janakpur, stage 4: a short hard run through the festival evening to the painted elephant. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   name: 'Janakpur', stage: 'The elephant who walked away', about: 'A short, hard run to Rangi Hatti.', intro: 'After the painted elephant, before he paints the whole city.',
   brief: ['A colourful problem', 'He has painted two cows, a rickshaw and the back of a policeman. He is only playing. But he weighs as much as a house, and the wedding is tonight.'],
@@ -29,4 +30,4 @@ export default {
   ],
   garlands: [[37, 5.4, 50, 5.6, 34], [100.6, 3, 109.8, 2, 26], [120.2, 2, 128, 3.4, 26], [128, 3.4, 142, 3, 34, 1]],
   summitFlag: { x: 132, y: 7 },
-};
+} satisfies LevelData;

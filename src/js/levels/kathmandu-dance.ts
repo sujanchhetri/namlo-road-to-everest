@@ -1,4 +1,5 @@
 // Kathmandu, stage 3: a short hard run through the last night of the festival to the Lakhey. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   name: 'Kathmandu', stage: 'The last dance', about: 'A short, hard run to the Lakhey.', intro: 'The drums have started. Get the mask to Durbar Square.',
   brief: ['The last night', 'The drums have started already. The Lakhey is dancing alone in Durbar Square, and he is not in a patient mood.'],
@@ -24,4 +25,4 @@ export default {
     ['temple', 120.4, 11, .82], ['lamps', 132.4, 11, 1], ['temple', 142, 11, 1.2],
   ],
   summitFlag: { x: 136.8, y: 11 },
-};
+} satisfies LevelData;

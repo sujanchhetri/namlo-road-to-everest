@@ -17,7 +17,7 @@ import { hearts, purse } from './wares.ts';
 import { picture } from './draw/icons.ts';
 import { LEVELS, rules, choice, choose } from './difficulty.ts';
 let shown = null, tip = '';                       // what the boss bar and the tip show now
-const $ = i => document.getElementById(i);
+const $ = (i: string) => document.getElementById(i)!;
 const heart = f => `<svg viewBox="0 0 24 24"><path d="M12 21C3 14 1 10 3 6c2-4 7-3 9 0 2-3 7-4 9 0 2 4 0 8-9 15z" fill="${f ? '#e8344c' : '#3a103099'}" stroke="#fff3dc" stroke-width="1.6"/></svg>`;
 
 export function hud() {

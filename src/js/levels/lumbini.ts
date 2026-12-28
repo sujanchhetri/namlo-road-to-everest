@@ -1,4 +1,5 @@
 // World 7: Lumbini, on the southern plain. Stage 1: ponds, fords and fields, as far as the edge of the quiet garden. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   id: 'lumbini', name: 'Lumbini', intro: 'Lamp oil for the quiet garden on the southern plain.', stage: 'The road across the plain', about: 'Lotus leaves, ox-carts and fields as wide as the sky.',
   job: { pay: 15000, text: 'The monks of the quiet garden have run out of lamp oil before the full moon. The road is flat, for once. Go softly.' }, power: 'wings',
@@ -60,4 +61,4 @@ export default {
   ],
   prayerFlags: [[141.8, -6.4, 163, -6.4, 18], [262, 7.6, 270, 6.2, 22], [270, 6.2, 285, 7.4, 30]],
   summitFlag: { x: 292, y: 11 },
-};
+} satisfies LevelData;

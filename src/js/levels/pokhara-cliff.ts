@@ -1,4 +1,5 @@
 // Pokhara, stage 3: a short hard climb to Thulo Bandar. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   name: 'Pokhara', stage: 'Bandar\'s cliff', about: 'A short, hard climb to Thulo Bandar.', intro: 'Up the cliff to win back the garland.',
   brief: ['Up there', 'He is sitting on the top of the cliff with the garland round his neck, throwing guava skins at the paragliders. No warm air will carry you up here. Climb, and get it back.'],
@@ -31,4 +32,4 @@ export default {
   poles: [[120.4, -6.8, 4]],
   prayerFlags: [[40.2, -3.6, 59.4, -3.6, 20], [120.4, -10.8, 129.6, -11.4, 30]],
   summitFlag: { x: 124.4, y: -6.8 },
-};
+} satisfies LevelData;

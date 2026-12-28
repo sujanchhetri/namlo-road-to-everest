@@ -1,4 +1,5 @@
 // Pokhara, stage 3: the ridge of Sarangkot. Columns of warm air carry you up, and rings hang from the paragliders. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   name: 'Pokhara', stage: 'Riding the warm air', about: 'Warm air lifts you up the ridge, and paragliders give you a swing.', intro: 'Up the ridge of Sarangkot on the warm morning air.',
   brief: ['Clear morning', 'The rain has washed the sky clean, and all the mountains are out. The prints go up the ridge of Sarangkot, where people run off the edge with a big wing and call it fun.'],
@@ -60,4 +61,4 @@ export default {
   ],
   prayerFlags: [[-2, 7.6, 7.4, 8, 24], [153, -16.6, 163, -15.6, 24], [250.4, -10.6, 258.6, -14.4, 24]],
   summitFlag: { x: 255.8, y: -8 },
-};
+} satisfies LevelData;

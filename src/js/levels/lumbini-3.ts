@@ -1,4 +1,5 @@
 // Lumbini, stage 3: the old city by full moon. Light the oil lamps and the stone doors open; the brick floors are two thousand years old and behave like it. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   name: 'Lumbini', stage: 'The old bricks', about: 'Light the lamps by full moon, and mind the floor.', intro: 'By full moon, to the oldest walls of the plain.',
   brief: ['The city under the grass', 'Two and a half thousand years ago this was a city, with streets, wells and gates. Then everybody forgot it. The people with the brushes want to see it once by lamp light, the way it was.'],
@@ -50,4 +51,4 @@ export default {
     ['oldwall', 169, 1.8, .7], ['oldwall', 188.6, 11, .9], ['votive', 194.6, 11, .8], ['votive', 212, 9, .8], ['oldwall', 219, 7, .8], ['pipal', 233, 5, 1], ['oldwall', 240.6, 5, 1], ['digsite', 251.8, 5, 1], ['votive', 257, 5, 1],
   ],
   summitFlag: { x: 249, y: 5 },
-};
+} satisfies LevelData;

@@ -1,4 +1,5 @@
 // Turns level data (tiles) into live objects (pixels), and handles spawn and reset.
+import type { Bridge, LevelData, Run } from './types.ts';
 import { T, clamp } from './config.ts';
 import { game } from './state.ts';
 import { hud } from './ui.ts';
@@ -9,7 +10,7 @@ import { logs } from './drift.ts';
 import { makeGear, makeDrops } from './gear.ts';
 import { growRides, growLamps, restPlain } from './plain.ts';
 import { makeRides } from './rides.ts';
-const many = v => (v === undefined ? [] : [].concat(v));          // one, several or none
+const many = (v: T | T[] | undefined) => (v === undefined ? [] : [].concat(v));          // one, several or none
 
 const FOE_SIZE = { monkey: { w: 28, h: 30 }, buffalo: { w: 62, h: 40 }, boar: { w: 46, h: 30 }, croc: { w: 34, h: 66 }, pigeon: { w: 28, h: 22 }, tempo: { w: 72, h: 50 },
   naur: { w: 38, h: 34 }, giddha: { w: 46, h: 24 }, kukur: { w: 50, h: 34 }, yak: { w: 68, h: 46 }, juka: { w: 30, h: 14 }, salak: { w: 46, h: 28 }, bagh: { w: 64, h: 36 }, bat: { w: 26, h: 18 },
@@ -25,7 +26,7 @@ Object.assign(BOSS_SIZE, { saras: { w: 78, h: 92 } });
 Object.assign(FOE_SIZE, { mayur: { w: 38, h: 40 }, hans: { w: 36, h: 32 }, boka: { w: 42, h: 32 }, rohu: { w: 40, h: 52 } }); BOSS_SIZE.hatti = { w: 112, h: 84 }; SMASH.push('matka');   // Janakpur
 
 // Every part of a level below solids and camps is optional.
-export function loadLevel(d) {
+export function loadLevel(d: LevelData) {
   const L = {
     data: d, width: d.width * T, water: d.water * T, finish: d.finish * T,
     solids: d.solids.map(([x, w, y, style]) => ({ style, slick: SLICK.includes(style) || !!d.smooth, x: x * T, y: y * T, w: w * T, h: (24 - y) * T })),
@@ -54,9 +55,9 @@ export function loadLevel(d) {
   L.fair = makeRides(d); L.oneWay.push(...L.fair);
   game.level = L;
 }
-export const bridgeY = (b, i) => b.y * T + Math.sin((i / b.planks) * Math.PI) * (b.flat ? 0 : 22);
+export const bridgeY = (b: Bridge, i: number) => b.y * T + Math.sin((i / b.planks) * Math.PI) * (b.flat ? 0 : 22);
 
-function makeItems(d) {
+function makeItems(d: LevelData) {
   const out = [], add = (k, x, y) => out.push({ k, x: x * T, y: y * T, on: 1 });
   for (const [x, y, n, arc = 0] of d.marigolds) for (let i = 0; i < n; i++) add('gold', x + i * .9, y - Math.sin((i / (n - 1 || 1)) * Math.PI) * arc);
   for (const [x, y, n] of d.marigoldColumns ?? []) for (let i = 0; i < n; i++) add('gold', x, y - i);
@@ -64,7 +65,7 @@ function makeItems(d) {
   for (const [x, y] of d.lost ?? []) add('lost', x, y);
   return out;
 }
-const makeFoes = d => d.foes.map(f => ({
+const makeFoes = (d: LevelData) => d.foes.map(f => ({
   ...f, ...FOE_SIZE[f.kind], x: f.x * T, y: (f.y ?? d.water + 2.2) * T - FOE_SIZE[f.kind].h, a: (f.a ?? f.x) * T, b: (f.b ?? f.x) * T, vy: 0,
   d: -1, s: 'graze', t: 1, rest: 0, gait: 0, look: 0, on: 1,
 }));
@@ -88,7 +89,7 @@ export function spawn() {
     a: { face: 1, lean: 0, sq: 0, sway: 0, swayV: 0, air: 0, skid: 0, hurt: 0, speed: 0, dust: 0 }, // animation only
   };
 }
-export function reset(run) {                     // run: a saved run to carry on with, see save.js
+export function reset(run: Run | undefined) {                     // run: a saved run to carry on with, see save.js
   const d = game.level.data; start(run);
   Object.assign(game, { boss: null, items: makeItems(d), foes: makeFoes(d), camp: 0, raised: d.camps.map(() => 0), time: 0, gold: 0, saved: 0, falls: 0, more: 0, lostTo: 0, hurts: run ? run.hurts ?? 1 : 0, hearts: hearts(), shield: 1, crane: 1, craneT: 0, fish: null, rocks: [], fruit: [], bits: [], pops: [], winT: 0 });
   const L = game.level;
@@ -109,5 +110,5 @@ export function reset(run) {                     // run: a saved run to carry on
   game.cam.x = run ? game.p.x - 100 : -60; game.cam.y = game.p.y - 300;
   hud();
 }
-export const goldIn = d => [...d.marigolds, ...(d.marigoldColumns ?? [])].reduce((n, m) => n + m[2], 0);   // marigolds in a level
+export const goldIn = (d: LevelData) => [...d.marigolds, ...(d.marigoldColumns ?? [])].reduce((n, m) => n + m[2], 0);   // marigolds in a level
 export const totalGold = () => goldIn(game.level.data);

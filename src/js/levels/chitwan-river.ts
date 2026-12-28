@@ -1,4 +1,5 @@
 // Chitwan, stage 3: over the river at first light. Logs drift by, elephants wade, and bubbles give the crocodiles away. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   name: 'Chitwan', stage: 'The river crossing', about: 'Logs, canoes and elephants in the morning mist. Mind the bubbles.', intro: 'Back over the wide river before the sun is up.',
   brief: ['First light', 'The night rain has pulled half the forest into the river. The ferryman looks at the logs going by, looks at your full doko, and goes back to bed. You will have to find your own way over.'],
@@ -54,4 +55,4 @@ export default {
     ['reeds', 256, 10.6, 1.1], ['simal', 258.6, 10.6, 1], ['reeds', 261, 10.6, 1.2], ['canoe', 270.6, 10.6, 1], ['hut', 273.4, 10.6, 1], ['sal', 278.6, 10.6, 1.1], ['reeds', 265.6, 10.6, 1],
   ],
   summitFlag: { x: 267.8, y: 10.6 },
-};
+} satisfies LevelData;

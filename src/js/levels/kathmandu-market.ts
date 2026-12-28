@@ -1,4 +1,5 @@
 // Kathmandu, stage 3: the old market in the late sun, in the lanes and up on the awnings. Some stallholders roll theirs in and out. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   name: 'Kathmandu', stage: 'The market below', about: 'Awnings that open and close, narrow lanes and a great many crates.', intro: 'Down through the old market of Asan and Indra Chowk with the mended mask.',
   brief: ['The way through', 'The wind has dropped and the kites have come down, so there is nothing left to hang on to. Between you and Durbar Square lies the old market. Six streets meet at Asan, and today everybody is in all of them.'],
@@ -63,4 +64,4 @@ export default {
   ],
   prayerFlags: [[107.4, 3.6, 118.4, 2.8, 30], [262.8, 6, 273, 5.4, 30]],
   summitFlag: { x: 279.2, y: 11 },
-};
+} satisfies LevelData;

@@ -1,4 +1,5 @@
 // World 3: Kathmandu on the night of Indra Jatra. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   id: 'kathmandu', name: 'Kathmandu', intro: 'Down from Swayambhu and over the rooftops to Durbar Square on festival night.', stage: 'Festival night', about: 'Awnings, rooftops, tempos and the chariot.',
   after: [['A cracked mask', 'The dancer lifts the mask out of your doko and her face falls. There is a crack from the brow to the chin.'], ['The mask maker', '"Only one man can mend it before the last night, and he lives right across the city." The streets are packed. But by day, the sky is full of kites.']],
@@ -85,4 +86,4 @@ export default {
   ],
   prayerFlags: [[-3, -.6, 6.6, -3.6, 26], [6.6, -3.6, 16, .8, 30]],   // x1, y1, x2, y2, sag
   summitFlag: { x: 279.6, y: 11 },
-};
+} satisfies LevelData;

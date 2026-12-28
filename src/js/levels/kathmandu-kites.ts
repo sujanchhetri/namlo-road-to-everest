@@ -1,4 +1,5 @@
 // Kathmandu, stage 2: kite day. The rings hang from kites, so they drift with the wind. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   name: 'Kathmandu', stage: 'Kite day', about: 'Swing from drifting kites, high over the lanes.', intro: 'Over the rooftops by kite string to the mask maker.',
   brief: ['Kite day', 'The lanes are packed with people, but the sky is packed with kites. Their strings are strong. Hajurba would say: do not look down. Pasang would say: look!'],
@@ -45,4 +46,4 @@ export default {
   ],
   prayerFlags: [[-4, 4.4, 4, 5.6, 24], [212, 1, 224, .6, 30]],
   summitFlag: { x: 229.8, y: 5 },
-};
+} satisfies LevelData;

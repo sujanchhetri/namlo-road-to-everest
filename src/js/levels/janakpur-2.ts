@@ -1,5 +1,6 @@
 // Janakpur, stage 2: the wedding fair at midday. Swing boats, big wheels and rings that hang from balloons. Pure data, in tiles.
 const P = Math.PI;
+import type { LevelData } from '../types.ts';
 export default {
   name: 'Janakpur', stage: 'The wedding fair', about: 'Swing boats, big wheels and balloons.', intro: 'Brushes and gold paper, from the far end of the fair.',
   brief: ['The fair', 'Everybody has come to town for the festival, and they all want one more ride. The man with the brushes is at the far end. There is no path. There is only the fun.'],
@@ -45,4 +46,4 @@ export default {
   ],
   garlands: [[-4, 6.4, 1, 6.8, 16, 1], [5, 6.8, 15, 5, 30, 1], [60, 6.6, 70, 7.4, 24, 1], [89.4, 1.6, 94, 1.2, 14, 1], [140, 5.4, 154, 5.4, 34, 1], [191, -6.6, 199, -6, 24, 1], [239, 3.4, 254.6, 6.6, 34, 1], [258.6, 6.6, 264.4, 6, 22, 1]],
   summitFlag: { x: 258.6, y: 11 },
-};
+} satisfies LevelData;

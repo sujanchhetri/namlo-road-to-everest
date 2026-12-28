@@ -28,7 +28,7 @@ import { sheetShown, closeSheet } from './stages.ts';
 import { view, resize, keepUp } from './draw/canvas.ts';
 import { draw } from './draw/scene.ts';
 import { animateHero } from './draw/hero.ts';
-const $ = i => document.getElementById(i);
+const $ = (i: string) => document.getElementById(i)!;
 
 function step(dt) {
   move(dt); updateEffects(dt);

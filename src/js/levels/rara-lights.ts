@@ -1,5 +1,6 @@
 // Rara, stage 3: lanterns on the ice. A clear winter night: light the trail, ride the floes, climb the frozen waterfall, and let the bear sleep. Pure data, in tiles.
-const trail = (...a) => a.flatMap(([y, ...x]) => x.map(q => [q, y]));
+const trail = (...a: number[][]) => a.flatMap(([y, ...x]) => x.map((q): [number, number] => [q, y]));
+import type { LevelData } from '../types.ts';
 export default {
   name: 'Rara', stage: 'Lanterns on the ice', about: 'Light the lanterns across the frozen lake.', intro: 'Across the lake by night, one small light after another.',
   brief: ['The trail has gone out', 'After dark the cold comes down, and by midnight the lake is ice from shore to shore. The villagers set lanterns on it every winter, so that nobody walks onto the thin part. Tonight the wind blew them out, and two shepherds are still on their way home. You are going that way, says the postman. Take a light.'],
@@ -53,4 +54,4 @@ export default {
   ],
   prayerFlags: [[-1, 7.6, 7.4, 7.2, 24], [286.8, 4.4, 293, 4, 16]],
   summitFlag: { x: 292, y: 8 },
-};
+} satisfies LevelData;

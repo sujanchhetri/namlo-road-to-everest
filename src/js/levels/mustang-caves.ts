@@ -1,4 +1,5 @@
 // Mustang, stage 2: inside the sky caves. Prayer wheels hold the stone doors open for a while, and the old shelves crumble. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   name: 'Mustang', stage: 'The sky caves', about: 'Spin the prayer wheels, then run before the doors close.', intro: 'Up inside the cliff, to the hermits of the sky caves.',
   brief: ['Inside the mountain', 'The caves are cut deep into the cliff, one above another. Nobody has swept the floors for a hundred years. Some of them are not really floors any more.'],
@@ -44,4 +45,4 @@ export default {
     ['darchog', 139.6, -11, 1], ['darchog', 150, -13.2, .8], ['butter', 160, -14.8, 1], ['chorten', 165, -14.8, .9], ['butter', 170, -14.8, 1], ['darchog', 173.4, -14.8, 1.1], ['gompa', 182, -14.8, .9],
   ],
   summitFlag: { x: 175.8, y: -14.8 },
-};
+} satisfies LevelData;

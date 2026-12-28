@@ -8,5 +8,5 @@ import { updatePlayer } from './player.ts';
 import { updateFoes } from './foes.ts';
 import { updateBoss } from './boss.ts';
 import { updateHazards } from './hazards.ts';
-export const move = dt => { game.clock += dt; if (game.craneT > 0) game.craneT -= dt; if (game.fish) game.fish.t -= dt; movePlatforms(dt); movePlain(dt); moveRides(dt); };
-export const act = dt => { game.time += dt; updateWind(); updatePlayer(dt); updateFoes(dt); updateBoss(dt); updateHazards(dt); };
+export const move = (dt: number) => { game.clock += dt; if (game.craneT! > 0) game.craneT! -= dt; if (game.fish) game.fish.t -= dt; movePlatforms(dt); movePlain(dt); moveRides(dt); };
+export const act = (dt: number) => { game.time += dt; updateWind(); updatePlayer(dt); updateFoes(dt); updateBoss(dt); updateHazards(dt); };

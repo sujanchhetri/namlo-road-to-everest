@@ -1,5 +1,6 @@
 // Mustang, stage 3: a dust storm in the bed of the Kali Gandaki. Every gust keeps the same time, so hide behind a wall, count, and go. Pure data, in tiles.
-const G = [3, 2.4];                              // seconds of gust, and of lull
+const G: [gust: number, lull: number] = [3, 2.4];                              // seconds of gust, and of lull
+import type { LevelData } from '../types.ts';
 export default {
   name: 'Mustang', stage: 'The dust storm', about: 'Hide from the gusts, then run between them.', intro: 'Along the river bed in a wall of flying dust.',
   brief: ['The wind has turned', 'By noon the whole valley is in the air. The high path is closed, so you go down to the river bed, where a caravan of yaks is setting out. "Walk with us," shouts the leader, or possibly "Watch your hat."'],
@@ -62,4 +63,4 @@ export default {
   ],
   prayerFlags: [[-1, 7.6, 5, 8, 26]],
   summitFlag: { x: 290.8, y: 10.6 },
-};
+} satisfies LevelData;

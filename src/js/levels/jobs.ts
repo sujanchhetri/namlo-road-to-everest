@@ -1,6 +1,7 @@
 // The side jobs. Pure data, in tiles.
 // stage: 0 to 3. legs: the checkpoints it runs between. time: seconds on Normal, and fast: the time for the bonus. lost: where they are waiting, on ground level.
-export const JOBS = [
+import type { SideJob } from '../types.ts';
+export const JOBS: SideJob[] = [
   { id: 'sel', world: 0, kind: 'delivery', name: 'Hot sel roti', about: 'Festival bread from the lake to the house above the cave, before it goes cold.', stage: 0, legs: [0, 5], time: 80, fast: 52 },
   { id: 'kids', world: 0, kind: 'rescue', who: 'goat', name: 'Three wet goats', about: 'Three kids climbed up out of the flood, and now they will not come down.', stage: 1, legs: [0, 3], lost: [[34.4, 8], [68.8, 9.4], [80.2, 7.8]] },
   { id: 'books', world: 1, kind: 'delivery', name: 'School books', about: 'The exams start this morning, and the books are on the wrong side of the marsh.', stage: 3, legs: [0, 4], time: 56, fast: 36 },

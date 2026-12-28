@@ -1,4 +1,5 @@
 // World 8: Janakpur, the city of ponds, on the eastern plain. Stage 1: the road into the city, by boat, by rickshaw, over the roofs and along the old railway. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   id: 'janakpur', name: 'Janakpur', intro: 'Colours for the wedding walls of the city of ponds.', stage: 'The road of ponds', about: 'Boats, rickshaws, painted houses and an old railway.',
   job: { pay: 17000, text: 'The whole city is getting ready for a wedding festival, and the painters have run out of colours. Red, yellow, blue and green: carry them all, and do not mix them up.' }, power: 'paint',
@@ -67,4 +68,4 @@ export default {
   ],
   garlands: [[-2, 7, 7.6, 7.4, 24, 1], [57, 5.6, 71, 5.4, 30, 1], [140, 1.6, 146, 1.2, 14], [223, 6.6, 231, 8.6, 24], [242.6, 2.6, 249, 3, 20, 1], [283, 6, 292, 7.4, 20], [292.6, 7.4, 304.6, 8, 26, 1]],
   summitFlag: { x: 300, y: 11 },
-};
+} satisfies LevelData;

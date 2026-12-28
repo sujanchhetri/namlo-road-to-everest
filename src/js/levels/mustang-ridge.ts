@@ -1,4 +1,5 @@
 // Mustang, stage 3: a short hard run along the windy ridge to the snow leopard. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   name: 'Mustang', stage: 'The leopard\'s ridge', about: 'A short, hard run to Hiun Chituwa, the snow leopard.', intro: 'Over the ridge, back to the gate of Lo Manthang.',
   brief: ['The ridge', 'The short way to the city runs along the ridge, and here the air is clear. There are paw prints in the dust, very large and very fresh.'],
@@ -26,4 +27,4 @@ export default {
   ],
   prayerFlags: [[59.4, -7, 78.6, -7, 20]],
   summitFlag: { x: 119.8, y: -1.4 },
-};
+} satisfies LevelData;

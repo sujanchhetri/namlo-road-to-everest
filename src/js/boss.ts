@@ -1,4 +1,6 @@
 // Runs the current world's boss: gates, contact, stomps and shockwaves. Each boss's moves are in bosses/.
+import type { Kind, Move } from './bosses/common.ts';
+import type { Boss, BossKind, Player } from './types.ts';
 import { MOVE, clamp, hit } from './config.ts';
 import { game } from './state.ts';
 import { key } from './input.ts';
@@ -18,24 +20,24 @@ import saras from './bosses/saras.ts';
 import hatti from './bosses/hatti.ts';
 const { sign } = Math;
 
-const kinds = { bandar, gaida, lakhey, chituwa, habre, danphe };
+const kinds = { bandar, gaida, lakhey, chituwa, habre, danphe } as Record<BossKind, Kind>;
 kinds.saras = saras;
 kinds.hatti = hatti;
 const WAVE = 215;                                // shockwave speed
-export const fighting = b => !!b && b.s !== 'wait' && !b.beaten;
+export const fighting = (b: Boss | null | undefined): b is Boss => !!b && b.s !== 'wait' && !b.beaten;
 
-const shared = {
-  wait(b, p) { if (p.x > b.lo + 50) { go(b, 'roar', 1.2); b.hurts = game.hurts; game.lostTo = 0; sfx('roar'); shake(.2); label(b.x + b.w / 2, b.y - 26, game.level.data.boss.name + '!', 1.6); } },
-  roar(b, p, dt, kind) { face(b, p); if (b.t < 0) { b.retreat = 0; kind.begin(b); } },
-  dizzy(b, p, dt, kind) { if (b.t < 0) kind.begin(b); },
+const shared: Record<string, Move> = {
+  wait(b: Boss, p: Player) { if (p.x > b.lo + 50) { go(b, 'roar', 1.2); b.hurts = game.hurts; game.lostTo = 0; sfx('roar'); shake(.2); label(b.x + b.w / 2, b.y - 26, game.level.data.boss.name + '!', 1.6); } },
+  roar(b: Boss, p: Player, dt: number, kind: Kind) { face(b, p); if (b.t < 0) { b.retreat = 0; kind.begin(b); } },
+  dizzy(b: Boss, p: Player, dt: number, kind: Kind) { if (b.t < 0) kind.begin(b); },
 };
 
-function stomped(b, p, kind) {
+function stomped(b: Boss, p: Player, kind: Kind) {
   p.leap = 1; p.dive = 0; p.vy = key.j ? -MOVE.jump : -430; p.cut = 0; p.a.sq = -.2;
   if (b.s !== 'dizzy') { sfx('hook'); if (b.s !== 'hit' && !b.retreat) label(p.x + 11, p.y - 16, 'Wait until he is dizzy', .9); return; }
   b.sq = .4; sfx('stomp'); shake(.15); score(b, p, kind);
 }
-export function score(b, p, kind = kinds[b.kind]) {   // one point won, by a stomp or in the boss's own way
+export function score(b: Boss, p: Player, kind: Kind = kinds[b.kind]) {   // one point won, by a stomp or in the boss's own way
   b.hp--;
   burst(b.x + b.w / 2, b.y + 10, '#ffb21e', 16, 220, 1);
   if (b.hp > 0) return go(b, 'hit', .55);
@@ -46,7 +48,7 @@ export function score(b, p, kind = kinds[b.kind]) {   // one point won, by a sto
   if (b.hurts === game.hurts) did('untouched');
   saveRun();
 }
-function updateWaves(b, p, dt) {
+function updateWaves(b: Boss, p: Player, dt: number) {
   for (const w of b.waves) {
     w.x += w.d * WAVE * dt;
     if (Math.random() < dt * 40) dust(w.x + 12, b.ground, -w.d);
@@ -56,7 +58,7 @@ function updateWaves(b, p, dt) {
   b.waves = b.waves.filter(w => !w.dead);
 }
 
-export function updateBoss(dt) {
+export function updateBoss(dt: number) {
   const b = game.boss, p = game.p;
   if (!b?.on) return;
   const kind = kinds[b.kind];

@@ -1,4 +1,5 @@
 // Player movement, hook, collisions and pickups.
+import type { LevelData, Player, Power, Solid } from './types.ts';
 import { T, MOVE as M, clamp, hit } from './config.ts';
 import { game } from './state.ts';
 import { key, edge } from './input.ts';
@@ -15,14 +16,14 @@ import { owns, hearts } from './wares.ts';
 import { count, did } from './badges.ts';
 import { fighting } from './boss.ts';
 const { abs, sign, hypot } = Math;
-const can = k => has(k) && !(game.p.load && ['leap', 'coat', 'dive', 'paint'].includes(k));   // no tricks with someone in the doko
+const can = (k: Power) => has(k) && !(game.p.load && ['leap', 'coat', 'dive', 'paint'].includes(k));   // no tricks with someone in the doko
 
-function rescued(p) {                             // the crane catches the first fall after each checkpoint
+function rescued(p: Player) {                             // the crane catches the first fall after each checkpoint
   const s = p.last0; if (!has('wings') || !game.crane || !s || s.gone || s.y > game.level.water - 8) return false;
   Object.assign(p, { x: clamp(p.x0, s.x + Math.min(10, s.w / 4), s.x + s.w - p.w - Math.min(10, s.w / 4)), y: s.y - p.h, vx: 0, vy: 0, hook: null, dash: 0, dive: 0, inv: 1.6, leap: 1, paint: 1 });
   game.crane = 0; game.craneT = 1.4; sfx('leap'); burst(p.x + 11, p.y + 10, '#ffffff', 16, 200, 1); label(p.x + 11, p.y - 26, 'The crane caught you!', 1.6); hud(); return true;
 }
-export function hurt(fell, dir = 0) {
+export function hurt(fell: number | boolean, dir = 0) {
   const p = game.p;
   if (!fell && p.inv > 0) return;
   if (!fell && game.shield && has('mask')) {      // the mask takes this one
@@ -38,11 +39,11 @@ export function hurt(fell, dir = 0) {
 }
 
 export const reach = () => M.hookReach + (owns('rope') ? 32 : 0);
-function release(p) {
+function release(p: Player) {
   p.vy = Math.min(p.vy, 60) - 230; p.vx *= 1.12;
   p.last = p.hook; p.lt = .7; p.hook = null; p.f = sign(p.vx) || p.f; sfx('jump');
 }
-function tryHook(p) {
+function tryHook(p: Player) {
   let best = null, score = 1e9;
   for (const h of game.level.rings) {
     const dx = h.x - p.x - 11, dy = h.y - p.y, d = hypot(dx, dy);
@@ -52,7 +53,7 @@ function tryHook(p) {
   }
   if (best) { p.hook = best; p.leap = p.paint = 1; p.dash = p.dive = 0; p.L = hypot(best.x - p.x - 11, best.y - p.y); sfx('hook'); count('hook'); }
 }
-function swing(p, mv, dt) {
+function swing(p: Player, mv: number, dt: number) {
   p.vy += M.gravity * .75 * dt; p.vx += mv * 620 * dt;
   p.L += clamp(M.rope - p.L, -260 * dt, 260 * dt);
   const nx = p.x + 11 + p.vx * dt - p.hook.x, ny = p.y + p.vy * dt - p.hook.y, d = hypot(nx, ny) || 1;
@@ -65,22 +66,22 @@ function swing(p, mv, dt) {
   if (sp > 560) { p.vx *= 560 / sp; p.vy *= 560 / sp; }
   if (p.buf > 0) { p.buf = 0; release(p); }
 }
-function dash(p) {                                // rhino charge
+function dash(p: Player) {                                // rhino charge
   if (!edge.c) return;
   edge.c = 0;
   if (!has('charge') || p.rest > 0 || p.hook || p.lock > 0) return;
   p.dash = M.dashTime; p.rest = M.dashTime + M.dashRest; sfx('dash');
 }
-function dive(p) {                                // the danphe's dive: straight down, hard enough to break crusted snow
+function dive(p: Player) {                                // the danphe's dive: straight down, hard enough to break crusted snow
   if (!edge.d) return;
   edge.d = 0;
   if (!can('dive') || p.g || p.hook || p.dive || p.lock > 0) return;
   p.dive = 1; p.dash = 0; p.vx *= .3; p.vy = M.dive; p.cut = 0; sfx('dash');
 }
-function crash(s) { s.gone = 1; game.level.solids = game.level.solids.filter(q => q !== s); sfx('slam'); shake(.2); for (let i = 0; i < 3; i++) burst(s.x + s.w * (i + .5) / 3, s.y + 10, s.style === 'clay' ? '#b0583a' : '#ffffff', 10, 240); }
+function crash(s: Solid) { s.gone = 1; game.level.solids = game.level.solids.filter(q => q !== s); sfx('slam'); shake(.2); for (let i = 0; i < 3; i++) burst(s.x + s.w * (i + .5) / 3, s.y + 10, s.style === 'clay' ? '#b0583a' : '#ffffff', 10, 240); }
 const grip = () => (owns('shoes') ? 2 : 1);
-const smooth = s => s.slick && !(s.style === 'moss' && has('cling'));   // the red panda's grip holds on moss, but not on ice
-function run(p, mv, dt) {
+const smooth = (s: Solid) => s.slick && !(s.style === 'moss' && has('cling'));   // the red panda's grip holds on moss, but not on ice
+function run(p: Player, mv: number, dt: number) {
   const slide = has('cling') ? 0 : M.wallSlide;
   p.glide = 0;
   if (p.dive) { p.vy = M.dive; p.vx += clamp(mv * 90 - p.vx, -500 * dt, 500 * dt); return; }
@@ -101,7 +102,7 @@ function run(p, mv, dt) {
   if (key.j && !p.g && !p.wall && p.vy > M.glide && can('coat')) { p.vy = M.glide; p.glide = 1; }
   if (p.wall && !p.g && mv === p.wall && p.vy > slide) p.vy = slide;
 }
-function jump(p) {
+function jump(p: Player) {
   if (p.buf <= 0) return;
   if (p.g || p.coy > 0) {
     p.vy = -M.jump; p.buf = p.coy = p.g = 0; p.cut = 1; p.a.sq = -.28;
@@ -119,16 +120,16 @@ function jump(p) {
     ['#d2303c', '#ffb21e', '#1f8a9c'].forEach(c => burst(p.x + 11, p.y + 38, c, 4, 150, 1)); sfx('leap');
   }
 }
-function smash(s) {                               // a block broken by the rhino charge
+function smash(s: Solid) {                               // a block broken by the rhino charge
   s.gone = 1; game.level.solids = game.level.solids.filter(q => q !== s);
   sfx('slam'); shake(.15);
   for (let i = 0; i < 4; i++) burst(s.x + s.w / 2, s.y + s.h * (i + .5) / 4, { rubble: '#b0583a', crate: '#b57a45', serac: '#cfeefa' }[s.style] ?? '#8d8078', 9, 260);
 }
-function collide(p, mv, dt) {
+function collide(p: Player, mv: number, dt: number) {
   const { solids, oneWay } = game.level;
   if (p.g && p.ride) p.x += p.ride.v * (p.ride.style === 'mud' ? 1 / grip() : 1) * dt;
   p.x += p.vx * dt; p.wall = 0;
-  const touch = d => { p.dive = 0; p.wall = p.wd = d; p.wt = .1; p.leap = 1; p.dash = 0; };
+  const touch = (d: LevelData) => { p.dive = 0; p.wall = p.wd = d; p.wt = .1; p.leap = 1; p.dash = 0; };
   for (const s of solids) if (hit(p, s)) {
     if (s.smash && p.dash > 0) { smash(s); continue; }
     const right = p.x + 11 < s.x + s.w / 2;
@@ -159,7 +160,7 @@ function collide(p, mv, dt) {
   }
   p.x = clamp(p.x, -4 * T, game.level.width - p.w);
 }
-function zones(p) {                               // wild bees, and the hidden path
+function zones(p: Player) {                               // wild bees, and the hidden path
   for (const b of game.level.bees) if (hit(p, b) && !has('mask')) {
     const d = p.x + 11 < b.x + b.w / 2 ? -1 : 1;
     p.x = d < 0 ? b.x - p.w : b.x + b.w; p.vx = d * 240; p.lock = .2; p.dash = 0;
@@ -171,8 +172,8 @@ function zones(p) {                               // wild bees, and the hidden p
   const s = game.level.secret;
   if (s && !s.seen && s.areas.some(a => hit(p, a))) { s.seen = 1; sfx('win'); if (!game.job) did('path:' + game.level.data.id); label(p.x + 11, p.y - 30, 'You found the hidden path!', 2.4); }
 }
-const more = n => Math.max(game.hearts, Math.min(hearts(), game.hearts + n));   // never takes away an extra heart
-function pickups(p) {
+const more = (n: number) => Math.max(game.hearts, Math.min(hearts(), game.hearts + n));   // never takes away an extra heart
+function pickups(p: Player) {
   game.level.camps.forEach((c, i) => {
     if (i > game.camp && abs(p.x - c.x) < 40 && abs(p.y + 38 - c.y) < 60) { game.camp = i; game.shield = game.crane = 1; game.hearts = more(1); hud(); sfx('camp'); label(c.x, c.y - 110, 'Checkpoint'); const seen = discover(game.world, i); if (seen) label(c.x, c.y - 136, `New picture: ${seen}`, 2.2); saveRun(); }
   });
@@ -188,7 +189,7 @@ function pickups(p) {
   }
 }
 
-export function updatePlayer(dt) {
+export function updatePlayer(dt: number) {
   const p = game.p, L = game.level;
   for (const k of ['inv', 'coy', 'buf', 'wt', 'lock', 'tea', 'lt', 'dash', 'rest']) p[k] = Math.max(0, p[k] - dt);
   if (edge.j) { p.buf = M.jumpBuffer; edge.j = 0; }

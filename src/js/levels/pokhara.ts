@@ -1,4 +1,5 @@
 // World 1: Pokhara. Pure data, in tiles. Copy this file to start a new world.
+import type { LevelData } from '../types.ts';
 export default {
   id: 'pokhara', name: 'Pokhara', intro: 'Carry your doko from Phewa Lake to the hilltop pagoda above Pokhara.', stage: 'The lake road', about: 'Boats, terraces and the climb to the pagoda.',
   after: [['Gone!', 'You put the doko down for one minute. A very big monkey is already halfway down the hill, wearing the garland.'], ['The first rain', 'Then the sky opens. His muddy prints lead back to the lake, and the lake is rising.']],
@@ -84,4 +85,4 @@ export default {
     [5.2, 9.2, 9.7, 9.4, 26], [260.5, -3, 268.5, -4.7, 34], [268.5, -4.7, 276.5, -2, 34], [183.4, -2.6, 202.6, -2.6, 20],
   ],
   summitFlag: { x: 264.4, y: 1 },
-};
+} satisfies LevelData;

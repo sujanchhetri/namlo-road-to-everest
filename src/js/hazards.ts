@@ -1,4 +1,5 @@
 // The mountain's own dangers: icicles that drop when you pass below, and the avalanche.
+import type { LevelData, Player, Rect, Storm } from './types.ts';
 import { T, MOVE, clamp, hit } from './config.ts';
 import { game } from './state.ts';
 import { burst, dust, label, shake } from './effects.ts';
@@ -9,8 +10,8 @@ import { left } from './jobs.ts';
 import { dusty } from './drift.ts';
 const { abs } = Math;
 
-export const growIcicles = d => (d.icicles ?? []).map(([x, y]) => ({ x: x * T, y: y * T, y0: y * T, w: 18, h: 46, vy: 0, s: 'hang', t: 0 }));
-function icicles(p, dt) {
+export const growIcicles = (d: LevelData) => (d.icicles ?? []).map(([x, y]) => ({ x: x * T, y: y * T, y0: y * T, w: 18, h: 46, vy: 0, s: 'hang', t: 0 }));
+function icicles(p: Player, dt: number) {
   for (const i of game.level.ice) {
     i.t -= dt;
     if (i.s === 'hang') { if (abs(p.x + 11 - i.x - 9) < 62 && p.y > i.y && p.y - i.y < 8 * T) { i.s = 'shake'; i.t = .38; sfx('crack'); } }
@@ -25,8 +26,8 @@ function icicles(p, dt) {
 }
 
 // It starts behind you and only ever gains when you are far ahead, so the chase always stays close.
-export const setSlide = d => { game.slide = d.avalanche ? { x: d.avalanche.start * T, s: 'wait' } : null; };
-function avalanche(p, dt) {
+export const setSlide = (d: LevelData) => { game.slide = d.avalanche ? { x: d.avalanche.start * T, s: 'wait' } : null; };
+function avalanche(p: Player, dt: number) {
   const s = game.slide, a = game.level.data.avalanche;
   if (!s) return;
   if (s.s === 'wait') { if (p.x > a.from * T && p.x < a.to * T) { s.s = 'run'; sfx('rumble'); shake(.5); label(p.x + 11, p.y - 60, 'Avalanche! Run!', 1.8); } return; }
@@ -40,12 +41,12 @@ function avalanche(p, dt) {
 }
 
 // Hail and whiteouts come and go. game.sky says how hard it blows right now.
-export function storm(q, clock) {                // a cycle: calm, warning, then the storm
+export function storm(q: Storm, clock: number) {                // a cycle: calm, warning, then the storm
   const t = clock % (q.calm + q.warn + q.last);
   return t < q.calm ? { s: 'calm', k: 0 } : t < q.calm + q.warn ? { s: 'warn', k: (t - q.calm) / q.warn * .45 } : { s: 'on', k: Math.min(1, .45 + (t - q.calm - q.warn) * 3, (q.calm + q.warn + q.last - t) * 2.5) };
 }
-export const roofed = p => { const a = p.x + p.w / 2, over = s => !s.gone && a > s.x && a < s.x + s.w && s.y < p.y && p.y - s.y < 9 * T; return game.level.solids.some(s => s.block && over(s)) || game.level.ledges.some(over); };
-function weather(p, dt) {
+export const roofed = (p: Player) => { const a = p.x + p.w / 2, over = (s: Rect & { gone?: number }) => !s.gone && a > s.x && a < s.x + s.w && s.y < p.y && p.y - s.y < 9 * T; return game.level.solids.some(s => s.block && over(s)) || game.level.ledges.some(over); };
+function weather(p: Player, dt: number) {
   const d = game.level.data, q = d.hail ?? d.whiteout;
   if (!q) return;
   const here = p.x > q.from * T && p.x < q.to * T, { s, k } = storm(q, game.clock), was = q.was;
@@ -59,4 +60,4 @@ function countdown() {                           // a delivery against the clock
   const s = Math.ceil(left(j));
   if (s !== j.tick && s <= 10 && s > 0) sfx('hook'); j.tick = s;
 }
-export function updateHazards(dt) { countdown(); icicles(game.p, dt); avalanche(game.p, dt); weather(game.p, dt); dusty(game.p, dt); }
+export function updateHazards(dt: number) { countdown(); icicles(game.p, dt); avalanche(game.p, dt); weather(game.p, dt); dusty(game.p, dt); }

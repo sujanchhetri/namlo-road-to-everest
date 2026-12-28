@@ -1,4 +1,5 @@
 // World 9: Everest, stage 1: from Lukla to the tents on the South Col. Pure data, in tiles.
+import type { LevelData } from '../types.ts';
 export default {
   id: 'everest', name: 'Everest', needsFund: true, intro: 'Base Camp, the Khumbu Icefall, the South Col, and Hajurba\'s summit.', stage: 'To the South Col', about: 'Lukla, Base Camp, the Icefall and an avalanche.',
   after: [['The South Col', 'Four small tents, and more stars than you have ever seen. Tomorrow night, says the sherpa. Sleep now. Then the wind begins to howl.', ['sketch-basecamp']]],
@@ -73,4 +74,4 @@ export default {
   poles: [[183, -13, 6.6], [200.8, -13, 6.6]],
   prayerFlags: [[16.4, 8.6, 27.6, 8.6, 34], [78, -.2, 86.4, 1.6, 30], [183, -19.6, 200.8, -19.6, 22]], // x1, y1, x2, y2, sag
   summitFlag: { x: 271.4, y: -16.8 },
-};
+} satisfies LevelData;
