@@ -187,7 +187,7 @@ function openTitle() {
   if (game.job) load(game.world); game.mode = 'title'; reset(); clearKeys(); clearHud();
   panel('Namlo', 'Carry your doko across Nepal, from Phewa Lake towards Everest.',
     next && [runOf(...next) ? `Continue ${titleOf(...next)}` : next[0] || next[1] ? `Play ${titleOf(...next)}` : 'Start', () => start(...next)],
-    ['World map', openMap], ['How to play', () => practise()], inApp && ['Quit', () => inApp.invoke('quit')]);
+    ['World map', openMap, 'map'], ['How to play', () => practise(), 'help'], inApp && ['Quit', () => inApp.invoke('quit'), 'quit']);
   showDiff(); $('about').onclick = () => showAbout(openTitle); $('reset').hidden = !begun(); $('reset').onclick = () => showReset(startOver, openTitle);
 }
 function startOver() { wipe(); onward = null; load(0); openTitle(); }
