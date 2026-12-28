@@ -49,9 +49,9 @@ export function drawMap(stops, pick, light = -1) {
   const put = ([a, b]) => { token.style.transform = `translate(${a}px,${b}px)`; };
   const layout = () => {
     const w = map.clientWidth, tall = w < 760, r = Math.max(30, tall ? Math.min(w * .14, 59) : Math.min(w * .05, innerHeight * .08));
-    map.classList.toggle('tall', tall); map.style.minHeight = tall ? `${980 + Math.max(0, r - 50) * 16}px` : '';
-    map.style.setProperty('--r', `${Math.round(r)}px`);
-    if (!tall) map.style.minHeight = `${Math.ceil((2 * r + 22 + Math.max(...[...list.children].map(li => li.querySelector('.text').offsetHeight))) / STEP)}px`;   // room for each label above the next stop; the map scrolls where the screen is lower
+    map.classList.toggle('tall', tall); map.style.setProperty('--r', `${Math.round(r)}px`);
+    const label = Math.max(...[...list.children].map(li => li.querySelector('.text').offsetHeight));
+    map.style.minHeight = `${Math.ceil(tall ? 980 + Math.max(0, r - 50) * 16 : (2 * r + 22 + label) / STEP)}px`;   // room for each label above the next stop. The map scrolls where the screen is lower
     const h = map.clientHeight;
     points = (tall ? TALL : WIDE).map(([a, b]) => [a * w / 100, Math.min(b * h / 100, h - r - 76)]);   // keeps the lowest label on screen
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);

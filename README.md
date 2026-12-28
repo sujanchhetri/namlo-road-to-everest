@@ -7,6 +7,7 @@
 [![Play in the browser](https://img.shields.io/badge/Play_in_the_browser-c8283c?style=for-the-badge)](https://sujanchhetri.github.io/namlo-road-to-everest/)
 [![Download the game](https://img.shields.io/badge/Download_the_game-3a1030?style=for-the-badge)](https://github.com/sujanchhetri/namlo-road-to-everest/releases/latest)
 [![itch.io](https://img.shields.io/badge/itch.io-8a4a14?style=for-the-badge)](https://sujanchhetri.itch.io/namlo-road-to-everest)
+[![YouTube](https://img.shields.io/badge/YouTube-c8283c?style=for-the-badge)](https://www.youtube.com/@NamloRoadtoEverest)
 
 ![JavaScript](https://img.shields.io/badge/JavaScript-no_build_step-ffb21e?style=flat-square&labelColor=3a1030)
 ![Canvas](https://img.shields.io/badge/Canvas-no_game_library-ffb21e?style=flat-square&labelColor=3a1030)
