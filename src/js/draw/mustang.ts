@@ -1,5 +1,5 @@
 // Mustang's scenery: layered cliffs, sky caves, chortens, mani walls, Lo houses, the city gate and the wire basket.
-import type { Paint } from '../types.ts';
+import type { Boat, Box4, Paint, Solid } from '../types.ts';
 import { T, TAU } from '../config.ts';
 import { game } from '../state.ts';
 import { x, view, poly, rect, ell, rr, line, rnd, grad } from './canvas.ts';
@@ -9,14 +9,14 @@ import { breeze } from '../wind.ts';
 import { crown } from './nature.ts';
 import { trunk } from './scenery.ts';
 const { sin, cos } = Math;
-const at = (a: number, b: number, s: number, f) => { x.save(); x.translate(a, b); x.scale(s, s); f(); x.restore(); };
-const still = (key, box, paint: Paint, more) => (a: number, b: number, s = 1) => { stamp(key, a, b, s, box, paint); if (more) at(a, b, s, more); };
+const at = (a: number, b: number, s: number, f: Paint) => { x.save(); x.translate(a, b); x.scale(s, s); f(); x.restore(); };
+const still = (key: string, box: Box4, paint: Paint, more?: Paint) => (a: number, b: number, s = 1) => { stamp(key, a, b, s, box, paint); if (more) at(a, b, s, more); };
 const WHITE = '#f8eedc', DIM = '#d9c8b4', RED = '#a83e2c', DEEP = '#7d2c24', OCHRE = '#e0a03c', GREY = '#7d8494', DARK = '#33222a', GOLD = '#f8c94a', WOOD = '#6d4a34';
 const FLAGS = ['#2f6fc4', '#fdf6e8', '#d2303c', '#3c9a50', '#f6c433'];
 
 const hole = (a: number, b: number, w: number, h: number) => { rr('#ffe0b050', a - 3, b - 1, w + 6, h + 5, 6); rr('#3a1c2050', a - 2, b - 3, w + 4, h + 3, 7); x.fillStyle = grad(0, b, 0, b + h, '#1c0e16', '#5a342c'); x.beginPath(); x.roundRect(a, b, w, h, [w / 2.4, w / 2.4, 2, 2]); x.fill(); rect('#f0c88a66', a, b + h, w, 2.4); };
 const BANDS = [1, 1, 0, 3, 1, 1, 2, -1, 1, 1, 0, 1, 1, 3, 2, 1, 1, 0, -1, 3];       // which colour each layer has: red (1) is the strongest
-const layers = ([face, ...rock]) => wall('strata' + face, 720, 480, () => {   // twenty layers of rock, each with its own grain and a shadow under its lip
+const layers = ([face, ...rock]: string[]) => wall('strata' + face, 720, 480, () => {   // twenty layers of rock, each with its own grain and a shadow under its lip
   rect(face, 0, 0, 720, 480); const turn = (q: number) => q / 720 * TAU, edge = (i: number, q: number) => i * 24 + sin(turn(q) * 2 + i * 1.7) * 5 + sin(turn(q) * 5 + i * 2.3) * 2.4 + sin(turn(q) * 17 + i) * .9;
   for (let i = -1; i < 21; i++) {
     const n = (i + 20) % 20, path = (a: number, b: number) => { x.beginPath(); for (let q = 0; q <= 720; q += 8) x.lineTo(q, edge(n, q) + (i - n) * 24 + a); for (let q = 720; q >= 0; q -= 8) x.lineTo(q, edge((n + 1) % 20, q) + (i + 1 - (n + 1) % 20) * 24 + b); x.closePath(); };
@@ -27,7 +27,7 @@ const layers = ([face, ...rock]) => wall('strata' + face, 720, 480, () => {   //
   }
   for (let i = 0; i < 15; i++) { const q = 14 + i * 47 + rnd(i) * 20; rect(grad(q, 0, q + 12, 0, '#5a262400', '#5a262424', '#5a262400'), q, 0, 12, 480); rect(grad(q + 12, 0, q + 20, 0, '#ffe9bc00', '#ffe9bc26', '#ffe9bc00'), q + 12, 0, 8, 480); }   // rain gullies
 });
-export function strata(s, l: number, r: number, b: number) {             // rock layers line up from one cliff to the next
+export function strata(s: Solid, l: number, r: number, b: number) {             // rock layers line up from one cliff to the next
   x.fillStyle = layers(game.level.data.look.ground); x.fillRect(l, s.y, r - l, b - s.y);
   for (let q = Math.floor(s.x / 92) * 92; q < r; q += 92) { const a = q + rnd(q + 3) * 44, c = s.y + 78 + rnd(q + 5) * 60; if (a > l - 30 && c < b - 26 && a > s.x + 14 && a + 24 < s.x + s.w - 10 && rnd(q + 7) > .35) stamp('hole', a, c, 1, [-4, -4, 28, 32], () => hole(0, 0, 17, 20), { shade: 0 }); }
 }
@@ -38,8 +38,8 @@ function pane(a: number, y: number, w = 24, h = 26) {            // black-framed
 }
 function firewood(a: number, y: number, w: number) { rect('#2a1820', a, y - 8, w, 8); for (let r = 0; r < 2; r++) for (let q = a + 4 + r * 3, i = 0; q < a + w - 2; q += 6.6, i++) { ell('#4a3020', q, y - 3 - r * 5, 3.6); ell(i % 3 ? '#b98a58' : '#9a6b42', q, y - 3.4 - r * 5, 2.9); ell('#e8c890', q + .4, y - 3.6 - r * 5, 1.4); } }
 const plaster = (x0: number, y0: number, w: number, h: number, seed = 0) => { for (let i = 0; i < w * h / 260; i++) { const q = x0 + rnd(i + seed) * w, y = y0 + rnd(i + seed + 7) * h; line(i % 2 ? '#b89a7c38' : '#ffffff60', 2.4, q, y, q + 5 + rnd(i) * 9, y + 1); } for (let i = 0; i < w / 16; i++) { const q = x0 + rnd(i + seed + 3) * w; rect(grad(0, y0, 0, y0 + h * .6, '#a8705030', '#a8705000'), q, y0, 2 + rnd(i) * 3, h * .6); } };     // whitewash, poured from the roof
-export function house(s) {                       // a Lo house: whitewash, a red band, firewood along the flat roof
-  const { w } = s, base = game.level.data.look.street * T, h = base - s.y + 4, n = Math.max(2, Math.floor(w / 84)), gap = w / n;
+export function house(s: Solid) {                       // a Lo house: whitewash, a red band, firewood along the flat roof
+  const { w } = s, base = (game.level.data.look.street as number) * T, h = base - s.y + 4, n = Math.max(2, Math.floor(w / 84)), gap = w / n;
   stamp(`lo${w}:${h}`, s.x, s.y, 1, [-6, -1, w + 12, h + 1], () => {
     const e = sunny() < 0; rect(grad(0, 0, w, 0, ...(e ? ['#fffaf0', WHITE, '#c9b49e'] : ['#c9b49e', WHITE, '#fffaf0'])), 0, 0, w, h); plaster(0, 18, w, h - 18, 2); stones(0, h - 14, w, 14, ['#a59688', '#8d7f78', '#bcab98'], 3, 14);
     rect('#7d2c24', 0, 6, w, 11); rect(RED, 0, 14, w, 8); rect('#4a1f2440', 0, 22, w, 4); firewood(0, 14, w);
@@ -101,7 +101,7 @@ export const gate = still('gate', [-154, -196, 566, 198], () => { // the wall an
   plaster(-56, -158, 90, 70, 11); rect(DARK, -32, -84, 64, 84); rect('#5a3428', -26, -78, 52, 78); rect(OCHRE, -38, -92, 76, 8); for (let i = 0; i < 8; i++) rect(FLAGS[i % 5], -36 + i * 9, -84, 9, 5); pane(0, -142, 32, 30);
 }, () => { for (const q of [-46, 46]) { line(WOOD, 2.6, q, -184, q, -226); FLAGS.forEach((c, i) => rect(c, q, -226 + i * 6, 11 + sin(game.clock * 6 + i) * 2, 6)); }
 });
-export function tuin(b, bob: number) {                   // basket on a wire. Its floor is the platform
+export function tuin(b: Boat, bob: number) {                   // basket on a wire. Its floor is the platform
   const y = b.y + bob, top = b.y - 84, l = b.a - 24, r = b.b + b.w + 24, g = b.y + 24, c = b.x + b.w / 2, sag = (q: number) => top + sin((q - l) / (r - l) * Math.PI) * 10;
   const H = g - top + 8; for (const q of [l, r]) { const d = q === l ? -26 : 26; stamp(`tuin${H}:${d}`, q, g, 1, [-34, -H - 6, 68, H + 8], () => { post(0, -H + 14, 0, 6, 'sal', d); post(0, -H, 0, 10); lash(0, -H + 6, 10); lash(d * .06, -H + 17, 11); ell('#a87a54', 0, -H, 5, 2.4); }); }
   x.strokeStyle = '#4a4450'; x.lineWidth = 3; x.beginPath(); for (let i = 0; i <= 20; i++) { const q = l + (r - l) * i / 20; x.lineTo(q, sag(q)); } x.stroke();

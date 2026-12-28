@@ -1,14 +1,17 @@
 // The whole climb: a clear morning below, the Lhotse Face at dusk, stars over the South Col and sunrise on the summit.
+import type { Colours, Ctx, Pt } from '../../types.ts';
 import { clamp, lerp, T } from '../../config.ts';
 import { game } from '../../state.ts';
 import { x, view, rect, ell, rnd } from '../canvas.ts';
+import type { Layer, Palette } from '../nature.ts';
 import { at, keep, canvas, range, tile, sun } from '../nature.ts';
+import type { Top } from '../land.ts';
 import { hills, strip } from '../land.ts';
 const { sin } = Math;
-const DAY = ['#ffffff', '#9fb4d8', '#8e94a8', '#424c70', '#c4d6ea'];
+const DAY: Palette = ['#ffffff', '#9fb4d8', '#8e94a8', '#424c70', '#c4d6ea'];
 
 // Along the climb, 0 to 1: sky from top to horizon, then the lit side, shaded side and haze of the mountains.
-const SKY = [
+const SKY: [u: number, sky: Colours, peaks: Colours][] = [
   [0, ['#2b66b5', '#86bfe6', '#e9f3ee'], ['#ffffff', '#9db4d6', '#c9dcee']],
   [.42, ['#1f57a8', '#6fb0df', '#dcecf4'], ['#ffffff', '#94aed4', '#c4d9ee']],
   [.58, ['#3a3f86', '#c9708e', '#ffc58a'], ['#ffd9b8', '#80699c', '#e2a0a0']],
@@ -16,22 +19,22 @@ const SKY = [
   [.84, ['#0f1a48', '#3f4f94', '#c98aa0'], ['#a9a6d6', '#474a80', '#8d84b4']],
   [1, ['#2f5cae', '#f0a48c', '#ffe3a4'], ['#fff0d0', '#a67f9e', '#f3bd9c']],
 ];
-const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
-const mix = (a: number, b: number, k: number) => { const p = hex(a), q = hex(b); return `rgb(${p.map((v, i) => Math.round(lerp(v, q[i], k)))})`; };
+const hex = (c: string) => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+const mix = (a: string, b: string, k: number) => { const p = hex(a), q = hex(b); return `rgb(${p.map((v, i) => Math.round(lerp(v, q[i], k)))})`; };
 function tones(u: number) {
   const i = Math.max(1, SKY.findIndex(s => s[0] >= u)), [a, A] = SKY[i - 1], [b, C] = SKY[i], k = clamp((u - a) / (b - a), 0, 1);
   return A.map((c, n) => mix(c, C[n], k));
 }
 // The same range by day, dusk, night and dawn, blended along the climb.
-const HOURS = [[0, DAY], [.42, DAY], [.58, ['#ffdcbc', '#85709e', '#c98a80', '#4c4370', '#d99a9c']], [.7, ['#9aa8d8', '#4a5590', '#5a6496', '#232b58', '#3f4a84']], [.84, ['#b9b4de', '#565a94', '#7a70a0', '#2c3266', '#9a7fa8']], [1, ['#fff3d8', '#b08aa4', '#d8a088', '#6a5880', '#f3bd9c']]];
+const HOURS: [u: number, pal: Palette][] = [[0, DAY], [.42, DAY], [.58, ['#ffdcbc', '#85709e', '#c98a80', '#4c4370', '#d99a9c']], [.7, ['#9aa8d8', '#4a5590', '#5a6496', '#232b58', '#3f4a84']], [.84, ['#b9b4de', '#565a94', '#7a70a0', '#2c3266', '#9a7fa8']], [1, ['#fff3d8', '#b08aa4', '#d8a088', '#6a5880', '#f3bd9c']]];
 // The two pictures are mixed on a spare one, only when the light has moved by a fiftieth, so each frame draws a single layer.
-function blend(name: number, u: number, make) {
+function blend(name: string, u: number, make: (pal: Palette, i: number) => Layer): Layer {
   const i = Math.max(1, HOURS.findIndex(h => h[0] >= u)), [a, A] = HOURS[i - 1], [b, B] = HOURS[i], k = Math.round(clamp((u - a) / (b - a), 0, 1) * 50) / 50;
   if (A === B || k === 0) return make(A, i - 1); if (k === 1) return make(B, i);
-  const p = make(A, i - 1), q = make(B, i), m = keep('mix:' + name, () => canvas(p.width, p.height)), step = i + k;
+  const p = make(A, i - 1), q = make(B, i), m = keep('mix:' + name, () => canvas(p.width, p.height) as Layer & { step?: number }), step = i + k;
   if (m.step === step) return m;
-  const g = m.getContext('2d')!, f = c => c.match(/\d+/g).map(Number); g.globalCompositeOperation = 'copy'; g.globalAlpha = 1 - k; g.drawImage(p, 0, 0); g.globalCompositeOperation = 'lighter'; g.globalAlpha = k; g.drawImage(q, 0, 0);
-  const n = p.foot && f(q.foot); return Object.assign(m, { step, res: p.res, deep: p.deep, under: p.under, foot: n && `rgb(${f(p.foot).map((v, c) => Math.round(lerp(v, n[c], k)))})` });
+  const g = m.getContext('2d')!, f = (c: string) => c.match(/\d+/g)!.map(Number); g.globalCompositeOperation = 'copy'; g.globalAlpha = 1 - k; g.drawImage(p, 0, 0); g.globalCompositeOperation = 'lighter'; g.globalAlpha = k; g.drawImage(q, 0, 0);
+  const n = p.foot && f(q.foot!); return Object.assign(m, { step, res: p.res, deep: p.deep, under: p.under, foot: n && `rgb(${f(p.foot!).map((v, c) => Math.round(lerp(v, n[c], k)))})` });
 }
 export function massif(m: number, b: number, k: number, t: number) {             // Everest behind the Nuptse and Lhotse ridge, with snow blowing off the top
   const top = range('sagarmatha', { w: 560, h: 290, res: 1.5, peaks: [[280, 268, 235], [130, 120, 130]], snow: .5, seed: 21, rough: 7, haze: .35 }, DAY), wall = range('nuptse', { w: 760, h: 180, res: 1.5, peaks: [[190, 128, 200], [300, 118, 130], [390, 150, 170], [500, 132, 150], [600, 112, 190]], snow: .18, seed: 17, rough: 8, haze: .7 }, DAY);
@@ -41,7 +44,7 @@ export function massif(m: number, b: number, k: number, t: number) {            
 }
 export function everest() {
   at('everest');
-  const { W, H } = view, { cam, clock: t } = game, o = cam.x, { finish, look: { hours } } = game.level.data, along = clamp((cam.x + W * .4) / ((hours ? finish : 364) * T), 0, 1), u = hours ? lerp(hours[0], hours[1], along) : along, sky = tones(u);
+  const { W, H } = view, { cam, clock: t } = game, o = cam.x, { finish, look: { hours } } = game.level.data, along = clamp((cam.x + W * .4) / ((hours ? finish : 364) * T), 0, 1), u = hours ? lerp((hours as Pt)[0], (hours as Pt)[1], along) : along, sky = tones(u);
   const high = clamp((u - .3) / .3, 0, 1);       // 0 in the valley, 1 above the clouds
   const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, sky[0]); g.addColorStop(.45, sky[1]); g.addColorStop(.74, sky[2]);
   const hz = H * lerp(.66, .74, high);
@@ -76,7 +79,7 @@ export function everest() {
     }
   }
 }
-function glacier(g, top, w: number) {                    // the Khumbu glacier, creeping down between its moraines
+function glacier(g: Ctx, top: Top, w: number) {                    // the Khumbu glacier, creeping down between its moraines
   const low = [0, 1, 2].map(k => { let m = 0; for (let a = w * k / 3 + 70; a < w * (k + 1) / 3 - 70; a += 9) if (!m || top(a, 0) > top(m, 0)) m = a; return m; });
   g.globalCompositeOperation = 'source-atop';      // only on the slope, never above it
   for (const m of low) {

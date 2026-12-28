@@ -3,11 +3,12 @@ import type { Fill } from '../../types.ts';
 import { clamp } from '../../config.ts';
 import { game } from '../../state.ts';
 import { x, view, rect, ell, line, rnd, grad } from '../canvas.ts';
+import type { Palette, Peak } from '../nature.ts';
 import { at, keep, canvas, range, tile } from '../nature.ts';
 import { hills, strip } from '../land.ts';
 const { sin, PI } = Math;
-const MOON = ['#cfdcff', '#6f86c4', '#6a78a8', '#28356a', '#4a5c98'];
-const PEAKS = { h: 200, peaks: [[110, 128, 180], [300, 100, 150], [470, 184, 210], [690, 112, 160], [850, 150, 180], [1010, 104, 150], [1180, 134, 180]], snow: .14, seed: 27, haze: .5, under: 12 };
+const MOON: Palette = ['#cfdcff', '#6f86c4', '#6a78a8', '#28356a', '#4a5c98'];
+const PEAKS = { h: 200, peaks: [[110, 128, 180], [300, 100, 150], [470, 184, 210], [690, 112, 160], [850, 150, 180], [1010, 104, 150], [1180, 134, 180]] as Peak[], snow: .14, seed: 27, haze: .5, under: 12 };
 
 const stars = (W: number, H: number) => keep(`stars${W | 0}:${H | 0}`, () => {   // painted once: the small ones, and the pale band of the Milky Way
   const c = canvas(W, H), g = c.getContext('2d')!; g.save(); g.translate(W * .55, H * .3); g.rotate(-.42); for (let i = 0; i < 60; i++) { const a = (rnd(i) - .5) * W * 1.2, b = (rnd(i + 60) + rnd(i + 130) - 1) * 54, r = 26 + rnd(i + 9) * 40, e = g.createRadialGradient(a, b, 0, a, b, r); e.addColorStop(0, i % 3 ? '#aebcff14' : '#ffdcc812'); e.addColorStop(1, '#aebcff00'); g.fillStyle = e; g.fillRect(a - r, b - r, r * 2, r * 2); }
@@ -23,7 +24,7 @@ const LAKE = 1300, lake = () => {                  // as wide as the range, so t
     g.globalAlpha = .5; rect('#dfeaff', 0, 0, LAKE, 1.4);
   }, '#142250');
 };
-const pine = (a: number, b: number, h: number) => { line('#0a1024', h * .05, a, b, a, b - h * .3); for (let k = 0; k < 6; k++) { const t = b - h * (.1 + k * .15), q = h * .27 * (1 - k * .155), u = t - h * .27, d = h * .05, p = (c: Fill, ...v) => { x.fillStyle = c; x.beginPath(); for (let i = 0; i < v.length; i += 2) x.lineTo(v[i], v[i + 1]); x.fill(); };
+const pine = (a: number, b: number, h: number) => { line('#0a1024', h * .05, a, b, a, b - h * .3); for (let k = 0; k < 6; k++) { const t = b - h * (.1 + k * .15), q = h * .27 * (1 - k * .155), u = t - h * .27, d = h * .05, p = (c: Fill, ...v: number[]) => { x.fillStyle = c; x.beginPath(); for (let i = 0; i < v.length; i += 2) x.lineTo(v[i], v[i + 1]); x.fill(); };
   p('#101a38', a - q, t + d, a - q * .5, t + d * .3, a, t + d * 1.2, a + q * .5, t + d * .3, a + q, t + d, a, u); p('#7f92c8', a + q * .85, t + d * .2, a + q * .4, t - d * .5, a, t - d * .2, a, u); p('#c4d2f6', a + q * .7, t - d * .4, a + q * .3, t - d, a + q * .05, t - d * 1.6, a, u); } };
 export function raranight() {
   const { W, H } = view, { cam, clock: t } = game, o = cam.x, hz = H * .56 - clamp((cam.y - 60) * .05, -30, 16); at('raranight');

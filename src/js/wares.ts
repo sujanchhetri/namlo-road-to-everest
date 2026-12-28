@@ -2,7 +2,8 @@
 import { rules } from './difficulty.ts';
 import { worlds } from './levels/index.ts';
 import { worldGold, owned, wear, extra, keep } from './save.ts';
-export const WARES = [
+export type Ware = { id: string; kind: string; name: string; about: string; price: number };
+export const WARES: Ware[] = [
   { id: 'red', kind: 'topi', name: 'Red topi', about: 'The one you set out in.', price: 0 },
   { id: 'dhaka', kind: 'topi', name: 'Dhaka topi', about: 'Handwoven in Palpa, in pink, orange and black.', price: 60 },
   { id: 'bhadgaunle', kind: 'topi', name: 'Bhadgaunle topi', about: 'Plain black, the pride of Bhaktapur.', price: 60 },
@@ -55,11 +56,11 @@ export const WARES = [
 const FREE = WARES.filter(w => !w.price).map(w => w.id);
 export const owns = (id: string) => owned.includes(id) || FREE.includes(id);
 export const purse = () => Math.max(0, worlds.reduce((n, _, i) => n + worldGold(i), 0) + Object.values(extra).reduce((n, k) => n + k, 0) - WARES.reduce((n, w) => n + (owned.includes(w.id) ? w.price : 0), 0));
-export const wearing = (kind: string) => (owns(wear[kind]) ? wear[kind] : WARES.find(w => w.kind === kind).id);
+export const wearing = (kind: string) => (owns(wear[kind]) ? wear[kind] : WARES.find(w => w.kind === kind)!.id);
 export function buy(id: string) {                        // says whether there were enough marigolds
-  const w = WARES.find(q => q.id === id);
+  const w = WARES.find(q => q.id === id)!;
   if (owns(id) || purse() < w.price) return false;
   owned.push(id); if (w.kind !== 'gear') wear[w.kind] = id; keep(); return true;
 }
-export function put(id: string) { const w = WARES.find(q => q.id === id); if (owns(id)) { wear[w.kind] = id; keep(); } }
+export function put(id: string) { const w = WARES.find(q => q.id === id)!; if (owns(id)) { wear[w.kind] = id; keep(); } }
 export const hearts = () => rules().hearts + (owns('heart') ? 1 : 0);     // a full set

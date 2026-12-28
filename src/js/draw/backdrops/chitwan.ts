@@ -1,8 +1,10 @@
 // Misty dawn over Chitwan: far Himalaya, the Churia hills, sal forest and egrets.
+import type { Ctx } from '../../types.ts';
 import { clamp } from '../../config.ts';
 import { game } from '../../state.ts';
 import { x, view, rect, line, poly, rnd, grad } from '../canvas.ts';
 import { at, range, tile, sun } from '../nature.ts';
+import type { Top } from '../land.ts';
 import { hills } from '../land.ts';
 const { sin, abs } = Math;
 
@@ -10,12 +12,12 @@ function mist(y: number, h: number, a: number) {
   const { W } = view, g = x.createLinearGradient(0, y - h, 0, y + h);
   g.addColorStop(0, '#f8f2c800'); g.addColorStop(.5, `rgba(248,242,200,${a})`); g.addColorStop(1, '#f8f2c800'); rect(g, 0, y - h, W, h * 2);
 }
-function shafts(g, top, w: number) {                      // morning light falling between the trees
+function shafts(g: Ctx, top: Top, w: number) {                      // morning light falling between the trees
   g.globalCompositeOperation = 'source-atop';
   for (let i = 0; i < 12; i++) { const a = i * w / 12 + rnd(i) * 40, q = 12 + rnd(i + 4) * 20; poly(grad(0, 0, 0, 92, '#fff6c800', '#fff6c84a', '#fff6c820'), a, 0, a + q, 0, a + q * 1.6 + 34, 92, a + 28, 92); }
 }
 export function chitwan() {
-  const { W, H } = view, { cam, clock: t } = game, o = cam.x, early = game.level.data.look.mist, air = (c, d) => (early ? d : c); at('chitwan' + !!early);
+  const { W, H } = view, { cam, clock: t } = game, o = cam.x, early = game.level.data.look.mist, air = <V>(c: V, d: V): V => (early ? d : c); at('chitwan' + !!early);
   const g = x.createLinearGradient(0, 0, 0, H); air(['#3d8a94', '#9fcfae', '#f6e7a2', '#f3cf86'], ['#5a6ca4', '#b49cc4', '#f4bcb4', '#ffe0c4']).forEach((c, i) => g.addColorStop([0, .32, .58, 1][i], c));
   const hz = H * .66 - clamp((cam.y - 300) * .06, -30, 16);
   rect(g, 0, 0, W, hz + 24);   // the hills cover the rest

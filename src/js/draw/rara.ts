@@ -1,5 +1,5 @@
 // Rara's scenery: snowy pines, stone cabins, the lakeside temple, the great nest, lake ice, crusted snow and the mirror in the lake.
-import type { Paint, See } from '../types.ts';
+import type { Box4, Fruit, Paint, Platform, Rock, See, Solid } from '../types.ts';
 import { T, clamp } from '../config.ts';
 import { game } from '../state.ts';
 import { x, view, poly, rect, ell, rr, line, rnd, grad } from './canvas.ts';
@@ -9,8 +9,8 @@ import { trunk, ledge, feet, facts } from './scenery.ts';
 import { hero } from './hero.ts';
 import { floodAt } from '../platforms.ts';
 const { sin, cos, max, min, floor, PI, abs } = Math;
-const still = (key, box, paint: Paint, more) => (a: number, b: number, s = 1) => { stamp(key, a, b, s, box, paint); if (more) at(a, b, s, more); };
-const at = (a: number, b: number, s: number, f) => { x.save(); x.translate(a, b); x.scale(s, s); f(); x.restore(); };
+const still = (key: string, box: Box4, paint: Paint, more?: Paint) => (a: number, b: number, s = 1) => { stamp(key, a, b, s, box, paint); if (more) at(a, b, s, more); };
+const at = (a: number, b: number, s: number, f: Paint) => { x.save(); x.translate(a, b); x.scale(s, s); f(); x.restore(); };
 
 function tiers(h: number, w: number, n: number, sway: number) {                  // boughs from the ground up, each with its own snow
   for (let k = 0; k < n; k++) {
@@ -26,7 +26,7 @@ export const pineTall = (a: number, b: number, s = 1) => {       // rises out of
   const h = 420 * s; stamp('tallwood' + h, a, b, 1, [-20, -h + 28, 40, h - 26], () => { x.fillStyle = grad(-11, 0, 11, 0, '#2c1f1b', '#7a5846', '#3f2c25'); x.fillRect(-10, -h + 30, 20, h - 30); for (let i = 0; i < h / 8; i++) { const y = -rnd(i) * (h - 40), q = -8 + rnd(i + 5) * 16; line(i % 3 ? '#1f141199' : '#b0866a80', 1.3, q, y, q + 1, y - 9 - rnd(i) * 12); } for (let i = 0; i < h / 52; i++) { const d = i % 2 ? 1 : -1, y = -30 - i * 50; line('#4a3329', 3, d * 8, y, d * 16, y - 5); ell('#f6fafd', d * 14, y - 7, 4, 1.8); } ell('#f6fafd', 0, 0, 17, 3.4); });
   sway('tallcrown', a, b - h + 118, 1, [-58, -172, 116, 178], () => { tiers(140, 50, 5, 0); needles(140, 50, 5); }, sin(game.clock * .8 + a) * .008);
 };
-export function bough(l) {                       // a wide snowy branch
+export function bough(l: Platform) {                       // a wide snowy branch
   const w = l.w; stamp('snowbough' + w, l.x, l.y, 1, [-22, -5, w + 44, 48], () => {
     for (let k = 0; k < 2; k++) for (let q = -10 + k * 6, i = 0; q < w + 12; q += 12, i++) { const e = 24 + rnd(i + k * 7) * 12; poly([['#12382f', '#1b4a3c'], ['#2a6650', '#3a7a5e']][k][i % 2], q - 9, 7, q + 9, 7, q + 3, e - k * 5); if (k) line('#7ab08c80', 1, q + 1, 9, q + 3, e - 9); }
     line('#33211a', 10, -4, 8.6, w + 4, 8.6); line('#7a5846', 5, -4, 7, w + 4, 7); x.fillStyle = '#8fabc6'; x.beginPath(); x.moveTo(-8, 5); for (let q = -8; q <= w + 8; q += 8) x.lineTo(q, 11 + sin(q / 9) * 2.4 + rnd(q) * 2); x.lineTo(w + 8, 4); x.fill(); rr('#d3e3f0', -7, 0, w + 14, 10, 6); rr('#ffffff', -5, -2, w + 10, 8.4, 4.5);
@@ -56,25 +56,25 @@ const LAKE = 420, clear = () => wall('lakeice', LAKE, 330, () => {   // clear la
   for (const [q, k, z] of [[24, 1, 1.2], [128, -1, .7], [214, 1, .5], [286, -1, 1.35], [382, 1, .8]] as const) { const a = [q, 4, q + 13 * k * z, 24 * z, q + 5 * k, 50 * z, q + 20 * k * z, 78 * z]; line('#ffffff2c', 9 * z, ...a); line('#ffffffc0', 1.5, ...a); line('#ffffff88', 1.1, q + 13 * k * z, 24 * z, q + 40 * k, 31 * z, q + 54 * k, 46 * z); line('#ffffff66', 1, q + 5 * k, 50 * z, q - 16 * k, 60 * z); }
   for (let i = 0; i < 16; i++) { const q = 12 + rnd(i + 50) * 396, y = 50 + rnd(i + 70) * 120, n = 2 + i % 3; for (let m = 0; m < n; m++) { const r = 2 + rnd(i + m) * 3.4; ell('#ffffff60', q + rnd(m + i) * 3, y + m * 9, r, r * .5); ell('#ffffffc0', q - r * .3 + rnd(m + i) * 3, y + m * 9 - .5, r * .5, r * .2); } }
 }, 0);
-export function frozen(s) {
+export function frozen(s: Solid) {
   const f = facts(s), { cam } = game, b = min(cam.y + view.H + 4, s.y + s.h), l = max(s.x, cam.x - 6), r = min(s.x + s.w, cam.x + view.W + 6), e = sunny(); if (b <= s.y || r <= l) return;
   x.save(); const k = view.dpr * view.K; x.translate(0, Math.round(s.y * k) / k); x.fillStyle = clear(); x.fillRect(l, 0, r - l, min(b - s.y, 330)); if (b - s.y > 330) rect('#17508c', l, 330, r - l, b - s.y - 330); x.restore();
   for (const d of [-1, 1]) { const at = d < 0 ? s.x : s.x + s.w, to = min(b, d < 0 ? f.l : f.r), c = d === e ? '#effbffb0' : '#0f3f7890'; if (to > s.y && at > cam.x - 30 && at < cam.x + view.W + 30) rect(grad(at, 0, at - d * 20, 0, c, c.slice(0, 7) + '00'), d < 0 ? at : at - 20, s.y, 20, to - s.y); }
   rect('#d9effa', l, s.y + 3, r - l, 6); rect('#ffffff', l, s.y, r - l, 3.4); rect('#ffffff50', l, s.y + 9, r - l, 5); feet(s, 3);
   x.strokeStyle = '#ffffffb0'; x.lineWidth = 2; x.lineCap = 'round'; x.beginPath(); for (let q = floor(l / 130) * 130; q < r; q += 130) if (q > s.x + 6 && q + 66 < s.x + s.w) { x.moveTo(q + rnd(q) * 30, s.y + 13); x.lineTo(q + 34 + rnd(q) * 30, s.y + 13); } x.stroke();
 }
-export function crust(s: number) {                       // snow with a hard cracked skin
+export function crust(s: Solid) {                       // snow with a hard cracked skin
   const { x: a, y: b, w, h } = s; stamp(`crust${w}:${h}`, a, b, 1, [-2, -3, w + 4, h + 5], () => {
     rr('#7fa6c8', 0, 0, w, h, 5); rr(grad(0, 0, 0, h, '#f4f9fd', '#c2d8ea'), 1, 0, w - 2, h - 8, 5); rect('#ffffff', 0, -1, w, 7);
     for (const [c, t, o] of [['#3f74a4', 2.8, 0], ['#ffffff', 1.1, 1.8]] as const) { line(c, t, 8 + o, 4, w * .3 + o, 20, w * .22 + o, 38, w * .34 + o, h - 2); line(c, t, w * .3, 20 + o, w * .62, 13 + o, w - 7, 27 + o); line(c, t, w * .62 + o, 13, w * .7 + o, 40, w * .6 + o, h - 2); }
   }, { shade: .1 });
   for (let i = 0; i < 4; i++) { const k = (game.clock * .5 + rnd(i)) % 1; x.globalAlpha = 1 - k; ell('#fff', a + 10 + rnd(i + 4) * (w - 20), b + h + k * 34, 2); } x.globalAlpha = 1;
 }
-export function snowball(r) { x.save(); x.translate(r.x + 15, r.y + 15); x.rotate(r.a); ell('#a9c4dc', 0, 0, 17); ell('#fff', -2, -2, 15); x.strokeStyle = '#c4d8ea'; x.lineWidth = 2.4; x.beginPath(); x.arc(0, 0, 10, .3, 2.2); x.stroke(); x.beginPath(); x.arc(-2, 1, 5, 2.6, 5); x.stroke(); x.restore(); }
+export function snowball(r: Rock) { x.save(); x.translate(r.x + 15, r.y + 15); x.rotate(r.a); ell('#a9c4dc', 0, 0, 17); ell('#fff', -2, -2, 15); x.strokeStyle = '#c4d8ea'; x.lineWidth = 2.4; x.beginPath(); x.arc(0, 0, 10, .3, 2.2); x.stroke(); x.beginPath(); x.arc(-2, 1, 5, 2.6, 5); x.stroke(); x.restore(); }
 
 // The mirror lake. calmness: 1 when it shows everything, 0 while the wind stirs it.
-export const calmness = () => { const m = game.level.data.mirror; return m ? 1 - floodAt({ time: [m.still, .5, m.stir, .7] }, game.clock) : 0; };
-export function mirror(see: See, plant) {             // straight after the lake, behind everything else
+export const calmness = () => { const m = game.level.data.mirror; return m ? 1 - floodAt({ time: [m.still, .5, m.stir, .7] } as Parameters<typeof floodAt>[0], game.clock) : 0; };
+export function mirror(see: See, plant?: unknown) {             // straight after the lake, behind everything else
   const d = game.level.data; if (!d.mirror) return;
   const w0 = game.level.water, k = calmness(), t = game.clock, { cam } = game;
   x.save(); x.beginPath(); x.rect(cam.x, w0 + 2, view.W, view.H); x.clip(); x.globalAlpha = .12 + .74 * k;
@@ -83,15 +83,15 @@ export function mirror(see: See, plant) {             // straight after the lake
   hero(); x.restore(); x.globalAlpha = 1;
   if (k < .9) { x.globalAlpha = 1 - k; for (let i = 0; i < 30; i++) { const q = cam.x + rnd(i) * view.W, y = w0 + 8 + rnd(i + 30) * 130, l = 18 + rnd(i + 9) * 34; line('#e4f4fb', 2.2, q + sin(t * 6 + i) * 12, y, q + l + sin(t * 6 + i) * 12, y); } x.globalAlpha = 1; }
 }
-function log(l) {                                // a stepping log on two posts
+function log(l: Platform) {                                // a stepping log on two posts
   for (const q of [l.x + 12, l.x + l.w - 12]) { line('#4a3329', 8, q, l.y + 8, q, game.level.water + 6); line('#7a5a44', 3, q - 1.6, l.y + 8, q - 1.6, game.level.water + 6); }
   rr('#5f4232', l.x - 3, l.y, l.w + 6, 15, 7); rr('#8f6a4e', l.x - 1, l.y + 1, l.w + 2, 6, 3); ell('#c9a27c', l.x + l.w + 1, l.y + 7.4, 4, 6.6); rr('#fff', l.x + 4, l.y - 3, l.w - 18, 6, 3);
 }
-export function mirrored(l) {                    // above the water: nothing, until you are standing on it
+export function mirrored(l: Platform & { lit?: number }) {                    // above the water: nothing, until you are standing on it
   const p = game.p, on = p.g && abs(p.y + p.h - l.y) < 2 && p.x + p.w > l.x && p.x < l.x + l.w; l.lit = clamp((l.lit ?? 0) + (on ? .09 : -.025), 0, 1);
   if (l.lit > 0) { x.globalAlpha = l.lit * .85; log(l); x.globalAlpha = 1; }
 }
 export function phantoms(see: See) {                  // seen, but not there: a little too pale, and it does not touch the water
   for (const [a, b, w] of game.level.data.phantoms ?? []) if (see(a * T, w * T)) { x.globalAlpha = .62 + sin(game.clock * 2 + a) * .1; ledge({ x: a * T, y: b * T, w: w * T, legs: 0 }); rr('#ffffff', a * T + 3, b * T - 3, w * T - 6, 6, 3); x.globalAlpha = 1; }
 }
-export function feather(f) { x.save(); x.translate(f.x + 6, f.y + 6); x.rotate(Math.atan2(f.vy, f.vx)); ell('#1f5fa8', 0, 0, 13, 4.4); ell('#2fb0a0', 2, -.6, 9, 2.4); ell('#ffb21e', 9, 0, 3.4, 2.6); line('#0f2a58', 1.2, -15, 0, 12, 0); x.restore(); }
+export function feather(f: Fruit) { x.save(); x.translate(f.x + 6, f.y + 6); x.rotate(Math.atan2(f.vy, f.vx)); ell('#1f5fa8', 0, 0, 13, 4.4); ell('#2fb0a0', 2, -.6, 9, 2.4); ell('#ffb21e', 9, 0, 3.4, 2.6); line('#0f2a58', 1.2, -15, 0, 12, 0); x.restore(); }

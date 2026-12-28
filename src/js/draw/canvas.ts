@@ -23,7 +23,7 @@ export function keepUp(dt: number) {
 export const poly = (c: Fill, ...a: number[]) => { x.fillStyle = c; x.beginPath(); for (let i = 0; i < a.length; i += 2) x.lineTo(a[i], a[i + 1]); x.closePath(); x.fill(); };
 export const rect = (c: Fill, a: number, b: number, w: number, h: number) => { x.fillStyle = c; x.fillRect(a, b, w, h); };
 export const ell = (c: Fill, a: number, b: number, r: number, s = r, t = 0) => { x.fillStyle = c; x.beginPath(); x.ellipse(a, b, r, s, t, 0, TAU); x.fill(); };
-export const rr = (c: Fill, a: number, b: number, w: number, h: number, r: number) => { x.fillStyle = c; x.beginPath(); x.roundRect(a, b, w, h, r); x.fill(); };
+export const rr = (c: Fill, a: number, b: number, w: number, h: number, r: number | number[]) => { x.fillStyle = c; x.beginPath(); x.roundRect(a, b, w, h, r); x.fill(); };
 export const line = (c: Fill, w: number, ...a: number[]) => { x.strokeStyle = c; x.lineWidth = w; x.lineCap = x.lineJoin = 'round'; x.beginPath(); for (let i = 0; i < a.length; i += 2) x.lineTo(a[i], a[i + 1]); x.stroke(); };
 export const rnd = (n: number) => { const v = Math.sin(n * 127.1) * 43758.5; return v - Math.floor(v); };
 

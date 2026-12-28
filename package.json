@@ -4,7 +4,8 @@
   "type": "module",
   "version": "1.2.3",
   "scripts": {
-    "test": "node tests/saves.mjs && node tests/dive.mjs && node tests/practice.mjs && node tests/badges.mjs && node tests/all.mjs",
+    "check": "tsc -p .",
+    "test": "tsc -p . && node tests/saves.mjs && node tests/dive.mjs && node tests/practice.mjs && node tests/badges.mjs && node tests/all.mjs",
     "bundle": "node tools/bundle.mjs",
     "tauri": "tauri",
     "dev": "tauri dev",

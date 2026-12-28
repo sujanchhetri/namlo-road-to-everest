@@ -6,8 +6,8 @@ import { sfx } from './audio.ts';
 
 export function strength(w: Wind) {                    // 0 to 1. Winds with a lull come and go
   if (!w.lull) return 1;
-  const q = game.clock % (w.gust + w.lull);
-  return q > w.gust ? 0 : Math.min(1, q / .35, (w.gust - q) / .25);
+  const q = game.clock % (w.gust! + w.lull);
+  return q > w.gust! ? 0 : Math.min(1, q / .35, (w.gust! - q) / .25);
 }
 export function windAt(px: number, py: number) {
   let east = 0, up = 0, west = 0;

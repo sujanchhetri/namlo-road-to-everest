@@ -1,5 +1,5 @@
 // Everything kept between visits: finished worlds and stages, best times and marigolds, and the checkpoint reached in each stage.
-import type { Rank } from './types.ts';
+import type { Rank, Run } from './types.ts';
 import { game } from './state.ts';
 import { worlds } from './levels/index.ts';
 import { read, write } from './store.ts';
@@ -8,15 +8,15 @@ const KEY = 'namlo.save';
 
 const saved = read(KEY), LAYOUT = 7;             // raise LAYOUT when the worlds change so much that old times and checkpoints no longer fit
 const same = saved?.layout === LAYOUT;
-const best = (same && saved.best) || {}, gold = saved?.gold ?? {}, runs = (same && saved.runs) || {};   // by stage id; best times also by difficulty
-const done = saved?.done ?? Object.keys(saved?.best ?? {});   // ids of finished worlds, kept when times are reset
+const best: Record<string, number> = (same && saved.best) || {}, gold: Record<string, number> = saved?.gold ?? {}, runs: Record<string, Run> = (same && saved.runs) || {};   // by stage id; best times also by difficulty
+const done: string[] = saved?.done ?? Object.keys(saved?.best ?? {});   // ids of finished worlds, kept when times are reset
 const old = read('namlo.best.boss');             // Pokhara's time from before there was a world map
 if (!saved && old) done.push('pokhara');
-const stages = saved?.stages ?? [...done];       // ids of finished stages. Up to 0.9 a world was one map, which is now its first stage
-const seen = saved?.seen ?? [];                  // story panels already shown
-export const owned = saved?.owned ?? [], wear = saved?.wear ?? {}, extra = saved?.extra ?? {};   // bought in the village shop, and worn. extra: marigolds earned outside the stages, by name
-export const badges = saved?.badges ?? [], tally = saved?.tally ?? {};   // see badges.js
-let last = saved?.last;                          // id of the stage played most recently
+const stages: string[] = saved?.stages ?? [...done];       // ids of finished stages. Up to 0.9 a world was one map, which is now its first stage
+const seen: string[] = saved?.seen ?? [];                  // story panels already shown
+export const owned: string[] = saved?.owned ?? [], wear: Record<string, string> = saved?.wear ?? {}, extra: Record<string, number> = saved?.extra ?? {};   // bought in the village shop, and worn. extra: marigolds earned outside the stages, by name
+export const badges: string[] = saved?.badges ?? [], tally: Record<string, number> = saved?.tally ?? {};   // see badges.js
+let last: string | undefined = saved?.last;                          // id of the stage played most recently
 const store = () => write(KEY, { layout: LAYOUT, done, stages, best, gold, runs, seen, last, owned, wear, extra, badges, tally });
 export const keep = store;
 
@@ -42,9 +42,9 @@ export function finish(i: number, s: number, time: number, picked: number) {    
 }
 
 // A run is a stage in progress. It carries on from its last checkpoint, keeping the time and marigolds so far.
-export const snapshot = () => ({ camp: game.camp, rank: game.rank, time: game.time, falls: game.falls, hurts: game.hurts, hearts: game.hearts, beaten: !!game.boss?.beaten, on: game.items.map(i => i.on) });
-export const runOf = (i: number, s: number) => runs[idOf(i, s)];
-export function lastRun() {                      // [world, stage], or nothing
+export const snapshot = (): Run => ({ camp: game.camp, rank: game.rank, time: game.time, falls: game.falls, hurts: game.hurts, hearts: game.hearts, beaten: !!game.boss?.beaten, on: game.items.map(i => i.on) });
+export const runOf = (i: number, s: number): Run | undefined => runs[idOf(i, s)];
+export function lastRun(): [world: number, stage: number] | undefined {                      // [world, stage], or nothing
   for (let i = 0; i < worlds.length; i++) for (let s = 0; s <= LAST; s++) if (idOf(i, s) === last && runs[last]) return [i, s];
 }
 export function saveRun() {

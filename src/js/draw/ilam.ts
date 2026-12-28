@@ -1,5 +1,5 @@
 // Ilam's scenery: tea bushes, bamboo, rhododendrons, the tea factory with its belts, mossy rock, mist and the sunrise viewpoint.
-import type { Fill, See } from '../types.ts';
+import type { Awning, Fill, Paint, Platform, See, Solid } from '../types.ts';
 import { T } from '../config.ts';
 import { game } from '../state.ts';
 import { x, view, poly, rect, ell, rr, line, rnd, grad } from './canvas.ts';
@@ -8,7 +8,7 @@ import { post, stones, tiles, plank } from './timber.ts';
 import { crown, leaves } from './nature.ts';
 import { rock, trunk } from './scenery.ts';
 const { sin, cos, abs, floor, min, max, PI } = Math;
-const at = (a: number, b: number, s: number, f) => { x.save(); x.translate(a, b); x.scale(s, s); f(); x.restore(); };
+const at = (a: number, b: number, s: number, f: Paint) => { x.save(); x.translate(a, b); x.scale(s, s); f(); x.restore(); };
 
 export const tea = (a: number, b: number, s = 1) => at(a, b + 3, s, () => { // clipped bushes, flat on top
   const c = crown('tea', [[-18, -14, 17, 10], [0, -16, 18, 11], [18, -14, 17, 10], [-9, -7, 20, 8], [10, -7, 20, 8]], ['#14402a', '#347a34', '#a8d650']);
@@ -33,14 +33,14 @@ export const bamboo = (a: number, b: number, s = 1) => {         // two halves o
 export const stalk = (a: number, b: number, s = 1) => sway('stalk', a, b, s, [-46, -262, 92, 264], () => { // a single great bamboo in the red panda's grove
   const h = 236; cane(0, h, 6, 4); for (let k = 0; k < 24; k++) { const d = k % 2 ? 1 : -1; leaf(['#3f6a24', '#5f8f34', '#8fbc48', '#b8d868'][k % 4], 4, -h + (k % 9) * 9, 28 + rnd(k) * 10, 4.4, d > 0 ? -.3 + (k % 5) * .24 : PI + .3 - (k % 5) * .24); }
 }, sin(game.clock * .8 + a) * .012, { shade: .16, grain: .4 });
-export function spring(s) {                      // a bent bamboo that throws you up
+export function spring(s: Awning) {                      // a bent bamboo that throws you up
   const d = s.k * 14 * cos(game.clock * 26), a = s.x, w = s.w, y = s.y;
   for (const q of [a + 6, a + w - 6]) { const e = q + (q < a + w / 2 ? -5 : 5); line('#3f4a1c', 6.4, q, y + 6, e, y + 74); line('#8f9f42', 3.6, q + .6, y + 6, e + .6, y + 74); line('#d6dc88', 1.1, q + 1.4, y + 8, e + 1.4, y + 73); for (const u of [.35, .7]) line('#33401a', 1.6, q + (e - q) * u - 3, y + 6 + 68 * u, q + (e - q) * u + 3, y + 6 + 68 * u); }
   for (const [c, l, o] of [['#4d6a24', 13, 4], ['#8fae42', 9, 2], ['#dbe58e', 3, -1]] as const) { x.strokeStyle = c; x.lineWidth = l; x.lineCap = 'round'; x.beginPath(); x.moveTo(a - 2, y + 5 + o); x.quadraticCurveTo(a + w / 2, y + 5 + o + d * 2 - 8, a + w + 2, y + 5 + o); x.stroke(); }
   for (let q = a + 14; q < a + w - 6; q += 20) line('#3f571c', 1.6, q, y - 1 + d * .6, q, y + 11 + d * .6);
   for (const q of [a - 4, a + w + 4]) for (let i = 0; i < 4; i++) ell(i % 2 ? '#5f8f34' : '#a8cc58', q + (i - 1.5) * 7, y - 6 - (i % 2) * 6, 8, 2.2, (i - 1.5) * .5);
 }
-export function mill(s) {                        // the tea factory: whitewashed walls, long windows and a tin roof to run on
+export function mill(s: Solid) {                        // the tea factory: whitewashed walls, long windows and a tin roof to run on
   const { x: a, y: b, w } = s, h = min(s.h, game.cam.y + view.H - b + 4), n = max(2, floor(w / 74)), g = w / n; if (h <= 0) return;
   const l = max(a, game.cam.x - 10), r = min(a + w, game.cam.x + view.W + 10); if (r <= l) return;
   rect(grad(0, b, 0, b + 420, '#efe6d2', '#8d8a90'), l, b, r - l, h); x.fillStyle = grad(a, 0, a + w, 0, '#4a304840', '#4a304800', '#fff6dc40'); x.fillRect(l, b, r - l, h); x.fillStyle = '#8a7a7028'; x.beginPath(); for (let y = b + 38; y < b + h; y += 9) x.rect(l, y, r - l, 1.2); x.fill();   // clapboard
@@ -52,14 +52,14 @@ export function mill(s) {                        // the tea factory: whitewashed
   for (const [c, o] of [['#4a1c1888', 0], ['#ffc8a868', 2.4]] as const) { x.strokeStyle = c; x.lineWidth = 1.5; x.beginPath(); for (let q = a - 6 + max(0, floor((l - a) / 11)) * 11; q < min(a + w + 8, r + 12); q += 11) { x.moveTo(q + o, b + 2); x.lineTo(q - 3 + o, b + 21); } x.stroke(); }
   rect('#5c241e', a - 14, b + 21, w + 28, 2.4); rect('#eea07e', a - 8, b - 1, w + 16, 4); rect('#ffd0b4', a - 8, b - 1, w + 16, 1.4);
 }
-export function belt(s: number) {                        // carries fresh leaves, and you
-  const { x: a, y: b, w, v } = s, t = game.clock * v;
+export function belt(s: Platform) {                        // carries fresh leaves, and you
+  const { x: a, y: b, w, v } = s as Platform & { v: number }, t = game.clock * v;
   for (let q = a + 24; q < a + w - 10; q += 92) { line('#4a4a52', 6, q, b + 14, q - 12, b + 96); line('#6a6a74', 6, q, b + 14, q + 12, b + 96); }
   rr('#3a3a42', a, b, w, 15, 7); rr('#6a6258', a + 3, b, w - 6, 5, 2.5); for (let q = a + 9; q < a + w - 4; q += 26) { ell('#85858f', q, b + 8, 5); line('#2a2a30', 1.6, q, b + 8, q + cos(t / 6) * 4, b + 8 + sin(t / 6) * 4); }
   for (let i = 0; i < w / 9; i++) { const q = (((i * 9 + t) % (w - 12)) + w - 12) % (w - 12); ell(i % 3 ? '#4f9038' : '#a4cc50', a + 6 + q, b - 1.4 - rnd(i) * 3, 4.4, 2, rnd(i) * 3); }
   for (let q = a + 30; q < a + w - 14; q += 60) { const d = v < 0 ? -1 : 1; line('#ffcf4a', 2.4, q - 5 * d, b + 21, q + 3 * d, b + 25, q - 5 * d, b + 29); }
 }
-export function moss(s) {                        // too slippery for anyone without a red panda's grip
+export function moss(s: Solid) {                        // too slippery for anyone without a red panda's grip
   rock(s); stamp(`moss${s.w}:${s.h}`, s.x, s.y, 1, [-9, -7, s.w + 18, s.h + 18], () => {
     const { w, h } = s, C = ['#234f28', '#3a7030', '#5f9a3c', '#8fbf4c']; rect(grad(0, 0, w, 0, '#1f4a26e0', '#4f8a38c0', '#2f6430e0'), 0, 0, w, h);
     for (let i = 0; i < w * h / 70; i++) { const q = rnd(i) * w, y = rnd(i + 7) * h, r = 3 + rnd(i + 3) * 6; ell('#163a1c50', q, y + 2, r, r * .6); ell(C[1 + i % 3] + 'b0', q, y, r, r * .6); }

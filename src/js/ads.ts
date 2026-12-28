@@ -3,8 +3,7 @@ import { read, write } from './store.ts';
 import { extra, keep } from './save.ts';
 import { hush } from './audio.ts';
 export const GIFT = 25, DAILY = 5;               // marigolds for one ad in the shop, and how many ads a day pay them
-type Core = { invoke(what: string): Promise<unknown> };
-const KEY = 'namlo.ads', core = (globalThis as any).__TAURI__?.core as Core | undefined, today = () => new Date().toDateString();
+const KEY = 'namlo.ads', core = globalThis.__TAURI__?.core, today = () => new Date().toDateString();
 let on = false, busy = false;
 core?.invoke('has_ads').then(v => { on = v === true; }, () => {});
 export const adsOn = () => on;

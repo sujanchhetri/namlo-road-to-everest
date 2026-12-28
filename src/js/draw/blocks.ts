@@ -1,5 +1,5 @@
 // Free-standing blocks, wild bees, branches and balconies, and the rock that hides a secret cave.
-import type { Fill, See } from '../types.ts';
+import type { Block, Fill, Level, Paint, Platform, Rect, See } from '../types.ts';
 import { T, TAU, hit } from '../config.ts';
 import { game } from '../state.ts';
 import { x, view, poly, rect, ell, rr, line, rnd, grad } from './canvas.ts';
@@ -17,7 +17,7 @@ import { ruin, rubble, clay, lampdoor } from './lumbini.ts';
 import { matka } from './janakpur.ts';
 const { sin, cos } = Math;
 
-function boulder({ x: a, y: b, w, h }) {         // cracked, to show that it can be broken
+function boulder({ x: a, y: b, w, h }: Rect) {         // cracked, to show that it can be broken
   shadow(a + w / 2, b + h + 1, w + 34, 12);
   stamp(`boulder${w}:${h}`, a, b, 1, [-14, -8, w + 28, h + 12], () => {
     const c = w / 2, m = h / 2, body = () => { x.beginPath(); x.moveTo(-8, h); x.quadraticCurveTo(-12, h * .55, -3, 7); x.quadraticCurveTo(w * .3, -7, w * .6, -5); x.quadraticCurveTo(w + 4, 0, w + 8, h * .4); x.quadraticCurveTo(w + 12, h * .7, w + 6, h); x.closePath(); };
@@ -27,7 +27,7 @@ function boulder({ x: a, y: b, w, h }) {         // cracked, to show that it can
     for (let i = 0; i < 5; i++) ell(i % 2 ? '#6b9440' : '#8fb84c', w * .1 + i * 7, 3 - i * 1.3, 6, 2.2); tuft(-6, h, 6, 9); tuft(w + 6, h, 5, 8, undefined, 4);
   });
 }
-function crate({ x: a, y: b, w, h }) {           // boxes of oranges for the market
+function crate({ x: a, y: b, w, h }: Rect) {           // boxes of oranges for the market
   shadow(a + w / 2, b + h + 1, w + 26, 11);
   stamp(`crate${w}:${h}`, a, b, 1, [-5, -11, w + 12, h + 13], () => {
     for (let i = 0; i < 6; i++) { const q = 9 + i * (w - 18) / 5; ell('#8a3208', q, -2.4, 6.4, 5.6); ell(i % 3 ? '#f08a12' : '#e2601c', q, -3, 5.6, 5); ell('#ffd08080', q + 1.6, -5, 2, 1.4); ell('#4a6a24', q, -7.4, 1.4, .8); }
@@ -42,7 +42,7 @@ function crate({ x: a, y: b, w, h }) {           // boxes of oranges for the mar
   });
 }
 const bush = (i: number) => crown('potted' + i, [[-7, -4, 12, 7], [7, -5, 12, 7], [0, -9, 11, 6]], ['#1c4a34', '#3a7a4a', '#9cc458'], ['#e8557c', '#f6a21e', '#e4e0f4'][i]);
-function garden({ x: a, y: b, w, h }) {          // a whitewashed roof garden on arches over the street
+function garden({ x: a, y: b, w, h }: Rect) {          // a whitewashed roof garden on arches over the street
   const base = 11 * T, n = Math.round(w / 100), g = w / n, H = base - b;
   for (let i = 0; i < n; i++) { if (a + g * i > game.cam.x + view.W + 40 || a + g * (i + 1) < game.cam.x - 40) continue;
     stamp(`arch${g}:${H}:${h}`, a + g * i, b, 1, [-14, 0, g + 28, H + 2], () => {
@@ -55,34 +55,35 @@ function garden({ x: a, y: b, w, h }) {          // a whitewashed roof garden on
   for (const d of [0, 1]) { const q = d ? a + w : a - 6; rect('#f3e8ea', q, b, 6, h); rect('#ffffff', q, b, 6, 5); rect('#a08fa4', q, b + h - 6, 6, 6); }
   for (let q = a + 14, i = 0; q < a + w - 4; q += 28, i++) { const c = bush(i % 3), u = sin(game.clock * 1.6 + i); if (q > game.cam.x - 30 && q < game.cam.x + view.W + 30) x.drawImage(c, q + c.ox + u, b + c.oy + 3, c.w, c.h); }
 }
-function stone(s) {
+function stone(s: Block) {
   ground(s);
   const b = s.y + s.h; rect(grad(0, b - 14, 0, b, '#2a182400', '#2a182490'), s.x, b - 14, s.w, 14);
   for (let k = 0; k < 2; k++) { x.fillStyle = k ? '#8a7068' : '#5a4442'; x.beginPath(); for (let q = s.x + 12; q < s.x + s.w - 8; q += 22 + rnd(q) * 26) { const l = 7 + rnd(q + 1) * 11; x.moveTo(q - (k ? -1 : 6), b - 1); x.lineTo(q + (k ? 4 : 6), b - 1); x.lineTo(q + 1, b + l); } x.fill(); }
 }
-function gate({ x: a, y: b, w, h, k }) {          // a plank gate between two posts, as on a village path. It swings back when it opens
+function gate({ x: a, y: b, w, h, k }: Block) {          // a plank gate between two posts, as on a village path. It swings back when it opens
   const s = w * (1 - k * .82), p = 14 * 1;
   x.save(); x.translate(a, b); x.scale(s / w, 1);
   stamp(`leaf${w}:${h}`, 0, 0, 1, [-2, 6, w + 4, h - 4], () => { const n = 5, e = w / n; for (let i = 0; i < n; i++) { const y = 12 + i % 2 * 4; rr('#3a2118', i * e, y, e, h - y - 2, 3); rect(grad(i * e, 0, i * e + e, 0, '#7a4c30', '#b98452', '#94683f'), i * e + 1, y + 1, e - 2, h - y - 4); for (let q = 0; q < 6; q++) line('#3a211866', .8, i * e + 2 + rnd(q + i) * (e - 4), y + 4 + q * h / 8, i * e + 2 + rnd(q + i) * (e - 4), y + 14 + q * h / 8); } line('#3a2118', 8, 4, h - 24, w - 4, 38); line('#8a5a38', 5, 4, h - 25, w - 4, 37); for (const y of [34, h - 26]) { plank(0, y, w, 8, 'sal', y); for (const q of [6, w / 2, w - 6]) ell('#1c1016', q, y + 4, 1.3); } }); x.restore();
   ell('#7a3a08', a + s * .84, b + h * .55 + .6, 4.6 * (1 - k), 4.6); ell('#ffb21e', a + s * .84, b + h * .55, 3.6 * (1 - k), 3.6);
   for (const q of [a - 11, a + w - 3]) stamp('gatepost' + h, q + p / 2, b, 1, [-14, -12, 28, h + 14], () => { post(0, 0, h, 13); ell('#8a5a38', 0, .6, 6.4, 2.6); for (let i = 0; i < 6; i++) ell(i % 2 ? '#ffb21e' : '#f08a12', cos(i) * 6, -3 + sin(i) * 3, 3.6); ell('#e8730c', 0, -3, 3.8); tuft(-5, h, 6, 9); });
 }
-const looks = { stone, cave: stone, wall: (s: number) => rock(s), boulder, crate, garden, roof, serac, moss, door, crust, packed: snow, gate };
+const looks: Record<string, (s: Block) => unknown> = { stone, cave: stone, wall: (s: Block) => rock(s), boulder, crate, garden, roof, serac, moss, door, crust, packed: snow, gate };
 Object.assign(looks, { upper, shutter, drystone });
 looks.chest = chest;
 Object.assign(looks, { ruin, rubble, clay, lampdoor });
 looks.matka = matka;
-export function blocks(see: See, front) {             // front: the breakable ones, which stand before the rock that hides a cave
+export function blocks(see: See, front: boolean) {             // front: the breakable ones, which stand before the rock that hides a cave
   for (const b of game.level.blocks) if ((!b.gone || b.style === 'gate') && b.smash === front && see(b.x, b.w)) looks[b.style](b);
 }
 
-const inside = s => s.seen || s.areas.some(a => hit(game.p, a));
+type Cave = NonNullable<Level['secret']> & { fade?: number };
+const inside = (s: Cave) => s.seen || s.areas.some(a => hit(game.p, a));
 export function hollow() {                       // the dark inside of a cave
   const s = game.level.secret;
   for (const a of [...(s?.cave ? s.areas : []), ...(game.level.data.hollows ?? []).map(([q, y, w, h]) => ({ x: q * T, y: y * T, w: w * T, h: h * T }))]) { rect('#2a1a26', a.x, a.y, a.w, a.h); for (let q = a.x + 14; q < a.x + a.w - 10; q += 46) { halo(q, a.y + a.h * .6, 44, .3); poly('#3d2935', q - 9, a.y + a.h, q, a.y + a.h - 14 - rnd(q) * 20, q + 9, a.y + a.h); } }
 }
 export function cover() {                        // plain rock over the cave until someone gets in
-  const s = game.level.secret;
+  const s = game.level.secret as Cave | undefined;
   if (!s?.cave) return;
   s.fade = (s.fade ?? 1) + ((inside(s) ? 0 : 1) - (s.fade ?? 1)) * .12;
   if (s.fade < .02) return;
@@ -101,7 +102,7 @@ export function bees(see: See) {
   }
 }
 const spray = (i: number) => crown('bough' + i, [[-14, 0, 16, 9], [4, 2, 18, 10], [16, -2, 13, 8]], ['#173d2a', '#37703c', '#94b84a']);
-export function bough(l) {                       // a great branch among the leaves
+export function bough(l: Platform) {                       // a great branch among the leaves
   const t = game.clock, r = l.x + l.w, y = l.y;
   for (let q = l.x - 2, i = 0; q < r + 16; q += 30, i++) { const c = spray(i % 3), w = sin(t * .8 + i + l.x) * 2; x.drawImage(c, q + c.ox + w, y + 21 + c.oy + (i % 2) * 5, c.w, c.h); }
   stamp('bough' + l.w, l.x, y, 1, [-18, -2, l.w + 42, 100], () => {
@@ -110,11 +111,11 @@ export function bough(l) {                       // a great branch among the lea
     for (let i = 0; i < w / 11; i++) { const q = rnd(i) * w, v = 4 + rnd(i + 4) * 9; line(i % 2 ? '#2a1a1299' : '#c9a87860', 1, q, v, q + 9, v + rnd(i) * 2 - 1); } rect('#d9bc8c', 0, 0, w, 1.8); for (let i = 0; i < w / 40; i++) { const q = 10 + i * 40 + rnd(i) * 16; ell('#6b9440', q, 1.6, 8, 1.8); ell('#a8cc58', q + 2, 1.2, 4, 1); }
   }, { shade: 0 });
 }
-export function balcony(l) { const w = l.w; stamp('balcony' + w, l.x, l.y, 1, [-2, -2, w + 4, 34], () => {
+export function balcony(l: Platform) { const w = l.w; stamp('balcony' + w, l.x, l.y, 1, [-2, -2, w + 4, 34], () => {
   for (const q of [14, w - 14]) { poly('#8a748c', q - 7, 11, q + 7, 11, q + 2, 30, q - 2, 30); poly('#e6d8dc', q, 11, q + 5, 11, q + 1, 28); } rect('#8a748c', 4, 8, w - 8, 8); for (let q = 10; q < w - 8; q += 9) rect('#d6c5cd', q, 11, 4.6, 4); rr('#a08fa4', 0, 0, w, 11.4, 3); rr(grad(0, 0, 0, 11, '#ffffff', '#dccbd2'), 0, 0, w, 9.6, 3); rect('#ffffff', 2, 0, w - 4, 2); }); }
 
 // Pokhara: rice terraces and Devi's Falls.
-const at = (a: number, b: number, s: number, f) => { x.save(); x.translate(a, b); x.scale(s, s); f(); x.restore(); };
+const at = (a: number, b: number, s: number, f: Paint) => { x.save(); x.translate(a, b); x.scale(s, s); f(); x.restore(); };
 export const paddy = (a: number, b: number, s = 1) => at(a, b, 1, () => {
   rect('#8fd2dc', 0, -3, 170 * s, 4);
   for (let q = 5; q < 168 * s; q += 11) { const w = sin(game.clock * 1.8 + q * .06 + a) * 3; for (const k of [-3, 0, 3]) line(k ? '#7cc04a' : '#b4dc5a', 2, q, 0, q + k + w, -13 - rnd(q + k) * 5); }
@@ -122,7 +123,7 @@ export const paddy = (a: number, b: number, s = 1) => at(a, b, 1, () => {
 const mist = (a: number, b: number, r: number) => stamp('spray', a, b, r / 32, [-32, -32, 64, 64], () => { const g = x.createRadialGradient(0, 0, 4, 0, 0, 32); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#ffffff00'); rect(g, -32, -32, 64, 64); }, { shade: 0, grain: 0 });
 export const falls = (a: number, b: number) => at(a, b, 1, () => { // white water pouring into a slot in the rock
   const t = game.clock, h = 330; stamp('falls', 0, 0, 1, [-156, -h - 74, 312, h + 76], () => {
-  const face = (c: Fill, ...p) => { poly(c, ...p); }; face(grad(-150, 0, 152, 0, '#4a3a46', '#7a626a', '#94787a'), -150, 0, -140, -90, -128, -h + 40, -100, -h + 6, -70, -h - 10, 66, -h - 16, 100, -h, 122, -h + 34, 138, -120, 152, 0);
+  const face = (c: Fill, ...p: number[]) => { poly(c, ...p); }; face(grad(-150, 0, 152, 0, '#4a3a46', '#7a626a', '#94787a'), -150, 0, -140, -90, -128, -h + 40, -100, -h + 6, -70, -h - 10, 66, -h - 16, 100, -h, 122, -h + 34, 138, -120, 152, 0);
   for (let i = 0; i < 26; i++) { const d = i % 2 ? 1 : -1, y = -14 - i * 12, w = 24 + rnd(i) * 26, q = d * (66 + rnd(i + 3) * 40); poly(['#8f747a', '#6d565f', '#a88c88'][i % 3], q - w / 2, y, q - w * .3, y - 14, q + w * .34, y - 17, q + w / 2, y - 3, q + w * .2, y + 7); line('#2a1c2888', 1.8, q - w / 2, y, q + w * .2, y + 7, q + w / 2, y - 3); line('#f0d8cc50', 1.2, q - w * .3, y - 14, q + w * .34, y - 17); }
   for (const q of [-58, 48]) rect(grad(q, 0, q + 12, 0, '#1c0f1c00', '#1c0f1c90', '#1c0f1c00'), q, -h, 12, h);
   for (let i = 0; i < 10; i++) { const q = -122 + i * 27, y = -h + 28 - sin((i + .6) / 10 * Math.PI) * 46, c = crown('fall' + i % 3, [[-10, 0, 20, 12], [10, -2, 20, 12], [0, -8, 18, 10]], ['#1c4a3c', '#3a7a4a', '#9cc458']); x.drawImage(c, q + c.ox, y + c.oy, c.w, c.h); }
@@ -140,7 +141,7 @@ export const hermit = (a: number, b: number) => stamp('hermit', a, b, 1, [-36, -
 export const nook = (a: number, b: number) => rect('#7c4a38', a, b - 112, 400, 116);
 // Kathmandu: Dharahara, climbed by its balconies.
 export const dharahara = (a: number, b: number) => stamp('dharahara', a, b, 1, [-94, -778, 188, 780], () => {
-  const h = 616, wall = (l: number, t) => grad(-l, 0, l, 0, '#a994b0', '#e9dde2', '#fffaf6', '#e6d8dc');
+  const h = 616, wall = (l: number, t?: number) => grad(-l, 0, l, 0, '#a994b0', '#e9dde2', '#fffaf6', '#e6d8dc');
   stones(-92, -16, 184, 16, ['#cdbcc4', '#bba8b6', '#dccdd2'], 3, 18); rect(wall(80), -80, -28, 160, 13); rect('#fff', -80, -28, 160, 2); rect('#fff', -92, -16, 184, 2);
   poly(wall(62), -62, -28, -40, -h - 60, 40, -h - 60, 62, -28); for (let i = 1; i < 60; i++) line('#8a748c1c', 1, -60 + i * .36, -28 - i * 11, 60 - i * .36, -28 - i * 11);
   for (let i = 1; i < 7; i++) { const y = -28 - i * 92, w = 62 - i * 3.1; rect('#7a5a7850', -w, y + 9, w * 2, 5); rr('#b86a78', -w - 4, y, w * 2 + 8, 9, 2); rect('#f0c0c4', -w - 4, y, w * 2 + 8, 2.4); }

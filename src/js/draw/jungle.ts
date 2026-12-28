@@ -1,5 +1,5 @@
 // Chitwan's scenery: Tharu huts, trees, reeds, the watchtower, the swing canopy and the wading elephant.
-import type { Fill } from '../types.ts';
+import type { Boat, Cable, Fill, Paint } from '../types.ts';
 import { T } from '../config.ts';
 import { game } from '../state.ts';
 import { x, view, poly, rect, ell, rr, line, rnd, grad } from './canvas.ts';
@@ -8,7 +8,7 @@ import { post, lash, plank, stones, tuft, rope, WOODS } from './timber.ts';
 import { crown, leaves } from './nature.ts';
 import { trunk } from './scenery.ts';
 const { sin, cos, PI } = Math;
-const at = (a: number, b: number, s: number, f) => { x.save(); x.translate(a, b); x.scale(s, s); f(); x.restore(); };
+const at = (a: number, b: number, s: number, f: Paint) => { x.save(); x.translate(a, b); x.scale(s, s); f(); x.restore(); };
 
 export const hut = (a: number, b: number, s = 1) => stamp('hut', a, b, s, [-18, -100, 140, 102], () => { // mud walls with white Tharu wall paintings
   rect(grad(0, -52, 0, 0, '#a06a3a', '#c89058', '#b47c48'), 0, -52, 104, 52); rect('#8f5c34', 0, -9, 104, 9); rect('#d9a66a', 0, -10, 104, 1.6); rect('#2a141a55', 0, -48, 104, 9); for (let i = 0; i < 26; i++) line('#7a4c2a40', 1.2, rnd(i) * 98, -40 + rnd(i + 4) * 34, rnd(i) * 98 + 5, -39 + rnd(i + 4) * 34);
@@ -54,7 +54,7 @@ export const machan = (a: number, b: number, s = 1) => stamp('machan', a, b, s, 
   thatch(-5, 5, -234, -72, 72, -180, 3); lash(0, -236, 9);
 });
 const clump = (n: number) => crown('sal' + n, [[-22, -4, 24, 15], [20, -5, 25, 16], [0, -14, 27, 16], [2, 4, 26, 12]], ['#173d2a', '#37703c', '#94b84a']);
-export function canopy(c) {                      // two sal trunks joined by a leafy branch that holds the vines
+export function canopy(c: Cable) {                      // two sal trunks joined by a leafy branch that holds the vines
   const l = c.x1 * T, r = c.x2 * T, y = c.y * T, g = c.ground * T, h = g - y, see = (q: number) => q > game.cam.x - 70 && q < game.cam.x + view.W + 70;
   for (const q of [l, r]) if (see(q)) stamp('bole' + h, q, g, 1, [-30, -h - 32, 60, h + 34], () => {
     x.fillStyle = grad(-12, 0, 12, 0, '#2c1f1a', '#5f4634', '#8f7050'); x.beginPath(); x.moveTo(-26, 1); x.quadraticCurveTo(-11, -14, -8, -h - 30); x.lineTo(8, -h - 30); x.quadraticCurveTo(11, -14, 27, 1); x.quadraticCurveTo(12, -6, 6, 1); x.quadraticCurveTo(-2, -8, -9, 1); x.fill();
@@ -64,7 +64,7 @@ export function canopy(c) {                      // two sal trunks joined by a l
   for (const h of game.level.rings) if (see(h.x)) for (const [k, w] of [['#33501f', 5], ['#86b04a', 2.2]] as const) { x.strokeStyle = k; x.lineWidth = w; x.beginPath(); x.moveTo(h.x, y - 14); x.quadraticCurveTo(h.x + 7, (y + h.y) / 2, h.x, h.y - 16); x.stroke(); ell(k, h.x + 7, h.y - 34, w + 2, w * .7, .6); ell(k, h.x - 2, (y + h.y) / 2, w + 2, w * .7, -.6); }
   for (let q = l - 40, i = 0; q < r + 50; q += 34, i++) { if (!see(q)) continue; const u = (q - l) / (r - l), v = y - 26 * 2 * Math.max(0, u * (1 - u)) - 16 + (i % 2) * 9 - (i % 3) * 5, k = clump(i % 3), z = 1 + rnd(i) * .25; x.drawImage(k, q + sin(game.clock * .8 + i) * 2 + k.ox * z, v + k.oy * z, k.w * z, k.h * z); }
 }
-export function elephant(b, bob: number) {               // wild elephant wading; her back is the platform
+export function elephant(b: Boat, bob: number) {               // wild elephant wading; her back is the platform
   const t = game.clock, y = b.y + bob, step = t * 2.2, G = '#8a8590', D = '#6d6875', L = '#a49faa', w0 = game.level.water + 3;
   x.save(); x.beginPath(); x.rect(b.x - 80, y - 60, b.w + 160, w0 - y + 60); x.clip();   // legs end at the waterline
   x.translate(b.x + b.w / 2, y); x.scale(b.dir, 1);

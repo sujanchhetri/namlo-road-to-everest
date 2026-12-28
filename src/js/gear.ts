@@ -10,8 +10,8 @@ const { sin, cos, abs } = Math;
 export const makeGear = (d: LevelData) => [
   ...(d.drums ?? []).flatMap(([x, y, r, n, time, lag = 0], drum) => Array.from({ length: n }, (_, i) => ({ gear: 1, tray: 1, drum, w: 2 * T, h: 10, v: 0, cx: x * T, cy: y * T, r: r * T, time, lag: lag + i / n * TAU }))),
   ...(d.swings ?? []).map(([x, y, w, r, arc, time, lag = 0]) => ({ gear: 1, swing: 1, w: w * T, h: 10, v: 0, cx: x * T, cy: y * T, r: r * T, arc, time, lag })),
-].map(g => Object.assign(g, spot(g, 0)));
-export const angle = (g: Gear, t: number) => (g.swing ? g.arc * sin(t / g.time * TAU + g.lag) : t / g.time * TAU + g.lag);
+].map(g => Object.assign(g, spot(g as Gear, 0))) as Gear[];
+export const angle = (g: Gear, t: number) => (g.swing ? g.arc! * sin(t / g.time * TAU + g.lag) : t / g.time * TAU + g.lag);
 export function spot(g: Gear, t: number) {                     // where it is at one moment
   const a = angle(g, t); return g.swing ? { x: g.cx + sin(a) * g.r - g.w / 2, y: g.cy + cos(a) * g.r } : { x: g.cx + cos(a) * g.r - g.w / 2, y: g.cy + sin(a) * g.r };
 }

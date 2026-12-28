@@ -28,7 +28,7 @@ function icicles(p: Player, dt: number) {
 // It starts behind you and only ever gains when you are far ahead, so the chase always stays close.
 export const setSlide = (d: LevelData) => { game.slide = d.avalanche ? { x: d.avalanche.start * T, s: 'wait' } : null; };
 function avalanche(p: Player, dt: number) {
-  const s = game.slide, a = game.level.data.avalanche;
+  const s = game.slide, a = game.level.data.avalanche!;
   if (!s) return;
   if (s.s === 'wait') { if (p.x > a.from * T && p.x < a.to * T) { s.s = 'run'; sfx('rumble'); shake(.5); label(p.x + 11, p.y - 60, 'Avalanche! Run!', 1.8); } return; }
   if (s.s !== 'run') return;

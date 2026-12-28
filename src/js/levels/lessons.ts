@@ -4,7 +4,7 @@ import type { LevelData, Panel, Power, Stage } from '../types.ts';
 import { worlds } from './index.ts';
 import practice from './practice.ts';
 const at = (id: string) => worlds.find(w => w.id === id);
-const lesson = (id: string, power: Power, done: Panel, d: Partial<LevelData> & Pick<LevelData, 'solids' | 'width' | 'finish' | 'marigolds' | 'tips' | 'summitFlag'>): Lesson => ({ id: 'lesson-' + power, name: 'Practice', practice: true, smooth: true, power, done, look: at(id)!.look, chasm: { from: -10, depth: 15 }, water: 13.2, foes: [], pickups: [], scenery: [], camps: [[1.5, d.solids[0][2]]], ...d });
+const lesson = (id: string, power: Power, done: Panel, d: Partial<LevelData> & Pick<LevelData, 'solids' | 'width' | 'finish' | 'marigolds' | 'tips' | 'summitFlag'>): Lesson => ({ id: 'lesson-' + power, name: 'Practice', practice: true, smooth: true, power, done, look: at(id)!.look, chasm: { from: -10, depth: 15 }, water: 13.2, foes: [], pickups: [], scenery: [], camps: [[1.5, d.solids[0][2]]], ...d } as Lesson);
 export type Lesson = Stage & { done: Panel };
 export const LESSONS: Lesson[] = [practice,
   lesson('pokhara', 'leap', ['Like a monkey!', 'A second jump in the air. It works anywhere, and it saves you from many a fall.'], {

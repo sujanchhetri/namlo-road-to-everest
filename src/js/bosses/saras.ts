@@ -11,7 +11,7 @@ import { go, lost, face, tire, slam } from './common.ts';
 const { sign, sin, abs } = Math, LEAP = .85, REACH = 92;
 
 const DANCES = [['leap', 'peck'], ['leap', 'gust', 'turn'], ['gust', 'leap', 'leap', 'peck'], ['leap', 'gust', 'leap', 'turn']];   // the last step is the one that leaves him open
-const tell = { leap: ['crouch', .6], gust: ['fan', .7], peck: ['draw', .75], turn: ['pose', .7] };
+const tell: Record<string, [state: string, time: number]> = { leap: ['crouch', .6], gust: ['fan', .7], peck: ['draw', .75], turn: ['pose', .7] };
 const dance = (b: Boss) => { b.leaps = 0; next(b); };
 function next(b: Boss) {
   const row = DANCES[Math.min(lost(b), 3)], step = row[b.leaps++], [s, t] = tell[step];

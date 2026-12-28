@@ -9,7 +9,7 @@
 [![itch.io](https://img.shields.io/badge/itch.io-8a4a14?style=for-the-badge)](https://sujanchhetri.itch.io/namlo-road-to-everest)
 [![YouTube](https://img.shields.io/badge/YouTube-c8283c?style=for-the-badge)](https://www.youtube.com/@NamloRoadtoEverest)
 
-![JavaScript](https://img.shields.io/badge/JavaScript-no_build_step-ffb21e?style=flat-square&labelColor=3a1030)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-ffb21e?style=flat-square&labelColor=3a1030)
 ![Canvas](https://img.shields.io/badge/Canvas-no_game_library-ffb21e?style=flat-square&labelColor=3a1030)
 ![Tauri 2](https://img.shields.io/badge/Tauri_2-Windows_%7C_macOS_%7C_Linux_%7C_Android-ffb21e?style=flat-square&labelColor=3a1030)
 
@@ -136,9 +136,13 @@ Every world also hides a path. In most of them you cannot take it on your first 
 
 ## Run it
 
-Modules need a local server, so opening the file directly will not work:
+The scripts are TypeScript, so they are built first. This needs Node 22 or later:
 
-    cd src && python3 -m http.server 8000
+    npm ci
+    npm run bundle
+    cd dist && python3 -m http.server 8000
+
+`npm run check` looks for type errors, in the maps too: a wrong name or a missing number in a level file shows up here. The website is only updated when it finds none.
 
 ## Tests
 
@@ -155,62 +159,63 @@ This needs only Node. It checks that old saves still load, that the shop, side j
       css/               style.css, map.css for the world map and stages, gallery.css, shop.css, badges.css and privacy.css
       img/               world map pictures; gallery/ and story/ hold the gallery and the notebook
       js/
-        main.js          game flow and loop
-        config.js        movement values and helpers
-        state.js         the one shared game state
-        sim.js           one step of play, shared by the game and the tests
-        save.js          best times and marigolds, finished worlds and stages, saved checkpoints, purchases and badges
-        privacy.js       shows the policy's outside link as text in the apps
-        store.js         reads and writes the browser's storage
-        difficulty.js    the three difficulty levels
-        world.js         turns level data into live objects
-        player.js        movement, hook, collisions, pickups
-        foes.js          monkeys, buffalo, boar, crocodiles, pigeons, tempos, blue sheep, vultures, chained dogs, yaks, leeches, pangolins, tigers, bats, musk deer, bears, geese, fruit, rocks
-        hazards.js       icicles, the avalanche, hail and whiteouts
-        platforms.js     boats, belts, rings on kites, prayer wheels and rising water
-        drift.js         logs on the current, awnings that roll in and out, and dust
-        gear.js          tea drums, rope ladders, ladders that give way, and lanterns
-        plain.js         Lumbini: lotus leaves, ox-carts, cranes, oil lamps and fog; plain-foes.js holds its animals
-        rides.js         Janakpur: rickshaws, big wheels, swing boats, painted fish and flowers; foes-janakpur.js holds its animals
-        journey.js       the Everest fund, open worlds, levels and powers
-        story.js         the words of the story panels and the notebook
-        gallery.js       the places of Nepal, their facts and the gallery page
-        wind.js          gusts and updrafts
-        boss.js          boss fights: gates, contact, stomps, shockwaves
+        main.ts          game flow and loop
+        types.ts         the shapes of maps, animals, the player and saves; globals.d.ts what the page finds around it
+        config.ts        movement values and helpers
+        state.ts         the one shared game state
+        sim.ts           one step of play, shared by the game and the tests
+        save.ts          best times and marigolds, finished worlds and stages, saved checkpoints, purchases and badges
+        privacy.ts       shows the policy's outside link as text in the apps
+        store.ts         reads and writes the browser's storage
+        difficulty.ts    the three difficulty levels
+        world.ts         turns level data into live objects
+        player.ts        movement, hook, collisions, pickups
+        foes.ts          monkeys, buffalo, boar, crocodiles, pigeons, tempos, blue sheep, vultures, chained dogs, yaks, leeches, pangolins, tigers, bats, musk deer, bears, geese, fruit, rocks
+        hazards.ts       icicles, the avalanche, hail and whiteouts
+        platforms.ts     boats, belts, rings on kites, prayer wheels and rising water
+        drift.ts         logs on the current, awnings that roll in and out, and dust
+        gear.ts          tea drums, rope ladders, ladders that give way, and lanterns
+        plain.ts         Lumbini: lotus leaves, ox-carts, cranes, oil lamps and fog; plain-foes.ts holds its animals
+        rides.ts         Janakpur: rickshaws, big wheels, swing boats, painted fish and flowers; foes-janakpur.ts holds its animals
+        journey.ts       the Everest fund, open worlds, levels and powers
+        story.ts         the words of the story panels and the notebook
+        gallery.ts       the places of Nepal, their facts and the gallery page
+        wind.ts          gusts and updrafts
+        boss.ts          boss fights: gates, contact, stomps, shockwaves
         bosses/          each boss's own moves
-        effects.js       particles and labels
-        input.js         keyboard and touch
-        buttons.js       the pictures on the touch buttons and in the tips
-        audio.js         sound effects, music and their remembered volumes
-        ui.js            HUD and panels
-        text.js          numbers and times as text
-        map.js           the world map: round stops, the trail and how it lights up
-        stages.js        the sheet with a world's stages and side jobs
-        shop.js          the village shop page; wares.js holds what it sells and what is worn
-        jobs.js          side jobs: time limits and pay
-        rush.js          the boss rush
-        ads.js           rewarded ads, only in the Google Play app
-        gift.js          the daily gift
-        badges.js        the badges and what earns them; badge-page.js shows them
-        levels/          level data only, in tiles; index.js sets the order of worlds and stages, jobs.js holds the side jobs
-        draw/            canvas, scene, scenery, jungle, city, mustang, ilam, rara, extras, weather, little, medals, portrait, wares, blocks, everest, wind, flag, hero, figure, people, icons, foes, boss, plus backdrops/ and bosses/; nature.js paints the mountains, hills, earth and leaves once from noise
+        effects.ts       particles and labels
+        input.ts         keyboard and touch
+        buttons.ts       the pictures on the touch buttons and in the tips
+        audio.ts         sound effects, music and their remembered volumes
+        ui.ts            HUD and panels
+        text.ts          numbers and times as text
+        map.ts           the world map: round stops, the trail and how it lights up
+        stages.ts        the sheet with a world's stages and side jobs
+        shop.ts          the village shop page; wares.ts holds what it sells and what is worn
+        jobs.ts          side jobs: time limits and pay
+        rush.ts          the boss rush
+        ads.ts           rewarded ads, only in the Google Play app
+        gift.ts          the daily gift
+        badges.ts        the badges and what earns them; badge-page.ts shows them
+        levels/          level data only, in tiles; index.ts sets the order of worlds and stages, jobs.ts holds the side jobs
+        draw/            canvas, scene, scenery, jungle, city, mustang, ilam, rara, extras, weather, little, medals, portrait, wares, blocks, everest, wind, flag, hero, figure, people, icons, foes, boss, plus backdrops/ and bosses/; nature.ts paints the mountains, hills, earth and leaves once from noise
     tests/               see Tests
 
 ## Common changes
 
-- Game feel: `MOVE` in `js/config.js`
-- New stage: copy a file in `js/levels/` and list it with its world in `js/levels/index.js`. `stage`, `about`, `brief` and `after` are its name, its line on the sheet and the story before and after it.
-- New world: copy a file in `js/levels/`, add it to `js/levels/index.js`, put its world map picture in `img/` under the level's `id` (900 x 420 `.jpg`), and set its colours in `look`. Add its place on the trail to `WIDE` and `TALL` in `js/map.js`. A new backdrop goes in `js/draw/backdrops/` and is registered in `js/draw/scene.js`. Boats, belts, awnings, rings, bridge, mists, blocks, bees, secret, rockfall, icicles, avalanche, winds, wheels, flood, hail, whiteout and boss are all optional.
-- Difficulty: `LEVELS` in `js/difficulty.js`.
-- Wind: `winds` in the level file places the gusts and updrafts, and `windPush`, `windFly` and `windLift` in `js/config.js` set how strong they are.
-- Hidden paths: `secret` in the level file marks the area, and `cave: true` covers it with rock until the player gets in. `blocks` are free-standing rock, crates and boulders; `SMASH` , `CRUST` and `SLICK` in `js/world.js` list the ones that the charge breaks, the ones that a dive breaks and the ones too smooth to climb. Only the mask gets through `bees`.
-- Longer or changed worlds: raise `LAYOUT` in `js/save.js` to clear best times and checkpoints. Finished worlds, powers and marigolds are kept.
-- Jobs and powers: `job` (pay and text), `power` and `people` in the level file, power names and panels in `js/story.js`, and the fund goal in `js/journey.js`. `js/levels/practice.js` is the practice village, and `js/levels/lessons.js` the lesson for each new power. In any tip, write `{jump}` or `{hook}` to show that button.
-- Shop: `WARES` in `js/wares.js`, with a drawing in `js/draw/wares.js`. Badges: `BADGES` in `js/badges.js`, with a drawing in `js/draw/medals.js`. Side jobs: `js/levels/jobs.js`.
-- Gallery: `PLACES` in `js/gallery.js`, with a 960 x 540 `.jpg` in `img/gallery/`. `camp` is the checkpoint that opens a place.
-- Slow devices: `keepUp` in `js/draw/canvas.js` lowers the drawing quality when frames take too long.
-- New enemy: add behaviour to `brains` in `js/foes.js`, a size in `js/world.js` and a drawing in `js/draw/foes.js`
-- Boss: place, name and hits are `boss` in the level file. Its moves go in `js/bosses/` (registered in `js/boss.js`) and its drawing in `js/draw/bosses/` (registered in `js/draw/boss.js`).
+- Game feel: `MOVE` in `js/config.ts`
+- New stage: copy a file in `js/levels/` and list it with its world in `js/levels/index.ts`. `stage`, `about`, `brief` and `after` are its name, its line on the sheet and the story before and after it.
+- New world: copy a file in `js/levels/`, add it to `js/levels/index.ts`, put its world map picture in `img/` under the level's `id` (900 x 420 `.jpg`), and set its colours in `look`. Add its place on the trail to `WIDE` and `TALL` in `js/map.ts`. A new backdrop goes in `js/draw/backdrops/` and is registered in `js/draw/scene.ts`. Boats, belts, awnings, rings, bridge, mists, blocks, bees, secret, rockfall, icicles, avalanche, winds, wheels, flood, hail, whiteout and boss are all optional.
+- Difficulty: `LEVELS` in `js/difficulty.ts`.
+- Wind: `winds` in the level file places the gusts and updrafts, and `windPush`, `windFly` and `windLift` in `js/config.ts` set how strong they are.
+- Hidden paths: `secret` in the level file marks the area, and `cave: true` covers it with rock until the player gets in. `blocks` are free-standing rock, crates and boulders; `SMASH` , `CRUST` and `SLICK` in `js/world.ts` list the ones that the charge breaks, the ones that a dive breaks and the ones too smooth to climb. Only the mask gets through `bees`.
+- Longer or changed worlds: raise `LAYOUT` in `js/save.ts` to clear best times and checkpoints. Finished worlds, powers and marigolds are kept.
+- Jobs and powers: `job` (pay and text), `power` and `people` in the level file, power names and panels in `js/story.ts`, and the fund goal in `js/journey.ts`. `js/levels/practice.ts` is the practice village, and `js/levels/lessons.ts` the lesson for each new power. In any tip, write `{jump}` or `{hook}` to show that button.
+- Shop: `WARES` in `js/wares.ts`, with a drawing in `js/draw/wares.ts`. Badges: `BADGES` in `js/badges.ts`, with a drawing in `js/draw/medals.ts`. Side jobs: `js/levels/jobs.ts`.
+- Gallery: `PLACES` in `js/gallery.ts`, with a 960 x 540 `.jpg` in `img/gallery/`. `camp` is the checkpoint that opens a place.
+- Slow devices: `keepUp` in `js/draw/canvas.ts` lowers the drawing quality when frames take too long.
+- New enemy: add behaviour to `brains` in `js/foes.ts`, a size in `js/world.ts` and a drawing in `js/draw/foes.ts`
+- Boss: place, name and hits are `boss` in the level file. Its moves go in `js/bosses/` (registered in `js/boss.ts`) and its drawing in `js/draw/bosses/` (registered in `js/draw/boss.ts`).
 
 ## Hosting
 

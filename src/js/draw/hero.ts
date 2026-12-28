@@ -1,19 +1,23 @@
 // The porter: a jointed figure posed from the player's movement. He stands taller than the box that he collides with.
+import type { Fill, Paint, Player, Pose, Power, Pt } from '../types.ts';
 import { MOVE, clamp, ease, lerp, calm } from '../config.ts';
 import { game } from '../state.ts';
 import { dust } from '../effects.ts';
 import { has } from '../journey.ts';
 import { wearing } from '../wares.ts';
-import { HATS, DOKOS, SCARVES, TRAILS, SUITS, SHOES, cape } from './wares.ts';
+import { HATS, DOKOS, SCARVES, TRAILS, SUITS, SHOES, cape, type Suit } from './wares.ts';
 import { x, view, poly, ell, line, stride, taper, joint, grad } from './canvas.ts';
-import { shoe, face, hairs } from './figure.ts';
+import { shoe, face, hairs, type Shoe } from './figure.ts';
 import { passenger } from './extras.ts';
 import { riders } from './little.ts';
 const { sin, cos, abs, PI } = Math;
+type Foot = [x: number, y: number, turn: number];
+type Stance = { bob: number; twist?: number; feet: Foot[]; hands: Pt[] };
+export type Outfit = { [part: string]: string | boolean | undefined; bare?: boolean };
 const STRIDE = 58; // pixels run per full leg cycle
 
-export function animateHero(p, dt: number) {
-  const a = p.a, accel = (p.vx - a.speed) / dt; a.speed = p.vx;
+export function animateHero(p: Player, dt: number) {
+  const a: Pose & { step?: number } = p.a, accel = (p.vx - a.speed) / dt; a.speed = p.vx;
   a.face += (p.f - a.face) * ease(dt, 22);
   a.sq *= 1 - 9 * dt;
   a.air += ((p.g ? 0 : 1) - a.air) * ease(dt, 18);
@@ -25,10 +29,10 @@ export function animateHero(p, dt: number) {
   // the doko lags behind the body on a spring
   const want = clamp(-p.vy * .0007 - accel * p.f * .00006, -.32, .32);
   a.swayV += ((want - a.sway) * 260 - a.swayV * 13) * dt; a.sway += a.swayV * dt;
-  if (p.g && (skid || (p.tea > 0 && abs(p.vx) > 200)) && (a.dust -= dt) < 0) { a.dust = .05; dust(p.x + 11 + (skid ? p.mv * -8 : p.f * -8), p.y + 38, -p.f); }
+  if (p.g && (skid || (p.tea > 0 && abs(p.vx) > 200)) && (a.dust -= dt) < 0) { a.dust = .05; dust(p.x + 11 + (skid ? p.mv! * -8 : p.f * -8), p.y + 38, -p.f); }
 }
 
-function pose(p) { // foot and hand targets, relative to feet at 0,0, facing right
+function pose(p: Player): Stance { // foot and hand targets, relative to feet at 0,0, facing right
   const a = p.a, t = game.clock, sp = abs(p.vx), ph = p.run / STRIDE;
   if (p.hook) { const k = clamp(p.vx / 420, -1, 1) * p.f; return { bob: 0, feet: [[-7 - k * 5, -5, .5], [-2 - k * 8, -2, .5]], hands: [[7, -48], [4, -44]] }; }
   if (p.wall && !p.g) { const c = sin(t * 9) * (p.vy < 0 ? 3 : 0); return { bob: 0, feet: [[8, -5 + c, -1], [7, -15 - c, -1]], hands: [[12, -39 - c], [12, -31 + c]] }; }
@@ -48,26 +52,26 @@ function pose(p) { // foot and hand targets, relative to feet at 0,0, facing rig
   return { bob: b * .7 + .4 + sink * 13, feet: [[-4 - sink * 8, 0, 0], [5 + sink * 8, 0, 0]], hands: [[9 + sink * 14, -20 + b * .5 - sink * 20], [1 - sink * 34, -12.6 + b * .6 - sink * 26]] };
 }
 
-let look = null;
-export const dress = l => { look = l; };        // what the shop has him try on
-const own = (k: number) => has(k) && !look?.bare;          // the keepsakes are left off in the small pictures
-const worn = (k: number) => look?.[k] ?? wearing(k);
-let suit = null, feet;                           // what he has on, looked up once a frame
+let look: Outfit | null = null;
+export const dress = (l: Outfit | null) => { look = l; };        // what the shop has him try on
+const own = (k: Power) => has(k) && !look?.bare;          // the keepsakes are left off in the small pictures
+const worn = (k: string) => (look?.[k] ?? wearing(k)) as string;
+let suit: Suit = null!, feet: Shoe | undefined;                           // what he has on, looked up once a frame
 const HIP = -26, SHO = -44, FOOT = 1.42, REACH = 1.4;          // hip and shoulder height, and how far the poses above are stretched
 
-function doko(p, a, b: number) {                         // a woven basket hung from the namlo, with its load
+function doko(p: Player, a: Pose, b: number) {                         // a woven basket hung from the namlo, with its load
   x.save(); x.translate(-7, -46 + b); x.rotate(a.sway - .05);
   const lift = clamp(-a.sway * 15, 0, 5);
   taper('#7d2430', -15, -4 - lift, 0, -5 - lift, 4.6, 4.6); hairs('#e9c06a', 1, -12, -8.6 - lift, -12, -.6 - lift, -7, -8.6 - lift, -7, -.6 - lift, -2, -8.6 - lift, -2, -.6 - lift); line('#b8485a', 1.3, -14.6, -7.4 - lift, -.6, -8.2 - lift);   // a rolled blanket
   for (const [q, r, c] of [[-13, 0, '#c4600c'], [-8.5, -1.4, '#f0960f'], [-4, -.4, '#d9780c'], [.6, -1, '#f5a81c']] as const) { ell(c, q, r - lift * .5, 3.4, 3); }
   hairs('#ffd76a88', 2.2, -12.6, -1 - lift * .5, -11.8, -1 - lift * .5, -8.1, -2.4 - lift * .5, -7.3, -2.4 - lift * .5, -3.6, -1.4 - lift * .5, -2.8, -1.4 - lift * .5, 1, -2 - lift * .5, 1.8, -2 - lift * .5);
   if (p.load) passenger(-lift);
-  if (game.saved && !look) riders(game.level.data.who, Math.min(3, game.saved), lift);
+  if (game.saved && !look) riders(game.level.data.who!, Math.min(3, game.saved), lift);
   poly(grad(-20, 0, 5, 0, '#5e3a14', '#a8742f', '#c8934a'), -19.5, 0, 3.4, 1, .6, 28, -11.4, 28);
   x.lineWidth = 1; for (const k of [0, 1]) { x.strokeStyle = k ? '#e2b56acc' : '#6b431899'; x.beginPath(); for (let i = k; i < 9; i += 2) { const u = i / 9, l = -19.2 + u * 8, r = 3.2 - u * 2.8, y = 1.6 + u * 26; x.moveTo(l, y); x.lineTo((l + r) / 2, y + 1.3); x.lineTo(r, y + .3); } x.stroke(); }
   x.strokeStyle = '#4f2f1088'; x.lineWidth = .8; x.beginPath(); for (let i = 0; i < 6; i++) { x.moveTo(-17 + i * 3.8, 1); x.lineTo(-10.2 + i * 2, 27.6); } x.stroke();
   line('#e8bf78', 2.2, -20, 0, -8, 1.4, 3.8, 1);
-  DOKOS[look?.doko ?? wearing('doko')]();
+  DOKOS[(look?.doko ?? wearing('doko')) as string]();
   if (own('cling')) for (let i = 0; i < 6; i++) ell(i % 2 ? '#e0a36a' : '#a8451c', -18.5 - Math.sin(i * .5) * 2, 6 + i * 3.2, 2.9 - i * .16, 2.2);   // a keepsake from the red panda
   if (own('mask')) {
     ell('#a81f30', -8, 14, 6.6, 7.6); ell('#d23a48', -7.4, 12.6, 5.2, 5.6);
@@ -76,14 +80,14 @@ function doko(p, a, b: number) {                         // a woven basket hung 
   }
   x.restore();
 }
-function leg(hx: number, foot, far, b: number) {
+function leg(hx: number, foot: Foot, far: boolean, b: number) {
   const top = HIP + 1 + b * .5, fx = foot[0] * 1.3, fy = foot[1] * FOOT - 3.4, [kx, ky, ex, ey] = joint(hx, top, fx, fy, 12, 12.2, 1);
   const c = far ? grad(kx - 5, ky, kx + 5, ky, ...suit.far) : grad(kx - 6, ky, kx + 6, ky, ...suit.near);
   taper(c, kx, ky, ex, ey, 3.9, 2.5); taper(c, hx, top, kx, ky, 5.4, 4);
   if (!far) { x.globalAlpha = .5; line(suit.fold, .9, hx - 2, top + 5, kx - 2, ky - 1); x.globalAlpha = 1; if (suit.cuff) line(suit.cuff, 1.4, ex - 2.4, ey - 2.4, ex + 2.4, ey - 2.4); }
   shoe(ex, ey + 1.4, foot[2] || 0, far, feet);
 }
-function arm(sx: number, sy: number, hand, lean, far) {
+function arm(sx: number, sy: number, hand: Pt, lean: number, far: boolean) {
   const hx = sx + (hand[0] - 2) * REACH, hy = sy + (hand[1] + 25) * REACH, [ex, ey, wx, wy] = joint(sx, sy, hx, hy, 9.6, 9.8, -1);
   const skin = far ? '#a36a48' : grad(ex, ey - 3, ex, ey + 4, '#dda479', '#bd7f56'), sleeve = far ? suit.sleeveFar : grad(sx - 4, sy, sx + 4, sy, ...suit.sleeve);
   taper(skin, ex, ey, wx, wy, 2.6, 1.8); taper(sleeve, sx, sy, ex, ey, 3.9, 3.1); ell(sleeve, ex, ey, 3.2); ell(far ? '#a36a48' : '#d99a6c', wx, wy, 2.6, 2.3);
@@ -92,8 +96,8 @@ function arm(sx: number, sy: number, hand, lean, far) {
   x.globalAlpha = .55; line(suit.fold, .9, sx - 3.2, sy + 2.6, ex - 2.4, ey + 1.6); x.globalAlpha = 1;
 }
 // A thin light edge above and behind him and a dark one below, so that he stands out from snow, dusk and forest alike.
-function edge(sx: number, sy: number, b: number, lean: number, q) {
-  const legs = [], hips = HIP + 1 + b * .5;
+function edge(sx: number, sy: number, b: number, lean: number, q: Stance) {
+  const legs: number[][] = [], hips = HIP + 1 + b * .5;
   for (const [hx, f] of [[1.4, q.feet[0]], [-1, q.feet[1]]] as const) legs.push([hx, ...joint(hx, hips, f[0] * 1.3, f[1] * FOOT - 3.4, 12, 12.2, 1)]);
   const nx = 1.4 + sin(lean) * 18, ny = SHO - 9 + b;
   x.lineCap = x.lineJoin = 'round';
@@ -112,7 +116,7 @@ export function hero() {
   if (p.dive) for (let i = 1; i < 5; i++) { x.globalAlpha = .34 - i * .06; ell(i % 2 ? '#2fb0a0' : '#5a78e0', cx, by - 34 - i * 17, 11 - i, 17); x.globalAlpha = 1; }
   if (p.tea > 0 || p.dash > 0) for (let i = 1; i < 4; i++) { x.globalAlpha = .15; ell('#ffb21e', cx - p.f * i * 11, by - 28, 10, 24); x.globalAlpha = 1; }
   suit = SUITS[worn('suit')]; feet = SHOES[worn('feet')];
-  const pace = look ? .8 : Math.min(1, Math.max(abs(p.vx), p.g ? 0 : abs(p.vy) * .5) / MOVE.run), tie = f => { x.save(); x.translate(0, SHO + b); f(pace); x.restore(); };
+  const pace = look ? .8 : Math.min(1, Math.max(abs(p.vx), p.g ? 0 : abs(p.vy) * .5) / MOVE.run), tie = (f: (s: number) => void) => { x.save(); x.translate(0, SHO + b); f(pace); x.restore(); };
   if (pace > .2 || worn('trail') === 'spirit') TRAILS[worn('trail')](cx, by, p.f, pace);
   if (p.g) { ell('#1d0a2830', cx - 2, by + 1, 19, 3.4); ell('#1d0a2840', cx, by + .6, 11, 2.2); }
 
@@ -127,7 +131,7 @@ export function hero() {
   const tw = q.twist ?? 0;
   arm(sx + 1.6 + tw, sy, q.hands[0], lean, true);
   leg(1.4 - tw * .8, q.feet[0], true, b);
-  const torso = f => { x.save(); x.translate(0, HIP); x.rotate(lean); x.translate(0, -HIP); f(); x.restore(); };
+  const torso = (f: Paint) => { x.save(); x.translate(0, HIP); x.rotate(lean); x.translate(0, -HIP); f(); x.restore(); };
   if (worn('scarf') === 'cape') torso(() => tie(cape));
   torso(() => doko(p, a, b));
   leg(-1 + tw * .8, q.feet[1], false, b);
@@ -153,7 +157,7 @@ export function hero() {
     if (own('coat')) { ell('#cfcad8', -1, 1.4, 6.6, 3.2); ell('#efecf4', .4, .6, 5.4, 2.3); for (const i of [-4, 0, 3.4]) ell('#6f6985', i, .8, .9, .7); }        // fur collar
     face(0, -8, { skin: ['#a8683f', '#d3936a', '#eab58c'], blink: t % 3.4 < .11 || a.hurt, mouth: win || p.hook || (!p.g && p.vy < -250) ? 'open' : !p.g && p.vy > 200 ? 'oh' : '', hair: '#1d1416' });
     line('#8a6a3c', 3, -6.8, -2.6, -5.6, -9.6, -.6, -13, 5, -12.4); line('#ead6a6', 2, -6.8, -2.8, -5.6, -9.6, -.6, -13, 5, -12.4);                              // namlo strap
-    HATS[look?.topi ?? wearing('topi')]();
+    HATS[(look?.topi ?? wearing('topi')) as string]();
     if (own('dive')) { ell('#1f5fa8', -5, -21, 2.6, 7, -.5); ell('#2fb0a0', -5.2, -21, 1.3, 5, -.5); ell('#ffb21e', -7.6, -26, 1.8); }                              // a feather from Rara
     x.restore();
   });

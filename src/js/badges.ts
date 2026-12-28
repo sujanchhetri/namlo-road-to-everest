@@ -1,4 +1,5 @@
 // Achievements. Most are read from the save, the rest from counts and from things that happen once.
+import type { LevelData, Stage } from './types.ts';
 import { worlds } from './levels/index.ts';
 import { JOBS } from './levels/jobs.ts';
 import { LAST, badges, tally, isDone, stageDone, bestGold, bestTime, worldGold, rushTime, wasSeen, once, keep } from './save.ts';
@@ -7,10 +8,11 @@ import { PLACES, open } from './gallery.ts';
 import { WARES, owns } from './wares.ts';
 import { most, paid } from './jobs.ts';
 import { sfx } from './audio.ts';
-const stages = f => worlds.reduce((n, w, i) => n + w.stages.filter((d, s) => f(i, s, d)).length, 0), jobs = (kind: string) => JOBS.filter(j => j.kind === kind), sold = () => WARES.filter(w => w.price);
-const full = (i: number, s: number, d) => bestGold(i, s) >= goldIn(d), flag = (id: string) => () => +wasSeen('did:' + id), counted = (k: string) => () => tally[k] ?? 0;
+const stages = (f: (world: number, stage: number, data: Stage) => unknown) => worlds.reduce((n, w, i) => n + w.stages.filter((d, s) => f(i, s, d)).length, 0), jobs = (kind: string) => JOBS.filter(j => j.kind === kind), sold = () => WARES.filter(w => w.price);
+const full = (i: number, s: number, d: LevelData) => bestGold(i, s) >= goldIn(d), flag = (id: string) => () => +wasSeen('did:' + id), counted = (k: string) => () => tally[k] ?? 0;
 // now: how far it is. of: how much it takes, 1 when left out.
-export const BADGES = [
+export type Badge = { id: string; name: string; about: string; now: () => number; of?: () => number };
+export const BADGES: Badge[] = [
   { id: 'first', name: 'First load', about: 'Finish a stage.', now: () => stages(stageDone) },
   { id: 'half', name: 'Halfway there', about: 'Finish four worlds.', now: () => worlds.filter((_, i) => isDone(i)).length, of: () => 4 },
   { id: 'summit', name: 'The flag on top', about: 'Reach the summit of Everest.', now: () => +isDone(worlds.length - 1) },
@@ -36,14 +38,14 @@ export const BADGES = [
   { id: 'momo', name: 'One more plate', about: 'Eat 25 momos.', now: counted('momo'), of: () => 25 },
   { id: 'chiya', name: 'Tea break', about: 'Drink 10 cups of chiya.', now: counted('chiya'), of: () => 10 },
 ];
-export const need = b => b.of?.() ?? 1;
-let wait = [], busy = false;
+export const need = (b: Badge) => b.of?.() ?? 1;
+let wait: Badge[] = [], busy = false;
 function toast() {                               // one at a time, over whatever is on screen
-  const b = wait.shift(), box = document.getElementById('toast'); busy = !!b; if (!b) return;
+  const b = wait.shift(), box = document.getElementById('toast')!; busy = !!b; if (!b) return;
   box.textContent = `New badge: ${b.name}`; box.classList.add('on'); sfx('camp');
   setTimeout(() => { box.classList.remove('on'); setTimeout(toast, 350); }, 2800);
 }
-export function check(quiet: boolean) {                   // gives out whatever has been earned
+export function check(quiet?: boolean) {                   // gives out whatever has been earned
   const fresh = BADGES.filter(b => !badges.includes(b.id) && b.now() >= need(b));
   if (!fresh.length) return;
   badges.push(...fresh.map(b => b.id)); keep();

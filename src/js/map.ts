@@ -19,7 +19,7 @@ function stop(s: Stop, i: number, pick: Pick) {
   const gold = s.stages.reduce((n, q) => n + (q.gold ?? 0), 0), all = s.stages.reduce((n, q) => n + goldIn(q.data), 0);
   const li = el('li'), b = el('button', 'stop'), face = el('span', 'face'), img = new Image(), badge = el('b', 'badge'), text = el('span', 'text');
   img.src = `img/${s.id}.jpg`; img.alt = ''; img.draggable = false; face.append(img);
-  if (s.open) badge.textContent = i + 1; else badge.innerHTML = LOCK;
+  if (s.open) badge.textContent = i + 1 as unknown as string; else badge.innerHTML = LOCK;
   text.append(el('span', 'name', s.name));
   const small = el('small');
   if (!s.open) small.append(s.locked);
@@ -29,7 +29,7 @@ function stop(s: Stop, i: number, pick: Pick) {
   }
   text.append(small); b.append(face, badge, text);
   b.disabled = !s.open; b.title = s.intro; b.onclick = () => sheet(s, k => pick(i, k), b);
-  b.style.setProperty('--full', Math.min(1, gold / all));   // the gold ring shows the marigolds found
+  b.style.setProperty('--full', Math.min(1, gold / all) as unknown as string);   // the gold ring shows the marigolds found
   li.className = [s.done && 'done', s.next && 'next', !s.open && 'locked'].filter(Boolean).join(' ');
   li.append(b);
   return li;

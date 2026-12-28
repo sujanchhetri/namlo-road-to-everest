@@ -31,7 +31,7 @@ export function movePlatforms(dt: number) {
 function gate(b: Block, dt: number) {                           // shut until every animal before it is gone
   if (b.gone) { b.k = Math.min(1, b.k + dt * 1.6); return; }
   if (game.foes.some(f => f.on && !f.out && f.a < b.x)) return;
-  b.gone = 1; game.level.solids = game.level.solids.filter(s => s !== b); sfx('camp'); label(b.x + b.w / 2, b.y - 20, game.level.data.gate, 2.4);
+  b.gone = 1; game.level.solids = game.level.solids.filter(s => s !== b); sfx('camp'); label(b.x + b.w / 2, b.y - 20, game.level.data.gate!, 2.4);
 }
 function turn(w: Wheel, dt: number) {                           // a prayer wheel, spun by walking past, holds its doors open for a while
   const p = game.p, near = abs(p.x + 11 - w.x) < 30 && p.y + 38 > w.y - 70 && p.y < w.y;

@@ -3,9 +3,9 @@ const NS = 'http://www.w3.org/2000/svg', C = '#fff3dc', D = '#3a1030', M = '#ffb
 const flower = (x: number, y: number, r: number) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${O}"/><circle cx="${x}" cy="${y}" r="${r * .62}" fill="${M}"/>`;
 const peak = `<path d="M6 38L20 14l6 9 4-6 12 21z" fill="#8fb4d8"/><path d="M20 14l-6 10 5-2 3 4 4-3z" fill="#fff"/>`;
 const doko = (x = 0, y = 0) => `<g transform="translate(${x} ${y})"><path d="M14 20C13 10 20 8 24 8s11 2 10 12" fill="none" stroke="${C}" stroke-width="3"/><path d="M12 19h24l-5 20H17z" fill="${W}"/><path d="M13 25h22M15 31h18M20 20l2 19M28 20l-2 19" stroke="#e0ad5e" stroke-width="2"/><path d="M11 19h26" stroke="#e6b566" stroke-width="3.4" stroke-linecap="round"/></g>`;
-const heart = (x: number, y: number, k: number, c) => `<path transform="translate(${x} ${y}) scale(${k})" d="M12 21C3 14 1 10 3 6c2-4 7-3 9 0 2-3 7-4 9 0 2 4 0 8-9 15z" fill="${c}"/>`;
+const heart = (x: number, y: number, k: number, c: string) => `<path transform="translate(${x} ${y}) scale(${k})" d="M12 21C3 14 1 10 3 6c2-4 7-3 9 0 2-3 7-4 9 0 2 4 0 8-9 15z" fill="${c}"/>`;
 const foot = (x: number, y: number) => `<g transform="translate(${x} ${y})" fill="${C}"><ellipse cx="6" cy="13" rx="4.6" ry="7.5"/><circle cx="2.500" cy="3.500" r="1.700"/><circle cx="6" cy="2.400" r="1.900"/><circle cx="9.600" cy="3.700" r="1.600"/></g>`;
-const PICTURES = {
+const PICTURES: Record<string, string> = {
   first: doko(),
   half: `<path d="M8 38h32M24 38V15" stroke="${W}" stroke-width="4" stroke-linecap="round"/><path d="M11 13h22l6 5-6 5H11z" fill="${C}"/><path d="M16 18h14" stroke="${R}" stroke-width="3" stroke-linecap="round"/>`,
   summit: `${peak}<path d="M20 15V4" stroke="${D}" stroke-width="2"/><path d="M21 4l9 4-6 1 7 4H21z" fill="${R}"/>`,
@@ -14,8 +14,8 @@ const PICTURES = {
   hardtop: `${peak}<path d="M31 5l-8 13h6l-4 11 13-16h-7l5-8z" fill="${M}" stroke="${D}" stroke-width="1.500"/>`,
   sure: foot(9, 20) + foot(26, 8),
   untouched: `<path d="M24 6l15 5c0 16-5 25-15 31C14 36 9 27 9 11z" fill="${B}" stroke="${C}" stroke-width="2.500"/>${heart(14, 14, .84, '#ff5a6e')}`,
-  garland: `<path d="M9 9c0 38 30 38 30 0" fill="none" stroke="${G}" stroke-width="2"/>${([[9, 9], [10.5, 19], [15, 28], [24, 33], [33, 28], [37.5, 19], [39, 9]] as const).map(p => flower(...p, 5)).join('')}`,
-  maker: `<path d="M10 28h28l-5 13H15z" fill="${W}"/>${([[14, 25], [22, 22], [31, 23], [36, 27], [18, 17], [27, 15]] as const).map(p => flower(...p, 5.4)).join('')}`,
+  garland: `<path d="M9 9c0 38 30 38 30 0" fill="none" stroke="${G}" stroke-width="2"/>${([[9, 9], [10.5, 19], [15, 28], [24, 33], [33, 28], [37.5, 19], [39, 9]] as const).map((p: readonly [number, number]) => flower(...p, 5)).join('')}`,
+  maker: `<path d="M10 28h28l-5 13H15z" fill="${W}"/>${([[14, 25], [22, 22], [31, 23], [36, 27], [18, 17], [27, 15]] as const).map((p: readonly [number, number]) => flower(...p, 5.4)).join('')}`,
   petal: `${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<ellipse cx="24" cy="13" rx="5.500" ry="9" fill="${a % 90 ? O : M}" transform="rotate(${a} 24 24)"/>`).join('')}<circle cx="24" cy="24" r="7" fill="${R}"/>`,
   path: `<path d="M8 40V22C8 8 40 8 40 22v18z" fill="#6b5a70"/><path d="M15 40V25c0-10 18-10 18 0v15z" fill="#1d0618"/><path d="M22 40c0-6 6-5 4-11" stroke="${M}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
   paths: `<circle cx="24" cy="24" r="17" fill="${C}"/><path d="M24 10l5 14-5 14-5-14z" fill="${R}"/><path d="M19 24l5 14 5-14z" fill="${D}"/><circle cx="24" cy="24" r="2.500" fill="${M}"/>`,
@@ -32,7 +32,7 @@ const PICTURES = {
   chiya: `<path d="M14 17h20l-3 24H17z" fill="#c9803e"/><path d="M13 14h22l-1 7H14z" fill="#fff" opacity=".55"/><path d="M14 17h20l-3 24H17z" fill="none" stroke="${C}" stroke-width="2"/><path d="M19 11q3-3 0-6M28 11q3-3 0-6" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/>`,
 };
 const EDGE = Array.from({ length: 16 }, (_, i) => { const a = i / 16 * Math.PI * 2; return `<circle cx="${(36 + Math.cos(a) * 29).toFixed(1)}" cy="${(36 + Math.sin(a) * 29).toFixed(1)}" r="6.500"/>`; }).join('');
-export function medal(id) {
+export function medal(id: string) {
   const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 72 72'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'medal');
   s.innerHTML = `<g class="edge">${EDGE}</g><circle class="face" cx="36" cy="36" r="28"/><g transform="translate(14 14) scale(.917)">${PICTURES[id]}</g>`;
   return s;

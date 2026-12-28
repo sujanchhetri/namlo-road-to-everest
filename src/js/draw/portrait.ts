@@ -1,24 +1,25 @@
 // The porter in the shop: small pictures of him in each hat and basket, and the counter he stands at.
+import type { Picture, Player } from '../types.ts';
 import { game } from '../state.ts';
 import { wearing } from '../wares.ts';
 import { onto, rect, x } from './canvas.ts';
-import { hero, dress } from './hero.ts';
+import { hero, dress, type Outfit } from './hero.ts';
 import { keeper } from './people.ts';
 import { house, tree } from './scenery.ts';
 import { stall } from './city.ts';
 import { GEAR } from './wares.ts';
 
 const POSE = { x: -11, y: -38, w: 22, h: 38, vx: 0, vy: 0, f: 1, g: 1, inv: 0, run: 0, tea: 0, dash: 0, wall: 0, hook: null, glide: 0, dive: 0, load: 0, a: { face: 1, lean: 0, sq: 0, sway: 0, swayV: 0, air: 0, skid: 0, hurt: 0, speed: 0, dust: 0 } };
-function porter(look) {                          // hero() draws whoever is in game.p
-  const was = game.p; game.p = { ...POSE, a: { ...POSE.a } }; dress(look);
+function porter(look: Outfit | null) {                          // hero() draws whoever is in game.p
+  const was = game.p; game.p = { ...POSE, a: { ...POSE.a } } as Player; dress(look);
   try { hero(); } finally { game.p = was; dress(null); }
 }
-export function portrait(c, kind, id) {          // close on the hat, or on the basket
-  const [wide, a, b] = { topi: [34, 17, 81], feet: [36, 14, 25], suit: [50, 25, 59], doko: [50, 32, 65] }[kind] ?? [72, 45, 74], k = c.width / wide;   // how much to show, and where his feet go
+export function portrait(c: Picture, kind: string, id: string) {          // close on the hat, or on the basket
+  const [wide, a, b] = ({ topi: [34, 17, 81], feet: [36, 14, 25], suit: [50, 25, 59], doko: [50, 32, 65] } as Record<string, number[]>)[kind] ?? [72, 45, 74], k = c.width / wide;   // how much to show, and where his feet go
   onto(c.getContext('2d')!, () => { x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, 90, 90); x.translate(a, b); porter({ topi: wearing('topi'), suit: wearing('suit'), feet: wearing('feet'), doko: wearing('doko'), scarf: 'bare', trail: 'quiet', [kind]: id, bare: true }); });
 }
-export const gear = (c, id) => onto(c.getContext('2d')!, () => { const k = c.width / 72; x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, 72, 72); x.translate(6, 8); GEAR[id](); });
-export function counter(c, look) {
+export const gear = (c: Picture, id: string) => onto(c.getContext('2d')!, () => { const k = c.width / 72; x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, 72, 72); x.translate(6, 8); GEAR[id](); });
+export function counter(c: Picture, look: Outfit | null) {
   const r = c.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2), w = Math.round(r.width * d), h = Math.round(r.height * d); if (!w || !h) return;
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   onto(c.getContext('2d')!, () => {

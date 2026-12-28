@@ -1,20 +1,20 @@
 // Motifs in the manner of Mithila wall painting, the art of the women of Mithila: flat colours, black double lines, and no empty space. All of them are our own drawings.
-import type { Fill } from '../types.ts';
+import type { Fill, Paint, Pt } from '../types.ts';
 import { TAU } from '../config.ts';
 import { x, ell, line, rect } from './canvas.ts';
 const { sin, cos, PI, floor, ceil, max } = Math;
 export const INK = '#1f120f', CREAM = '#fbeed2', RED = '#d6322c', YEL = '#f8ba1c', GRN = '#2f8f4c', BLU = '#2268b4', PINK = '#e85c88', ORG = '#ee7622', LEAF = '#7db53c', TEAL = '#1f9a94';
 export const HUES = [RED, YEL, GRN, BLU, PINK, ORG];
 
-export function dbl(fill: Fill, path, w = 1) {         // a shape with a double line around it
+export function dbl(fill: Fill, path: Paint, w = 1) {         // a shape with a double line around it
   x.lineJoin = x.lineCap = 'round'; x.beginPath(); path(); x.strokeStyle = INK; x.lineWidth = 7 * w; x.stroke(); x.strokeStyle = CREAM; x.lineWidth = 3.8 * w; x.stroke(); x.fillStyle = fill; x.fill(); x.strokeStyle = INK; x.lineWidth = 1.7 * w; x.stroke();
 }
-export function one(fill: Fill, path, w = 1.7) { x.lineJoin = x.lineCap = 'round'; x.beginPath(); path(); if (fill) { x.fillStyle = fill; x.fill(); } x.strokeStyle = INK; x.lineWidth = w; x.stroke(); }
-export const inside = (path, draw) => { x.save(); x.beginPath(); path(); x.clip(); draw(); x.restore(); };
+export function one(fill: Fill | null, path: Paint, w = 1.7) { x.lineJoin = x.lineCap = 'round'; x.beginPath(); path(); if (fill) { x.fillStyle = fill; x.fill(); } x.strokeStyle = INK; x.lineWidth = w; x.stroke(); }
+export const inside = (path: Paint, draw: Paint) => { x.save(); x.beginPath(); path(); x.clip(); draw(); x.restore(); };
 export function hatch(c: Fill, l: number, t: number, r: number, b: number, gap = 4, w = 1, lean = .6) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); for (let q = l - (b - t) * lean; q < r; q += gap) { x.moveTo(q, b); x.lineTo(q + (b - t) * lean, t); } x.stroke(); }
-const drop = (r: number, l: number, a = 0) => () => { const c = cos(a), s = sin(a), p = (u: number, v: number) => [u * c - v * s, u * s + v * c]; x.moveTo(0, 0); x.bezierCurveTo(...p(l * .3, -r * 1.3), ...p(l * .8, -r), ...p(l, 0)); x.bezierCurveTo(...p(l * .8, r), ...p(l * .3, r * 1.3), 0, 0); };
-export const petal = (fill, a: number, b: number, turn, l, r: number, w = 1.4) => { x.save(); x.translate(a, b); one(fill, drop(r, l, turn), w); x.restore(); };
-export function rosette(a: number, b: number, r: number, n: number, c1, c2, turn = 0, w = 1.3) { x.save(); x.translate(a, b); for (let i = 0; i < n; i++) one(c1, drop(r * .34 * 8 / n + r * .06, r, turn + i / n * TAU), w); one(c2, () => x.arc(0, 0, r * .36, 0, TAU), w); ell(INK, 0, 0, r * .1); x.restore(); }
+const drop = (r: number, l: number, a = 0) => () => { const c = cos(a), s = sin(a), p = (u: number, v: number): Pt => [u * c - v * s, u * s + v * c]; x.moveTo(0, 0); x.bezierCurveTo(...p(l * .3, -r * 1.3), ...p(l * .8, -r), ...p(l, 0)); x.bezierCurveTo(...p(l * .8, r), ...p(l * .3, r * 1.3), 0, 0); };
+export const petal = (fill: Fill, a: number, b: number, turn: number, l: number, r: number, w = 1.4) => { x.save(); x.translate(a, b); one(fill, drop(r, l, turn), w); x.restore(); };
+export function rosette(a: number, b: number, r: number, n: number, c1: Fill, c2: Fill, turn = 0, w = 1.3) { x.save(); x.translate(a, b); for (let i = 0; i < n; i++) one(c1, drop(r * .34 * 8 / n + r * .06, r, turn + i / n * TAU), w); one(c2, () => x.arc(0, 0, r * .36, 0, TAU), w); ell(INK, 0, 0, r * .1); x.restore(); }
 
 /* Borders, from l to r with the upper edge on y. They repeat every `step`, so they can go on a strip. */
 export function teeth(l: number, r: number, y: number, h: number, step: number, a: Fill, b: Fill) {  // a row of triangles
@@ -22,7 +22,7 @@ export function teeth(l: number, r: number, y: number, h: number, step: number, 
   x.strokeStyle = INK; x.lineWidth = 1.4; x.lineJoin = 'round'; x.beginPath(); for (let q = l; q < r - .1; q += step) { x.moveTo(q, y + h); x.lineTo(q + step / 2, y); x.lineTo(q + step, y + h); } x.stroke(); x.fillStyle = INK; x.beginPath(); for (let q = l + step; q < r + .1; q += step) { x.moveTo(q + 1.5, y + h * .36); x.arc(q, y + h * .36, 1.5, 0, TAU); } x.fill();
 }
 export const rule = (l: number, r: number, y: number, w = 1.6, c = INK) => rect(c, l, y - w / 2, r - l, w);
-export function vine(l: number, r: number, y: number, step: number, h: number, leaf, bud) { // a stem that winds, with a leaf in every bend
+export function vine(l: number, r: number, y: number, step: number, h: number, leaf: Fill, bud: Fill) { // a stem that winds, with a leaf in every bend
   x.strokeStyle = INK; x.lineWidth = 2; x.beginPath(); for (let q = l; q <= r; q += 3) x.lineTo(q, y + sin((q - l) / step * PI) * h); x.stroke();
   for (let q = l + step / 2, i = 0; q < r; q += step, i++) { const d = i % 2 ? -1 : 1; petal(i % 4 < 2 ? leaf : bud, q, y + d * h * .9, -d * PI / 2, h * 1.7, h * .55, 1.3); petal(leaf, q - 5, y + d * h * .7, -d * PI / 2 - .9 * d, h * 1.1, h * .3, 1.1); petal(leaf, q + 5, y + d * h * .7, -d * PI / 2 + .9 * d, h * 1.1, h * .3, 1.1); }
 }
@@ -66,7 +66,7 @@ export function frond(a: number, b: number, turn: number, l: number, c = GRN, d 
   x.save(); x.translate(a, b); x.rotate(turn); line(INK, 3, 0, 0, l, 0); for (let i = 0; i < n; i++) { const q = l * (.2 + i / n * .74), s = l * .3 * (1 - i / n * .4); petal(i % 2 ? c : d, q, 0, -.95, s, s * .26); petal(i % 2 ? d : c, q, 0, .95, s, s * .26); } petal(d, l * .9, 0, 0, l * .3, l * .08); x.restore();
 }
 export function elephant(c = BLU, cloth = RED, { walk = 0, trunk = 0 } = {}) { // standing, feet on 0, about 120 wide and 92 high. walk: 0 to 1 is one stride
-  const leg = (q: number, u: number, far) => { const s = sin((walk + u) * TAU) * 6, up = max(0, cos((walk + u) * TAU)) * 4 * (walk ? 1 : 0); one(far ? '#1b5190' : c, () => { x.moveTo(q - 9, -36); x.lineTo(q - 8 + s, -up); x.lineTo(q + 9 + s, -up); x.lineTo(q + 9, -36); }, 2); for (let i = -1; i < 2; i++) one(CREAM, () => x.arc(q + s + i * 5.4, -up - 2, 2.6, PI, 0), 1.1); rect(YEL, q - 8 + s * .6, -15 - up * .5, 17, 4); rule(q - 8 + s * .6, q + 9 + s * .6, -15 - up * .5, 1.2); rule(q - 8 + s * .6, q + 9 + s * .6, -11 - up * .5, 1.2); };
+  const leg = (q: number, u: number, far?: number) => { const s = sin((walk + u) * TAU) * 6, up = max(0, cos((walk + u) * TAU)) * 4 * (walk ? 1 : 0); one(far ? '#1b5190' : c, () => { x.moveTo(q - 9, -36); x.lineTo(q - 8 + s, -up); x.lineTo(q + 9 + s, -up); x.lineTo(q + 9, -36); }, 2); for (let i = -1; i < 2; i++) one(CREAM, () => x.arc(q + s + i * 5.4, -up - 2, 2.6, PI, 0), 1.1); rect(YEL, q - 8 + s * .6, -15 - up * .5, 17, 4); rule(q - 8 + s * .6, q + 9 + s * .6, -15 - up * .5, 1.2); rule(q - 8 + s * .6, q + 9 + s * .6, -11 - up * .5, 1.2); };
   leg(-20, .5, 1); leg(32, .1, 1); one(null, () => { x.moveTo(-50, -62); x.quadraticCurveTo(-60, -44, -55, -30); }, 3); petal(RED, -55, -31, PI / 2, 12, 3);
   dbl(c, () => { x.moveTo(-50, -48); x.bezierCurveTo(-52, -84, -10, -82, 12, -80); x.bezierCurveTo(32, -78, 48, -70, 46, -46); x.bezierCurveTo(44, -28, 20, -28, 0, -28); x.bezierCurveTo(-30, -28, -48, -28, -50, -48); });
   leg(-34, 0); leg(18, .6);
@@ -74,4 +74,4 @@ export function elephant(c = BLU, cloth = RED, { walk = 0, trunk = 0 } = {}) { /
   dbl(c, () => { x.moveTo(30, -76); x.bezierCurveTo(40, -96, 68, -92, 70, -70); x.bezierCurveTo(71, -58, 73, -44, 74 + trunk * 8, -26 - trunk * 20); x.bezierCurveTo(75 + trunk * 8, -12 - trunk * 30, 86 + trunk * 8, -14 - trunk * 40, 84 + trunk * 6, -22 - trunk * 44); x.lineTo(91 + trunk * 6, -24 - trunk * 46); x.bezierCurveTo(96 + trunk * 6, -4 - trunk * 40, 66 + trunk * 6, -2 - trunk * 24, 63, -24); x.bezierCurveTo(61, -40, 52, -44, 42, -48); });
   one(CREAM, () => { x.moveTo(60, -50); x.quadraticCurveTo(70, -38, 82, -42); x.quadraticCurveTo(72, -46, 66, -56); }, 1.6); one(PINK, () => { x.moveTo(36, -80); x.bezierCurveTo(16, -86, 14, -56, 28, -44); x.bezierCurveTo(40, -46, 46, -66, 36, -80); }, 2); eye(57, -72, 4); for (let i = 0; i < 4; i++) ell(YEL, 48 + i * 5, -86 + i * 1.6, 1.9);
 }
-export const scale = (s: number, f) => { x.save(); x.scale(s, s); f(); x.restore(); };
+export const scale = (s: number, f: Paint) => { x.save(); x.scale(s, s); f(); x.restore(); };

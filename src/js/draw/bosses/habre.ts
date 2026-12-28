@@ -1,4 +1,5 @@
 // Habre, a red panda. Drawn facing right, feet at 0,0.
+import type { Boss } from '../../types.ts';
 import { TAU } from '../../config.ts';
 import { game } from '../../state.ts';
 import { x, ell, line, poly, taper, joint, grad } from '../canvas.ts';
@@ -21,7 +22,7 @@ function head(a: number, b: number, s: string, t: number) {
   for (const e of [-3.4, 10]) if (blink && !off) line(INK, 1.6, a + e - 2.6, b - 1.4, a + e, b - .6, a + e + 2.6, b - 1.4); else if (off) { line(CREAM, 1.6, a + e - 2, b - 4, a + e + 2, b); line(CREAM, 1.6, a + e + 2, b - 4, a + e - 2, b); } else { ell(INK, a + e, b - 1.6, 3.1, 3.4); ell('#fff', a + e + 1, b - 2.8, 1.1); ell('#ffffff88', a + e - 1, b - .2, .6); }
   if (s === 'dizzy') stars(a, b - 26, 25, 4, 4);
 }
-export function habre(b) {
+export function habre(b: Boss) {
   const t = game.clock, s = b.s, body = grad(0, -44, 0, -6, LIGHT, RUST, DEEP);
   if (s === 'roll') {                            // curled up, tail around the outside
     x.save(); x.translate(0, -24); x.rotate(b.gait / 24); ell(RUST, 0, 0, 25); for (let i = 0; i < 12; i++) { const a = i / 12 * 4.6; ell(i % 3 === 2 ? '#e8b080' : i % 3 ? '#c8612c' : DEEP, cos(a) * 19, sin(a) * 19, 7.4); } ell(INK, 4, 4, 11); ell(LIGHT, -4, -5, 10, 8); ell(CREAM, -10, -13, 4); ell(CREAM, 3, -14, 4); x.restore(); return;

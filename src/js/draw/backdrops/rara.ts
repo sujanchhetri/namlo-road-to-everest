@@ -3,12 +3,13 @@ import type { Fill } from '../../types.ts';
 import { clamp } from '../../config.ts';
 import { game } from '../../state.ts';
 import { x, view, rect, ell, line, poly, rnd, grad } from '../canvas.ts';
+import type { Palette } from '../nature.ts';
 import { at, range, tile, sun, clouds } from '../nature.ts';
 import { hills, strip } from '../land.ts';
 const { sin, abs } = Math;
-const COLD = ['#ffffff', '#a4bfe2', '#a8b0c6', '#50628c', '#cfe0ee'], ROSE = ['#ffe9dc', '#a99ac8', '#d8a8a8', '#5c5a8c', '#ecc8c8'];
+const COLD: Palette = ['#ffffff', '#a4bfe2', '#a8b0c6', '#50628c', '#cfe0ee'], ROSE: Palette = ['#ffe9dc', '#a99ac8', '#d8a8a8', '#5c5a8c', '#ecc8c8'];
 
-function lake(still) {                            // the far shore upside down in the water, broken by ripples
+function lake(still: boolean) {                            // the far shore upside down in the water, broken by ripples
   const shore = far(still), top = still ? '#f0cfca' : '#b4dcee', low = still ? '#5a78b0' : '#1f6aa8';
   return strip('lake', 1200, 80, 1, g => {
     rect(grad(0, 0, 0, 80, top, still ? '#94a6cc' : '#4a9ecb', low), 0, 0, 1200, 80);
@@ -17,7 +18,7 @@ function lake(still) {                            // the far shore upside down i
     g.globalAlpha = .55; rect('#ffffff', 0, 0, 1200, 1.6);
   }, low);
 }
-const far = still => hills('rar1', { h: 96, flat: 8, sun: -1, haze: still ? '#dcc0cc' : '#bcd6e6', rows: [{ y: 40, s: 24, k: 6, size: 5, kind: 'pine', fog: .56, foot: .3, pal: still ? ['#4a5478', '#8088a4', '#e4d4da'] : ['#33587a', '#6f94ae', '#e4f0f6'] }, { y: 80, s: 18, n: 5, k: 2, size: 6, kind: 'pine', fog: .36, foot: .3, pal: still ? ['#3f4a70', '#727c9c', '#e0d2da'] : ['#2a5068', '#5c879c', '#dcebf2'] }] });
+const far = (still: boolean) => hills('rar1', { h: 96, flat: 8, sun: -1, haze: still ? '#dcc0cc' : '#bcd6e6', rows: [{ y: 40, s: 24, k: 6, size: 5, kind: 'pine', fog: .56, foot: .3, pal: still ? ['#4a5478', '#8088a4', '#e4d4da'] : ['#33587a', '#6f94ae', '#e4f0f6'] }, { y: 80, s: 18, n: 5, k: 2, size: 6, kind: 'pine', fog: .36, foot: .3, pal: still ? ['#3f4a70', '#727c9c', '#e0d2da'] : ['#2a5068', '#5c879c', '#dcebf2'] }] });
 const pine = (a: number, b: number, h: number, dark: Fill, lit: Fill, snow: Fill) => {     // one snowy pine, the sun on its left
   line('#3a3038', h * .05, a, b, a, b - h * .3); const w = h * .27;
   for (let k = 0; k < 6; k++) {

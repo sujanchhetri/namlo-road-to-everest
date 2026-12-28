@@ -1,5 +1,6 @@
 // The national flag of Nepal, built from the geometric construction in Schedule 1 of
 // Nepal's constitution. Unit = width of the crimson field (AB). y points up here.
+import type { Ctx, Picture, Pt } from '../types.ts';
 import { TAU, calm } from '../config.ts';
 import { x, line, ell } from './canvas.ts';
 
@@ -20,15 +21,15 @@ const b = G.border, k = Math.hypot(1, G.slope);
 const RIGHT = 1 + (b + b * k) / G.slope, TOP = 4 / 3 + b * (G.slope + k);
 export const FLAG_RATIO = (TOP + b) / (RIGHT + b);        // 1.219, height over width
 
-const star = (c, cx: number, cy: number, n: number, r1, r2, from: number, to: number) => {        // n triangles between two radii
+const star = (c: Ctx, cx: number, cy: number, n: number, r1: number, r2: number, from: number, to: number) => {        // n triangles between two radii
   c.beginPath();
   for (let i = 0; i <= n * 2; i++) { const a = from + (to - from) * i / (n * 2), r = i % 2 ? r2 : r1; c.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); }
   c.closePath(); c.fill();
 };
-export function paintFlag(c, width: number) {
+export function paintFlag(c: Ctx, width: number) {
   const s = width / (RIGHT + b);
   c.save(); c.scale(s, -s); c.translate(b, -TOP);
-  c.beginPath(); for (const q of G.outline) c.lineTo(...q); c.closePath();
+  c.beginPath(); for (const q of G.outline) c.lineTo(...(q as Pt)); c.closePath();
   c.lineJoin = 'miter'; c.miterLimit = 10; c.lineWidth = b * 2; c.strokeStyle = BLUE; c.stroke();
   c.fillStyle = CRIMSON; c.fill();
   c.fillStyle = WHITE;
@@ -43,12 +44,12 @@ export function paintFlag(c, width: number) {
   star(c, G.hx, G.sun, 12, G.MN, G.LN, Math.PI / 2 - TAU / 24, Math.PI / 2 - TAU / 24 + TAU);
   c.restore();
 }
-const cache = new Map();
+const cache = new Map<number, Picture>();
 function sprite(w: number) {
   if (!cache.has(w)) { const c = document.createElement('canvas'), z = 4; c.width = Math.ceil(w * z); c.height = Math.ceil(w * FLAG_RATIO * z); paintFlag(c.getContext('2d')!, c.width); cache.set(w, c); }
-  return cache.get(w);
+  return cache.get(w)!;
 }
-let veil;                                         // the flag's outline in plain shade, laid thinly over the folds that turn from the light
+let veil: Picture | undefined;                                         // the flag's outline in plain shade, laid thinly over the folds that turn from the light
 function shade() { if (!veil) { const f = sprite(34); veil = document.createElement('canvas'); veil.width = f.width; veil.height = f.height; const g = veil.getContext('2d')!; g.drawImage(f, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#1a0620'; g.fillRect(0, 0, veil.width, veil.height); } return veil; }
 // Flag on a pole. up 0 to 1 raises it; the cloth ripples from the hoist outwards.
 export function flagpole(px: number, ground: number, poleH: number, w: number, up: number, t: number) {

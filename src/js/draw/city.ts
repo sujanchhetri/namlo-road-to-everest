@@ -1,5 +1,5 @@
 // Kathmandu's scenery: town houses, temples, stupa, awnings, lamps, festival lights and the chariot.
-import type { Fill, Paint } from '../types.ts';
+import type { Boat, Box4, Cable, Fill, Paint, Platform, Solid } from '../types.ts';
 import { T, TAU } from '../config.ts';
 import { game } from '../state.ts';
 import { x, view, poly, rect, ell, rr, line, rnd, grad } from './canvas.ts';
@@ -7,13 +7,13 @@ import { stamp, sprite, strip, wall, halo } from './stamp.ts';
 import { post, stones, tiles, tuft } from './timber.ts';
 import { feet } from './scenery.ts';
 const { sin, cos, abs } = Math;
-const at = (a: number, b: number, s: number, f) => { x.save(); x.translate(a, b); x.scale(s, s); f(); x.restore(); };
+const at = (a: number, b: number, s: number, f: Paint) => { x.save(); x.translate(a, b); x.scale(s, s); f(); x.restore(); };
 const BRICK = '#a34b38', BRICK2 = '#8c3d31', WOOD = '#4a2422', WOOD2 = '#6d3a2c', GOLD = '#f8c94a', LIT = '#ffcf6b';
 const glow = (a: number, b: number, r: number) => halo(a, b, r * 1.25, .85 + sin(game.clock * 9 + a) * .1);
-const still = (key, box, paint: Paint, more, o: number) => (a: number, b: number, s = 1) => { stamp(key, a, b, s, box, paint, o); if (more) at(a, b, s, more); };
+const still = (key: string, box: Box4, paint: Paint, more?: Paint | null, o?: Parameters<typeof stamp>[6]) => (a: number, b: number, s = 1) => { stamp(key, a, b, s, box, paint, o); if (more) at(a, b, s, more); };
 
 const PAVE = 312;
-export function paving(s) {                      // worn stone slabs along the top of a street
+export function paving(s: Solid) {                      // worn stone slabs along the top of a street
   const look = game.level.data.look, l = Math.max(s.x, game.cam.x - 10), r = Math.min(s.x + s.w, game.cam.x + view.W + 10); if (r <= l) return;
   strip(sprite('paving' + look.grass, [0, 0, PAVE + 2, 24], () => {
     const [dark, light, joint] = look.grass; rect(grad(0, 12, 0, 24, '#140a1a80', '#140a1a00'), 0, 12, PAVE + 2, 12); rect(dark, 0, 0, PAVE + 2, 13);
@@ -32,8 +32,8 @@ const eave = () => sprite('eave', [0, 0, 130, 34], () => {   // tiles, and the s
   for (let q = 0; q < 132; q += 22) { poly(WOOD, q + 5, 34, q + 9, 34, q + 5, 20, q - 1, 20); line('#a8694a', 1.2, q + 6, 32, q + 2, 21); }
   tiles(0, 130, 9, 0, 130, 21.4, ['#2f1420', '#83403c', '#b06250'], 4.2); rect('#3a1820', 0, 20.6, 130, 2.6); rect('#f8c94a90', 0, 21, 130, .9);
 }, 1, { shade: 0, side: 1 });
-export function building(s: number) {                    // a Newar house: brick, carved windows, tiled eave, flat roof
-  const base = (game.level.data.look.base ?? 11) * T, { x: a, y: b, w } = s, h = base - b + 4, { cam } = game;
+export function building(s: Solid) {                    // a Newar house: brick, carved windows, tiled eave, flat roof
+  const base = ((game.level.data.look.base ?? 11) as number) * T, { x: a, y: b, w } = s, h = base - b + 4, { cam } = game;
   const l = Math.max(a, cam.x - 10), r = Math.min(a + w, cam.x + view.W + 10), up = cam.y - 60, low = Math.min(b + h, cam.y + view.H + 10); if (r <= l || low <= b) return;
   x.fillStyle = brick(); x.fillRect(l, b, r - l, low - b);
   const side = Math.min(70, w / 3); if (l < a + side) { x.fillStyle = grad(a, 0, a + side, 0, '#1c0a2a68', '#1c0a2a00'); x.fillRect(l, b, a + side - l, low - b); }   // moonlight comes from the right
@@ -48,7 +48,7 @@ export function building(s: number) {                    // a Newar house: brick
   for (const d of [-1, 1]) { const q = d < 0 ? a : a + w; if (q > l - 14 && q < r + 14) { poly('#83403c', q, b + 9, q + d * 9, b + 22, q, b + 22); line('#c0705a', 1.6, q, b + 9, q + d * 9, b + 22); poly(GOLD, q + d * 7, b + 22, q + d * 12, b + 17, q + d * 9, b + 23); } }
   rect('#a86a50', l, b, r - l, 10); rect('#e6b48c', l, b, r - l, 6); rect('#ffdcb4', l, b, r - l, 1.6);
 }
-function window(a: number, y: number, lit, big) {                // tikijhya, the carved lattice window
+function window(a: number, y: number, lit: boolean, big: boolean) {                // tikijhya, the carved lattice window
   const w = big ? 21 : 16, h = big ? 34 : 28;
   stamp(`tiki${lit}${big}`, a, y, 1, [-w - 18, -13, w * 2 + 36, h + 32], () => {
     if (lit) { x.save(); x.translate(0, h / 2); x.scale(1, .8); const g = x.createRadialGradient(0, 0, 8, 0, 0, w + 17); g.addColorStop(0, '#ffd070d0'); g.addColorStop(.55, '#ffc45a66'); g.addColorStop(1, '#ffcf6b00'); rect(g, -w - 18, -w - 18, w * 2 + 36, w * 2 + 36); x.restore(); }
@@ -57,7 +57,7 @@ function window(a: number, y: number, lit, big) {                // tikijhya, th
     rect(D, -w - 5, -6, w * 2 + 10, 6); rect(E, -w - 5, -6, w * 2 + 10, 1.4); for (let q = -w - 2; q < w + 3; q += 4) ell(E, q, -1.8, 1);
     rect(D, -w, 0, w * 2, h); rect(M, -w + 1.4, 1, w * 2 - 2.8, h - 2); rect(D, -w + 3.4, 3, w * 2 - 6.8, h - 6);
     rect(lit ? grad(0, 4, 0, h - 4, '#fff0a8', '#ffcb52') : grad(0, 4, 0, h - 4, '#3a2a4a', '#7a5a78'), -w + 4.4, 4, w * 2 - 8.8, h - 8);
-    x.save(); x.beginPath(); x.rect(-w + 4.4, 4, w * 2 - 8.8, h - 8); x.clip(); for (const [c, t, o] of lit ? [['#8a4a1c', 1.1, 0]] : [['#4a221e', 1.9, 0], ['#b0704a', .6, -.6]]) { x.strokeStyle = c; x.lineWidth = t; x.beginPath(); for (let q = -h - w; q < w + h; q += lit ? 7.5 : 6) { x.moveTo(q + o, 0); x.lineTo(q + h + o, h); x.moveTo(q + o, h); x.lineTo(q + h + o, 0); } x.stroke(); } x.restore();
+    x.save(); x.beginPath(); x.rect(-w + 4.4, 4, w * 2 - 8.8, h - 8); x.clip(); for (const [c, t, o] of lit ? [['#8a4a1c', 1.1, 0]] as const : [['#4a221e', 1.9, 0], ['#b0704a', .6, -.6]] as const) { x.strokeStyle = c; x.lineWidth = t; x.beginPath(); for (let q = -h - w; q < w + h; q += lit ? 7.5 : 6) { x.moveTo(q + o, 0); x.lineTo(q + h + o, h); x.moveTo(q + o, h); x.lineTo(q + h + o, 0); } x.stroke(); } x.restore();
     line(D, 2.4, 0, 3, 0, h - 3); rect(D, -w - 8, h, w * 2 + 16, 5); rect(E, -w - 8, h, w * 2 + 16, 1.4); for (const q of [-w, w]) poly(D, q - 3, h + 5, q + 3, h + 5, q, h + 10);
   }, { shade: lit ? 0 : .12, grain: lit ? 0 : .7 });
 }
@@ -128,20 +128,20 @@ export const pokhari = still('pokhari', [-78, -132, 156, 200], () => { // the wh
   };
   x.save(); x.scale(1, -.5); x.globalAlpha = .22; body(); x.restore(); body();
 });
-export function awning(l, tint = ['#2f8f8a', '#fff3dc']) {                      // striped market awning; sinks and springs back
-  const k = l.k, y = l.y + k * 12, n = Math.round(l.w / 13), q = l.w / n, foot = 11 * T - l.y;
+export function awning(l: Platform, tint = ['#2f8f8a', '#fff3dc']) {                      // striped market awning; sinks and springs back
+  const k = l.k!, y = l.y + k * 12, n = Math.round(l.w / 13), q = l.w / n, foot = 11 * T - l.y;
   for (const a of [5, l.w - 5]) stamp('pole' + foot, l.x + a, l.y, 1, [-4, 4, 8, Math.max(10, foot - 4)], () => post(0, 8, Math.max(12, foot), 4.6));
-  const d = (u: number) => sin(u / n * Math.PI) * (4 + k * 14), band = (c: Fill, from: number, to: number, odd) => { x.fillStyle = c; x.beginPath(); for (let i = odd; i < n; i += 2) { const a = l.x + i * q; x.moveTo(a, y + d(i) + from); x.lineTo(a + q, y + d(i + 1) + from); x.lineTo(a + q, y + d(i + 1) + to); if (to === 11) x.quadraticCurveTo(a + q / 2, y + d(i + .5) + 20, a, y + d(i) + to); else x.lineTo(a, y + d(i) + to); } x.fill(); };
+  const d = (u: number) => sin(u / n * Math.PI) * (4 + k * 14), band = (c: Fill, from: number, to: number, odd: number) => { x.fillStyle = c; x.beginPath(); for (let i = odd; i < n; i += 2) { const a = l.x + i * q; x.moveTo(a, y + d(i) + from); x.lineTo(a + q, y + d(i + 1) + from); x.lineTo(a + q, y + d(i + 1) + to); if (to === 11) x.quadraticCurveTo(a + q / 2, y + d(i + .5) + 20, a, y + d(i) + to); else x.lineTo(a, y + d(i) + to); } x.fill(); };
   band(tint[1], 0, 11, 1); band(tint[0], 0, 11, 0); for (const o of [0, 1]) { band('#ffffff50', 0, 2.4, o); band('#1c0a2030', 7, 10, o); }
 }
-export function lights(c) {                      // festival lights on two poles, with the swing rings hung below
+export function lights(c: Cable) {                      // festival lights on two poles, with the swing rings hung below
   const l = c.x1 * T, r = c.x2 * T, y = c.y * T, sag = (u: number) => y + sin(u * Math.PI) * 16;
   const h = c.ground * T - y; for (const q of [l, r]) stamp('lightpole' + h, q, c.ground * T, 1, [-12, -h - 22, 24, h + 24], () => { post(0, -h - 8, 0, 8.4, 'old'); rect('#2a1622', -9, -8, 18, 8); rect('#a88a70', -9, -8, 18, 1.6); ell('#a8741a', 0, -h - 12, 6.4); ell(GOLD, 1, -h - 13, 5); });
   x.strokeStyle = '#3a2030'; x.lineWidth = 3; x.beginPath(); for (let i = 0; i <= 24; i++) x.lineTo(l + (r - l) * i / 24, sag(i / 24)); x.stroke();
   for (let i = 1; i < 36; i++) { const u = i / 36, on = sin(game.clock * 3 + i * 2) > -.5, k = ['#ffcf6b', '#ff7a5c', '#7fd3c8'][i % 3], a = l + (r - l) * u, b = sag(u) + 7; if (a < game.cam.x - 12 || a > game.cam.x + view.W + 12) continue; if (on) ell(k + '40', a, b, 9); ell(on ? k : '#6a4a5c', a, b, 3.6); if (on) ell('#fffbe8', a, b, 1.5); }
   for (const h of game.level.rings) line('#5b3a35', 3, h.x, sag((h.x - l) / (r - l)), h.x, h.y - 18);
 }
-export function rath(b) {                        // the Indra Jatra chariot; its tiled roof is the platform
+export function rath(b: Boat) {                        // the Indra Jatra chariot; its tiled roof is the platform
   const t = game.clock, a = b.x + b.w / 2, g = 11 * T, y = b.y, turn = b.x / 17, w = b.w / 2, h = g - y;
   x.save(); x.translate(a, 0);
   line('#3a1c18', 7, b.dir * 60, g - 26, b.dir * 118, g - 15); line('#a86a4a', 2, b.dir * 60, g - 28, b.dir * 118, g - 17);

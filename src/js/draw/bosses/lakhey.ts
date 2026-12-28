@@ -1,4 +1,5 @@
 // The Lakhey: red mask, wild mane, gold crown and a flaring festival dress. Drawn facing right, feet at 0,0.
+import type { Boss } from '../../types.ts';
 import { TAU } from '../../config.ts';
 import { game } from '../../state.ts';
 import { x, ell, line, limb, poly, rr } from '../canvas.ts';
@@ -13,7 +14,7 @@ function mane(sp: number, y: number, t: number) {                        // loos
     x.beginPath(); x.moveTo(q, r); x.quadraticCurveTo(q * (1.9 + sp), r - 5 + sp * 6, q * (2 + sp * 1.5) + f, r + 24 - sp * 18 + (i % 3) * 4); x.stroke();
   }
 }
-export function lakhey(b) {
+export function lakhey(b: Boss) {
   if (b.hidden) return;
   const t = game.clock, s = b.s, whirl = s === 'whirl', dizzy = s === 'dizzy', bow = s === 'out' && b.t > 1.7, out = s === 'out' && !bow;
   const stamp = s === 'dance' ? Math.max(0, 1 - b.t / .4) : out ? abs(sin(b.gait / 34)) : 0, beat = abs(sin(t * 5));
@@ -38,19 +39,19 @@ export function lakhey(b) {
   const near = coil ? [20, -34] : s === 'roar' || out ? [-28, -62 + sin(t * 22 + 1) * 2] : whirl ? [-34, -44] : dizzy ? [-20, -12] : s === 'dance' ? [-27, -34 - stamp * 22] : [-22, -20];
   h = limb(BLUE, 9, -11, -40 + bob, near[0], near[1], 15, 15, -1); ell('#c98659', h[0], h[1], 4.8);
 }
-function dancer(y: number, t) {                         // the man behind the mask, out of breath
+function dancer(y: number, t: number) {                         // the man behind the mask, out of breath
   ell('#1f1416', 0, y - 3, 13, 12.5); ell('#c98659', 3, y, 11, 11.5); ell('#c98659', -7, y + 1, 2.6, 3.4);
   x.fillStyle = '#1f1416'; x.beginPath(); x.ellipse(1.5, y - 6, 12.5, 7.5, 0, Math.PI, TAU); x.fill(); rr(RED, -10, y - 7.4, 24, 4, 2);
   for (const e of [2, 10]) { x.strokeStyle = '#1f1416'; x.lineWidth = 1.8; x.beginPath(); x.arc(e, y + 1, 2.4, Math.PI, TAU); x.stroke(); }
   x.strokeStyle = DEEP; x.lineWidth = 1.8; x.beginPath(); x.arc(6, y + 4.6, 3.4, .2, Math.PI - .2); x.stroke();
   stars(3, y - 24, 24, 3.8, 4);
 }
-export function loose(b) {                       // his mask, on its way down
-  const { x: q, y } = b.mask, t = game.clock;
+export function loose(b: Boss) {                       // his mask, on its way down
+  const { x: q, y } = b.mask!, t = game.clock;
   x.save(); x.translate(q, y); x.fillStyle = `rgba(255,214,120,${.26 + sin(t * 6) * .1})`; x.beginPath(); x.arc(0, 0, 31, 0, TAU); x.fill();
   x.rotate(sin(t * 5) * .3); x.scale(.82, .82); mane(.1, 0, t); face(b, 0); x.restore();
 }
-function face(b, y: number) {
+function face(b: Boss, y: number) {
   const roar = b.s === 'roar' || b.s === 'wind', gone = b.s === 'out';
   ell(DEEP, 2, y, 16.5, 16); ell(RED, 3, y - .5, 14.5, 14.5); ell('#ec5a60', 1, y - 6.4, 9, 3.6, -.15); ell('#ec5a60', -5, y + 4.4, 3.4, 2.6); ell('#ec5a60', 13, y + 4.4, 2.8, 2.4); curve(GOLD, 1.4, -8.6, y + 3, -9, y + 9, -3.4, y + 12.4);
   poly(DEEP, -11, y - 4, -19, y - 11, -10, y - 10); poly(DEEP, 16, y - 4, 23, y - 11, 14, y - 10);

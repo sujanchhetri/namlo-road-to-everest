@@ -14,7 +14,7 @@ import { janakpur, stubborn } from './foes-janakpur.ts';
 const { abs, sign, sin } = Math;
 
 type Brain = (f: Foe, p: Player, dt: number) => unknown;
-const brains = {
+const brains: Record<string, Brain> = {
   monkey(f: Foe, p: Player, dt: number) {
     if (f.throws) {
       f.d = sign(p.x - f.x) || 1;
@@ -163,7 +163,7 @@ function updateRocks(p: Player, dt: number) {
     r.vy += MOVE.gravity * .7 * dt; r.x += r.vx * dt; r.a += (r.vx * dt) / 15; r.y += r.vy * dt;
     for (const s of game.level.solids) if (hit(r, s) && r.y + r.h - s.y < 24) { if (r.vy > 200) { dust(r.x, s.y, -1); dust(r.x + 30, s.y, 1); r.vy *= -.25; } else r.vy = 0; r.y = s.y - r.h; }
     if (hit({ x: p.x + 3, y: p.y + 2, w: 16, h: 34 }, { x: r.x + 4, y: r.y + 4, w: 22, h: 24 })) { if (p.dash > 0) { r.dead = 1; sfx('slam'); burst(r.x + 15, r.y + 15, r0?.snow ? '#ffffff' : '#8d8078', 16); } else hurt(0, -1); }
-    if (r.x < r0.stop * T) { r.dead = 1; burst(r.x + 15, r.y + 15, r0.snow ? '#ffffff' : '#8d8078', 12); }
+    if (r.x < r0!.stop * T) { r.dead = 1; burst(r.x + 15, r.y + 15, r0!.snow ? '#ffffff' : '#8d8078', 12); }
   }
   game.rocks = game.rocks.filter(r => !r.dead);
 }

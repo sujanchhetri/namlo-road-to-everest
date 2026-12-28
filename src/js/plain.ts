@@ -11,11 +11,11 @@ const DEEP = 36, REST = 1.1;                      // how far a leaf goes down be
    Each is a belt to the player, so it carries him along; what it moves up or down is added here. */
 const HOME = (r: Ride) => ({ x: r.x0, y: r.y0, deep: 0, dy: 0, v: 0, s: 'home', t: REST, u: 0, dir: 1, turn: 1, on: 0 });
 const make = {
-  lotus: ([w, drift = 0, time = 6, lag = 0]) => ({ w: w * T, drift: drift * T, time, lag }),
-  cart: ([to, speed]) => ({ w: 3.2 * T, x1: to * T, speed }),
-  crane: ([to, high, time]) => ({ w: 1.7 * T, x1: to * T, y1: high * T, time }),
+  lotus: ([w, drift = 0, time = 6, lag = 0]: number[]) => ({ w: w * T, drift: drift * T, time, lag }),
+  cart: ([to, speed]: number[]) => ({ w: 3.2 * T, x1: to * T, speed }),
+  crane: ([to, high, time]: number[]) => ({ w: 1.7 * T, x1: to * T, y1: high * T, time }),
 };
-export const growRides = (d: LevelData) => (d.rides ?? []).map(([kind, x, y, ...more]) => { const r = { belt: 1, kind, x0: x * T, y0: y * T, h: 12, ...make[kind](more) }; return Object.assign(r, HOME(r)); });
+export const growRides = (d: LevelData) => (d.rides ?? []).map(([kind, x, y, ...more]) => { const r = { belt: 1, kind, x0: x * T, y0: y * T, h: 12, ...make[kind](more) }; return Object.assign(r, HOME(r as unknown as Ride)); }) as unknown as Ride[];
 export const growLamps = (d: LevelData) => (d.lamps ?? []).map(([x, y, id, time]) => ({ x: x * T, y: y * T, id, time, t: 0, k: 0 }));   // time: seconds it burns, or none for good
 export function restPlain() { for (const r of game.level.rides) Object.assign(r, HOME(r)); for (const l of game.level.lamps) l.t = l.k = 0; }
 
@@ -68,6 +68,6 @@ function open(b: Block, p: Player, dt: number) {                         // a st
 // Morning fog: clear, closing, thick, opening. 0 to 1.
 export function fogAt(d: LevelData) {
   const f = d.fog; if (!f) return 0;
-  const c = f.clear + f.thick + 5, t = game.clock % c, s = v => v * v * (3 - 2 * v);
+  const c = f.clear + f.thick + 5, t = game.clock % c, s = (v: number) => v * v * (3 - 2 * v);
   return t < f.clear ? 0 : t < f.clear + 2.5 ? s((t - f.clear) / 2.5) : t < c - 2.5 ? 1 : s((c - t) / 2.5);
 }

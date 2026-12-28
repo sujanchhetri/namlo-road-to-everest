@@ -1,12 +1,13 @@
 // The story, as short panels: [title, text, pictures]. Pictures are named in draw/icons.js; the ones called sketch- are in img/story/.
-export const INTRO = [
+import type { Panel, Power } from './types.ts';
+export const INTRO: Panel[] = [
   ['Hajurba\'s dream', 'Your grandfather carried loads to Everest Base Camp all his life, but he never stood on the summit.', ['sketch-basecamp']],
   ['The notebook', '"Why did you never go up?" you ask. He hands you an old notebook. Most of its pages are gone. "I left them along the way," he says.', ['notebook']],
   ['A promise', 'He gives you his namlo, a khada and the flag of Nepal. "Leave these two at the top for me."', ['doko', 'khada', 'flag']],
   ['The long way up', 'Everest takes money, gear and strength. So you will carry loads across Nepal, save Rs 110,000 and look for the missing pages.', ['purse']],
 ];
 // Hajurba's notebook: one chapter for each world, found when its job is done.
-export const PAGES = {
+export const PAGES: Record<string, Panel[]> = {
   pokhara: [
     ['A page in the pagoda', '"My first load. The doko was bigger than I was. A boy named Pasang laughed at me all along the lake, and then he took half of it."', ['sketch-lake']],
     ['Two porters', '"After that, nobody in Pokhara ever hired one of us without the other."'],
@@ -45,7 +46,7 @@ export const PAGES = {
     ['The last load', '"I walked past that mountain every day for a week and never said a word. She knew. If somebody ever goes up in my place, let them come this way first, and touch the wall for luck."', ['khada', 'flag']],
   ],
 };
-export const POWERS = {
+export const POWERS: Record<Power, { name: string; from: string; how: string }> = {
   leap: { name: 'Monkey leap', from: 'Thulo Bandar shows you his trick.', how: 'Press Jump again in the air to jump twice.' },
   charge: { name: 'Rhino charge', from: 'Gaida lends you his strength.', how: 'Press Charge to dash. It knocks animals aside and smashes rocks.' },
   mask: { name: 'Lakhey\'s mask', from: 'The Lakhey gives you a mask of your own.', how: 'It takes one hit for you, and comes back at every checkpoint.' },
@@ -55,7 +56,7 @@ export const POWERS = {
   wings: { name: 'Crane\'s wings', from: 'The great crane bows to you, and one of the flock will follow you from now on.', how: 'If you fall, the crane catches you and sets you down where you last stood. She rests until the next checkpoint.' },
   paint: { name: 'Painted step', from: 'The painted elephant dips her trunk in the colours and marks your feet.', how: 'After a double jump, press Jump once more: a painted fish appears under your feet for one more step.' },
 };
-export const SUMMIT = [
+export const SUMMIT: Panel[] = [
   ['The top of the world', 'You raise the flag of Nepal, 8,848.86 metres above the sea. Then you tie the khada with two knots: one for Hajurba, and one for Pasang.', ['khada', 'flag']],
   ['A light on the mountain', 'Far below at Base Camp, an old man with a crutch sees a small light on the summit. He laughs, and sings all night. It is still terrible.', ['sketch-basecamp']],
   ['Home', 'You keep the promise. Hajurba is waiting outside when you come up the path. You put the namlo back in his hands, and he finds a little snow at the bottom of the doko.', ['sketch-home']],

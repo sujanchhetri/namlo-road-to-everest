@@ -1,5 +1,5 @@
 // Thulo Bandar, a big grey langur in a stolen marigold garland. Drawn facing right, feet at 0,0.
-import type { Fill } from '../../types.ts';
+import type { Boss, Fill } from '../../types.ts';
 import { TAU } from '../../config.ts';
 import { game } from '../../state.ts';
 import { x, ell, line, limb, poly } from '../canvas.ts';
@@ -10,14 +10,14 @@ const FUR = '#a9a3b4', LIGHT = '#d6d0dc', SHADE = '#7d768c', SKIN = '#2b2230';
 function garland(bob: number) {
   for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI; ell(i % 2 ? '#ffb21e' : '#e8730c', 4 + cos(a) * 15, -40 + bob + sin(a) * 17, 4); }
 }
-export function bandar(b) {
+export function bandar(b: Boss) {
   const t = game.clock, s = b.s, dizzy = s === 'dizzy', air = s === 'leap' || s === 'out';
   const wind = s === 'throw' && b.shots > 0 && b.t < .38;                       // arm back, about to throw
   const down = s === 'crouch' ? 12 + sin(t * 30) * .7 : dizzy ? 5 : 0, bob = sin(t * (dizzy ? 5 : 2.6)) * 1.2 + down, sway = dizzy ? sin(t * 4) * .09 : wind ? -.13 : s === 'crouch' ? .1 : 0;
   const tw = sin(t * 2.4) * 6;
   x.lineCap = 'round'; x.strokeStyle = SHADE; x.lineWidth = 5; x.beginPath(); x.moveTo(-16, -10); x.bezierCurveTo(-46, -6, -50, -40 + tw, -36, -62 + tw); x.quadraticCurveTo(-28, -74 + tw, -22, -64 + tw); x.stroke(); ell(LIGHT, -22, -64 + tw, 4.6);
   const foot = air ? [[-14, 2], [12, -4]] : [[-14, -2], [17, -2]];
-  const leg = (c: Fill, ax: number, f) => { const e = limb(c, 10, ax, -16 + Math.min(bob, 5), f[0], f[1], 11, 11, 1); ell(SKIN, e[0] + 3, e[1], 7, 3.4); };
+  const leg = (c: Fill, ax: number, f: number[]) => { const e = limb(c, 10, ax, -16 + Math.min(bob, 5), f[0], f[1], 11, 11, 1); ell(SKIN, e[0] + 3, e[1], 7, 3.4); };
   leg(SHADE, -8, foot[0]);
   x.rotate(sway);
   // far arm
@@ -33,7 +33,7 @@ export function bandar(b) {
   h = limb(FUR, 9, -10, -38 + bob, near[0], near[1], 17, 18, -1); ell(SKIN, h[0], h[1], 5);
   if (wind) { ell('#7da33a', h[0], h[1] - 7, 7); ell('#b5d45e', h[0] - 2, h[1] - 9, 2.6); }
 }
-function head(b, bob: number, t: number) {
+function head(b: Boss, bob: number, t: number) {
   const s = b.s, dizzy = s === 'dizzy' || s === 'hit' || s === 'out', y = -56 + bob, roar = s === 'roar';
   const p = []; for (let i = 0; i < 40; i++) { const a = i / 40 * TAU, up = sin(a) < .2 ? 1 : .55, r = 17 + (i % 2 ? 6.4 * up : 0) + (sin(a) > .3 ? 1 : 0); p.push(7 + cos(a) * r, y + sin(a) * r * .94); } poly(LIGHT, ...p); ell('#ece8f0', 3, y - 9, 11, 5, -.3);                           // a halo of pale hair
   ell(SKIN, -9, y - 1, 4.5); ell(SKIN, 11, y + 2, 12, 11.5);

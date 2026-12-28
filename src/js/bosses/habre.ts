@@ -10,7 +10,7 @@ import { go, lost, face, tire, slam } from './common.ts';
 const GRAVITY = 1900, HIGH = 176;                // how far up a bamboo he sits
 const stalks = (b: Boss) => [.18, .5, .82].map(u => b.lo + (b.hi - b.lo) * u);
 
-function leap(b: Boss, tx, ty, air, s: string) { b.vx = (tx - b.x) / air; b.vy = (ty - b.y) / air - GRAVITY * air / 2; b.d = Math.sign(b.vx) || b.d; go(b, s, air); sfx('jump'); }
+function leap(b: Boss, tx: number, ty: number, air: number, s: string) { b.vx = (tx - b.x) / air; b.vy = (ty - b.y) / air - GRAVITY * air / 2; b.d = Math.sign(b.vx) || b.d; go(b, s, air); sfx('jump'); }
 function fly(b: Boss, dt: number) { b.x += b.vx * dt; b.vy += GRAVITY * dt; b.y += b.vy * dt; return b.t < 0; }
 function climb(b: Boss) {                              // to the bamboo furthest from the player
   const spot = stalks(b).reduce((m, a) => (Math.abs(a - game.p.x) > Math.abs(m - game.p.x) ? a : m));

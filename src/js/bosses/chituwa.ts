@@ -9,7 +9,7 @@ import { sfx } from '../audio.ts';
 import { go, lost, face, tire, slam } from './common.ts';
 const GRAVITY = 1900, HIGH = 186, EDGE = 70;      // crag height, and how far each crag stands from its gate
 
-function leap(b: Boss, tx, ty, air, s: string) {               // tx and ty are where her top left corner lands
+function leap(b: Boss, tx: number, ty: number, air: number, s: string) {               // tx and ty are where her top left corner lands
   b.vx = (tx - b.x) / air; b.vy = (ty - b.y) / air - GRAVITY * air / 2;
   b.d = Math.sign(b.vx) || b.d; go(b, s, air); sfx('jump');
 }

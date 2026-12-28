@@ -1,19 +1,21 @@
 // The people who give out jobs, and the family. Each is drawn facing right and then turned to face left, towards the player.
-import type { Fill, See } from '../types.ts';
+import type { Colours, Fill, Pt, See } from '../types.ts';
 import { T } from '../config.ts';
 import { game } from '../state.ts';
 import { x, view, poly, ell, rr, line, taper, joint, grad } from './canvas.ts';
 import { shoe, face, topi } from './figure.ts';
 const { sin } = Math;
-const SKIN = ['#9a5c38', '#c98a60', '#e3ad84'], BROWN = ['#80492c', '#ad7048', '#cb9268'];
+type Drawn = (b: number) => unknown;
+type Dress = { coat: Colours; legs: Colours; sash?: Fill; skin?: Colours; skirt?: number; wide?: number; hands?: Pt[]; hair?: string; old?: boolean; under?: Drawn; front?: Drawn; hat?: Drawn };
+const SKIN: Colours = ['#9a5c38', '#c98a60', '#e3ad84'], BROWN: Colours = ['#80492c', '#ad7048', '#cb9268'];
 
-function arm(sx: number, sy: number, hx, hy, sleeve, skin) {
+function arm(sx: number, sy: number, hx: number, hy: number, sleeve: string[], skin: string[]) {
   const [ex, ey, wx, wy] = joint(sx, sy, hx, hy, 10, 10, -1);
   taper(skin[1], ex, ey, wx, wy, 2.7, 1.9); taper(sleeve[1], sx, sy, ex, ey, 4, 3.2); taper(sleeve[1], ex, ey, ex + (wx - ex) * .6, ey + (wy - ey) * .6, 3.2, 2.8); ell(skin[1], wx, wy, 2.5, 2.2);
 }
-const HANDS = [[12, -34], [6, -24]];
+const HANDS: Pt[] = [[12, -34], [6, -24]];
 // coat, legs: [shade, tone, light]. skirt: how far down the coat reaches. extra: hats, sashes and what they carry.
-function standing(t: number, { coat, legs, sash, skin = SKIN, skirt = -19, wide = 0, hands = HANDS, hair, old, under, front, hat }) {
+function standing(t: number, { coat, legs, sash, skin = SKIN, skirt = -19, wide = 0, hands = HANDS, hair, old, under, front, hat }: Dress) {
   const b = sin(t * 2) * .5, q = t % 6.4, hi = hands === HANDS && q < 1.6 ? sin(q / 1.6 * Math.PI) : 0, nod = sin(t * .9) * .03 - hi * .06;       // now and then a wave to whoever comes by
   if (hi) hands = [[12 + hi * 3 + sin(t * 14) * hi * 2, -34 - hi * 18], hands[1]];
   for (const [o, far] of [[3, 1], [-3, 0]] as const) { taper(far ? legs[0] : grad(o - 5, 0, o + 5, 0, ...legs), o, -27, o + (far ? 1 : -1), -4, 5, 3); shoe(o + (far ? 1 : -1), -2, 0, far); }
@@ -28,8 +30,8 @@ function standing(t: number, { coat, legs, sash, skin = SKIN, skirt = -19, wide 
   arm(-1.6, -45 + b, hands[1][0], hands[1][1] + b, coat, skin);
 }
 const bun = (c: Fill) => { ell(c, -7.4, -10.4, 3.6); ell(c, -2, -13.4, 6, 3.4); };
-const shawl = (c, d) => { x.fillStyle = grad(-9, 0, 5, 0, d, c); x.beginPath(); x.moveTo(3, -17); x.quadraticCurveTo(-9, -18, -9.6, -7); x.quadraticCurveTo(-9.6, 1, -5, 4); x.lineTo(-1.4, 1); x.quadraticCurveTo(-5, -5, -2.4, -11.4); x.quadraticCurveTo(0, -14, 5, -13); x.closePath(); x.fill(); };
-const looks = {
+const shawl = (c: string, d: string) => { x.fillStyle = grad(-9, 0, 5, 0, d, c); x.beginPath(); x.moveTo(3, -17); x.quadraticCurveTo(-9, -18, -9.6, -7); x.quadraticCurveTo(-9.6, 1, -5, 4); x.lineTo(-1.4, 1); x.quadraticCurveTo(-5, -5, -2.4, -11.4); x.quadraticCurveTo(0, -14, 5, -13); x.closePath(); x.fill(); };
+const looks: Record<string, (t: number) => void> = {
   painter: (t: number) => standing(t, { coat: ['#a81c2c', '#e03c3c', '#ff7a5c'], legs: ['#b06a10', '#f0a81c', '#ffd25c'], sash: '#1f8a7c', skin: BROWN, skirt: -5, wide: 2.8, hands: [[15, -38 + sin(t * 3) * 3], [9, -26]], front: (b: number) => { line('#8a5a30', 1.6, 14, -38 + sin(t * 3) * 3 + b, 21, -45 + sin(t * 3) * 3 + b); ell('#2268b4', 21.6, -46 + sin(t * 3) * 3 + b, 2, 2.6); ell('#5a2414', 10, -22 + b, 5, 4); ell('#f8ba1c', 10, -25 + b, 4.2, 1.4); line('#ffd25c', 1.6, -9, -8, 0, -6, 11, -8); }, hat() { bun('#1d1416'); shawl('#f0a81c', '#b06a10'); ell('#d2303c', 4.6, -11.6, 1); } }),   // Mithila's painters: brush in one hand, pot in the other
   bride: (t: number) => standing(t, { coat: ['#8a1024', '#d01c34', '#f04a50'], legs: ['#8a1024', '#c81830', '#e84048'], sash: '#f8c030', skirt: -3, wide: 4, hands: [[11, -31], [8, -29]], front: (b: number) => { line('#f8c030', 2, -12, -5, 0, -2.4, 12.6, -5); for (let i = 0; i < 6; i++) ell('#ffd76a', -9 + i * 3.8, -11 + (i % 2) * 3, .9); for (let i = 0; i < 8; i++) { const u = i / 7; ell(i % 2 ? '#ffb21e' : '#fff3dc', -4 + u * 9, -46 + b + sin(u * Math.PI) * 13, 1.9); } }, hat() { bun('#1d1416'); shawl('#e02a3c', '#8a1024'); line('#f8c030', 1.4, 3, -17, -8, -15, -9.6, -6); ell('#ffd76a', 5, -12, 1.4); ell('#ffd76a', 7, -1.6, .9); } }),
   band: (t: number) => standing(t, { coat: ['#7a1420', '#d02838', '#f05a54'], legs: ['#e0d8c8', '#f4eede', '#ffffff'], sash: '#f8c030', skirt: -20, wide: 1, hands: [[13, -52], [16, -51]], front: (b: number) => { for (let i = 0; i < 4; i++) line('#f8c030', 1.4, -2, -44 + i * 4 + b, 6, -44 + i * 4 + b); const w = sin(t * 7) * 1.4; line('#8a5a10', 4.4, 9, -53 + b, 30, -57 + b + w); line('#ffd860', 2.4, 9, -53.6 + b, 30, -57.6 + b + w); poly('#f0b830', 28, -60 + b + w, 41, -68 + b + w, 41, -49 + b + w, 28, -55 + b + w); ell('#8a5a10', 41, -58.6 + b + w, 2.6, 9.6); }, hat() { x.fillStyle = '#d02838'; x.beginPath(); x.moveTo(-7.6, -7); x.lineTo(-7, -16); x.lineTo(6.6, -17); x.lineTo(7, -9); x.closePath(); x.fill(); line('#f8c030', 2, -7.4, -8.4, 7, -10); line('#fff3dc', 3, 1, -17, 0, -25 + sin(t * 7)); } }),   // the wedding band: a brass horn and a great deal of breath

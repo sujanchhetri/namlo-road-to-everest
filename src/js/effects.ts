@@ -17,7 +17,7 @@ export const label = (x: number, y: number, s: string, t = 1.4) => game.pops.pus
 export const shake = (t: number) => { if (!calm) game.shake = t; };
 
 export function updateEffects(dt: number) {
-  for (const b of game.bits) { b.x += b.vx * dt; b.y += b.vy * dt; b.vy += b.g * dt; b.t -= dt; if (b.petal) { b.vx *= 1 - 2 * dt; b.a += 5 * dt; } if (b.puff) b.r += 9 * dt; if (b.slow) { const k = Math.max(0, 1 - b.slow * dt); b.vx *= k; b.vy *= k; } }
+  for (const b of game.bits) { b.x += b.vx * dt; b.y += b.vy * dt; b.vy += b.g * dt; b.t -= dt; if (b.petal) { b.vx *= 1 - 2 * dt; b.a! += 5 * dt; } if (b.puff) b.r += 9 * dt; if (b.slow) { const k = Math.max(0, 1 - b.slow * dt); b.vx *= k; b.vy *= k; } }
   game.bits = game.bits.filter(b => b.t > 0);
   for (const o of game.pops) { o.y -= 26 * dt; o.t -= dt; }
   game.pops = game.pops.filter(o => o.t > 0);

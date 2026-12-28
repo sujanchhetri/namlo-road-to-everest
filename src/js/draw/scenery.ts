@@ -1,5 +1,5 @@
 // Ground, buildings, checkpoints, boats, bridge and pickups.
-import type { Fill } from '../types.ts';
+import type { Boat, Bridge, Fill, Item, Look, Platform, Pt, Solid } from '../types.ts';
 import { T, TAU, calm } from '../config.ts';
 import { game } from '../state.ts';
 import { bridgeY } from '../world.ts';
@@ -15,32 +15,34 @@ import { strata } from './mustang.ts';
 import { warm } from './warm.ts';
 const { sin, abs } = Math;
 
-const SNOWY = c => parseInt(c.slice(1, 3), 16) > 0xe8;           // white grass is snow
+type Facts = { l: number; r: number; end: number; feet: [middle: number, width: number][] };
+type Ground = Omit<Solid, 'slick'> & { f?: Facts };
+const SNOWY = (c: string) => parseInt(c.slice(1, 3), 16) > 0xe8;           // white grass is snow
 // Which parts of a block of ground are in the open, and what stands on it. Worked out once.
-const FOOT = { house: [-4, 100], tree: [-15, 15], pagoda: [-122, 122], hut: [-2, 106], simal: [-15, 17], sal: [-14, 14], machan: [-58, 58], reeds: [-38, 38], temple: [-110, 110], shikhara: [-46, 46], swayambhu: [-102, 102], chaitya: [-22, 22], lamps: [-4, 100], stall: [-10, 72], dharahara: [-94, 94],
+const FOOT: Record<string, number[]> = { house: [-4, 100], tree: [-15, 15], pagoda: [-122, 122], hut: [-2, 106], simal: [-15, 17], sal: [-14, 14], machan: [-58, 58], reeds: [-38, 38], temple: [-110, 110], shikhara: [-46, 46], swayambhu: [-102, 102], chaitya: [-22, 22], lamps: [-4, 100], stall: [-10, 72], dharahara: [-94, 94],
   loHouse: [0, 112], chorten: [-44, 44], mani: [-2, 152], poplar: [-9, 9], darchog: [-16, 18], gompa: [-108, 108], gate: [-64, 64], crag: [-64, 64], tent: [-46, 46], cairn: [-26, 26], cairnTall: [-28, 28], tea: [-36, 36], rhodo: [-13, 13], bamboo: [-32, 32], stalk: [-9, 9], pylon: [-32, 32], antu: [-34, 132], cabin: [-4, 116], temple2: [-52, 52], pine: [-16, 16], torch: [-7, 7], butter: [-28, 28], caves: [-190, 184] };
 Object.assign(FOOT, { windsock: [-10, 10], spread: [-66, 74], skytower: [-52, 52], canoe: [-52, 52], cloths: [-42, 44], brass: [-32, 32], spices: [-42, 42], sacks: [-42, 42], thorn: [-16, 16], blacktent: [-58, 58] });
 Object.assign(FOOT, { pipal: [-84, 88], mango: [-15, 16], palm: [-11, 12], haystack: [-36, 36], scarecrow: [-6, 6], parked: [-34, 34], jars: [-40, 44], votive: [-56, 56], oldwall: [-78, 78], pier: [-23, 23], wellring: [-44, 44], digsite: [-72, 70], mayadevi: [-130, 130], ashoka: [-46, 46], shanti: [-132, 132], garland: [-60, 60], reedhut: [-46, 46] });
 Object.assign(FOOT, { mango2: [-17, 17], palm2: [-9, 9], banana: [-14, 14], haystack2: [-32, 32], pump: [-22, 22], station: [0, 200], sweets: [-10, 104], bangles: [-10, 90], bigtent: [-78, 78], signal: [-6, 6], arch: [-90, 90], muralwall: [-120, 120] });   // Janakpur
-export function facts(s) {
+export function facts(s: Ground): Facts {
   if (s.f) return s.f;
-  const L = game.level, d = L.data, f = s.f = { l: 1e9, r: 1e9, end: s.y + s.h, feet: [] };
+  const L = game.level, d = L.data, f: Facts = s.f = { l: 1e9, r: 1e9, end: s.y + s.h, feet: [] };
   for (const o of L.ground) if (o !== s) {
     if (o.x < s.x - 1 && o.x + o.w >= s.x - 1) f.l = Math.min(f.l, o.y); if (o.x <= s.x + s.w + 1 && o.x + o.w > s.x + s.w + 1) f.r = Math.min(f.r, o.y);
     if (!o.style && !s.style && o.y > s.y && o.x <= s.x + 1 && o.x + o.w >= s.x + s.w - 1) f.end = Math.min(f.end, o.y + 3);      // a step that stands on wider ground
   }
   const put = (a: number, y: number, l: number, r: number) => { if (Math.abs(y - s.y) < 5 && a > s.x - 4 && a < s.x + s.w + 4) f.feet.push([a + (l + r) / 2, (r - l) * 1.16 + 6]); };
   for (const [k, a, g, z = 1] of d.scenery) if (FOOT[k]) put(a * T, g * T, FOOT[k][0] * (k === 'pylon' ? 1 : z), FOOT[k][1] * (k === 'pylon' ? 1 : z));
-  for (const c of L.camps) put(c.x, c.y, -48, 56); for (const l of L.ledges) if (!l.style || l.style === 'shed') for (const o of [8, l.w - 8]) put(l.x + o, l.y + l.legs, -8, 8);
+  for (const c of L.camps) put(c.x, c.y, -48, 56); for (const l of L.ledges) if (!l.style || l.style === 'shed') for (const o of [8, l.w - 8]) put(l.x + o, l.y + l.legs!, -8, 8);
   for (const [a, g] of d.poles ?? []) put(a * T, g * T, -8, 8); if (d.cable && !d.cable.trees) for (const a of [d.cable.x1, d.cable.x2]) put(a * T, d.cable.ground * T, -12, 12);
   for (const o of L.ground) if (o !== s && Math.abs(o.y + 0 - s.y) > 5 && o.y < s.y && o.x > s.x + 1 && o.x + o.w < s.x + s.w - 1) f.feet.push([o.x + o.w / 2, o.w + 26]);
   for (const q of f.feet) { const l = Math.max(s.x - 4, q[0] - q[1] / 2), r = Math.min(s.x + s.w + 4, q[0] + q[1] / 2); q[0] = (l + r) / 2; q[1] = r - l; }
   return f;
 }
-export function feet(s, dy = 3) { for (const [a, w] of facts(s).feet) if (a + w > game.cam.x && a - w < game.cam.x + view.W) shadow(a, s.y + dy, w, 11); }
+export function feet(s: Ground, dy = 3) { for (const [a, w] of facts(s).feet) if (a + w > game.cam.x && a - w < game.cam.x + view.W) shadow(a, s.y + dy, w, 11); }
 
 const EDGE = 240;                                // the open side of a cliff: light or shade, roots, stones that stick out, moss
-const edge = (look, side: number, lit) => sprite(`edge${look.ground}${look.grass[0]}${side}${lit}`, [-5, 0, 27, EDGE + 1], () => {
+const edge = (look: Look, side: number, lit: boolean) => sprite(`edge${look.ground}${look.grass[0]}${side}${lit}`, [-5, 0, 27, EDGE + 1], () => {
   const [, a, b, c, d] = look.ground, [g1, g2] = look.grass, snow = SNOWY(g2); x.scale(side, 1); if (side < 0) x.translate(-17, 0);       // drawn for a left side, turned for a right one
   x.save(); x.beginPath(); x.rect(0, 0, 24, EDGE + 1); x.clip(); rect(lit ? grad(0, 0, 22, 0, '#ffe8c08c', '#ffe8c038', '#ffe8c000') : grad(0, 0, 22, 0, '#140a1ab0', '#140a1a50', '#140a1a00'), 0, 0, 22, EDGE + 1); x.restore();
   const bite = (y: number, h: number, o: number, c: Fill) => { x.fillStyle = c; x.beginPath(); x.moveTo(7, y); x.lineTo(1, y); x.quadraticCurveTo(-o, y + h * .15, -o, y + h * .5); x.quadraticCurveTo(-o * .8, y + h, 1, y + h); x.lineTo(6, y + h * .9); x.fill(); };
@@ -48,7 +50,7 @@ const edge = (look, side: number, lit) => sprite(`edge${look.ground}${look.grass
   x.lineCap = 'round'; if (!look.strata && !look.paved) for (let i = 0; i < 4; i++) { const y = 24 + i * 58 + rnd(i + 8) * 20; for (const [c, w] of [['#2a1820', 2.4], ['#7a5640', 1.1]] as const) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.moveTo(12, y - 3); x.quadraticCurveTo(-1, y, 0, y + 10); x.quadraticCurveTo(0, y + 18, 3, y + 24 + rnd(i) * 8); x.stroke(); } }
   if (!look.strata && !look.paved) for (let i = 0; i < 4; i++) { const y = 8 + i * 62 + rnd(i + 20) * 24; if (snow) { ell('#dfeaf4', 1.4, y, 4.4, 2.2); continue; } for (let k = 0; k < 6; k++) { x.strokeStyle = k % 2 ? g1 : g2; x.lineWidth = 1.5; x.beginPath(); x.moveTo(4 - k * .5, y); x.quadraticCurveTo(-1 - k * .3, y + 2, -1.6 + k * .5, y + 7 + rnd(i * 7 + k) * 6); x.stroke(); } }
 }, 1, { shade: 0, side: 1 });
-function sides(s, b: number) {
+function sides(s: Ground, b: number) {
   const f = facts(s), look = game.level.data.look, sun = sunny(), { cam } = game;
   for (const d of [-1, 1]) {
     const at = d < 0 ? s.x : s.x + s.w, to = Math.min(b, d < 0 ? f.l : f.r), from = s.y + 13; if (to <= from || at < cam.x - 24 || at > cam.x + view.W + 24) continue;
@@ -56,20 +58,20 @@ function sides(s, b: number) {
     for (let y = from; y < to; y += EDGE) { const h = Math.min(EDGE, to - y); if (y + h > cam.y) x.drawImage(p.c, 0, 0, p.c.width, h * p.k, q + p.ox / p.k, y, p.c.width / p.k, h); }
   }
 }
-const sink = (s, b: number) => { const t = s.y + 60; if (b <= t) return; x.fillStyle = grad(0, t, 0, s.y + 340, '#140a1a00', '#140a1aa8'); x.fillRect(s.x, t, s.w, b - t); };   // darker further down
-const brickwork = ([mortar, ...tone]) => wall('brick' + mortar, 312, 208, () => {     // thin Newar bricks, no two quite alike
+const sink = (s: { x: number; w: number; y: number }, b: number) => { const t = s.y + 60; if (b <= t) return; x.fillStyle = grad(0, t, 0, s.y + 340, '#140a1a00', '#140a1aa8'); x.fillRect(s.x, t, s.w, b - t); };   // darker further down
+const brickwork = ([mortar, ...tone]: string[]) => wall('brick' + mortar, 312, 208, () => {     // thin Newar bricks, no two quite alike
   rect(mortar, 0, 0, 312, 208);
   for (let r = 0; r < 16; r++) for (let i = -1; i < 12; i++) for (const o of i < 0 ? [0, 312] : [0]) { const q = i * 26 + r % 2 * 13 + o, n = rnd((i < 0 ? 11 : i) * 7 + r * 13), w = 24.4 - n, y = r * 13; if (q < -13 && !o && !(r % 2)) continue;
     rr(tone[Math.floor(rnd(i + 1 + r * 29) * 4)], q, y, w, 11.2, 1.8); rect('#ffd8a83c', q + 1.5, y + .4, w - 3, 1.5); rect('#1c0a1c44', q + 1, y + 9, w - 2, 2.2); if (n > .8) ell('#2a101c30', q + 7 + n * 6, y + 5.5, 4, 2.4); if (n < .1) rect('#4f6a3a66', q, y + 8, w, 3.2); }
 });
-export function rock(s) {                        // earth and stone, rock layers or brick, without the grass
+export function rock(s: Ground) {                        // earth and stone, rock layers or brick, without the grass
   const { W, H } = view, { cam } = game, L = game.level.data.look, f = s.f ?? { end: 1e9 }, b = Math.min(cam.y + H + 4, s.y + s.h, f.end), l = Math.max(s.x, cam.x - 8), r = Math.min(s.x + s.w, cam.x + W + 8);
   if (b <= s.y || r <= l) return;
   if (L.strata) strata(s, l, r, b); else { x.fillStyle = L.paved ? brickwork(L.ground) : earth(x, L.ground); x.fillRect(l, s.y, r - l, b - s.y); }
   sink({ x: l, w: r - l, y: s.y }, b); if (s.f) sides(s, b);
 }
 const TURF = 320, wrap = (i: number) => rnd(((i % TURF) + TURF) % TURF);
-const turf = look => sprite('turf' + look.grass, [0, -3, TURF + 2, 48], () => { // the top of the ground: turf or snow hanging over its own shadow, with small things growing in it
+const turf = (look: Look) => sprite('turf' + look.grass, [0, -3, TURF + 2, 48], () => { // the top of the ground: turf or snow hanging over its own shadow, with small things growing in it
   const [dark, light, blade] = look.grass, snow = SNOWY(light), W = TURF + 2;
   const fringe = (c: Fill, y: number, k: number, each: number) => { x.fillStyle = c; x.beginPath(); x.moveTo(0, 0); for (let i = 0; i <= TURF + each; i += each) x.lineTo(i, y + wrap(i) * k); x.lineTo(TURF + each, 0); x.fill(); };
   const drape = (c: Fill, y: number, k: number) => { x.fillStyle = c; x.beginPath(); x.moveTo(0, 0); for (let i = 0; i <= W; i += 2) { const a = i / TURF * Math.PI * 2; x.lineTo(i, y + sin(a * 5) * k + sin(a * 13 + 1) * k * .5 + sin(a * 29) * k * .2); } x.lineTo(W, 0); x.fill(); };
@@ -85,19 +87,19 @@ const turf = look => sprite('turf' + look.grass, [0, -3, TURF + 2, 48], () => { 
   for (let i = 0; i < 9; i++) { const a = 12 + i * 34 + wrap(i + 11) * 16, r = 2.4 + wrap(i + 3) * 2.6; ell('#140a1a50', a, 9.6, r + 1, r * .6); ell(look.ground[1 + i % 4], a, 8, r, r * .66); ell('#fff2dc80', a - r * .2, 7.4 - r * .2, r * .5, r * .24); }   // pebbles
   if (!look.strata) for (let i = 0; i < 12; i++) { const a = 9 + i * 26 + wrap(i + 31) * 14, y = 4 + wrap(i + 60) * 7; for (let k = 0; k < 4; k++) ell(i % 3 ? '#fbf6ea' : '#d9b6e4', a + Math.cos(k * 1.57) * 1.4, y + sin(k * 1.57) * 1.2, 1.1); ell('#e8c84a', a, y, .8); }   // small white flowers
 }, 1, { shade: 0, grain: .6, side: 1 });
-const SEG = 40, tussock = (look, n: number) => sprite(`blades${look.grass}${n}`, [-8, -20, SEG + 16, 26], () => {
+const SEG = 40, tussock = (look: Look, n: number) => sprite(`blades${look.grass}${n}`, [-8, -20, SEG + 16, 26], () => {
   const [dark, light, blade] = look.grass, snow = SNOWY(light); x.lineCap = 'round';
-  for (const [c, w, gap, tall, k] of snow ? [['#8a94a0', 1.3, 11, 9, 1], [light, 1.7, 9, 6, 3]] : [[dark, 2.4, 3.6, 10, 0], [light, 1.8, 3.4, 8, 1], [blade, 1.2, 6, 12, 2]]) {
+  for (const [c, w, gap, tall, k] of snow ? [['#8a94a0', 1.3, 11, 9, 1], [light, 1.7, 9, 6, 3]] as const : [[dark, 2.4, 3.6, 10, 0], [light, 1.8, 3.4, 8, 1], [blade, 1.2, 6, 12, 2]] as const) {
     x.strokeStyle = c; x.lineWidth = w; x.beginPath(); for (let i = 0; i < SEG; i += gap) { const a = i + rnd(i + k * 50 + n * 13) * gap, h = 2 + rnd(i * 1.3 + k + n * 7) * tall, v = (rnd(i + k + n) - .5) * 7; if (snow && rnd(i + n * 5 + k) < .5) continue; x.moveTo(a, 3); x.quadraticCurveTo(a, -h * .5, a + v, -h); } x.stroke();
   }
 }, 1, { shade: 0, grain: 0, side: 1 });
-const lap = (look, side: number) => sprite(`lap${look.grass}${side}`, [-7, -2, 26, 40], () => { // where the turf or the snow folds over an open end
+const lap = (look: Look, side: number) => sprite(`lap${look.grass}${side}`, [-7, -2, 26, 40], () => { // where the turf or the snow folds over an open end
   const [dark, light] = look.grass, snow = SNOWY(light); x.scale(side, 1); if (side < 0) x.translate(-12, 0);
   const fold = (c: Fill, o: number, h: number) => { x.fillStyle = c; x.beginPath(); x.moveTo(16, 0); x.lineTo(1, 0); x.quadraticCurveTo(-o, 1, -o, h * .5); x.quadraticCurveTo(-o + .5, h, 2, h * .92); x.quadraticCurveTo(7, h * .6, 16, h * .5); x.fill(); };
   if (snow) { fold('#8fabc6', 4.5, 31); fold('#c6d9e9', 4.5, 27); fold('#f4f9fd', 4, 19); return; }
   fold('#140a1a50', 3, 34); fold(dark, 3.5, 28); fold(light + '88', 3, 13); x.strokeStyle = dark; x.lineWidth = 2; x.lineCap = 'round'; x.beginPath(); for (let i = 0; i < 6; i++) { x.moveTo(i * 2.4 - 1, 14); x.quadraticCurveTo(i * 2 - 3, 24, i * 2.6 - 3, 26 + rnd(i) * 11); } x.stroke();
 }, 1, { shade: 0, grain: .6, side: 1 });
-export function ground(s) {
+export function ground(s: Ground) {
   const { W } = view, { cam, clock: t, p } = game, L = game.level.data.look, top = s.y, l = Math.max(s.x, cam.x - 20), r = Math.min(s.x + s.w, cam.x + W + 20), f = s.block ? { l: 1e9, r: 1e9, feet: [] } : facts(s);
   rock(s);
   if (L.paved) return paving(s);
@@ -138,9 +140,9 @@ export function tree(a: number, b: number, s = 1) {
 }
 const FL = ['#2f6fc4', '#fdf6e8', '#d2303c', '#3c9a50', '#f6c433'];
 export function prayerFlags(a: number, b: number, c: number, d: number, sag = 26) { // one path for each colour, then one for all the folds
-  const n = Math.max(5, Math.round((c - a) / 17)), l = game.cam.x - 30, r = game.cam.x + view.W + 30, f = (t: number) => [a + (c - a) * t, b + (d - b) * t + sin(t * Math.PI) * sag];
+  const n = Math.max(5, Math.round((c - a) / 17)), l = game.cam.x - 30, r = game.cam.x + view.W + 30, f = (t: number): Pt => [a + (c - a) * t, b + (d - b) * t + sin(t * Math.PI) * sag];
   for (const [col, w] of [['#3a2430', 2.4], ['#c9a890', .9]] as const) { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); for (let i = 0; i <= n; i++) x.lineTo(...f(i / n)); x.stroke(); }
-  const each = (k: number, draw) => { x.beginPath(); for (let i = k; i < n; i += k === undefined ? 1 : 5) { const [q, w] = f((i + .5) / n); if (q > l && q < r) draw(q, w, calm ? 0 : sin(game.clock * 4 + i * .8) * 3); } x.fill(); };
+  const each = (k: number, draw: (q: number, w: number, v: number) => void) => { x.beginPath(); for (let i = k; i < n; i += k === undefined ? 1 : 5) { const [q, w] = f((i + .5) / n); if (q > l && q < r) draw(q, w, calm ? 0 : sin(game.clock * 4 + i * .8) * 3); } x.fill(); };
   for (let k = 0; k < 5; k++) { x.fillStyle = FL[k]; each(k, (q, w, v) => { x.moveTo(q - 6.4, w); x.lineTo(q + 6.4, w); x.quadraticCurveTo(q + 6.4 + v * .2, w + 7, q + 6 + v, w + 13); x.quadraticCurveTo(q + v, w + 13 + v * .5, q - 6 + v, w + 13); x.quadraticCurveTo(q - 6.4 + v * .2, w + 7, q - 6.4, w); }); }
   x.fillStyle = '#1c0c2838'; for (let k = 0; k < 5; k++) each(k, (q, w, v) => { x.moveTo(q - 6.4, w); x.lineTo(q - 3 + v * .3, w); x.lineTo(q - 2.4 + v, w + 13); x.lineTo(q - 6 + v, w + 13); });
 }
@@ -153,9 +155,9 @@ export function pagoda(a: number, b: number) {                   // the peace pa
   });
 }
 const cup = (a: number, y: number, t: number) => { for (let k = -1; k < 2; k += 2) line('#ffffffa0', 1.8, a + k * 3, y - 14, a + k * 3 + sin(t * 4 + k) * 2, y - 19, a + k * 3, y - 25); };
-export function item(i) {
+export function item(i: Item) {
   const t = game.clock, y = i.y + sin(t * 3 + i.x * .02) * 3;
-  if (i.k === 'lost') return little(game.level.data.who, i.x, i.y);
+  if (i.k === 'lost') return little(game.level.data.who!, i.x, i.y);
   if (i.k === 'gold') {                          // a marigold, ruffled, with a dark rim so that it shows against anything
     const p = sprite('gold', [-13, -13, 26, 26], () => {
       for (const [c, r, m, n, o] of [['#7a3006', 7.4, 5, 7, 0], ['#ffb01c', 7.2, 4, 7, 0], ['#f28a10', 4.6, 3.4, 7, .45], ['#ffc83c', 4, 2.6, 7, .45]] as const) for (let k = 0; k < n; k++) { const a = k / n * TAU + o; ell(c, Math.cos(a) * r, sin(a) * r, m, m * .92, a); }
@@ -175,7 +177,7 @@ export function item(i) {
 }
 
 // Chautari: the stone rest seat under a tree that serves as a checkpoint.
-export function campsite(c, i: number, plant) {
+export function campsite(c: { x: number; y: number }, i: number, plant: (a: number, b: number, s?: number) => unknown) {
   const snow = SNOWY(game.level.data.look.grass[1]) || game.level.data.look.backdrop === 'everest';
   plant(c.x + 4, c.y - 8, .9);
   stamp('chautari' + snow, c.x, c.y, 1, [-54, -26, 116, 28], () => {
@@ -185,7 +187,7 @@ export function campsite(c, i: number, plant) {
   });
   const u = game.raised[i]; flagpole(c.x + 60, c.y, 104, 34, u * u * (3 - 2 * u), game.clock + i);
 }
-export function boat(b) {                        // a wooden doonga with its boatman
+export function boat(b: Boat) {                        // a wooden doonga with its boatman
   const t = game.clock, y = b.y + bobAt(b), st = sin(t * 2.6 + b.a), wx = b.x + 12;
   line('#6b4326', 3.4, wx + 5 + st * 7, y - 24, wx - 9 - st * 9, y + 20); line('#b98452', 1.2, wx + 4.4 + st * 7, y - 24, wx - 9.6 - st * 9, y + 20); poly('#a8702c', wx - 13 - st * 9, y + 14, wx - 6 - st * 9, y + 13, wx - 9 - st * 11, y + 27, wx - 15 - st * 11, y + 26);
   rr('#28553f', wx - 6, y - 24, 13, 20, 5); rr('#3c7a5c', wx - 2, y - 24, 9, 19, 4); ell('#c98659', wx + 1 + st, y - 30, 6); poly('#b8944c', wx - 10 + st, y - 32, wx + 1 + st, y - 40, wx + 12 + st, y - 32); poly('#f0d8a0', wx - 1 + st, y - 33, wx + 1 + st, y - 40, wx + 12 + st, y - 32); line('#3c7a5c', 4, wx + 2, y - 19, wx + 5 + st * 7, y - 18);
@@ -197,10 +199,10 @@ export function boat(b) {                        // a wooden doonga with its boa
   });
   for (let i = 0; i < 4; i++) { const q = (t * .8 + i / 4) % 1, side = b.dir > 0 ? -1 : 1; x.globalAlpha = .7 * (1 - q); rect('#fff0d8', (side < 0 ? b.x - 10 : b.x + b.w - 6) + side * q * 46, game.level.water - 1 + i, 18 - q * 8, 2); x.globalAlpha = 1; }
 }
-export const bobAt = b => b.rath ? 0 : sin(game.clock * 1.9 + b.a) * 2;
-const BEAM = { chitwan: 'bamboo', ilam: 'bamboo', rara: 'old', everest: 'old' };
-export function ledge(l) {                       // a deck of planks on lashed poles
-  const wood = BEAM[game.level.data.look.backdrop] ?? 'sal', g = l.legs, w = l.w, snow = SNOWY(game.level.data.look.grass[1]);
+export const bobAt = (b: Platform) => (b as Boat).rath ? 0 : sin(game.clock * 1.9 + (b as Boat).a) * 2;
+const BEAM: Record<string, string> = { chitwan: 'bamboo', ilam: 'bamboo', rara: 'old', everest: 'old' };
+export function ledge(l: Pick<Platform, 'x' | 'y' | 'w' | 'legs'>) {                       // a deck of planks on lashed poles
+  const wood = BEAM[game.level.data.look.backdrop] ?? 'sal', g = l.legs!, w = l.w, snow = SNOWY(game.level.data.look.grass[1]);
   stamp(`ledge${wood}${w}:${g}${snow}`, l.x, l.y, 1, [-9, -4, w + 18, Math.max(24, g + 6)], () => {
     if (g) {
       for (const o of [17, w - 17]) post(o, 10, g, 4, wood);                                                               // the far pair of legs, in shade
@@ -213,7 +215,7 @@ export function ledge(l) {                       // a deck of planks on lashed p
     if (snow) { rr('#c6d9e9', -1, -1, w + 2, 5, 2.5); rr('#ffffff', 0, -1.6, w, 3.8, 1.9); }
   });
 }
-function mast(a: number, foot: number, top: number, thick: number, tall) {       // the poles that hold cables, flags and rings, with a heap of stones around the foot
+function mast(a: number, foot: number, top: number, thick: number, tall?: number) {       // the poles that hold cables, flags and rings, with a heap of stones around the foot
   if (a < game.cam.x - 40 || a > game.cam.x + view.W + 40) return;
   const h = foot - top; stamp(`mast${h}:${thick}`, a, foot, 1, [-20, -h - 9, 40, h + 11], () => {
     post(0, -h, 0, thick); for (let y = 40; y < h - 20; y += 86) lash(0, -y - 14, thick); lash(0, -h + 5, thick); ell('#a8741a', 0, -h - 2, thick * .62, 3.4); ell('#f8c94a', .6, -h - 3, thick * .44, 2.2);
@@ -228,7 +230,7 @@ export function lake(){
   wave(g,0,1.6,26,1.6);wave(w1,16,2.4,38,-1.1);wave(w2,38,3,52,.8);
   for(let i=0;i<26;i++){const q=cam.x+((i*97-cam.x*.4+sin(t+i)*14)%(W+80)+W+80)%(W+80)-40;x.globalAlpha=.25+.3*sin(t*2+i*1.7)**2;rect(glint,q,y0+7+(i*13)%90,26-(i%5)*4,2);x.globalAlpha=1}
 }
-const hoop = (near: number) => sprite('hoop' + near, [-13, -13, 26, 26], () => { for (const [c, w, o] of near ? [['#8a3a08', 7, 0], ['#fff3dc', 4.6, 0]] : [['#7a3406', 7, 0], ['#ffb21e', 4.8, 0], ['#ffe08a', 1.4, -1.1]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.arc(0, 0, 8.5 + o, 0, TAU); x.stroke(); } }, 1, { shade: 0, grain: 0, side: 1 });
+const hoop = (near: boolean) => sprite('hoop' + near, [-13, -13, 26, 26], () => { for (const [c, w, o] of near ? [['#8a3a08', 7, 0], ['#fff3dc', 4.6, 0]] as const : [['#7a3406', 7, 0], ['#ffb21e', 4.8, 0], ['#ffe08a', 1.4, -1.1]] as const) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.arc(0, 0, 8.5 + o, 0, TAU); x.stroke(); } }, 1, { shade: 0, grain: 0, side: 1 });
 export function rings() {
   const p = game.p, d = game.level.data, { cam } = game, c = d.cable;
   if (c && !c.trees && !c.lights) for (const a of [c.x1, c.x2]) mast(a * T, c.ground * T, c.y * T - 3, 8.4, 1);
@@ -240,7 +242,7 @@ export function rings() {
     x.drawImage(q.c, h.x + sw + q.ox / q.k, h.y + q.oy / q.k, q.c.width / q.k, q.c.height / q.k);
   }
 }
-export function bridge(b) {                      // planks on rope, or on packed snow
+export function bridge(b: Bridge) {                      // planks on rope, or on packed snow
   const y = (i: number) => bridgeY(b, i), n = b.planks;
   if (!b.snow) {
     for (const [c, w] of [['#3a2420', 4], ['#c9a878', 1.7]] as const) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); for (const o of [-34, -17, 0]) for (let i = 0; i <= n * 2; i++) x[i ? 'lineTo' : 'moveTo']((b.x + i / 2) * T, y(i / 2) + o); for (let i = 0; i <= n; i++) { x.moveTo((b.x + i) * T, y(i) - 34); x.lineTo((b.x + i) * T, y(i)); } x.stroke(); }

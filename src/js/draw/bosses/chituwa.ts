@@ -1,5 +1,5 @@
 // Hiun Chituwa, a snow leopard: smoky fur, rosettes and a tail as long as she is. Drawn facing right, feet at 0,0.
-import type { Fill } from '../../types.ts';
+import type { Boss, Fill, Pt } from '../../types.ts';
 import { TAU, clamp } from '../../config.ts';
 import { game } from '../../state.ts';
 import { x, view, ell, line, limb, stride, poly } from '../canvas.ts';
@@ -7,23 +7,23 @@ import { blob, hairs, eye, stars } from '../figure.ts';
 const { sin, cos, abs } = Math;
 const FUR = '#ddd6cc', SHADE = '#b5adab', PALE = '#fbf6ec', SPOT = '#5d5560', INK = '#1a0d14';
 
-export function mark(b) {                        // where the pounce will land, drawn in level coordinates
+export function mark(b: Boss) {                        // where the pounce will land, drawn in level coordinates
   const on = b.s === 'pounce' || (b.s === 'aim' && b.t < .26);
   if (!on) return;
   const k = b.s === 'aim' ? .6 : 1 - b.t * .6, w = b.w * .55 * k;
   ell('#3a103040', b.mark, b.ground + 1, w, 5); x.strokeStyle = '#d2303c'; x.lineWidth = 2.4; x.beginPath(); x.ellipse(b.mark, b.ground + 1, w + 5, 7, 0, 0, TAU); x.stroke();
 }
-export function chituwa(b) {
+export function chituwa(b: Boss) {
   const t = game.clock, s = b.s, air = s === 'climb' || s === 'pounce', run = s === 'out', dizzy = s === 'dizzy' || s === 'hit', skid = s === 'skid', low = s === 'aim' || s === 'stalk' || s === 'land' ? 7 : 0;
   const g = b.gait / 120, bob = low + (run ? -abs(sin(g * TAU)) * 3 : sin(t * 2.4) * .6);
   if (s === 'stalk') x.globalAlpha = clamp(.3 + Math.max(0, .35 - b.t), .3, 1);                                  // melts into the rock
   x.translate(0, -20); x.rotate(air ? clamp(b.vy / 1500, -.5, .5) : s === 'aim' ? .1 + sin(t * 20) * .02 : skid ? -.08 : dizzy ? sin(t * 4) * .04 : 0); x.translate(0, 20);
   // tail
-  const w = sin(t * (s === 'aim' ? 11 : 2.6)) * (s === 'aim' ? 9 : 6), ty = -30 + bob, tail = [[-36, ty], [-62, ty + 8 - w * .3], [-78, ty - 4 - w], [-80, ty - 26 - w]];
+  const w = sin(t * (s === 'aim' ? 11 : 2.6)) * (s === 'aim' ? 9 : 6), ty = -30 + bob, tail: Pt[] = [[-36, ty], [-62, ty + 8 - w * .3], [-78, ty - 4 - w], [-80, ty - 26 - w]];
   const curve = (c: Fill, k: number) => { x.strokeStyle = c; x.lineWidth = k; x.lineCap = 'round'; x.beginPath(); x.moveTo(...tail[0]); x.bezierCurveTo(...tail[1], ...tail[2], ...tail[3]); x.stroke(); };
   curve(SHADE, 11); curve(FUR, 8); x.setLineDash([4, 11]); x.lineCap = 'butt'; x.strokeStyle = SPOT; x.lineWidth = 8; x.stroke(); x.setLineDash([]); ell(SPOT, tail[3][0], tail[3][1], 5.4);
   // legs
-  const leg = (c: Fill, q: number, ph, bend: number, front) => {
+  const leg = (c: Fill, q: number, ph: number, bend: number, front?: number) => {
     const f = run ? stride(ph, 19, 11) : air ? [front ? 17 : -17, b.vy < 0 ? -2 : -7] : skid ? [front ? 13 : 5, 0] : [front && s === 'land' ? 8 : 0, 0];
     const e = limb(c, 10, q, -21 + bob, q + f[0], f[1] - 4, 11, 11, bend); ell(c, e[0] + 3, e[1] + 1, 7.6, 4.2);
   };

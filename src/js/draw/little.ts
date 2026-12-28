@@ -2,7 +2,7 @@
 import { game } from '../state.ts';
 import { x, ell, line, poly } from './canvas.ts';
 const { sin } = Math;
-const COAT = { goat: ['#f4ece0', '#cdbfae', '#8a6a4c'], puppy: ['#c98a4c', '#8f5c2c', '#fff3dc'], cat: ['#e8a04a', '#b8702a', '#fff3dc'], panda: ['#c8612c', '#7d2e12', '#fdf1de'], calf: ['#3a3038', '#1f181e', '#8a7a80'], climber: ['#f0820f', '#c9500c', '#d3936a'], chick: ['#d99a52', '#a86a30', '#f3cf96'] };
+const COAT: Record<string, string[]> = { goat: ['#f4ece0', '#cdbfae', '#8a6a4c'], puppy: ['#c98a4c', '#8f5c2c', '#fff3dc'], cat: ['#e8a04a', '#b8702a', '#fff3dc'], panda: ['#c8612c', '#7d2e12', '#fdf1de'], calf: ['#3a3038', '#1f181e', '#8a7a80'], climber: ['#f0820f', '#c9500c', '#d3936a'], chick: ['#d99a52', '#a86a30', '#f3cf96'] };
 
 function head(kind: string, t: number) {                         // facing right, chin at 0,0
   const [c, d, e] = COAT[kind], blink = t % 3.1 < .12;
@@ -27,8 +27,8 @@ export function little(kind: string, a: number, b: number) {
   head(kind, t); x.restore();
   if (sin(t * 2.4) > .2) { x.globalAlpha = .9; for (let i = 0; i < 3; i++) line('#fff3dc', 2.6, a + (i - 1) * 9, b - 46 - hop, a + (i - 1) * 13, b - 53 - hop); x.globalAlpha = 1; }          // calling out
 }
-export function riders(kind, n: number, lift: number) { for (let i = 0; i < n; i++) { x.save(); x.translate(-15 + i * 8, -2 - lift - Math.abs(sin(game.clock * 5 + i * 2)) * 1.6); x.scale(.72, .72); head(kind, game.clock + i); x.restore(); } }
-export function pointer(view, cam) {             // an arrow at the edge of the screen towards the nearest one still lost
+export function riders(kind: string, n: number, lift: number) { for (let i = 0; i < n; i++) { x.save(); x.translate(-15 + i * 8, -2 - lift - Math.abs(sin(game.clock * 5 + i * 2)) * 1.6); x.scale(.72, .72); head(kind, game.clock + i); x.restore(); } }
+export function pointer(view: { W: number; H: number }, cam: { x: number; y: number }) {             // an arrow at the edge of the screen towards the nearest one still lost
   const p = game.p; let best = null;
   for (const i of game.items) if (i.on && i.k === 'lost' && (!best || Math.abs(i.x - p.x) < Math.abs(best.x - p.x))) best = i;
   if (!best || (best.x > cam.x + 20 && best.x < cam.x + view.W - 20 && best.y > cam.y + 40)) return;

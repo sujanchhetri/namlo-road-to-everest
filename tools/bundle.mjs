@@ -1,5 +1,5 @@
 // Makes dist/, the game as it is sent to players: src/ with its scripts joined into one file, and its styles into another, so that it opens fast.
-// src/ itself still runs as it is. Run: npm run bundle
+// The scripts are TypeScript, so a browser cannot run src/ by itself. Run: npm run bundle
 import { build } from 'esbuild';
 import { cp, readFile, rm, writeFile } from 'node:fs/promises';
 await rm('dist', { recursive: true, force: true });

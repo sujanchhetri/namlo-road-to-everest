@@ -23,11 +23,11 @@ export type Look = {
   [detail: string]: unknown;
 };
 export type Music = { step: number; root: number; notes: (number | undefined)[]; [detail: string]: unknown };
-export type FoeData = { kind: FoeKind; x: number; a?: number; b?: number; y?: number; throws?: boolean; nap?: boolean | number };
+export type FoeData = { kind: FoeKind; x: number; a?: number; b?: number; y?: number; throws?: boolean | number; nap?: boolean | number };
 export type BossData = { kind: BossKind; name: string; won: string; from: number; to: number; x: number; y: number; hp: number; tip: string };
 export type WindData = [x: number, y: number, w: number, h: number, way?: string, gust?: number, lull?: number];
 export type Chasm = { from: number; to?: number; depth: number };
-export type Bridge = { x: number; y: number; planks: number; flat?: boolean; snow?: boolean; ice?: boolean | number; brick?: boolean | number; [detail: string]: unknown };
+export type Bridge = { x: number; y: number; planks: number; flat?: boolean | number; snow?: boolean | number; ice?: boolean | number; brick?: boolean | number; [detail: string]: unknown };
 export type Storm = Area & { calm: number; warn: number; last: number; was?: string };
 export type FairMove = { dx?: number; dy?: number; time?: number; lag?: number };
 export type Cable = { x1: number; x2: number; y: number; ground: number; trees?: boolean; lights?: boolean };
@@ -50,7 +50,7 @@ export type LevelData = {
   secret?: { cave?: boolean; style?: string; areas: Box4[] }; chasm?: Chasm | Chasm[]; flood?: { top: number; time: [low: number, rise: number, high: number, sink: number] };
   rockfall?: Area & { below: number; x: number; y: number; stop: number; every: number; snow?: boolean; thorn?: boolean }; avalanche?: Area & { start: number; speed: number };
   icicles?: Pt[]; hail?: Storm; whiteout?: Storm; dust?: Area & { gust: number; lull: number }; fog?: Area & { clear: number; thick: number }; mirror?: { still: number; stir: number };
-  carry?: { x: number; y: number; text: string }; gate?: string; smooth?: boolean; practice?: boolean; teach?: { bJ: number; bH: number }; done?: Panel; gliders?: boolean;
+  carry?: { x: number; y: number; text: string }; gate?: string; smooth?: boolean; practice?: boolean; teach?: { bJ?: number; bH?: number }; done?: Panel; gliders?: boolean;
   poles?: [x: number, y: number, h: number][]; prayerFlags?: [x: number, y: number, x2: number, y2: number, sag: number][]; garlands?: [x: number, y: number, x2: number, y2: number, sag: number, kind?: number][];
   ropes?: [x: number, y: number, x2: number, y2: number, sag?: number][]; mists?: [x: number, y: number, w: number][]; phantoms?: [x: number, y: number, w: number][];
   halls?: Box4[]; rooms?: Box4[]; chambers?: Box4[]; icecaves?: Box4[]; hollows?: Box4[];
@@ -89,10 +89,10 @@ export type Player = Rect & {
   hook: Ring | null; L: number; last: Ring | null; lt: number; leap: number; dash: number; rest: number; glide: number; dive: number; icy: number; paint: number; last0: Solid | null; x0: number; mv?: number;
   a: Pose;
 };
-export type Pose = { face: number; lean: number; sq: number; sway: number; swayV: number; air: number; skid: number; hurt: number; speed: number; dust: number };   // animation only
+export type Pose = { face: number; lean: number; sq: number; sway: number; swayV: number; air: number; skid: number; hurt: number; speed: number; dust: number; step?: number };   // animation only
 export type Foe = Rect & {
-  kind: FoeKind; a: number; b: number; vx: number; vy: number; d: number; s: string; t: number; rest: number; gait: number; look: number; on: number; throws?: boolean;
-  home: number; u: number; deep: number; floor: number; out?: number; spin: number; nap?: boolean | number; past?: number; fish?: number;
+  kind: FoeKind; a: number; b: number; vx: number; vy: number; d: number; s: string; t: number; rest: number; gait: number; look: number; on: number; throws?: boolean | number;
+  home: number; u: number; deep: number; floor: number; out?: number; spin: number; nap?: boolean | number; past?: number; fish?: number; hx?: number; hy?: number;                            // hx, hy: the hand of a monkey that throws
 };
 export type Wave = Rect & { d: number; dead?: number };
 export type Boss = Rect & {
@@ -101,7 +101,7 @@ export type Boss = Rect & {
   tx: number; ty: number; sx: number; sy: number; mark: number; marked: number; stuck: number; bow: number; gone: number;
 };
 export type Mask = { x: number; y: number; vx: number; vy: number; [detail: string]: number };
-export type Pool = { x: number; w: number; t: number; [detail: string]: number | string };
+export type Pool = { x: number; w: number; t?: number; kind?: string; from?: number; to?: number; [detail: string]: number | string | undefined };
 export type Rock = Rect & { vx: number; vy: number; a: number; dead?: number };
 export type Fruit = Rect & { vx: number; vy: number; dead?: number; feather?: number; paint?: string };
 export type Item = { k: string; x: number; y: number; on: number };

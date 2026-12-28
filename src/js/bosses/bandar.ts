@@ -8,7 +8,7 @@ import { go, lost, face, tire, slam } from './common.ts';
 const GRAVITY = 1900, AIR = .78;                 // leap gravity and time
 
 function startThrow(b: Boss) { b.shots = 2 + lost(b); go(b, 'throw', .75); }
-function leapTo(b: Boss, x) {
+function leapTo(b: Boss, x: number) {
   b.vx = (clamp(x - b.w / 2, b.lo, b.hi - b.w) - b.x) / AIR; b.vy = -GRAVITY * AIR / 2;
   b.d = Math.sign(b.vx) || b.d; go(b, 'leap'); sfx('jump');
 }

@@ -1,16 +1,19 @@
 // Sunrise over the tea hills of Ilam: Kanchenjunga catches the first light above a sea of mist.
+import type { Ctx } from '../../types.ts';
 import { clamp } from '../../config.ts';
 import { game } from '../../state.ts';
 import { x, view, rect, line, ell, rnd } from '../canvas.ts';
+import type { Palette } from '../nature.ts';
 import { at, range, tile, sun, clouds, glow } from '../nature.ts';
+import type { Top } from '../land.ts';
 import { hills } from '../land.ts';
 const { sin, abs } = Math;
-const GOLD = ['#ffe2b0', '#9d8ec0', '#e8a070', '#665a8c', '#d9b9c0'];
+const GOLD: Palette = ['#ffe2b0', '#9d8ec0', '#e8a070', '#665a8c', '#d9b9c0'];
 
 function mist(y: number, h: number, a: number) {
   const g = x.createLinearGradient(0, y - h, 0, y + h); g.addColorStop(0, '#fbeef000'); g.addColorStop(.5, `rgba(251,238,240,${a})`); g.addColorStop(1, '#fbeef000'); rect(g, 0, y - h, view.W, h * 2);
 }
-function shade(g, top, w: number, deep = true) {                      // the slim shade trees that stand among the tea
+function shade(g: Ctx, top: Top, w: number, deep = true) {                      // the slim shade trees that stand among the tea
   for (let i = 0; i < 15; i++) { const r = deep ? i % 2 : 0, a = 24 + i * (w - 48) / 15 + rnd(i + 3) * 34, b = top(a, r) + 6 + rnd(i) * 22, h = 20 + rnd(i + 7) * 10 + r * 5; line('#5a5648', 1.5, a, b, a + 1, b - h); for (let k = 0; k < 7; k++) { const q = a + (rnd(i * 9 + k) - .5) * 17, y = b - h + (rnd(i * 5 + k) - .5) * 9; ell('#2f6646', q, y, 5.4, 3.4); ell('#86a858', q + 1.4, y - 1.4, 3.4, 1.8); } }
 }
 export function ilam() {

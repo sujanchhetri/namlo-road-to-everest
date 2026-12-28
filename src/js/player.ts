@@ -1,5 +1,5 @@
 // Player movement, hook, collisions and pickups.
-import type { LevelData, Player, Power, Solid } from './types.ts';
+import type { Chasm, LevelData, Player, Power, Solid } from './types.ts';
 import { T, MOVE as M, clamp, hit } from './config.ts';
 import { game } from './state.ts';
 import { key, edge } from './input.ts';
@@ -56,7 +56,7 @@ function tryHook(p: Player) {
 function swing(p: Player, mv: number, dt: number) {
   p.vy += M.gravity * .75 * dt; p.vx += mv * 620 * dt;
   p.L += clamp(M.rope - p.L, -260 * dt, 260 * dt);
-  const nx = p.x + 11 + p.vx * dt - p.hook.x, ny = p.y + p.vy * dt - p.hook.y, d = hypot(nx, ny) || 1;
+  const nx = p.x + 11 + p.vx * dt - p.hook!.x, ny = p.y + p.vy * dt - p.hook!.y, d = hypot(nx, ny) || 1;
   if (d > p.L) {
     const ux = nx / d, uy = ny / d, vr = p.vx * ux + p.vy * uy;
     if (vr > 0) { p.vx -= vr * ux; p.vy -= vr * uy; }
@@ -123,13 +123,13 @@ function jump(p: Player) {
 function smash(s: Solid) {                               // a block broken by the rhino charge
   s.gone = 1; game.level.solids = game.level.solids.filter(q => q !== s);
   sfx('slam'); shake(.15);
-  for (let i = 0; i < 4; i++) burst(s.x + s.w / 2, s.y + s.h * (i + .5) / 4, { rubble: '#b0583a', crate: '#b57a45', serac: '#cfeefa' }[s.style] ?? '#8d8078', 9, 260);
+  for (let i = 0; i < 4; i++) burst(s.x + s.w / 2, s.y + s.h * (i + .5) / 4, { rubble: '#b0583a', crate: '#b57a45', serac: '#cfeefa' }[s.style!] ?? '#8d8078', 9, 260);
 }
 function collide(p: Player, mv: number, dt: number) {
   const { solids, oneWay } = game.level;
-  if (p.g && p.ride) p.x += p.ride.v * (p.ride.style === 'mud' ? 1 / grip() : 1) * dt;
+  if (p.g && p.ride) p.x += p.ride.v! * (p.ride.style === 'mud' ? 1 / grip() : 1) * dt;
   p.x += p.vx * dt; p.wall = 0;
-  const touch = (d: LevelData) => { p.dive = 0; p.wall = p.wd = d; p.wt = .1; p.leap = 1; p.dash = 0; };
+  const touch = (d: number) => { p.dive = 0; p.wall = p.wd = d; p.wt = .1; p.leap = 1; p.dash = 0; };
   for (const s of solids) if (hit(p, s)) {
     if (s.smash && p.dash > 0) { smash(s); continue; }
     const right = p.x + 11 < s.x + s.w / 2;
@@ -142,7 +142,7 @@ function collide(p: Player, mv: number, dt: number) {
   }
   const was = p.y + p.h, vy = p.vy, wasG = p.g;
   p.y += p.vy * dt; p.g = 0; p.icy = 0; p.ride = null;
-  const land = y => {
+  const land = (y: number) => {
     p.y = y - p.h;
     if (!wasG && vy > 250) { p.a.sq = clamp(vy / 2400, .12, .3); for (const d of [-1, 1, -1, 1]) dust(p.x + 11 + d * 6, y, d); }
     if (p.dive) { p.dive = 0; p.a.sq = .34; sfx('slam'); shake(.16); shockwave(p); for (const d of [-1, 1, -1, 1]) dust(p.x + 11 + d * 16, y, d); }
@@ -151,12 +151,12 @@ function collide(p: Player, mv: number, dt: number) {
   for (const s of solids) if (!s.gone && hit(p, s)) { if (vy >= 0 && s.crust && p.dive) { crash(s); continue; } if (vy >= 0) { land(s.y); p.icy = +(s.style === 'frozen'); if (!s.smash) { p.last0 = s; p.x0 = p.x; } } else { p.y = s.y + s.h; p.vy = 0; } }
   if (vy >= 0) for (const s of oneWay) {
     const y = s.y + (s.dy || 0);
-    if (s.dy > 4 || p.x + p.w <= s.x + 2 || p.x >= s.x + s.w - 2 || was > y + 4 || p.y + p.h < y) continue;
+    if (s.dy! > 4 || p.x + p.w <= s.x + 2 || p.x >= s.x + s.w - 2 || was > y + 4 || p.y + p.h < y) continue;
     if (s.awning) { p.y = y - p.h; p.vy = -M.bounce; p.leap = 1; p.dive = 0; p.cut = p.coy = 0; p.hook = p.last = null; p.a.sq = -.3; s.k = 1; sfx('bounce'); continue; }
     land(y);
     if (s.boat || s.belt) p.ride = s;
     if (s.gear) p.ride = s;
-    if (s.plank && s.t < 0) s.t = 0;
+    if (s.plank && s.t! < 0) s.t = 0;
   }
   p.x = clamp(p.x, -4 * T, game.level.width - p.w);
 }
@@ -182,7 +182,7 @@ function pickups(p: Player) {
     const far = i.k === 'gold' ? net : i.k === 'lost' ? 6 : 0; if (!i.on || abs(i.x - p.x - 11) > 24 + far || abs(i.y - p.y - 19) > 30 + far) continue;
     i.on = 0;
     if (i.k === 'gold') { game.gold++; sfx('gold'); burst(i.x, i.y, '#ffb21e', 7, 130, 1); }
-    else if (i.k === 'lost') { game.saved++; sfx('win'); label(i.x, i.y - 50, game.saved === game.level.data.lost.length ? 'That is everyone!' : 'Hop in!', 1.8); }
+    else if (i.k === 'lost') { game.saved++; sfx('win'); label(i.x, i.y - 50, game.saved === game.level.data.lost!.length ? 'That is everyone!' : 'Hop in!', 1.8); }
     else if (i.k === 'momo') { game.hearts = more(owns('lunch') ? 2 : 1); sfx('camp'); count('momo'); label(i.x, i.y - 14, owns('lunch') ? 'Momo! +2 hearts' : 'Momo! +1 heart'); }
     else { p.tea = M.teaTime + (owns('flask') ? 3 : 0); sfx('camp'); count('chiya'); label(i.x, i.y - 14, 'Chiya! Speed up'); }
     hud();
@@ -191,7 +191,7 @@ function pickups(p: Player) {
 
 export function updatePlayer(dt: number) {
   const p = game.p, L = game.level;
-  for (const k of ['inv', 'coy', 'buf', 'wt', 'lock', 'tea', 'lt', 'dash', 'rest']) p[k] = Math.max(0, p[k] - dt);
+  for (const k of ['inv', 'coy', 'buf', 'wt', 'lock', 'tea', 'lt', 'dash', 'rest'] as const) p[k] = Math.max(0, p[k] - dt);
   if (edge.j) { p.buf = M.jumpBuffer; edge.j = 0; }
   const mv = p.lock > 0 ? 0 : key.r - key.l;
   if (mv) p.f = mv;
@@ -203,7 +203,7 @@ export function updatePlayer(dt: number) {
   jump(p);
   collide(p, mv, dt);
   if (p.g) p.run += p.vx * p.f * dt;
-  const chasm = [].concat(L.data.chasm ?? []).findLast(c => p.x > c.from * T && !(p.x > c.to * T));   // a dry drop instead of water
+  const chasm = ([] as Chasm[]).concat(L.data.chasm ?? []).findLast(c => p.x > c.from * T && !(p.x > c.to! * T));   // a dry drop instead of water
   if (p.y > (chasm ? chasm.depth * T : L.water + 6)) { burst(p.x, Math.min(p.y, L.water), '#cfeef2', 16, 240); sfx('splash'); return hurt(1); }
   zones(p); if (game.p === p) pickups(p);         // a sting can end the run
 }

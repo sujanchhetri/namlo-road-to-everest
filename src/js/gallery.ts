@@ -1,4 +1,5 @@
 // The gallery: real places in Nepal, each with a picture and a few facts. They open as the story reaches them.
+import type { Panel } from './types.ts';
 import { game } from './state.ts';
 import { worlds } from './levels/index.ts';
 import { isDone, once, wasSeen } from './save.ts';
@@ -7,7 +8,8 @@ import { picture } from './draw/icons.ts';
 import { el } from './map.ts';
 const $ = (i: string) => document.getElementById(i)!;
 // id: the picture in img/gallery/. camp: the checkpoint that opens it, or none for the end of the world.
-export const PLACES = {
+export type Place = { id: string; camp?: number; name: string; text: string };
+export const PLACES: Record<string, Place[]> = {
   pokhara: [
     { id: 'phewa', camp: 1, name: 'Phewa Lake', text: 'Pokhara grew up along this lake. On a still morning it holds the whole Annapurna range upside down, and wooden boats cross to a small island temple.' },
     { id: 'machhapuchhre', camp: 3, name: 'Machhapuchhre', text: 'The Fishtail, 6,993 metres. The mountain is sacred, and nobody is allowed to climb to its summit.' },
@@ -62,19 +64,19 @@ export const PLACES = {
     { id: 'sagarmatha', name: 'Sagarmatha', text: 'The highest place on Earth, 8,848.86 metres. Nepal and China each measured it, then announced one height together in 2020. In Tibetan it is Chomolungma.' },
   ],
 };
-export const open = (i: number, p) => isDone(i) || wasSeen('view:' + p.id);
-export function discover(i: number, camp) {              // opens the pictures that belong to a checkpoint, and names the newest
+export const open = (i: number, p: Place) => isDone(i) || wasSeen('view:' + p.id);
+export function discover(i: number, camp: number) {              // opens the pictures that belong to a checkpoint, and names the newest
   let name = '';
-  for (const p of (game.stage === 0 && !game.job && PLACES[worlds[i]?.id]) || []) if (p.camp <= camp && once('view:' + p.id) && !isDone(i)) name = p.name;
+  for (const p of (game.stage === 0 && !game.job && PLACES[worlds[i]?.id]) || []) if (p.camp! <= camp && once('view:' + p.id) && !isDone(i)) name = p.name;
   return name;
 }
-const src = p => `img/gallery/${p.id}.jpg`;
-let back = null;
+const src = (p: Place) => `img/gallery/${p.id}.jpg`;
+let back: HTMLElement | null = null;
 
-function view(i: number, list, k: string) {                      // one picture, large
+function view(i: number, list: Place[], k: number) {                      // one picture, large
   const p = list[k], box = $('photo'), img = new Image(), text = el('div', 'about'), bar = el('div', 'turn');
   img.src = src(p); img.alt = p.name; text.append(el('h2', '', p.name), el('p', '', p.text));
-  const step = (label, d) => { const b = el('button', '', label); b.onclick = () => view(i, list, (k + d + list.length) % list.length); return b; };
+  const step = (label: string, d: number) => { const b = el('button', '', label); b.onclick = () => view(i, list, (k + d + list.length) % list.length); return b; };
   const close = el('button', 'main', 'Close'); close.onclick = shut;
   bar.append(...(list.length > 1 ? [step('Previous', -1), close, step('Next', 1)] : [close])); text.append(bar);
   box.replaceChildren(img, text); box.hidden = false; close.focus();
@@ -82,8 +84,8 @@ function view(i: number, list, k: string) {                      // one picture,
 function shut() { $('photo').hidden = true; back?.focus(); }
 export const galleryShown = () => !$('gallery').hidden;
 export function closeGallery() { if (!$('photo').hidden) shut(); else { $('gallery').hidden = true; $('third').focus(); } }
-export function openGallery(read) {              // read(panels): shows a chapter of the notebook again
-  const all = worlds.flatMap((w, i) => PLACES[w.id].map(p => [i, p])), found = all.filter(a => open(...a)).map(a => a[1]), body = el('div', 'chapters');
+export function openGallery(read: (panels: Panel[]) => void) {              // read(panels): shows a chapter of the notebook again
+  const all = worlds.flatMap((w, i) => PLACES[w.id].map((p): [number, Place] => [i, p])), found = all.filter(a => open(...a)).map(a => a[1]), body = el('div', 'chapters');
   worlds.forEach((w, i) => {
     const part = el('section'), head = el('div', 'head'), grid = el('div', 'grid');
     head.append(el('h2', '', w.name));

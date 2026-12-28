@@ -4,9 +4,11 @@ import { TAU } from '../config.ts';
 import { x, view, ell, line, poly, grad } from './canvas.ts';
 import { hairs, eye } from './figure.ts';
 const { sin, cos, PI } = Math;
+type Neck = number[];
+export type CranePose = { neck?: string | Neck; open?: number; flap?: number; legs?: string; gait?: number; off?: number | boolean; tilt?: number; seat?: number | boolean };
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
-function feathers(open: number, up: number, far) {               // one wing, hinged at 0,0. open: 0 to 1. up: -1 pressed down, 1 raised
+function feathers(open: number, up: number, far: boolean) {               // one wing, hinged at 0,0. open: 0 to 1. up: -1 pressed down, 1 raised
   const n = 9, base = -PI / 2 - .25 - up * .1;
   for (let i = n; i >= 0; i--) {                 // long fingers with dark tips, spread like a fan
     const u = i / n, a = base - (up > 0 ? .05 : .5) + (u - .25) * -1.25 * open + (1 - up) * -.42 * (1 - u * .6), l = mix(34, 84 - u * 26, open);
@@ -15,16 +17,16 @@ function feathers(open: number, up: number, far) {               // one wing, hi
   }
   for (let i = 5; i >= 0; i--) { const u = i / 5, a = base - (up > 0 ? .05 : .4) - u * 1.15 * open + (1 - up) * -.36, l = mix(22, 46 - u * 10, open); x.fillStyle = far ? '#98a1ae' : i % 2 ? '#d3d9e1' : '#e4e8ed'; x.beginPath(); x.ellipse(cos(a) * l * .5, sin(a) * l * .5, l * .52, 7.4, a, 0, TAU); x.fill(); }
 }
-const wing = (t, open, up, far) => { x.save(); x.translate(far ? 6 : 2, -76); if (far) x.scale(.92, .94); feathers(open, up, far); x.restore(); };
+const wing = (t: number, open: number, up: number, far: boolean) => { x.save(); x.translate(far ? 6 : 2, -76); if (far) x.scale(.92, .94); feathers(open, up, far); x.restore(); };
 
 /* pose: { neck: 'up', 'long' (in flight), 'back', 'down' (in the mud), 'bow' or 'call', open: how far the wings are spread, flap: seconds for the beat or a fixed height, legs: 'stand', 'walk', 'bent', 'fly' or 'one', gait, off: dizzy } */
-const NECKS = {                                  // [bend x, y, bend x, y, head x, y, turn of the head]
+const NECKS: Record<string, Neck> = {                                  // [bend x, y, bend x, y, head x, y, turn of the head]
   up: [42, -92, 20, -112, 33, -128, .06], long: [44, -84, 58, -88, 78, -92, .04], back: [44, -98, -8, -112, 8, -130, -.12], down: [56, -94, 74, -62, 74, -36, 1.2], bow: [52, -84, 60, -62, 58, -40, .95], call: [34, -98, 30, -118, 34, -138, -1.05], feed: [50, -80, 60, -44, 62, -16, 1.1],
 };
-export function crane(t: number, { neck = 'up', open = 0, flap = .5, legs = 'stand', gait = 0, off, tilt = 0, seat } = {}) {
+export function crane(t: number, { neck = 'up', open = 0, flap = .5, legs = 'stand', gait = 0, off, tilt = 0, seat }: CranePose = {}) {
   const br = sin(t * 2.2) * .7, q = typeof neck === 'string' ? NECKS[neck] : neck, LEG = ['#8a3f46', '#d0757a'];
   const leg = (c: Fill, a: number, kx: number, ky: number, fx: number, fy: number, w = 3.4) => { line(c, w, a, -52, kx, ky, fx, fy); ell(c, kx, ky, 2.7, 2.7); if (legs !== 'fly') { line(c, 2, fx - 6, fy + 1, fx, fy - 1, fx + 10, fy + 1); line(c, 2, fx, fy - 1, fx + 7, fy - 2); } else line(c, 2, fx, fy, fx - 9, fy + 2, fx - 14, fy); };
-  const both = f => { f(LEG[0], 1); f(LEG[1], 0); };
+  const both = (f: (c: string, far: number) => void) => { f(LEG[0], 1); f(LEG[1], 0); };
   if (legs === 'fly') both((c, far) => leg(c, -8 + far * 4, -36, -50 - far * 3, -66, -44 - far * 3));
   else if (legs === 'walk') both((c, far) => { const u = gait * TAU + far * PI, l = Math.max(0, cos(u)) * 9, s = sin(u) * 13; leg(c, far * 6 - 2, far * 6 - 5 + s * .5, -29 - l * .6, far * 6 - 2 + s, -1 - l); });
   else if (legs === 'one') { leg(LEG[1], 2, 0, -28, 2, -1); leg(LEG[0], 6, 22, -44, 9, -30); }
@@ -42,7 +44,7 @@ export function crane(t: number, { neck = 'up', open = 0, flap = .5, legs = 'sta
   }
   // the neck: grey, then a pale collar, then bare red skin up to the crown
   const N = 8, [ax, ay, bx, by, hx, hy, turn] = q, pt = (u: number) => { const v = 1 - u; return [v * v * v * 22 + 3 * v * v * u * ax + 3 * v * u * u * bx + u * u * u * hx, v * v * v * -72 + 3 * v * v * u * ay + 3 * v * u * u * by + u * u * u * hy]; };
-  const run = (a: number, b: number, c: Fill, w0, w1) => { let p = pt(a); const n = b - a > .5 ? N : 4; for (let i = 1; i <= n; i++) { const e = pt(a + (b - a) * i / n); line(c, mix(w0, w1, i / n), p[0], p[1], e[0], e[1]); p = e; } };
+  const run = (a: number, b: number, c: Fill, w0: number, w1: number) => { let p = pt(a); const n = b - a > .5 ? N : 4; for (let i = 1; i <= n; i++) { const e = pt(a + (b - a) * i / n); line(c, mix(w0, w1, i / n), p[0], p[1], e[0], e[1]); p = e; } };
   run(0, .62, '#8f98a6', 15, 8.4); run(0, .62, '#cfd6de', 12.6, 6.6); run(.56, .68, '#f4f6f8', 7.6, 7); run(.66, 1, '#8c1f2c', 7.8, 7.4); run(.66, 1, '#d2303c', 6, 5.8);
   x.save(); x.translate(hx, hy); x.rotate(turn);
   const open_ = neck === 'call' ? 2.6 : 0;

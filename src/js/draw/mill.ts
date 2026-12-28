@@ -1,5 +1,5 @@
 // The night shift in the tea factory: the halls and their floors, withering racks, rolling drums, steam, tea chests, warm lamps and machines.
-import type { See } from '../types.ts';
+import type { Paint, Platform, Rect, See, Solid, Wind } from '../types.ts';
 import { T, TAU, clamp } from '../config.ts';
 import { game } from '../state.ts';
 import { x, view, poly, rect, ell, rr, line, rnd, grad } from './canvas.ts';
@@ -8,7 +8,7 @@ import { post, plank } from './timber.ts';
 import { angle } from '../gear.ts';
 import { facts, feet } from './scenery.ts';
 const { sin, cos, floor: down, max, min, PI } = Math;
-const at = (a: number, b: number, f) => { x.save(); x.translate(a, b); f(); x.restore(); };
+const at = (a: number, b: number, f: Paint) => { x.save(); x.translate(a, b); f(); x.restore(); };
 const LEAF = ['#2f6a34', '#4f9038', '#7fb044', '#a4cc50'];
 
 const boards = () => wall('millboards', 320, 320, () => {   // limewashed boards behind it all, with a beam now and then
@@ -37,16 +37,16 @@ export function rooms(see: See) {                     // the inside of a hall, w
 const slab = () => wall('millfloor', 240, 240, () => {      // brick piers and mortar under the planks
   rect('#4a3a40', 0, 0, 240, 240); for (let r = 0; r < 16; r++) for (let i = -1; i < 8; i++) { const q = i * 30 + r % 2 * 15; for (const o of i < 0 ? [0, 240] : [0]) { rr(['#7d5548', '#8a5f50', '#74503f', '#866052'][down(rnd(((i + 8) % 8) + r * 17) * 4)], q + o + .7, r * 15 + .7, 28.6, 13.6, 2); rect('#ffd8b030', q + o + 2, r * 15 + 1.4, 26, 1.6); } }
 });
-export function floor(s) {                       // worn planks on a brick footing
+export function floor(s: Solid) {                       // worn planks on a brick footing
   const f = facts(s), { cam } = game, l = max(s.x, cam.x - 8), r = min(s.x + s.w, cam.x + view.W + 8), b = min(cam.y + view.H + 6, s.y + s.h, f.end); if (r <= l || b <= s.y) return;
   x.fillStyle = slab(); x.fillRect(l, s.y, r - l, b - s.y); rect(grad(0, s.y + 20, 0, s.y + 330, '#140a1a00', '#140a1ad0'), l, s.y + 20, r - l, max(0, b - s.y - 20));
   for (const d of [-1, 1]) { const e = d < 0 ? s.x : s.x + s.w, to = min(b, d < 0 ? f.l : f.r); if (to > s.y + 18 && e > cam.x - 30 && e < cam.x + view.W + 30) rect(grad(e, 0, e - d * 22, 0, d > 0 ? '#ffe0b060' : '#140a1a90', d > 0 ? '#ffe0b000' : '#140a1a00'), d < 0 ? e : e - 22, s.y + 18, 22, to - s.y - 18); }
   rect('#1a0f1c60', l, s.y + 17, r - l, 8); rect('#33201c', l, s.y, r - l, 18); rect(grad(0, s.y, 0, s.y + 16, '#c4966a', '#8a5f42', '#6b4630'), l, s.y, r - l, 15); rect('#f0cf9c', l, s.y, r - l, 2);
   x.fillStyle = '#33201ca0'; x.beginPath(); for (let q = down(l / 54) * 54; q < r; q += 54) if (q > s.x + 4) { x.rect(q, s.y + 2, 1.8, 14); x.rect(q - 5, s.y + 8, 2, 2); x.rect(q + 5, s.y + 8, 2, 2); } x.fill(); feet(s, 3);
 }
-export function rack(l) {                        // a withering rack: wire shelves with leaf spread thin on them
-  stamp(`rack${l.w}:${l.legs}`, l.x, l.y, 1, [-8, -13, l.w + 16, l.legs + 16], () => {
-    const w = l.w, g = l.legs; for (const q of [16, w - 16]) post(q, 4, g, 5, 'old'); rect('#1a0f1c30', 6, 8, w - 12, g - 8);
+export function rack(l: Platform) {                        // a withering rack: wire shelves with leaf spread thin on them
+  stamp(`rack${l.w}:${l.legs}`, l.x, l.y, 1, [-8, -13, l.w + 16, l.legs! + 16], () => {
+    const w = l.w, g = l.legs!; for (const q of [16, w - 16]) post(q, 4, g, 5, 'old'); rect('#1a0f1c30', 6, 8, w - 12, g - 8);
     for (let y = 44; y < g - 14; y += 40) { rect('#4a3a34', 4, y, w - 8, 5); rect('#9a8070', 4, y, w - 8, 1.6); for (let i = 0; i < w / 6; i++) ell(LEAF[i % 3], 8 + rnd(i + y) * (w - 16), y - 2 - rnd(i) * 3, 5, 2, rnd(i) * 3); }
     for (const q of [6, w - 6]) post(q, 2, g + 1, 7, 'old'); line('#4a3a3490', 2, 6, g - 6, w - 6, 48); rr('#33221e', -5, 0, w + 10, 12, 3); rr(grad(0, 0, 0, 10, '#c9a47c', '#7a5844'), -4, 0, w + 8, 10, 2.6); rect('#ffe6b4b0', -2, .6, w + 4, 1.4);
     for (let i = 0; i < w / 4; i++) ell(LEAF[i % 4], 2 + rnd(i + 3) * (w - 4), -1 - rnd(i + 9) * 3.6, 5, 2, rnd(i) * 3);
@@ -71,15 +71,15 @@ export function drums(see: See) {                     // great wooden rolling dr
     const d = time < 0 ? -1 : 1, u = -PI / 2, z = R * .56; for (let i = 0; i < 3; i++) { const v = u + d * (i * .34 - .34); at(X + cos(v) * z, Y + sin(v) * z, () => { x.rotate(v + (d > 0 ? PI / 2 : -PI / 2)); line('#ffcf4a', 3, -5, -6, 3, 0, -5, 6); }); }   // which way it turns
   });
 }
-export function steam(w, k: number) {                    // from a valve in the floor. It hisses a little before it blows
-  const t = game.clock, m = w.x + w.w / 2, b = w.y + w.h, q = w.lull ? t % (w.gust + w.lull) : 0, soon = w.lull && q > w.gust + w.lull - .6;
+export function steam(w: Wind, k: number) {                    // from a valve in the floor. It hisses a little before it blows
+  const t = game.clock, m = w.x + w.w / 2, b = w.y + w.h, q = w.lull ? t % (w.gust! + w.lull) : 0, soon = w.lull && q > w.gust! + w.lull - .6;
   stamp('valve' + w.w, m, b, 1, [-w.w / 2 - 8, -14, w.w + 16, 30], () => { const h = w.w / 2; rr('#2a2830', -h, -9, h * 2, 20, 5); rr(grad(0, -9, 0, 9, '#c8a060', '#7a4f2c'), -h + 1, -8, h * 2 - 2, 14, 4); rect('#ffe6b0', -h + 5, -7, h * 2 - 10, 1.8); for (let i = -h + 12; i < h - 8; i += 13) rr('#2a1a18', i, -11, 7, 6, 2); });
   if (k <= 0 && !soon) return; const n = view.plain ? 8 : 18, tall = soon && k <= 0 ? 40 : w.h * (.25 + .75 * k);
   for (let i = 0; i < n; i++) { const u = (t * (soon && k <= 0 ? 2 : 1.15) + rnd(i + w.x)) % 1, s = (.55 + u * 1.5) * (soon && k <= 0 ? .4 : 1); x.globalAlpha = (k > 0 ? .3 + .6 * k : .5) * sin(clamp(u * 1.06, 0, 1) * PI) ** .6; const e = PUFF(); x.drawImage(e, m + (rnd(i + 7) - .5) * w.w * .62 + sin(u * 6 + i) * 7 - 32 * s, b - 8 - u * tall - 32 * s, 64 * s, 64 * s); }
   if (k > 0) { x.globalAlpha = .55 * k; x.strokeStyle = '#ffffff'; x.lineWidth = 2.6; x.lineCap = 'round'; x.beginPath(); for (let i = 0; i < 6; i++) { const u = (t * 1.9 + rnd(i + 31)) % 1, a = m + (rnd(i + 3) - .5) * w.w * .74, y = b - u * tall; x.moveTo(a, y); x.lineTo(a + sin(u * 8) * 3, y - 34); } x.stroke(); } x.globalAlpha = 1;
 }
 let cloudy; const PUFF = () => (cloudy ??= (() => { const c = Object.assign(document.createElement('canvas'), { width: 64, height: 64 }), g = c.getContext('2d')!, e = g.createRadialGradient(32, 32, 0, 32, 32, 32); e.addColorStop(0, '#ffffffd0'); e.addColorStop(.5, '#f2f0f260'); e.addColorStop(1, '#f2f0f200'); g.fillStyle = e; g.fillRect(0, 0, 64, 64); return c; })());
-export function chest({ x: a, y: b, w, h }) {    // plywood tea chests with tin edges, stacked to the ceiling
+export function chest({ x: a, y: b, w, h }: Rect) {    // plywood tea chests with tin edges, stacked to the ceiling
   shadow(a + w / 2, b + h + 1, w + 26, 11);
   stamp(`chest${w}:${h}`, a, b, 1, [-6, -4, w + 12, h + 6], () => {
     const n = max(1, Math.round(h / w)), s = h / n;

@@ -39,7 +39,7 @@ import summit from './everest-summit.ts';
 
 // The number at the end of an id is the order in which the stages were added, not the order they are played in: saves keep their place by it.
 const IDS = [2, 4, 3];
-const world = (first: LevelData, ...rest: LevelData[]): World => Object.assign(first, { stages: [first, ...rest.map((s, i) => ({ ...s, id: `${first.id}-${IDS[i]}`, look: { ...first.look, ...s.look }, music: s.music ?? first.music }))] });
+const world = (first: LevelData, ...rest: LevelData[]): World => Object.assign(first, { stages: [first, ...rest.map((s, i) => ({ ...s, id: `${first.id}-${IDS[i]}`, look: { ...first.look, ...s.look }, music: s.music ?? first.music }))] }) as World;
 export const worlds = [
   world(pokhara, monsoon, ridge, bandar), world(chitwan, night, river, gaida), world(kathmandu, kites, market, lakhey),
   world(mustang, caves, dust, chituwa), world(ilam, hail, mill, habre), world(rara, mirror, lights, danphe),

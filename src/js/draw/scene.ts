@@ -1,4 +1,5 @@
 // Draws one frame, back to front.
+import type { LevelData, Platform, Solid } from '../types.ts';
 import { T, clamp } from '../config.ts';
 import { game } from '../state.ts';
 import { x, view, ell, line } from './canvas.ts';
@@ -36,8 +37,9 @@ import * as Mill from './mill.ts';
 import * as N from './night.ts';
 import { raranight } from './backdrops/raranight.ts';
 
-const backdrops = { pokhara, chitwan, kathmandu, mustang, ilam, rara, solu, everest };
-const props = { house: S.house, tree: S.tree, pagoda: S.pagoda, hut: J.hut, simal: J.simal, sal: J.sal, reeds: J.reeds, machan: J.machan,
+type Prop = (a: number, b: number, s?: number) => unknown;
+const backdrops: Record<string, () => unknown> = { pokhara, chitwan, kathmandu, mustang, ilam, rara, solu, everest };
+const props: Record<string, Prop> = { house: S.house, tree: S.tree, pagoda: S.pagoda, hut: J.hut, simal: J.simal, sal: J.sal, reeds: J.reeds, machan: J.machan,
   temple: C.temple, shikhara: C.shikhara, swayambhu: C.swayambhu, chaitya: C.chaitya, lamps: C.lamps, stall: C.stall, pokhari: C.pokhari,
   loHouse: M.loHouse, chorten: M.chorten, mani: M.mani, poplar: M.poplar, darchog: M.darchog, caves: M.caves, crag: M.crag, gompa: M.gompa, gate: M.gate,
   paddy: B.paddy, falls: B.falls, dharahara: B.dharahara, hermit: B.hermit, nook: B.nook,
@@ -46,10 +48,10 @@ const props = { house: S.house, tree: S.tree, pagoda: S.pagoda, hut: J.hut, sima
   torch: X.torch, fireflies: X.fireflies, butter: X.butter,
   pine: R.pine, pineTall: R.pineTall, cabin: R.cabin, temple2: R.temple2, nest: R.nest };
 Object.assign(props, { windsock: W.windsock, spread: W.spread, skytower: W.skytower, canoe: W.canoe, snag: W.snag, cloths: W.cloths, clothline: W.clothline, brass: W.brass, spices: W.sacks, hiti: W.hiti, basin: W.pond, thorn: W.thorn, blacktent: W.blacktent, alcove: W.alcove });
-const planks = { bough: B.bough, balcony: B.balcony, ladder: E.ladder, span: E.span, shed: X.shed, pine: R.bough, mirror: R.mirrored };
-const terrain = { snow: E.snow, ice: E.ice, rock: E.rock, frozen: R.frozen };   // ledges with a look of their own
+const planks: Record<string, (l: Platform) => unknown> = { bough: B.bough, balcony: B.balcony, ladder: E.ladder, span: E.span, shed: X.shed, pine: R.bough, mirror: R.mirrored };
+const terrain: Record<string, (s: Solid) => unknown> = { snow: E.snow, ice: E.ice, rock: E.rock, frozen: R.frozen };   // ledges with a look of their own
 backdrops.lumbini = lumbini; terrain.ruin = U.ruin; terrain.marsh = U.marsh; planks.corbel = U.corbel;
-for (const k of ['pipal', 'mango', 'palm', 'mustard', 'rice', 'haystack', 'scarecrow', 'lotuses', 'parked', 'jars', 'cranes', 'heron', 'votive', 'oldwall', 'pier', 'wellring', 'digsite', 'mayadevi', 'ashoka', 'pond', 'shanti', 'garland', 'poles', 'reedhut']) props[k] = U[k];
+for (const k of ['pipal', 'mango', 'palm', 'mustard', 'rice', 'haystack', 'scarecrow', 'lotuses', 'parked', 'jars', 'cranes', 'heron', 'votive', 'oldwall', 'pier', 'wellring', 'digsite', 'mayadevi', 'ashoka', 'pond', 'shanti', 'garland', 'poles', 'reedhut'] as const) props[k] = U[k];
 
 Object.assign(backdrops, { raranight });
 Object.assign(props, { hanglamp: Mill.hanglamp, sacks: Mill.sacks, dryer: Mill.dryer, roller: Mill.roller });
@@ -57,7 +59,7 @@ Object.assign(planks, { rack: Mill.rack });
 Object.assign(terrain, { floor: Mill.floor, icefall: N.icefall });
 backdrops.janakpur = janakpur; Object.assign(props, K.props); Object.assign(planks, K.planks); Object.assign(terrain, K.terrain);
 
-function summit(f, up) {                         // the flag at the end of every world; on Everest the khada goes up with it
+function summit(f: LevelData['summitFlag'], up: number) {                         // the flag at the end of every world; on Everest the khada goes up with it
   const a = f.x * T, b = f.y * T, t = game.clock;
   if (!f.khada) return flagpole(a, b, 178, 62, up, t);
   E.glow(a, b - 120, up); flagpole(a, b, 204, 84, up, t); E.khada(a, b - 92, clamp((game.winT - 1.7) / 1.4, 0, 1), t);
@@ -89,11 +91,11 @@ export function draw() {
   for (const b of L.bridges) if (!b.ice && see(b.x * T, b.planks * T)) (b.brick ? U.tilefloor : S.bridge)(b);
   B.hollow();
   for (const g of L.solids) if (g.style === 'newar' && see(g.x, g.w)) C.building(g); else if (g.style === 'lo' && see(g.x, g.w)) M.house(g); else if (g.style === 'mill' && see(g.x, g.w)) I.mill(g);
-  for (const g of L.solids) if ((!g.style || terrain[g.style]) && !g.block && see(g.x, g.w)) (terrain[g.style] ?? S.ground)(g);
+  for (const g of L.solids) if ((!g.style || terrain[g.style]) && !g.block && see(g.x, g.w)) (terrain[g.style!] ?? S.ground)(g);
   B.blocks(see, false);
   for (const a of L.awnings) if (see(a.x, a.w)) a.beat ? W.rolled(a, C.awning) : (d.look.hay ? U.hay : d.look.spring ? I.spring : C.awning)(a);
   for (const b of L.belts) if (see(b.x, b.w)) (b.style === 'mud' ? X.mud : I.belt)(b);
-  for (const l of L.ledges) if (see(l.x, l.w)) (planks[l.style] ?? S.ledge)(l);
+  for (const l of L.ledges) if (see(l.x, l.w)) (planks[l.style!] ?? S.ledge)(l);
   R.phantoms(see);
   U.lamps(see); U.rides(see); U.fog();
   Mill.drums(see); N.ropes(see); N.lanterns(see);
