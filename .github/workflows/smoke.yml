@@ -45,6 +45,7 @@ jobs:
           api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim   # the default, swiftshader_indirect, crashes the emulator when the shop opens on Android 16
           script: bash tests/smoke.sh
       - if: always()
         uses: actions/upload-artifact@v7
