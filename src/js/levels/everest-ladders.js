@@ -1,6 +1,6 @@
 // Everest, stage 3: the broken ladders. From the South Col up the steep face to the Balcony, and along the ridge to the South Summit at first light. Pure data, in tiles.
 export default {
-  name: 'Everest', stage: 'The broken ladders', about: 'A steep climb by lamplight, over what the storm has left.', intro: 'From the South Col to the South Summit, before the sun gets there.',
+  needs: 'dive', name: 'Everest', stage: 'The broken ladders', about: 'A steep climb by lamplight, over what the storm has left.', intro: 'From the South Col to the South Summit, before the sun gets there.',
   brief: ['What the storm left', '"We tied ladders over every crack, all the way to the Balcony," says the sherpa. "I counted them before the storm. I would not count on them now." He checks your knots twice. "If one moves, you move too."'],
   after: [['The South Summit', '8,749 metres. The stars go out one after another, and a thin gold line runs along the edge of the world. In front of you there is one more ridge, one more step of rock, and nothing higher.', ['khada', 'flag']]],
   people: [['sherpa', 5, 4]],

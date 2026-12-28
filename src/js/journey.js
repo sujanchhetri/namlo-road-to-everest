@@ -10,5 +10,6 @@ export const has = power => worlds.some((w, i) => w.power === power && isDone(i)
 export const short = () => Math.max(0, GOAL - fund());       // still to save
 const reached = w => w.needsFund && (wasSeen('lit:' + w.id) || wasSeen('job:' + w.id));   // Everest stays open for anyone who got there before Ilam was added
 export const isOpen = i => i === 0 || reached(worlds[i]) || (isDone(i - 1) && (!worlds[i].needsFund || isDone(i) || !short()));
+export const lacks = (i, s) => { const need = worlds[i].stages[s].needs; return need && !has(need) ? worlds.find(w => w.power === need) : undefined; };   // the world to finish first. Saves from before Rara have Everest open without the dive
 export const powers = () => worlds.filter((w, i) => w.power && isDone(i)).map(w => w.power);
 export const level = () => powers().length + 1;

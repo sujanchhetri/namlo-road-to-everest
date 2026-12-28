@@ -28,3 +28,15 @@ const { JOBS } = await import('../src/js/levels/jobs.js'), { settle, limit, quic
 assert(jobOpen(JOBS[0]) && !jobOpen(JOBS[4])); for (const j of JOBS) if (j.time) assert(quick(j) < limit(j));
 let was = purse(); game.saved = 2; assert.deepEqual(settle(JOBS[1]), { pay: 24, more: 24 }); game.saved = 3; assert.deepEqual(settle(JOBS[1]), { pay: 36, more: 12 }); game.saved = 1; assert.equal(settle(JOBS[1]).more, 0); assert.equal(purse(), was + 36);
 console.log('PASS side jobs pay');
+// Everest stayed open in saves from before Ilam and Rara. Its third stage cannot be finished without the dive, so it waits for Rara.
+const { lacks } = await import('../src/js/journey.js'), top = worlds.length - 1, rara = worlds.findIndex(w => w.id === 'rara');
+save.once('lit:everest'); assert(isOpen(top) && !isOpen(rara)); assert.equal(lacks(top, 2), worlds[rara]);
+for (const s of [0, 1, 3]) assert(!lacks(top, s)); for (let i = 0; i < top; i++) for (let s = 0; s <= save.LAST; s++) assert(!lacks(i, s));
+save.finish(rara, save.LAST, 100, 0); assert(has('dive') && !lacks(top, 2));
+console.log('PASS Everest waits for the dive');
+// Reset game wipes everything, in memory and in storage.
+assert(save.begun()); save.wipe();
+assert(!save.begun() && !save.isDone(0) && !save.lastRun() && !save.wasSeen('intro') && !has('leap') && !isOpen(1) && !isOpen(top));
+assert.equal(purse(), 0); assert.equal(fund(), 0); assert(!owns('dhaka') && wearing('topi') === 'red'); assert.equal(save.bestTime(0, 0, 1), undefined);
+assert.deepEqual(JSON.parse(kept['namlo.save']), { layout: 7, done: [], stages: [], best: {}, gold: {}, runs: {}, seen: [], owned: [], wear: {}, extra: {}, badges: [], tally: {} });
+console.log('PASS reset game');

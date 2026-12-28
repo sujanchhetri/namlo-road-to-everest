@@ -51,6 +51,11 @@ export function saveRun() {
   last = idOf(game.world, game.stage); runs[last] = snapshot(); store();
 }
 export function clearRun(i, s) { delete runs[idOf(i, s)]; store(); }
+export function wipe() {                         // a new game. The sound, the difficulty and the day's ads are kept elsewhere, and stay
+  for (const a of [done, stages, seen, owned, badges]) a.length = 0;
+  for (const o of [best, gold, runs, wear, extra, tally]) for (const k in o) delete o[k];
+  last = undefined; store();
+}
 export const begun = () => stages.length > 0 || !!lastRun();   // has played before
 export const wasSeen = id => seen.includes(id);
 export function once(id) {                        // true the first time only

@@ -34,7 +34,7 @@ export function panel(title, text, ...acts) {     // up to four buttons, each [t
   const first = game.mode === 'title';
   $('tip').classList.remove('on'); tip = '';
   $('links').hidden = !first || !!window.__TAURI__;   // only on the web: the apps have no browser bar to come back with
-  $('sub').hidden = $('privacy').hidden = $('about').hidden = !first; $('map').hidden = $('sheet').hidden = $('shop').hidden = true;
+  $('sub').hidden = $('privacy').hidden = $('about').hidden = !first; $('reset').hidden = true; $('map').hidden = $('sheet').hidden = $('shop').hidden = true;
   $('ttl').textContent = title; $('msg').replaceChildren(...rich(text)); ACTS.forEach((id, i) => button(id, acts[i])); for (const k of ['mix', 'art', 'fund', 'diff', 'rank', 'more']) $(k).hidden = true;
   $('over').classList.toggle('low', game.mode === 'win' || game.mode === 'story'); $('over').classList.remove('atlas', 'words'); $('over').hidden = false;
 }
@@ -42,6 +42,10 @@ export function showAbout(back) {                // from the title screen
   panel('About Namlo', 'Namlo is a work of fiction, made with love for Nepal by a Nepali developer. The people and the story are invented, and places, animals and festivals are simplified for play. No disrespect is meant to any person, community, culture or religion. Spotted something wrong? Please tell me: ', ['Back', back]);
   $('over').classList.add('words'); $('sub').hidden = $('about').hidden = $('links').hidden = true; const at = 'github.com/sujanchhetri/namlo-road-to-everest/issues', a = document.createElement('a'); a.href = 'https://' + at; a.textContent = at;
   $('msg').append(window.__TAURI__ ? at : a); $('go').focus();   // the apps have no browser bar to come back with
+}
+export function showReset(yes, back) {           // from the title screen
+  panel('Start all over?', 'This wipes your worlds, checkpoints, best times, marigolds, badges and everything from the shop on this device. It cannot be undone.', ['Keep my game', back], ['Wipe it all', yes]);
+  $('over').classList.add('words'); $('sub').hidden = $('privacy').hidden = $('about').hidden = $('links').hidden = true; $('go').focus();
 }
 export function art(names) {                      // pictures above the panel's title
   $('art').hidden = !names; $('art').replaceChildren(...(names ?? []).map(picture));

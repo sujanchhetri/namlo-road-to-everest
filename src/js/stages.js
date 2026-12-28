@@ -15,7 +15,7 @@ export function sheet(world, pick, from) {       // pick(k): plays stage k
     if (s.best) small.append(el('i', '', `Best ${fmt(s.best)}`));
     if (s.done) small.append(marigolds(s.gold ?? 0, goldIn(s.data)));
     if (s.camp) small.append(el('i', '', `Checkpoint ${s.camp} of ${s.data.camps.length - 1}`));
-    if (!s.open) small.append(`Finish ${world.stages[k - 1].name}`);
+    if (!s.open) small.append(s.needs ?? `Finish ${world.stages[k - 1].name}`);
     text.append(el('b', '', s.name), el('span', '', s.about), small);
     b.append(el('span', 'num', k + 1), text); b.disabled = !s.open; b.className = ['stage', s.done && 'won', s.next && s.open && 'now'].filter(Boolean).join(' ');
     b.onclick = () => { $('sheet').hidden = true; pick(k); };

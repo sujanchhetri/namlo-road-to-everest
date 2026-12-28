@@ -5,16 +5,16 @@ import { game } from './state.js';
 import { worlds } from './levels/index.js';
 import { LESSONS } from './levels/lessons.js';
 import { INTRO, PAGES, POWERS, SUMMIT } from './story.js';
-import { GOAL, fund, short, has, isOpen, level, rupees } from './journey.js';
+import { GOAL, fund, short, has, isOpen, lacks, level, rupees } from './journey.js';
 import { openGallery, closeGallery, galleryShown } from './gallery.js';
-import { LAST, isDone, stageDone, stageOpen, nextStage, bestTime, bestGold, rushTime, keepRush, finish, saveRun, clearRun, runOf, lastRun, once, wasSeen, begun, snapshot } from './save.js';
+import { LAST, isDone, stageDone, stageOpen, nextStage, bestTime, bestGold, rushTime, keepRush, finish, saveRun, clearRun, runOf, lastRun, once, wasSeen, begun, snapshot, wipe } from './save.js';
 import { loadLevel, reset, spawn, totalGold } from './world.js';
 import { move, act } from './sim.js';
 import { fighting } from './boss.js';
 import { updateEffects, burst, label } from './effects.js';
 import { initInput, key, edge, clearKeys } from './input.js';
 import { startAudio, sfx, sound, toggleSound, setVolume } from './audio.js';
-import { hud, panel, art, showMix, showDiff, showMap, mapShown, showAbout, clearHud, closePanel, updateUi } from './ui.js';
+import { hud, panel, art, showMix, showDiff, showMap, mapShown, showAbout, showReset, clearHud, closePanel, updateUi } from './ui.js';
 import { num, fmt } from './text.js';
 import { check } from './badges.js';
 import { badgesShown, closeBadges } from './badge-page.js';
@@ -170,13 +170,13 @@ function openMap() {
   startAudio(); if (game.job) load(game.world); game.mode = 'title';
   const next = worlds.findIndex((w, i) => isOpen(i) && !isDone(i)), light = worlds.reduce((n, w, i) => (i && isOpen(i) && once('lit:' + w.id) ? i : n), -1);
   showMap(worlds.map((w, i) => ({ id: w.id, name: w.name, intro: w.intro, data: w, open: isOpen(i), done: isDone(i), next: i === next,
-    stages: w.stages.map((d, s) => ({ data: d, name: d.stage, about: d.about, boss: d.boss?.name, open: stageOpen(i, s), done: stageDone(i, s), next: s === nextStage(i), best: bestTime(i, s), gold: bestGold(i, s), camp: runOf(i, s)?.camp })),
+    stages: w.stages.map((d, s) => ({ data: d, name: d.stage, about: d.about, boss: d.boss?.name, open: stageOpen(i, s) && !lacks(i, s), needs: lacks(i, s) && `Needs the ${POWERS[d.needs].name}. Finish ${lacks(i, s).name} first`, done: stageDone(i, s), next: s === nextStage(i), best: bestTime(i, s), gold: bestGold(i, s), camp: runOf(i, s)?.camp })),
     jobs: jobsOf(i).map(j => ({ name: j.name, about: j.about, kind: j.kind, open: jobOpen(j), paid: paid(j), most: most(j), go: () => startJob(j) })),
     locked: i && isDone(i - 1) ? `${rupees(short())} more to save` : `Finish ${worlds[i - 1]?.name ?? ''}` })), start, openTitle, openMap, () => openGallery(again => story(again, () => { openMap(); openGallery(p => story(p, openMap)); })), shop, light >= 0 && isDone(light) ? -1 : light, rushOpen() && openRush, giftReady() && (() => openGift(openMap)));
 }
 function shop() { openShop(openMap); }
 function upNext() {                              // [world, stage]: the run to carry on with, or the first unfinished one. Nothing once all are finished
-  const on = lastRun(), i = worlds.findIndex((w, k) => isOpen(k) && !isDone(k)), k = i < 0 ? worlds.findIndex((w, n) => isOpen(n) && nextStage(n) >= 0) : i;
+  const run = lastRun(), on = run && !lacks(...run) ? run : undefined, i = worlds.findIndex((w, k) => isOpen(k) && !isDone(k)), k = i < 0 ? worlds.findIndex((w, n) => isOpen(n) && nextStage(n) >= 0) : i;
   return on ?? (k < 0 ? undefined : [k, nextStage(k)]);
 }
 const titleOf = (i, s) => (s ? `${worlds[i].name}: ${worlds[i].stages[s].stage}` : worlds[i].name);
@@ -188,8 +188,9 @@ function openTitle() {
   panel('Namlo', 'Carry your doko across Nepal, from Phewa Lake towards Everest.',
     next && [runOf(...next) ? `Continue ${titleOf(...next)}` : next[0] || next[1] ? `Play ${titleOf(...next)}` : 'Start', () => start(...next)],
     ['World map', openMap], ['How to play', () => practise()], inApp && ['Quit', () => inApp.invoke('quit')]);
-  showDiff(); $('about').onclick = () => showAbout(openTitle);
+  showDiff(); $('about').onclick = () => showAbout(openTitle); $('reset').hidden = !begun(); $('reset').onclick = () => showReset(startOver, openTitle);
 }
+function startOver() { wipe(); onward = null; load(0); openTitle(); }
 function win() {
   if (game.job) return endJob();
   const i = game.world, s = game.stage, next = worlds[i + 1], before = fund();
@@ -200,8 +201,8 @@ function win() {
   if (clean) once('did:sure'); check();
   const result = `Time ${fmt(game.time)}${record.time ? ', your best yet' : `, best ${fmt(bestTime(i, s, game.rank))}`}. Marigolds ${game.gold} of ${totalGold()}${record.gold ? '' : `, best ${bestGold(i, s)}`}.`;
   if (s < LAST) {
-    const d = w.stages[s], n = w.stages[s + 1];
-    return void setTimeout(() => story(d.after && once('after:' + d.id) ? d.after : [], () => panel(`${d.stage} done!`, `${result} Next: ${n.about}`, [`Go to ${n.stage}`, () => start(i, s + 1)], ...doubled(), again, map)), 2600);
+    const d = w.stages[s], n = w.stages[s + 1], lack = lacks(i, s + 1);
+    return void setTimeout(() => story(d.after && once('after:' + d.id) ? d.after : [], () => panel(`${d.stage} done!`, `${result} ${lack ? `The next stage needs the ${POWERS[n.needs].name}. Finish ${lack.name} first.` : `Next: ${n.about}`}`, ...(lack ? [map] : [[`Go to ${n.stage}`, () => start(i, s + 1)]]), ...doubled(), again, ...(lack ? [] : [map]))), 2600);
   }
   const panels = w.power && once('power:' + w.id) ? [powerPanel(i), [`Level ${level()} porter!`, `This job and its marigolds earned you ${rupees(fund() - before)}. Your Everest fund is now ${rupees(fund())}.`, ['purse']]] : [];
   panels.push(...pages(w)); if (!next) panels.push(...SUMMIT);

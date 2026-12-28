@@ -15,6 +15,12 @@
 
 [Download](#download) · [Worlds](#worlds) · [Controls](#controls) · [Run it](#run-it) · [Layout](#layout) · [Common changes](#common-changes) · [Apps](#desktop-and-mobile-apps)
 
+<br>
+
+<a href="https://youtu.be/RzK4b7N0x80"><img src="docs/trailer.jpg" alt="Watch the official trailer on YouTube" width="640"></a>
+
+<sub>Watch the official trailer</sub>
+
 </div>
 
 Named after the head strap porters use to carry a doko basket. Your grandfather carried loads to Everest Base Camp all his life but never stood on the summit, and he will not say why. Take his khada and the flag of Nepal there for him, and find the missing pages of his notebook on the way.
@@ -66,7 +72,7 @@ Windows and macOS warn the first time you open it, because the apps are not sign
 
 ## Worlds
 
-Each world opens when the one before it is finished, and so does each stage. Your last checkpoint in each stage is saved, so you can leave and carry on later. To start a stage again, pause and pick Restart stage. The world map keeps your best times and most marigolds.
+Each world opens when the one before it is finished, and so does each stage. Your last checkpoint in each stage is saved, so you can leave and carry on later. To start a stage again, pause and pick Restart stage. The world map keeps your best times and most marigolds. To begin the whole game again, pick Reset game on the title screen: it wipes everything you have done and bought on that device.
 
 Every world also hides a path. In most of them you cannot take it on your first visit. Come back with a power from later on: a boulder that sounds hollow, bees that hate bare faces, a view that is worth a jump, a wind that goes higher than it needs to, a mossy rock that only a red panda could climb, and snow with nothing under it.
 
