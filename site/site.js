@@ -75,6 +75,25 @@ document.fonts?.ready.then(measure); addEventListener('load', measure);
   for (let i = 0; i < 38; i++) { const x = 10 + i * 38; out += `<g style="animation-delay:${-(i % 7) * .37}s"><path fill="${['#2f6fc4', '#fffaf2', '#d2303c', '#2f9a55', '#f7c21e'][i % 5]}" d="M${x} ${sag(x).toFixed(1)}L${x + 25} ${sag(x + 25).toFixed(1)}l-1 30l-24 1z"/></g>`; }
   svg.innerHTML = `<path d="${d}" fill="none" stroke="#7b5a34" stroke-width="2.5"/>${out}`; }
 
+// ---- the real places drift by, round and round. They wait while somebody points at them, touches them or tabs to them
+if (!calm) {
+  const rail = $('.rail'), button = $('#drift'), first = [...rail.children]; let at = 0, then = 0, seen = false, stopped = false, over = false, rest = 0;
+  for (const li of first) { const c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true'); rail.append(c); }
+  rail.classList.add('drifting'); button.hidden = false;
+  button.addEventListener('click', () => { stopped = !stopped; rest = 0; button.textContent = stopped ? 'Play' : 'Pause'; });
+  rail.addEventListener('pointerenter', e => { over = e.pointerType === 'mouse'; }); rail.addEventListener('pointerleave', () => { over = false; });
+  for (const k of ['pointerdown', 'touchmove', 'wheel', 'keydown']) rail.addEventListener(k, () => { rest = performance.now() + 2500; }, { passive: true });
+  new IntersectionObserver(e => { seen = e.at(-1).isIntersecting; }).observe(rail);
+  requestAnimationFrame(function step(t) {
+    requestAnimationFrame(step); const dt = Math.min(.05, (t - then) / 1000); then = t;
+    if (!seen) return;
+    if (stopped || over || t < rest || rail.matches(':focus-visible')) { at = rail.scrollLeft; return; }
+    const lap = rail.children[first.length].offsetLeft - first[0].offsetLeft;
+    if (Math.abs(rail.scrollLeft - at) > 2) at = rail.scrollLeft;          // somebody moved it
+    at = (at + 45 * dt) % lap; rail.scrollLeft = at;
+  });
+}
+
 // ---- the trailer loads from YouTube only when asked for
 $('#film').addEventListener('click', e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); const a = e.currentTarget, box = document.createElement('div'), f = document.createElement('iframe'); box.className = 'film'; f.src = `https://www.youtube-nocookie.com/embed/${a.dataset.video}?autoplay=1&rel=0`; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.title = 'Namlo: Road to Everest trailer'; f.referrerPolicy = 'strict-origin-when-cross-origin'; box.append(f); a.replaceWith(box); f.focus(); });
 

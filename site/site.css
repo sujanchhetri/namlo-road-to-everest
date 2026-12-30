@@ -109,6 +109,8 @@ section:not(.walk){position:relative;padding:clamp(72px,10vw,132px) 0}
 .places{background:var(--sky)}
 .places p{margin-top:12px}
 .rail{display:flex;gap:26px;margin-top:36px;padding:0 max(var(--gap),calc((100vw - 1240px)/2 + var(--gap))) 26px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:max(var(--gap),calc((100vw - 1240px)/2 + var(--gap)));scrollbar-color:var(--marigold) #163a75;scrollbar-width:thin}
+#drift{margin-top:18px;box-shadow:0 3px 0 #12305f;border:0;font-family:inherit;cursor:pointer}
+.rail.drifting{scroll-snap-type:none}
 .rail li{flex:0 0 min(420px,80vw);scroll-snap-align:start}
 .rail img{border-radius:16px;width:100%}
 .rail h3{margin-top:16px}
