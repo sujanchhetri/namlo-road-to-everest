@@ -1,10 +1,10 @@
 <div align="center">
 
-<a href="https://sujanchhetri.github.io/namlo-road-to-everest/"><img src="docs/banner.jpg" alt="Namlo: Road to Everest. A porter faces the Lakhey in Durbar Square at dusk." width="100%"></a>
+<a href="https://sujan.najusdigital.com/namlo-road-to-everest/"><img src="docs/banner.jpg" alt="Namlo: Road to Everest. A porter faces the Lakhey in Durbar Square at dusk." width="100%"></a>
 
 <h3>A 2D platformer set across Nepal</h3>
 
-[![Play in the browser](https://img.shields.io/badge/Play_in_the_browser-c8283c?style=for-the-badge)](https://sujanchhetri.github.io/namlo-road-to-everest/)
+[![Play in the browser](https://img.shields.io/badge/Play_in_the_browser-c8283c?style=for-the-badge)](https://sujan.najusdigital.com/namlo-road-to-everest/play/)
 [![Download the game](https://img.shields.io/badge/Download_the_game-3a1030?style=for-the-badge)](https://github.com/sujanchhetri/namlo-road-to-everest/releases/latest)
 [![itch.io](https://img.shields.io/badge/itch.io-8a4a14?style=for-the-badge)](https://sujanchhetri.itch.io/namlo-road-to-everest)
 [![YouTube](https://img.shields.io/badge/YouTube-c8283c?style=for-the-badge)](https://www.youtube.com/@NamloRoadtoEverest)
@@ -59,7 +59,7 @@ A new game starts with a short errand in Hajurba's village that teaches one butt
 
 ## Download
 
-Get the newest version from the **[latest release](https://github.com/sujanchhetri/namlo-road-to-everest/releases/latest)**, or [play in the browser](https://sujanchhetri.github.io/namlo-road-to-everest/) with nothing to install. The game is also on [itch.io](https://sujanchhetri.itch.io/namlo-road-to-everest).
+Get the newest version from the **[latest release](https://github.com/sujanchhetri/namlo-road-to-everest/releases/latest)**, or [play in the browser](https://sujan.najusdigital.com/namlo-road-to-everest/play/) with nothing to install. The game is also on [itch.io](https://sujanchhetri.itch.io/namlo-road-to-everest).
 
 | Your device | File to pick |
 | --- | --- |
@@ -221,7 +221,7 @@ This needs only Node. It checks that old saves still load, that the shop, side j
 
 ## Hosting
 
-Every push to `main` that changes `src/` deploys to GitHub Pages through `.github/workflows/pages.yml`.
+Every push to `main` that changes `src/` or `site/` deploys to GitHub Pages through `.github/workflows/pages.yml`. `npm run site` puts the website from `site/` at the front and the game in `play/`. The privacy policy keeps its own address, `privacy.html`, because Google Play links to it. The apps and itch.io get the game alone.
 
 ## Desktop and mobile apps
 

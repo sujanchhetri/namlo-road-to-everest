@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Namlo: Road to Everest | Free 2D platformer set in Nepal</title>
+<meta name="description" content="Play Namlo free in your browser: a 2D platformer across Nepal. Carry your grandfather's flag from Phewa Lake to the top of Everest through 9 worlds, 36 stages and 8 bosses.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3a1030">
+<link rel="canonical" href="https://sujan.najusdigital.com/namlo-road-to-everest/">
+<link rel="icon" type="image/png" href="play/img/favicon.png">
+<link rel="apple-touch-icon" href="play/img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Namlo: Road to Everest">
+<meta property="og:title" content="Namlo: Road to Everest">
+<meta property="og:description" content="A free 2D platformer set across Nepal. Carry your grandfather's flag from Phewa Lake to the top of Everest.">
+<meta property="og:url" content="https://sujan.najusdigital.com/namlo-road-to-everest/">
+<meta property="og:image" content="https://sujan.najusdigital.com/namlo-road-to-everest/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A porter with a basket on his back runs past prayer flags and a white stupa, with pink mountains behind.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="font" type="font/woff2" href="play/fonts/yatra-one-latin-400-normal.woff2" crossorigin>
+<link rel="preload" as="image" href="img/bg-pokhara.webp">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"Namlo: Road to Everest","url":"https://sujan.najusdigital.com/namlo-road-to-everest/","image":"https://sujan.najusdigital.com/namlo-road-to-everest/img/share.jpg","description":"A free 2D platformer set across Nepal. Carry your grandfather's flag from Phewa Lake to the top of Everest through 9 worlds, 36 stages and 8 bosses.","genre":["Platformer","Adventure"],"gamePlatform":["Web browser","Windows","macOS","Linux","Android"],"operatingSystem":"Windows, macOS, Linux, Android","applicationCategory":"GameApplication","playMode":"SinglePlayer","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Sujan Chhetri","url":"https://github.com/sujanchhetri"},"sameAs":["https://sujanchhetri.itch.io/namlo-road-to-everest","https://www.youtube.com/@NamloRoadtoEverest","https://github.com/sujanchhetri/namlo-road-to-everest"]}
+</script>
+</head>
+<body>
+<a class="skip" href="#story">Skip the walk</a>
+<header>
+  <a class="name" href="#top">Namlo</a>
+  <nav aria-label="Main">
+    <a href="#bosses">Bosses</a><a href="#videos">Videos</a><a href="#places">Real places</a><a href="#download">Download</a>
+  </nav>
+  <a class="btn small" href="play/" data-play>Play free</a>
+</header>
+
+<main id="top">
+<section class="walk" aria-label="The road to Everest">
+  <div class="stage" id="stage">
+    <div id="skies" aria-hidden="true"><img class="on" src="img/bg-pokhara.webp" alt=""></div>
+    <div id="track" aria-hidden="true"><img src="img/fg-pokhara.webp" alt="" style="left:0"></div>
+    <div id="porter" aria-hidden="true"></div>
+  </div>
+  <nav id="trail" aria-label="Worlds"></nav>
+
+  <div class="course">
+    <div class="hero">
+      <h1>Namlo <span>Road to Everest</span></h1>
+      <p>Your grandfather carried loads to Everest Base Camp all his life, but never stood on the summit. Take his flag there for him.</p>
+      <div class="acts"><a class="btn" href="play/" data-play>Play free in your browser</a><a class="btn plain" href="#videos">Watch the trailer</a></div>
+      <p class="hint" id="hint">Scroll to walk. Tap to jump.</p>
+    </div>
+    <ol>
+      <li id="pokhara"><article><h2>Pokhara</h2><p>Cross Phewa Lake by boat, ride the warm air among the paragliders and win back the pagoda's garland from a very big monkey.</p></article></li>
+      <li id="chitwan"><article><h2>Chitwan</h2><p>Carry medicine through misty jungle, past crocodiles and tigers in the dark. Some of the way, an elephant will take you.</p></article></li>
+      <li id="kathmandu"><article><h2>Kathmandu</h2><p>Bounce off awnings, run the rooftops and swing from kites to bring a mask to the square for Indra Jatra night.</p></article></li>
+      <li id="mustang"><article><h2>Mustang</h2><p>Lean into the wind that blows up the valley, climb to the sky caves and bring rice to the walled city of Lo Manthang.</p></article></li>
+      <li id="ilam"><article><h2>Ilam</h2><p>Fetch the first tea of the season: up the terraces, over the ropeways and through a tea factory on the night shift.</p></article></li>
+      <li id="rara"><article><h2>Rara</h2><p>Bring letters to snowed-in villages, over thin ice and past sleeping bears, to a lake that shows a path only in its reflection.</p></article></li>
+      <li id="lumbini"><article><h2>Lumbini</h2><p>Step across sinking lotus leaves, ride cranes through the fog and light the oil lamps in an old brick city.</p></article></li>
+      <li id="janakpur"><article><h2>Janakpur</h2><p>Bring colours to a wedding: hop rickshaws, ride the big wheel and walk into a Mithila painting.</p></article></li>
+      <li id="everest"><article><h2>Everest</h2><p>Ladders over the Khumbu Icefall, an avalanche, a night on the South Col. There is no boss here. The mountain is the test.</p></article></li>
+    </ol>
+    <div class="finale"><article><h2>8,848.86 metres</h2><p>The flag and the khada are where he wanted them. Now walk it yourself.</p><a class="btn" href="play/" data-play>Play free in your browser</a></article></div>
+  </div>
+</section>
+
+<section class="story" id="story">
+  <svg class="flags" viewBox="0 0 1440 120" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
+  <div class="wrap">
+    <div>
+      <h2>Why did he never go up?</h2>
+      <p>Ask your grandfather and he hands you an old notebook with most of its pages gone. "I left them along the way," he says.</p>
+      <p>Then he gives you three things: his namlo, the head strap porters use to carry a basket, a khada, and the flag of Nepal. "Leave these two at the top for me."</p>
+      <p>Everest takes money, gear and strength, so you carry loads across the country to pay for the climb. Every job brings back a page, and a little more about two young porters and one clear day on the mountain.</p>
+    </div>
+    <div class="photos">
+      <figure><img src="play/img/story/basecamp.jpg" width="760" height="445" loading="lazy" alt="An old brown picture of a young porter with a full basket among the tents at Everest Base Camp."></figure>
+      <figure><img src="play/img/story/lake.jpg" width="760" height="445" loading="lazy" alt="Two young porters outside a house above Phewa Lake."><figcaption>"The doko was bigger than I was. A boy named Pasang laughed at me all along the lake, and then he took half of it."</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="bosses" id="bosses">
+  <div class="wrap">
+    <h2>Eight bosses, and each one teaches you something</h2>
+    <ul>
+      <li><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/boss-bandar.webp"><img src="img/boss-bandar-moving.webp" width="161" height="166" loading="lazy" alt="A grey langur monkey wearing a garland of marigolds"></picture><h3>Thulo Bandar</h3><p>The monkey with the garland. Beat him and you can jump again in the air.</p></li>
+      <li><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/boss-gaida.webp"><img src="img/boss-gaida-moving.webp" width="285" height="153" loading="lazy" alt="A one-horned rhinoceros"></picture><h3>Gaida</h3><p>The rhino in the tall grass. Learn his charge and dash through rocks.</p></li>
+      <li><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/boss-lakhey.webp"><img src="img/boss-lakhey-moving.webp" width="135" height="186" loading="lazy" alt="A dancer in a red demon mask and a gold crown"></picture><h3>The Lakhey</h3><p>The masked dancer of Indra Jatra. His mask takes a hit for you.</p></li>
+      <li><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/boss-chituwa.webp"><img src="img/boss-chituwa-moving.webp" width="299" height="146" loading="lazy" alt="A snow leopard"></picture><h3>Hiun Chituwa</h3><p>The snow leopard at the gate. Learn to glide in a snow leopard coat.</p></li>
+      <li><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/boss-habre.webp"><img src="img/boss-habre-moving.webp" width="249" height="119" loading="lazy" alt="A red panda"></picture><h3>Habre</h3><p>The red panda in the bamboo. Borrow his grip and cling to walls.</p></li>
+      <li><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/boss-danphe.webp"><img src="img/boss-danphe-moving.webp" width="244" height="225" loading="lazy" alt="A danphe, a pheasant with bright blue, green and orange feathers"></picture><h3>Danphe Raja</h3><p>The giant danphe, Nepal's national bird. Dive like him through crusted snow.</p></li>
+      <li><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/boss-saras.webp"><img src="img/boss-saras-moving.webp" width="165" height="230" loading="lazy" alt="A tall sarus crane with a red head"></picture><h3>Saras</h3><p>The dancing crane. Fall, and a crane catches you, once between checkpoints.</p></li>
+      <li><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/boss-hatti.webp"><img src="img/boss-hatti-moving.webp" width="300" height="194" loading="lazy" alt="A blue elephant painted in the Mithila style"></picture><h3>Rangi Hatti</h3><p>The elephant who walked out of his painting. He leaves you a painted step in the air.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="videos" id="videos">
+  <div class="wrap">
+    <div>
+      <h2>See it in motion</h2>
+      <p>The channel has the trailer, Shorts from the road and live play by the person who made the game.</p>
+      <a class="btn" href="https://www.youtube.com/@NamloRoadtoEverest" rel="noopener">Visit the YouTube channel</a>
+    </div>
+    <a class="film" id="film" href="https://youtu.be/RzK4b7N0x80" data-video="RzK4b7N0x80"><img src="img/trailer.jpg" width="1280" height="720" loading="lazy" alt="Official trailer: the porter runs from an avalanche on Everest at night"><span>Play the trailer</span></a>
+  </div>
+</section>
+
+<section class="places" id="places">
+  <div class="wrap"><h2>Every world is a real place</h2><p>The game has a gallery of 35 places in Nepal, drawn for the game, that opens as you travel. Here are nine.</p></div>
+  <ul class="rail" tabindex="0" aria-label="Places in the gallery">
+    <li><img src="play/img/gallery/phewa.jpg" width="960" height="540" loading="lazy" alt="Phewa Lake in the game"><h3>Phewa Lake</h3><p>Pokhara grew up along this lake. On a still morning it holds the whole Annapurna range upside down.</p></li>
+    <li><img src="play/img/gallery/rapti.jpg" width="960" height="540" loading="lazy" alt="The Rapti river in the game"><h3>The Rapti river</h3><p>The edge of Chitwan, Nepal's first national park, founded in 1973. People still cross in dugout canoes.</p></li>
+    <li><img src="play/img/gallery/swayambhu.jpg" width="960" height="540" loading="lazy" alt="Swayambhu in the game"><h3>Swayambhu</h3><p>The story says that this stupa rose by itself from a lotus, when the whole valley was a lake.</p></li>
+    <li><img src="play/img/gallery/sky-caves.jpg" width="960" height="540" loading="lazy" alt="The sky caves of Mustang in the game"><h3>The sky caves</h3><p>Thousands of caves are cut into the cliffs of Upper Mustang, many far out of reach.</p></li>
+    <li><img src="play/img/gallery/kanyam.jpg" width="960" height="540" loading="lazy" alt="The tea gardens of Kanyam in the game"><h3>The tea gardens of Kanyam</h3><p>Tea has grown in Ilam since the 1860s, picked by hand, two leaves and a bud at a time.</p></li>
+    <li><img src="play/img/gallery/rara.jpg" width="960" height="540" loading="lazy" alt="Rara Lake in the game"><h3>Rara Lake</h3><p>The biggest lake in Nepal, 2,990 metres up and 167 metres deep.</p></li>
+    <li><img src="play/img/gallery/lumbini.jpg" width="960" height="540" loading="lazy" alt="The Maya Devi Temple in the game"><h3>The Maya Devi Temple</h3><p>It protects the spot in Lumbini where the Buddha is believed to have been born.</p></li>
+    <li><img src="play/img/gallery/janaki.jpg" width="960" height="540" loading="lazy" alt="Janaki Mandir in the game"><h3>Janaki Mandir</h3><p>Finished in 1910, with three storeys and sixty rooms. Each year a wedding festival fills the city.</p></li>
+    <li><img src="play/img/gallery/icefall.jpg" width="960" height="540" loading="lazy" alt="The Khumbu Icefall in the game"><h3>The Khumbu Icefall</h3><p>A frozen river that never stops moving. The Icefall Doctors fix the ladders through it each season.</p></li>
+  </ul>
+</section>
+
+<section class="download" id="download">
+  <div class="wrap">
+    <div>
+      <h2>Take it with you</h2>
+      <p>The browser version needs nothing installed. The apps are the same game, and they work offline.</p>
+      <a class="btn" href="play/" data-play>Play free in your browser</a>
+    </div>
+    <ul id="files">
+      <li><a data-ends=".exe" data-os="Windows" href="https://github.com/sujanchhetri/namlo-road-to-everest/releases/latest"><b>Windows</b><span>.exe installer</span></a></li>
+      <li><a data-ends=".dmg" data-os="Mac" href="https://github.com/sujanchhetri/namlo-road-to-everest/releases/latest"><b>macOS</b><span>.dmg for Intel and Apple Silicon</span></a></li>
+      <li><a data-ends=".AppImage" data-os="Linux" href="https://github.com/sujanchhetri/namlo-road-to-everest/releases/latest"><b>Linux</b><span>.AppImage</span></a></li>
+      <li><a data-ends=".apk" data-os="Android" href="https://github.com/sujanchhetri/namlo-road-to-everest/releases/latest"><b>Android</b><span>.apk file</span></a></li>
+      <li><a href="https://sujanchhetri.itch.io/namlo-road-to-everest"><b>itch.io</b><span>Every version in one place</span></a></li>
+    </ul>
+    <p class="note">The apps are not signed with a paid certificate, so Windows and macOS warn you the first time. On Windows choose More info, then Run anyway. On a Mac, open it once, then go to Privacy &amp; Security and choose Open Anyway.</p>
+  </div>
+</section>
+
+<section class="faq" id="questions">
+  <div class="wrap">
+    <h2>Questions</h2>
+    <div>
+      <details><summary>Is Namlo free?</summary><p>Yes. There are no purchases and no account, and the browser and desktop versions have no ads.</p></details>
+      <details><summary>What is a namlo?</summary><p>The strap that porters in Nepal wear across the forehead to carry a basket, called a doko, on their back. In the game you also swing from it.</p></details>
+      <details><summary>Can I play on my phone?</summary><p>Yes. The game has buttons on the screen, and runs in the browser on phones, tablets and computers.</p></details>
+      <details><summary>How long is it?</summary><p>36 stages in 9 worlds, with 8 bosses. After that there are side jobs, hidden paths, 24 badges and a boss rush. Your checkpoints are saved, so you can stop at any time.</p></details>
+      <details><summary>Is it hard?</summary><p>You choose. Easy gives you five hearts and a slower game, Normal gives three, and Hard gives two with longer boss fights.</p></details>
+      <details><summary>What are the controls?</summary><p>Run with the arrow keys or A and D, jump with Space, and hold X to hook onto a ring. The first errand teaches one button at a time.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Designed and directed by <a href="https://github.com/sujanchhetri">Sujan Chhetri</a>. Claude helped with the code, artwork, writing and sound. Namlo is a work of fiction, made with love for Nepal.</p>
+    <nav aria-label="More"><a href="https://www.youtube.com/@NamloRoadtoEverest">YouTube</a><a href="https://sujanchhetri.itch.io/namlo-road-to-everest">itch.io</a><a href="https://github.com/sujanchhetri/namlo-road-to-everest">GitHub</a><a href="privacy.html">Privacy policy</a></nav>
+  </div>
+</footer>
+<script type="module" src="site.js"></script>
+</body>
+</html>

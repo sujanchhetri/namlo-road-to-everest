@@ -1,0 +1,89 @@
+// Moves the ground under the porter as the page scrolls. Lengths are in game pixels until they are drawn.
+const $ = s => document.querySelector(s), root = document.documentElement, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const stage = $('#stage'), skies = $('#skies'), track = $('#track'), porter = $('#porter'), trail = $('#trail'), stops = [...document.querySelectorAll('.course li')], walk = $('.walk');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// ---- the road: one strip of ground for each world, each a little over the one before
+const LAP = 70, FLAG = 700, strips = stops.map(s => ({ id: s.id, w: 1120 }));
+strips.splice(8, 1, { id: 'basecamp', w: 1050 }, { id: 'summit', w: 1400 });
+strips.reduce((x, s) => { s.x = x; return x + s.w - LAP; }, 0);
+const last = strips.at(-1), end = last.x + FLAG - 44;
+const picture = (src, x, into, id) => { const i = new Image(); i.alt = ''; i.decoding = 'async'; if (id) i.id = id; if (x !== null) i.style.left = `calc(${x}*var(--k))`; i.src = src; into.append(i); return i; };
+strips[0].sky = skies.firstElementChild; strips[0].ground = track.firstElementChild;
+function fetchStrip(i) {
+  const s = strips[i];
+  if (!s || s.ground) return;
+  s.sky = picture(`img/bg-${s.id}.webp`, null, skies); s.ground = picture(`img/fg-${s.id}.webp`, s.x, track); s.ground.style.zIndex = i;
+  if (s === last) s.ground.id = 'before', picture('img/fg-won.webp', s.x, track, 'won').style.zIndex = i;
+}
+const gold = [];
+for (const s of strips.slice(0, 9)) for (const [a, up] of [[560, 34], [600, 34], [900, 92], [940, 100], [980, 92]]) {
+  const el = picture('img/marigold.webp', s.x + a - 12, track); el.className = 'gold'; el.style.bottom = `calc(${130 + up - 12}*var(--k))`; el.style.zIndex = 20; el.style.animationDelay = -a / 300 + 's'; gold.push({ x: s.x + a, up, el });
+}
+stops.forEach((s, i) => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.querySelector('h2').textContent; a.title = a.textContent; trail.append(a); });
+
+// ---- sizes, and where he should be for every scroll position
+let K = 1.6, W = 800, keys = [], anchor = 280;
+function measure() {
+  const w = stage.clientWidth, h = stage.clientHeight; K = Math.min(h / 470, w / 300); W = w / K; anchor = W * (w < 700 ? .3 : w < 1000 ? .4 : .5);
+  root.style.setProperty('--k', K + 'px');
+  const top = walk.offsetTop, at = e => e.offsetTop + top;
+  keys = [[0, anchor], ...stops.map((s, i) => [at(s), i ? strips[i].x + 300 : Math.max(anchor + 200, 520)]), [at($('.finale')) + innerHeight * .1, end], [1e9, end]];
+}
+function goal(y) { let i = 1; while (keys[i][0] < y) i++; const [a, p] = keys[i - 1], [b, q] = keys[i]; return p + (q - p) * clamp((y - a) / (b - a), 0, 1); }
+
+// ---- drawing
+let P = 0, enter = calm ? 0 : -1, phase = 0, face = 1, y = 0, vy = 0, air = false, now = 0, lastT = 0, busy = true, shown = -1, frame = -1;
+function show(i) {
+  if (i === shown) return; shown = i; [i, i + 1, i - 1].forEach(fetchStrip);
+  strips.forEach((s, k) => s.sky?.classList.toggle('on', k === i));
+  const n = Math.min(i, 8); [...trail.children].forEach((a, k) => { a.classList.toggle('done', k <= n); k === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); });
+}
+function cell(n) { if (n === frame) return; frame = n; porter.style.backgroundPosition = `${n % 8 / 7 * 100}% ${(n >> 3) / 3 * 100}%`; }
+function draw(t) {
+  requestAnimationFrame(draw);
+  const dt = Math.min(.05, (t - lastT) / 1000 || 0); lastT = t; now += dt;
+  if (!busy) return;
+  const want = goal(scrollY), was = P;
+  if (calm) { let i = strips.length - 1; while (i && strips[i].x + 40 > want) i--; P = i === strips.length - 1 ? end : i ? strips[i].x + 420 : Math.max(anchor, 420); }     // one still picture for each world
+  else P += (want - P) * (1 - Math.exp(-dt * 7));
+  if (Math.abs(want - P) < .3) P = want;
+  if (enter < 0) enter = Math.min(0, enter + dt / 1.3);
+  const cam = Math.max(0, P - anchor), v = dt ? (P - was) / dt + (enter < 0 ? 190 : 0) : 0, moving = !calm && Math.abs(v) > 14;
+  if (moving) { face = v < 0 ? -1 : 1; phase += dt * clamp(Math.abs(v) / 82, .9, 2.9); }
+  if (air) { vy += 1500 * dt; y += vy * dt; if (y >= 0) { y = 0; air = false; } }
+  cell(air ? 28 + (vy < -250 ? 0 : vy < 0 ? 1 : vy < 250 ? 2 : 3) : moving ? 12 + Math.floor(phase % 1 * 16) : calm ? 0 : Math.floor(now / 2.6 % 1 * 12));
+  track.style.transform = `translate3d(${-cam * K}px,0,0)`;
+  porter.style.transform = `translate3d(${(P - cam - 45 + (enter < 0 ? enter * (anchor + 60) : 0)) * K}px,${y * K}px,0) scaleX(${face})`;
+  let i = strips.length - 1; while (i && strips[i].x + 40 > P) i--;
+  show(i); const s = strips[i]; if (!calm && s.sky) s.sky.style.transform = `translate3d(${(.5 - clamp((P - s.x) / s.w, 0, 1)) * 6}%,0,0)`;
+  for (const g of gold) { if (!g.got && g.x < P + 10 && g.x > P - 14 && Math.abs(-y + 34 - g.up) < 40) { g.got = true; g.el.classList.add('got'); } else if (g.got && g.x > P + 260) { g.got = false; g.el.classList.remove('got'); } }
+  root.classList.toggle('summit', P > end - 30);
+}
+const jump = () => { if (!air && !calm) { air = true; vy = -560; y = -1; } };
+stage.addEventListener('click', e => { if (!e.target.closest('a')) jump(); });
+const place = () => { root.classList.toggle('away', scrollY > innerHeight * .25); root.classList.toggle('past', scrollY > walk.offsetHeight - 70); };
+addEventListener('scroll', place, { passive: true });
+new IntersectionObserver(e => { busy = e.at(-1).isIntersecting; }).observe(walk);
+new ResizeObserver(measure).observe(stage);
+measure(); P = goal(scrollY); if (scrollY > 50) enter = 0; place(); requestAnimationFrame(draw);
+document.fonts?.ready.then(measure); addEventListener('load', measure);
+
+// ---- prayer flags over the story: blue, white, red, green, yellow
+{ const svg = $('.flags'), sag = x => 10 + 62 * (1 - ((x % 720) / 360 - 1) ** 2); let d = 'M0 10', out = '';
+  for (let x = 0; x <= 1440; x += 24) d += `L${x} ${sag(x).toFixed(1)}`;
+  for (let i = 0; i < 38; i++) { const x = 10 + i * 38; out += `<g style="animation-delay:${-(i % 7) * .37}s"><path fill="${['#2f6fc4', '#fffaf2', '#d2303c', '#2f9a55', '#f7c21e'][i % 5]}" d="M${x} ${sag(x).toFixed(1)}L${x + 25} ${sag(x + 25).toFixed(1)}l-1 30l-24 1z"/></g>`; }
+  svg.innerHTML = `<path d="${d}" fill="none" stroke="#7b5a34" stroke-width="2.5"/>${out}`; }
+
+// ---- the trailer loads from YouTube only when asked for
+$('#film').addEventListener('click', e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); const a = e.currentTarget, box = document.createElement('div'), f = document.createElement('iframe'); box.className = 'film'; f.src = `https://www.youtube-nocookie.com/embed/${a.dataset.video}?autoplay=1&rel=0`; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.title = 'Namlo: Road to Everest trailer'; f.referrerPolicy = 'strict-origin-when-cross-origin'; box.append(f); a.replaceWith(box); f.focus(); });
+
+// ---- somebody who has already started: the game keeps its save in this same browser
+try { const s = JSON.parse(localStorage.getItem('namlo.save')); if (s?.last || s?.stages?.length) document.querySelectorAll('[data-play]').forEach(a => { a.textContent = a.classList.contains('small') ? 'Continue' : 'Continue your climb'; }); } catch {}
+
+// ---- downloads: straight to the file in the newest release, and the visitor's own system marked
+const ua = navigator.userAgent, os = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? '' : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) && navigator.maxTouchPoints < 2 ? 'Mac' : /Linux/.test(ua) ? 'Linux' : '';
+if (os) $(`[data-os="${os}"]`).classList.add('yours');
+new IntersectionObserver(async (e, me) => { if (!e[0].isIntersecting) return; me.disconnect();
+  try { const { assets } = await (await fetch('https://api.github.com/repos/sujanchhetri/namlo-road-to-everest/releases/latest')).json(); for (const a of document.querySelectorAll('[data-ends]')) { const f = assets.find(f => f.name.endsWith(a.dataset.ends)); if (f) a.href = f.browser_download_url; } } catch {}   // the links go to the release page until then
+}, { rootMargin: '600px' }).observe($('#download'));

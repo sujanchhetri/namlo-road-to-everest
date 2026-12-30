@@ -7,6 +7,7 @@
     "check": "tsc -p .",
     "test": "tsc -p . && node tests/saves.mjs && node tests/dive.mjs && node tests/practice.mjs && node tests/badges.mjs && node tests/all.mjs",
     "bundle": "node tools/bundle.mjs",
+    "site": "node tools/bundle.mjs && node tools/site.mjs",
     "tauri": "tauri",
     "dev": "tauri dev",
     "build": "tauri build"
