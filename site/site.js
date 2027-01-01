@@ -155,6 +155,23 @@ function graph(box, history, key, word) {
   play(box, 2200, f => { head.textContent = full(Math.round(newest.v * f)); if (W) tipOf(f); });
 }
 
+// ---- the 14 days that Google Play asks an app to be tested. Day 1 was 27 December 2026 in Darwin
+{
+  const START = Date.parse('2026-12-27T00:00+09:30'), DAY = 864e5, DAYS = 14, box = $('#timer'), row = box.querySelector('div'), left = box.querySelector('.left'); let shown = 0;
+  const tick = () => {
+    const now = Date.now(), day = Math.floor((now - START) / DAY) + 1, s = Math.max(0, Math.floor((START + DAYS * DAY - now) / 1000)), two = n => String(Math.floor(n)).padStart(2, '0'), d = Math.floor(s / 86400);
+    left.textContent = s ? `${d ? `${d} ${d === 1 ? 'day' : 'days'} ` : ''}${two(s / 3600 % 24)}:${two(s / 60 % 60)}:${two(s % 60)} of testing left` : 'Next, Google checks the app before it opens to everyone.';
+    if (day === shown || day < 1) return; shown = day; box.hidden = false;
+    box.querySelector('b').textContent = s ? `Day ${day} of ${DAYS}` : `${DAYS} days done`; box.querySelector('span').textContent = 'of the Google Play test';
+    row.replaceChildren(...Array.from({ length: DAYS }, (_, i) => Object.assign(document.createElement('i'), { className: i + 1 === day ? 'today' : i + 1 > day ? 'ahead' : '' })));
+    if (!s) clearInterval(clock);
+  };
+  const clock = setInterval(tick, 1000); tick();
+}
+
+// ---- the phone goes from world to world while it is on the screen
+if (!calm) { const shots = [...document.querySelectorAll('#handset img')]; let i = 0, t; new IntersectionObserver(([e]) => { clearInterval(t); if (e.isIntersecting) { shots.forEach(s => s.loading = 'eager'); t = setInterval(() => { const n = (i + 1) % shots.length; if (!shots[n].complete) return; shots[i].classList.remove('on'); shots[i = n].classList.add('on'); }, 3200); } }, { threshold: .2 }).observe($('#handset')); }
+
 // ---- somebody who has already started: the game keeps its save in this same browser
 try { const s = JSON.parse(localStorage.getItem('namlo.save')); if (s?.last || s?.stages?.length) document.querySelectorAll('[data-play]').forEach(a => { a.textContent = a.classList.contains('small') ? 'Continue' : 'Continue your climb'; }); } catch {}
 
