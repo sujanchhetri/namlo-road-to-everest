@@ -11,11 +11,12 @@ async function ask(what, query) {
 async function fresh() {
   const [channel] = await ask('channels', { part: 'statistics', id: ID });
   if (!channel) throw new Error('YouTube did not find the channel');
-  const s = channel.statistics, uploads = await ask('playlistItems', { part: 'contentDetails', playlistId: 'UU' + ID.slice(2), maxResults: 12 }).catch(() => []);
+  const s = channel.statistics, uploads = await ask('playlistItems', { part: 'contentDetails', playlistId: 'UU' + ID.slice(2), maxResults: 50 }).catch(() => []);
   const ids = uploads.map(u => u.contentDetails.videoId), found = ids.length ? await ask('videos', { part: 'snippet,statistics,status', id: ids.join() }) : [];
-  const videos = found.filter(v => v.status.privacyStatus === 'public' && v.snippet.liveBroadcastContent !== 'upcoming').sort((a, b) => b.snippet.publishedAt.localeCompare(a.snippet.publishedAt)).slice(0, 3)
-    .map(v => ({ id: v.id, title: v.snippet.title, views: +(v.statistics.viewCount ?? 0) }));
-  return { at: new Date().toISOString(), subscribers: s.hiddenSubscriberCount ? null : +s.subscriberCount, views: +s.viewCount, videoCount: +s.videoCount, videos };
+  const open = found.filter(v => v.status.privacyStatus === 'public' && v.snippet.liveBroadcastContent !== 'upcoming').sort((a, b) => b.snippet.publishedAt.localeCompare(a.snippet.publishedAt))
+    .map(v => ({ id: v.id, title: v.snippet.title.replace(/\s*#[^\s#]+/g, '').trim() || v.snippet.title, views: +(v.statistics.viewCount ?? 0) }));
+  const videos = open.slice(0, 3), top = open.filter(v => v.views).sort((a, b) => b.views - a.views).slice(0, 5);      // the newest, and the most watched of the last 50
+  return { at: new Date().toISOString(), subscribers: s.hiddenSubscriberCount ? null : +s.subscriberCount, views: +s.viewCount, videoCount: +s.videoCount, videos, top };
 }
 async function last() {
   try { const r = await get(LAST), d = r.ok ? await r.json() : null; return d && Date.now() - Date.parse(d.at) < 3 * 864e5 ? d : null; } catch { return null; }      // older than three days is no longer news

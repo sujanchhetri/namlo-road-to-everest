@@ -101,10 +101,29 @@ $('#film').addEventListener('click', e => { if (e.metaKey || e.ctrlKey) return; 
 fetch('channel.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => {
   if (!d) return;
   const made = (tag, text = '') => Object.assign(document.createElement(tag), { textContent: text }), short = n => new Intl.NumberFormat('en', { notation: n < 1e4 ? 'standard' : 'compact', maximumFractionDigits: 1 }).format(n);
-  for (const [n, one, many] of [[d.subscribers, 'subscriber', 'subscribers'], [d.views, 'view', 'views'], [d.videoCount, 'video', 'videos']]) if (n > 0) { const box = made('div'); box.append(made('dt', n === 1 ? one : many), made('dd', short(n))); $('#numbers').append(box); }
+  const counts = [];
+  for (const [n, one, many] of [[d.subscribers, 'subscriber', 'subscribers'], [d.views, 'view', 'views'], [d.videoCount, 'video', 'videos']]) if (n > 0) { const box = made('div'); const dd = made('dd', short(n)); box.append(made('dt', n === 1 ? one : many), dd); $('#numbers').append(box); counts.push([dd, n]); }
   $('#numbers').hidden = !$('#numbers').children.length;
   for (const v of d.videos ?? []) { const li = made('li'), a = made('a'), i = new Image(320, 180); i.alt = ''; i.loading = 'lazy'; i.src = `img/videos/${v.id}.jpg`; a.href = `https://www.youtube.com/watch?v=${v.id}`; a.append(i, made('b', v.title)); if (v.views > 0) a.append(made('span', short(v.views) + (v.views === 1 ? ' view' : ' views'))); li.append(a); $('#newest ul').append(li); }
   $('#newest').hidden = !$('#newest li');
+
+  // most watched: one bar for each video, as long as its views
+  const bars = (d.top ?? []).map(v => { const li = made('li'), a = made('a'), em = made('em', short(v.views)), i = made('i'), name = made('span', v.title); name.title = v.title; i.style.width = v.views / d.top[0].views * 100 + '%'; a.href = `https://www.youtube.com/watch?v=${v.id}`; a.append(name, em, i); li.append(a); $('#watched ol').append(li); counts.push([em, v.views, ' views']); return i; });
+  $('#watched').hidden = bars.length < 2;
+  // the climb: how far the subscribers have carried him towards the next round number
+  const n = d.subscribers, aim = [10, 25, 50, 100, 250, 500, 1e3, 2500, 5e3, 1e4, 25e3, 5e4, 1e5, 25e4, 5e5, 1e6, 1e7, 1e8, 1e9].find(a => a > n), way = $('.peak .way'), done = $('.peak .done'), he = $('.peak i');
+  const road = 'M90 790C260 790 330 700 470 700S790 740 800 640S520 580 500 510S640 430 760 425S880 330 780 290S610 260 655 205S686 160 688 122'; way.setAttribute('d', road); done.setAttribute('d', road);
+  const long = way.getTotalLength(), climb = (k, walking) => {
+    const p = way.getPointAtLength(long * k), q = way.getPointAtLength(Math.min(long, long * k + 4)), cell = walking ? 12 + Math.floor(k * long / 11) % 16 : 0, face = q.x < p.x - .5 ? -1 : 1;
+    done.style.strokeDasharray = `${k * 100} 200`; he.style.left = p.x / 12 + '%'; he.style.top = p.y / 8.6 + '%'; he.style.transform = `translate(-50%,-92%) scaleX(${walking ? face : 1})`; he.style.backgroundPosition = `${cell % 8 / 7 * 100}% ${(cell >> 3) / 3 * 100}%`; };
+  if (n > 0) { $('#climb b').textContent = `${short(n)} of ${short(aim)} subscribers`; $('#climb span').textContent = `${short(aim - n)} more and he reaches the top.`; $('#climb').hidden = false; climb(n / aim); }
+  // each part plays once, when it comes into view
+  const play = (el, ms, paint) => { if (calm || !el || el.hidden) return; paint(0); new IntersectionObserver((e, me) => { if (!e.at(-1).isIntersecting) return; me.disconnect(); const from = performance.now(); requestAnimationFrame(function step(t) { const k = clamp((t - from) / ms, 0, 1); paint(1 - (1 - k) ** 3, k < 1); if (k < 1) requestAnimationFrame(step); }); }, { threshold: .35 }).observe(el); };
+  const count = (list, k) => list.forEach(([el, v, unit = '']) => { el.textContent = short(Math.round(v * k)) + unit; });
+  counts.forEach(([el, v, unit = '']) => { el.textContent = short(v) + unit; });
+  play($('#numbers'), 1400, k => count(counts.filter(c => !c[2]), k));
+  play($('#watched'), 1400, k => { count(counts.filter(c => c[2]), k); bars.forEach(b => { b.style.transform = `scaleX(${k})`; }); });
+  if (n > 0) play($('#climb'), 2600, (k, walking) => climb(n / aim * k, walking));
 }).catch(() => {});
 
 // ---- somebody who has already started: the game keeps its save in this same browser
