@@ -3,7 +3,7 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ['src/**', 'site/**', 'tools/bundle.mjs', 'tools/site.mjs', 'tools/channel.mjs', '.github/workflows/pages.yml']
+    paths: ['src/**', 'site/**', 'tools/bundle.mjs', 'tools/site.mjs', 'tools/channel.mjs', 'tools/channel-start.json', '.github/workflows/pages.yml']
   schedule:
     - cron: '17 * * * *'   # every hour, for the YouTube numbers on the website
   workflow_dispatch:

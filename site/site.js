@@ -97,13 +97,15 @@ if (!calm) {
 // ---- the trailer loads from YouTube only when asked for
 $('#film').addEventListener('click', e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); const a = e.currentTarget, box = document.createElement('div'), f = document.createElement('iframe'); box.className = 'film'; f.src = `https://www.youtube-nocookie.com/embed/${a.dataset.video}?autoplay=1&rel=0`; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.title = 'Namlo: Road to Everest trailer'; f.referrerPolicy = 'strict-origin-when-cross-origin'; box.append(f); a.replaceWith(box); f.focus(); });
 
+// each part plays once, when it comes into view
+const play = (el, ms, paint) => { if (calm || !el || el.hidden) return; paint(0); new IntersectionObserver((e, me) => { if (!e.at(-1).isIntersecting) return; me.disconnect(); const from = performance.now(); requestAnimationFrame(function step(t) { const k = clamp((t - from) / ms, 0, 1); paint(1 - (1 - k) ** 3, k < 1); if (k < 1) requestAnimationFrame(step); }); }, { threshold: .35 }).observe(el); };
+const short = n => new Intl.NumberFormat('en', { notation: n < 1e4 ? 'standard' : 'compact', maximumFractionDigits: 1 }).format(n);
+
 // ---- the channel's numbers, written every hour by tools/channel.mjs. With none, nothing shows
 fetch('channel.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => {
   if (!d) return;
-  const made = (tag, text = '') => Object.assign(document.createElement(tag), { textContent: text }), short = n => new Intl.NumberFormat('en', { notation: n < 1e4 ? 'standard' : 'compact', maximumFractionDigits: 1 }).format(n);
+  const made = (tag, text = '') => Object.assign(document.createElement(tag), { textContent: text });
   const counts = [];
-  for (const [n, one, many] of [[d.subscribers, 'subscriber', 'subscribers'], [d.views, 'view', 'views'], [d.videoCount, 'video', 'videos']]) if (n > 0) { const box = made('div'); const dd = made('dd', short(n)); box.append(made('dt', n === 1 ? one : many), dd); $('#numbers').append(box); counts.push([dd, n]); }
-  $('#numbers').hidden = !$('#numbers').children.length;
   for (const v of d.videos ?? []) { const li = made('li'), a = made('a'), i = new Image(320, 180); i.alt = ''; i.loading = 'lazy'; i.src = `img/videos/${v.id}.jpg`; a.href = `https://www.youtube.com/watch?v=${v.id}`; a.append(i, made('b', v.title)); if (v.views > 0) a.append(made('span', short(v.views) + (v.views === 1 ? ' view' : ' views'))); li.append(a); $('#newest ul').append(li); }
   $('#newest').hidden = !$('#newest li');
 
@@ -117,14 +119,41 @@ fetch('channel.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).t
     const p = way.getPointAtLength(long * k), q = way.getPointAtLength(Math.min(long, long * k + 4)), cell = walking ? 12 + Math.floor(k * long / 11) % 16 : 0, face = q.x < p.x - .5 ? -1 : 1;
     done.style.strokeDasharray = `${k * 100} 200`; he.style.left = p.x / 12 + '%'; he.style.top = p.y / 8.6 + '%'; he.style.transform = `translate(-50%,-92%) scaleX(${walking ? face : 1})`; he.style.backgroundPosition = `${cell % 8 / 7 * 100}% ${(cell >> 3) / 3 * 100}%`; };
   if (n > 0) { $('#climb b').textContent = `${short(n)} of ${short(aim)} subscribers`; $('#climb span').textContent = `${short(aim - n)} more and he reaches the top.`; $('#climb').hidden = false; climb(n / aim); }
-  // each part plays once, when it comes into view
-  const play = (el, ms, paint) => { if (calm || !el || el.hidden) return; paint(0); new IntersectionObserver((e, me) => { if (!e.at(-1).isIntersecting) return; me.disconnect(); const from = performance.now(); requestAnimationFrame(function step(t) { const k = clamp((t - from) / ms, 0, 1); paint(1 - (1 - k) ** 3, k < 1); if (k < 1) requestAnimationFrame(step); }); }, { threshold: .35 }).observe(el); };
   const count = (list, k) => list.forEach(([el, v, unit = '']) => { el.textContent = short(Math.round(v * k)) + unit; });
   counts.forEach(([el, v, unit = '']) => { el.textContent = short(v) + unit; });
-  play($('#numbers'), 1400, k => count(counts.filter(c => !c[2]), k));
-  play($('#watched'), 1400, k => { count(counts.filter(c => c[2]), k); bars.forEach(b => { b.style.transform = `scaleX(${k})`; }); });
+  play($('#watched'), 1400, k => { count(counts, k); bars.forEach(b => { b.style.transform = `scaleX(${k})`; }); });
+  graph($('#views'), d.history, 'views', 'views'); graph($('#subscribers'), d.history, 'subscribers', 'subscribers');
   if (n > 0) play($('#climb'), 2600, (k, walking) => climb(n / aim * k, walking));
 }).catch(() => {});
+
+// ---- a line over time that draws itself, with a marigold at its tip. Point at it, or use the arrow keys, for each day
+function graph(box, history, key, word) {
+  const all = (history ?? []).filter(p => p[key] >= 0).slice(-365).map(p => ({ t: Date.parse(p.day), v: p[key] })); if (all.length < 2) return;
+  const NS = 'http://www.w3.org/2000/svg', say = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }), full = n => n.toLocaleString('en'), head = box.querySelector('b'), newest = all.at(-1);
+  const plot = Object.assign(document.createElement('div'), { className: 'plot', tabIndex: 0 }), svg = document.createElementNS(NS, 'svg'), tip = Object.assign(document.createElement('p'), { hidden: true }), flower = Object.assign(new Image(26, 26), { src: 'img/marigold.webp', alt: '' });
+  plot.setAttribute('role', 'img'); plot.setAttribute('aria-label', `Graph of ${word}. ${all.slice(-14).map(p => `${say(p.t)}: ${full(p.v)}`).join(', ')}.`); plot.append(svg, flower, tip); box.append(plot); box.hidden = false; head.textContent = full(newest.v);
+  const raw = newest.v / 3 || 1, ten = 10 ** Math.floor(Math.log10(raw)), step = Math.max(1, [1, 2, 2.5, 5, 10].find(s => s * ten >= raw && (ten > 1 || s !== 2.5)) * ten), most = Math.max(...all.map(p => p.v)), top = Math.ceil(most / step) * step;
+  const H = 250, L = 46, R = 18, T = 16, B = 30, t0 = all[0].t, t1 = newest.t; let W = 0, X, Y, k = 1;
+  const at = f => { const t = t0 + (t1 - t0) * f, i = Math.max(1, all.findIndex(p => p.t >= t)), a = all[i - 1], b = all[i]; return [X(t), Y(a.v + (b.v - a.v) * (t - a.t) / (b.t - a.t))]; };
+  const tipOf = f => { k = f; svg.querySelector('rect')?.setAttribute('width', Math.max(0, X(t0 + (t1 - t0) * f) + (f === 1 ? R : 0))); const [x, y] = at(f); flower.style.transform = `translate(${x - 13}px,${y - 13}px)`; };
+  const paint = () => {
+    W = plot.clientWidth; if (!W) return; X = t => L + (W - L - R) * (t - t0) / (t1 - t0); Y = v => H - B - (H - T - B) * v / top;
+    const line = all.map(p => `${X(p.t).toFixed(1)} ${Y(p.v).toFixed(1)}`).join('L'), id = 'cut-' + key, many = Math.min(all.length, W < 420 ? 3 : 5), gap = Math.max(1, Math.ceil((t1 - t0) / 864e5 / (many - 1))) * 864e5, days = []; for (let t = t1; t >= t0; t -= gap) days.unshift(t);
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); let s = `<clipPath id="${id}"><rect height="${H}" width="${W}"/></clipPath>`;
+    for (let v = 0; v <= top; v += step) s += `<path class="grid" d="M${L} ${Y(v)}H${W - R}"/><text x="${L - 10}" y="${Y(v) + 5}" text-anchor="end">${short(v)}</text>`;
+    days.forEach(t => { s += `<text x="${X(t)}" y="${H - 6}" text-anchor="${t === t1 ? 'end' : t === t0 ? 'start' : 'middle'}">${say(t)}</text>`; });
+    svg.innerHTML = s + `<g clip-path="url(#${id})"><path class="area" d="M${line}L${X(t1)} ${Y(0)}L${X(t0)} ${Y(0)}Z"/><path class="line" d="M${line}"/>${all.length < 32 ? all.slice(0, -1).map(p => `<circle cx="${X(p.t)}" cy="${Y(p.v)}" r="4"/>`).join('') : ''}</g><path class="here" d=""/>`; tipOf(k); hide();
+  };
+  let near = all.length - 1;
+  const hide = () => { tip.hidden = true; svg.querySelector('.here')?.setAttribute('d', ''); };
+  const point = i => { near = clamp(i, 0, all.length - 1); const p = all[near], was = all[near - 1], x = X(p.t), more = was ? p.v - was.v : 0; tip.hidden = false; tip.replaceChildren(Object.assign(document.createElement('b'), { textContent: full(p.v) }), ` ${p.v === 1 ? word.slice(0, -1) : word}, ${say(p.t)}`, ...(more > 0 ? [document.createElement('br'), `${full(more)} more than on ${say(was.t)}`] : [])); tip.style.left = clamp(x - tip.offsetWidth / 2, 0, W - tip.offsetWidth) + 'px'; tip.style.top = Math.max(-8, Y(p.v) - tip.offsetHeight - 18) + 'px'; svg.querySelector('.here').setAttribute('d', `M${x} ${T}V${H - B}`); };
+  plot.addEventListener('pointermove', e => { const x = e.clientX - plot.getBoundingClientRect().left; point(all.reduce((b, p, i) => Math.abs(X(p.t) - x) < Math.abs(X(all[b].t) - x) ? i : b, 0)); });
+  plot.addEventListener('pointerdown', e => { const x = e.clientX - plot.getBoundingClientRect().left; point(all.reduce((b, p, i) => Math.abs(X(p.t) - x) < Math.abs(X(all[b].t) - x) ? i : b, 0)); });
+  plot.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hide(); }); plot.addEventListener('blur', hide);
+  plot.addEventListener('keydown', e => { const go = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (go) { e.preventDefault(); point(tip.hidden ? near : near + go); } });
+  new ResizeObserver(() => { if (plot.clientWidth !== W) paint(); }).observe(plot); paint();
+  play(box, 2200, f => { head.textContent = full(Math.round(newest.v * f)); if (W) tipOf(f); });
+}
 
 // ---- somebody who has already started: the game keeps its save in this same browser
 try { const s = JSON.parse(localStorage.getItem('namlo.save')); if (s?.last || s?.stages?.length) document.querySelectorAll('[data-play]').forEach(a => { a.textContent = a.classList.contains('small') ? 'Continue' : 'Continue your climb'; }); } catch {}

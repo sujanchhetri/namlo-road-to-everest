@@ -1,7 +1,7 @@
 // Writes _site/channel.json: the YouTube channel's public numbers and its newest videos, for the website. Runs after npm run site, in pages.yml.
 // Needs the secret YOUTUBE_API_KEY, a key for the YouTube Data API. Without it, or when YouTube does not answer, the site is still sent, with the last numbers or none.
-import { mkdir, writeFile } from 'node:fs/promises';
-const { YOUTUBE_API_KEY: key, YOUTUBE_API = 'https://www.googleapis.com/youtube/v3/', THUMBS = 'https://i.ytimg.com/vi/', LAST = 'https://sujan.najusdigital.com/namlo-road-to-everest/channel.json' } = process.env;
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+const { YOUTUBE_API_KEY: key, YOUTUBE_API = 'https://www.googleapis.com/youtube/v3/', THUMBS = 'https://i.ytimg.com/vi/', LAST = 'https://sujan.najusdigital.com/namlo-road-to-everest/channel.json' } = process.env, WAIT = 2000;
 const ID = 'UCo9RZ1Npk1LwGA8y7c5pElA', get = (url, headers) => fetch(url, { headers, signal: AbortSignal.timeout(15e3) });
 async function ask(what, query) {
   const r = await get(`${YOUTUBE_API}${what}?${new URLSearchParams(query)}`, { 'x-goog-api-key': key });
@@ -18,12 +18,22 @@ async function fresh() {
   const videos = open.slice(0, 3), top = open.filter(v => v.views).sort((a, b) => b.views - a.views).slice(0, 5);      // the newest, and the most watched of the last 50
   return { at: new Date().toISOString(), subscribers: s.hiddenSubscriberCount ? null : +s.subscriberCount, views: +s.viewCount, videoCount: +s.videoCount, videos, top };
 }
+// What the site shows now. It also holds the day by day history, so if it cannot be read the deploy stops here, and the site stays as it is.
 async function last() {
-  try { const r = await get(LAST), d = r.ok ? await r.json() : null; return d && Date.now() - Date.parse(d.at) < 3 * 864e5 ? d : null; } catch { return null; }      // older than three days is no longer news
+  for (let i = 0; ; i++) try { const r = await get(LAST); if (r.status === 404) return null; if (!r.ok) throw new Error(r.status); return await r.json(); }
+    catch (e) { if (i === 3) throw new Error(`The history at ${LAST} could not be read (${e.message}). Run this again later.`); await new Promise(f => setTimeout(f, WAIT * 2 ** i)); }
 }
 let data = null;
 if (!key) console.log('::notice::No YOUTUBE_API_KEY secret, so the website shows no channel numbers.');
-else try { data = await fresh(); } catch (e) { console.log(`::warning::${e.message}. Using the last numbers.`); data = await last(); }
+else {
+  const before = await last();
+  try { data = await fresh(); } catch (e) { console.log(`::warning::${e.message}. Using the last numbers.`); data = before; }
+  // one point for each day in Darwin: the days before the site kept count, then what the site has, then today
+  const days = new Map(JSON.parse(await readFile(new URL('channel-start.json', import.meta.url), 'utf8')).map(p => [p.day, p]));
+  for (const p of before?.history ?? []) days.set(p.day, { ...days.get(p.day), ...p });
+  if (data && data !== before) { const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Australia/Darwin' }); days.set(day, { day, views: data.views, ...(data.subscribers !== null && { subscribers: data.subscribers }) }); }
+  if (data) data.history = [...days.values()].sort((a, b) => a.day.localeCompare(b.day));
+}
 if (data) {
   await mkdir('_site/img/videos', { recursive: true });
   const kept = [];

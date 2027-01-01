@@ -7,8 +7,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#3a1030">
 <link rel="canonical" href="https://sujan.najusdigital.com/namlo-road-to-everest/">
-<link rel="icon" type="image/png" href="play/img/favicon.png">
-<link rel="apple-touch-icon" href="play/img/apple-touch-icon.png">
+<!-- the names differ from the portfolio's at the top of this domain, which Safari mixes up -->
+<link rel="icon" href="namlo.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="namlo-32.png">
+<link rel="icon" type="image/png" sizes="96x96" href="namlo-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="namlo-180.png">
+<link rel="manifest" href="namlo.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Namlo: Road to Everest">
 <meta property="og:title" content="Namlo: Road to Everest">
@@ -104,16 +108,17 @@
     <div>
       <h2>See it in motion</h2>
       <p>The channel has the trailer, Shorts from the road and live play by the person who made the game.</p>
-      <dl id="numbers" hidden></dl>
       <a class="btn" href="https://www.youtube.com/@NamloRoadtoEverest" rel="noopener">Visit the YouTube channel</a>
     </div>
     <a class="film" id="film" href="https://youtu.be/RzK4b7N0x80" data-video="RzK4b7N0x80"><img src="img/trailer.jpg" width="1280" height="720" loading="lazy" alt="Official trailer: the porter runs from an avalanche on Everest at night"><span>Play the trailer</span></a>
     <div class="board">
+    <figure class="graph" id="views" hidden><figcaption><b></b> <span>views in total, day by day</span></figcaption></figure>
+    <div id="watched" hidden><h3>Most watched</h3><ol></ol></div>
     <figure id="climb" hidden>
       <div class="peak"><img src="img/climb.webp" width="1200" height="860" loading="lazy" alt=""><svg viewBox="0 0 1200 860" aria-hidden="true"><path class="way" pathLength="100"/><path class="done" pathLength="100"/><path class="pole" d="M688 116V22"/><path class="flag" d="M691 24L748 56L716 58L748 92H691Z"/></svg><i></i></div>
       <figcaption><b></b><span></span><a class="btn small" href="https://www.youtube.com/@NamloRoadtoEverest?sub_confirmation=1" rel="noopener">Subscribe</a></figcaption>
     </figure>
-    <div id="watched" hidden><h3>Most watched</h3><ol></ol></div>
+    <figure class="graph" id="subscribers" hidden><figcaption><b></b> <span>subscribers, day by day</span></figcaption></figure>
     </div>
     <div id="newest" hidden><h3>Newest on the channel</h3><ul></ul></div>
   </div>
