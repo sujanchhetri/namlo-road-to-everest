@@ -221,7 +221,7 @@ This needs only Node. It checks that old saves still load, that the shop, side j
 
 ## Hosting
 
-Every push to `main` that changes `src/` or `site/` deploys to GitHub Pages through `.github/workflows/pages.yml`. `npm run site` puts the website from `site/` at the front and the game in `play/`. The privacy policy keeps its own address, `privacy.html`, because Google Play links to it. The apps and itch.io get the game alone.
+Every push to `main` that changes `src/` or `site/` deploys to GitHub Pages through `.github/workflows/pages.yml`. `npm run site` puts the website from `site/` at the front and the game in `play/`. The privacy policy keeps its own address, `privacy.html`, because Google Play links to it. The apps and itch.io get the game alone. It also deploys every hour, so that `tools/channel.mjs` can refresh the YouTube numbers on the website. That needs the secret `YOUTUBE_API_KEY`, a key for the YouTube Data API v3; without it the numbers stay hidden.
 
 ## Desktop and mobile apps
 

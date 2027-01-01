@@ -97,6 +97,16 @@ if (!calm) {
 // ---- the trailer loads from YouTube only when asked for
 $('#film').addEventListener('click', e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); const a = e.currentTarget, box = document.createElement('div'), f = document.createElement('iframe'); box.className = 'film'; f.src = `https://www.youtube-nocookie.com/embed/${a.dataset.video}?autoplay=1&rel=0`; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.title = 'Namlo: Road to Everest trailer'; f.referrerPolicy = 'strict-origin-when-cross-origin'; box.append(f); a.replaceWith(box); f.focus(); });
 
+// ---- the channel's numbers, written every hour by tools/channel.mjs. With none, nothing shows
+fetch('channel.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => {
+  if (!d) return;
+  const made = (tag, text = '') => Object.assign(document.createElement(tag), { textContent: text }), short = n => new Intl.NumberFormat('en', { notation: n < 1e4 ? 'standard' : 'compact', maximumFractionDigits: 1 }).format(n);
+  for (const [n, one, many] of [[d.subscribers, 'subscriber', 'subscribers'], [d.views, 'view', 'views'], [d.videoCount, 'video', 'videos']]) if (n > 0) { const box = made('div'); box.append(made('dt', n === 1 ? one : many), made('dd', short(n))); $('#numbers').append(box); }
+  $('#numbers').hidden = !$('#numbers').children.length;
+  for (const v of d.videos ?? []) { const li = made('li'), a = made('a'), i = new Image(320, 180); i.alt = ''; i.loading = 'lazy'; i.src = `img/videos/${v.id}.jpg`; a.href = `https://www.youtube.com/watch?v=${v.id}`; a.append(i, made('b', v.title)); if (v.views > 0) a.append(made('span', short(v.views) + (v.views === 1 ? ' view' : ' views'))); li.append(a); $('#newest ul').append(li); }
+  $('#newest').hidden = !$('#newest li');
+}).catch(() => {});
+
 // ---- somebody who has already started: the game keeps its save in this same browser
 try { const s = JSON.parse(localStorage.getItem('namlo.save')); if (s?.last || s?.stages?.length) document.querySelectorAll('[data-play]').forEach(a => { a.textContent = a.classList.contains('small') ? 'Continue' : 'Continue your climb'; }); } catch {}
 
